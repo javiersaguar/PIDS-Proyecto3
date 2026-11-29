@@ -6,8 +6,13 @@ __pycache__/
 build/
 .ipynb_checkpoints/
 
-# Datos que se regeneran con el código (comun.datos.cargar_viajes los crea si faltan)
-datos/procesados/*.parquet
+# Datos locales de entrada y derivados. Se conservan las guías y las fichas de procedencia.
+/datos/**
+!/datos/**/
+!/datos/**/README.md
+!/datos/**/.gitkeep
+!/datos/externos/**/*.meta.json
+!/datos/entradas.sha256
 
 # Memoria: ficheros intermedios de LaTeX (los deja latexmk en memoria/build/)
 memoria/build/

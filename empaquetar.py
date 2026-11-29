@@ -4,6 +4,7 @@ import argparse
 import re
 import shutil
 import subprocess
+from hashlib import sha256
 from pathlib import Path
 from tempfile import NamedTemporaryFile, TemporaryFile
 from zipfile import ZIP_DEFLATED, ZipFile, ZipInfo
@@ -13,6 +14,7 @@ import yaml
 
 RAIZ = Path(__file__).resolve().parent
 EXCLUIDOS = {".github", ".gitignore", ".gitattributes", "AGENTS.md", "CLAUDE.md"}
+MANIFIESTO = "datos/entradas.sha256"
 
 
 def copiar(origen, destino, miembro, nombre):
@@ -21,6 +23,23 @@ def copiar(origen, destino, miembro, nombre):
     entrada.external_attr = miembro.external_attr
     with origen.open(miembro) as lectura, destino.open(entrada, "w") as escritura:
         shutil.copyfileobj(lectura, escritura)
+
+
+def incluir_entradas(fuente, paquete, prefijo, fecha):
+    """Añade las entradas locales que exige la revisión archivada."""
+    for linea in fuente.read(MANIFIESTO).decode("utf-8").splitlines():
+        huella, nombre = linea.split("  ", 1)
+        ruta = RAIZ / nombre
+        try:
+            contenido = ruta.read_bytes()
+        except FileNotFoundError as exc:
+            raise ValueError(f"Falta {nombre}. Consulta datos/README.md.") from exc
+        if sha256(contenido).hexdigest() != huella:
+            raise ValueError(f"La huella de {nombre} difiere de {MANIFIESTO}.")
+        entrada = ZipInfo(prefijo + nombre, fecha)
+        entrada.compress_type = ZIP_DEFLATED
+        entrada.external_attr = 0o100644 << 16
+        paquete.writestr(entrada, contenido)
 
 
 def empaquetar(destino):
@@ -48,6 +67,7 @@ def empaquetar(destino):
                         if miembro.is_dir() or nombre == pdf.filename or nombre.split("/")[0] in EXCLUIDOS:
                             continue
                         copiar(fuente, archivo, miembro, prefijo + nombre)
+                    incluir_entradas(fuente, archivo, prefijo, pdf.date_time)
                 with ZipFile(temporal) as archivo:
                     defectuoso = archivo.testzip()
                     if defectuoso:
@@ -63,7 +83,10 @@ def main():
     parser.add_argument("--destino", type=Path, default=RAIZ / "build" / "entrega",
                         help="directorio donde guardar el ZIP")
     args = parser.parse_args()
-    salida, revision = empaquetar(args.destino.resolve())
+    try:
+        salida, revision = empaquetar(args.destino.resolve())
+    except ValueError as exc:
+        parser.exit(1, f"{exc}\n")
     print(f"{salida} · revisión {revision[:12]}")
 
 

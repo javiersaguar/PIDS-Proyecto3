@@ -21,7 +21,8 @@ interactivas de cada fase, con su explicación y las conclusiones que sacamos.
 
 ## Cómo ejecutar
 
-Python 3.12. Desde la raíz del repositorio:
+En un clon nuevo, prepara las entradas locales según
+[datos/README.md](datos/README.md). Usa Python 3.12 desde la raíz del repositorio.
 
 ```powershell
 python -m venv .venv
@@ -89,8 +90,9 @@ desde una copia Git del proyecto:
 
 El script lee una instantánea de `HEAD` y genera
 `build/entrega/G05-P3.zip` con `G05-P3.pdf` y `G05-P3_code/` en la raíz.
-El número de grupo se lee de la configuración archivada. El código incluye las
-entradas versionadas, las instrucciones y los resultados de esa misma revisión.
+El número de grupo se lee de la configuración archivada. El ZIP incluye el código,
+las instrucciones y los resultados de esa revisión. Añade las entradas locales
+tras validar sus huellas contra el manifiesto de esa revisión.
 `--destino <directorio>` permite guardar el ZIP en otra carpeta.
 
 Ejecutar el comando sobre la revisión final cuando estén incorporados la memoria

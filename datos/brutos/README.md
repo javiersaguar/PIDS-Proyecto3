@@ -8,5 +8,5 @@
 
 ## Qué debe incluir
 
-- [rome_u_journeys.csv](rome_u_journeys.csv), con los 25 186 viajes de 2 331 patinetes de Helbiz en Roma entre el 1 y el 28 de febrero de 2021.
+- `rome_u_journeys.csv`, con los 25 186 viajes de 2 331 patinetes de Helbiz en Roma entre el 1 y el 28 de febrero de 2021. Se copia desde los datos facilitados por la asignatura.
 - La procedencia, el diccionario y el SHA-256 de referencia se mantienen en [docs/datos.md](../../docs/datos.md).
