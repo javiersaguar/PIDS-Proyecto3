@@ -31,6 +31,7 @@ El reparto y la revisión cruzada de cada bloque están en [PLAN.md, sección 10
 | Fase 4 · Conclusiones, memoria y entrega | T60–T66 | Los dos (T62, T64 y T65 Javier, T63 Alejandro) |
 | Demo 3D | T70–T75 | Alejandro (T70, T71) |
 | Experimentos integrados | T80–T82 | Javier |
+| Revisión con los tutores · Red sin solape al 84 % | T83–T85 | Javier (T84 con Alejandro) |
 
 ## Fase 0. Datos: puesta en marcha, limpieza y exploración (hasta el 23/11)
 
@@ -143,3 +144,15 @@ Las doce mejoras acordadas, sus dependencias y los criterios de cierre están en
 | T80 | Redistribuir diez anclajes con flota y capacidad total fijas y medir viajes recuperados | E | Javier | hecha | [Commit](https://github.com/javiersaguar/PIDS-Proyecto3/commit/01e28fd3a20d38fa3ee1221336b7b4d8e7c7df50) · [Notebook](../movilidad/T80_T81_capacidad.ipynb) · [Resultados](../resultados/tablas/movilidad/T80_anclajes.csv) · [Web](https://javiersaguar.github.io/PIDS-Proyecto3/#/fase1/t80) |
 | T81 | Simular el despliegue en dos etapas con ampliación modular por saturación | E | Javier | hecha | [Commit](https://github.com/javiersaguar/PIDS-Proyecto3/commit/01e28fd3a20d38fa3ee1221336b7b4d8e7c7df50) · [Notebook](../movilidad/T80_T81_capacidad.ipynb) · [Etapas](../resultados/tablas/movilidad/T81_etapas.csv) · [Web](https://javiersaguar.github.io/PIDS-Proyecto3/#/fase1/t80) |
 | T82 | Incorporar al plan las doce mejoras acordadas | E | Javier | hecha | [Commit](https://github.com/javiersaguar/PIDS-Proyecto3/commit/e394d6286eebefa7b77ce32c1e5faf5a4a4276c7) |
+
+## Revisión con los tutores
+
+Los tutores pidieron quitar el solape entre estaciones y subir el objetivo de cobertura al
+84 %. El estudio, la decisión y el plan de migración están en
+[estudio_ubicacion.md](estudio_ubicacion.md).
+
+| ID | Tarea | Tipo | Responsable | Estado | Entrega |
+|---|---|---|---|---|---|
+| T83 | Ubicar la red al 84 % sin solape: separación mínima, candidatos finos, ubicación exacta y patinetes por estación | E | Javier | revisión | [Estudio](estudio_ubicacion.md) · [Script](../movilidad/ubicacion.py) |
+| T84 | Llevar la red nueva a T24–T50, la web, la memoria y la presentación | E | Javier y Alejandro | pendiente | [Plan de migración](estudio_ubicacion.md#7-plan-de-migración) |
+| T85 | Patinetes por estación según el tipo de día (laborable y fin de semana): stock de cada tipo, anclajes únicos, una sola flota y rebalanceo al cambiar de tipo | E | Javier | pendiente | [Plan de migración, paso 7](estudio_ubicacion.md#7-plan-de-migración) |
