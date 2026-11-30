@@ -493,7 +493,8 @@ uno y dos extremos cubiertos. [Resultados](../resultados/tablas/movilidad/T27_re
 Una red del frente carece de otra alternativa evaluada que iguale o mejore
 estaciones, viajes completos y P90 y mejore estrictamente alguno. La regla
 compara los radios de 200, 250 y 300 m. Entre las redes que cubren al menos
-el 80 % elige por menos estaciones, menor P90, más viajes cubiertos y menor radio.
+el 80 % elige por menos estaciones, menor P90, más viajes cubiertos y menor radio. El [estudio del objetivo de cobertura](objetivo_cobertura.md)
+mantiene el 80 % por rendimientos decrecientes y deja el 84 % como alternativa.
 
 | Finalista congelada | Estaciones | Radio | Cobertura de ajuste | P90 |
 |---|---:|---:|---:|---:|
