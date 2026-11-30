@@ -14,7 +14,29 @@ el plan para llevar la nueva red a todo el proyecto.
 
 [Script](../movilidad/ubicacion.py) · [Tablas `T28_ubicacion_*`](../resultados/tablas/movilidad/) · [Figuras `T28_ubicacion_*`](../resultados/figuras/movilidad/)
 
-## Resumen
+## Revisión de la red archivada
+
+El recálculo independiente confirma la cobertura y la separación de las dos redes
+archivadas. En la de 126 estaciones, el afinado anterior perdió 49 viajes cubiertos
+y ganó 64 en el ajuste. Se ha corregido el script para conservar cada viaje cubierto.
+Con esa regla, a partir de la misma solución MILP, se obtienen 14 079 viajes cubiertos
+en ajuste (84,02 %) y 5 197 en reserva (78,58 %), con un mínimo entre estaciones de
+395,39 m. El dimensionado de esta variante da 366 patinetes y 894 anclajes.
+En los sectores de T29, cubre a pie a 400 m el 81,6 % de los viajes comparables de
+ajuste y el 81,0 % de reserva.
+La red de 96 estaciones conserva sus viajes de ajuste y llega al 84,05 % en
+ajuste y al 80,09 % en reserva con el afinado corregido.
+
+Las tablas de red y dimensionado de las secciones siguientes describen las
+**posiciones archivadas**. Antes de migrarlas hay que confirmar qué afinado se usará
+y revisar los avisos cartográficos. La comprobación de T24 en las 126 posiciones no
+detecta ninguna en agua. Señala 2 próximas a la orilla y 12 próximas a vías
+restringidas. La proximidad es un aviso para verificar el acceso y el espacio disponible.
+Para Via Portuense se localizó un candidato a 59,49 m que conserva los 14 093 viajes
+cubiertos y la separación. Los demás avisos requieren verificación o una búsqueda
+conjunta de posiciones para conservar todos los viajes.
+
+## Resumen de las posiciones archivadas
 
 | | Red actual (80 %) | **Red recomendada (84 %)** |
 |---|---:|---:|
@@ -25,7 +47,7 @@ el plan para llevar la nueva red a todo el proyecto.
 | Distancia a la estación vecina: mínima / mediana | 322 m / 364 m | **382 m / 513 m** |
 | Viajes con estación a pie (≤ 400 m por la calle) en los dos extremos, ajuste / reserva | 78,2 % / 78,2 % | **82,8 % / 81,7 %** |
 | Patinetes / anclajes | 400 / 966 | **363 / 892** |
-| Viajes atendidos sobre el total, ajuste / reserva | 76,1 % / 70,6 % | **79,9 % / 74,2 %** |
+| Viajes atendidos sobre el total, ajuste / reserva | 76,1 % / 70,6 % | **79,9 % / 74,15 %** |
 
 - **Radio:** 300 m, el mismo que la red actual (unos 5 minutos andando).
 - **Separación mínima entre estaciones:** 375 m (1,25 R).
@@ -48,16 +70,17 @@ que los de T24 y un método que se acerca al óptimo y dice cuánto le falta.
 | Vecino más próximo | Distancia de cada estación a la más cercana. Por debajo de 2R los dos círculos se cortan |
 
 El solape no lo provoca el modelo de T26: viene del **catálogo de candidatos de T24**.
-Sus 600 candidatos son centros de celdas H3 de resolución 9, y todos están a 353 m de su
-vecino. Con R = 300 m, dos círculos se cortan siempre que sus centros estén a menos de
+Sus 600 candidatos proceden de centros H3 de resolución 9, con vecinos a unos 353 m
+en la malla regular y siete posiciones corregidas por agua. Con R = 300 m, dos
+círculos se cortan siempre que sus centros estén a menos de
 600 m. Por eso, en cualquier zona con demanda continua, las estaciones elegidas acaban en
 celdas contiguas: 322 m de mínimo y 364 m de mediana entre vecinas en la red actual.
 
 Con ese catálogo, **quitar el solape no es compatible con el 84 %**:
 
-- Si se exige que dos estaciones estén al menos a 380 m, el MILP demuestra una cota
-  superior del **74,3 %** de viajes cubiertos. Ninguna red sobre esos 600 puntos con esa
-  separación pasa de ahí.
+- Con 375 m de separación, la revisión del MILP de cobertura máxima obtuvo una
+  cota superior de **12 599 de 16 756 viajes** (75,2 %, redondeado al alza).
+  Incluso la cota superior queda por debajo del 84 %.
 - Sin separación, el óptimo demostrado son **174 estaciones**, con el 20,7 % del área
   solapada.
 
@@ -67,7 +90,7 @@ Para corregir el solape hay que cambiar de dónde salen los candidatos.
 
 ### 2.1 Datos
 
-Igual que en T25–T28. Todo se elige con la semana de **ajuste** (1–21/02, 16 756 viajes).
+Igual que en T25–T28. Todo se elige con el periodo de **ajuste** (1–21/02, 16 756 viajes).
 La **reserva** (22–28/02, 6 614 viajes) solo mide las redes ya elegidas y no interviene
 en ninguna decisión.
 
@@ -77,8 +100,8 @@ Se usan celdas H3 de resolución 10 (unos 76 m de lado, 2 684 celdas con extremo
 barrido, de resolución 11 (unos 29 m, 7 264 celdas) para la red final y de resolución 12
 (unos 11 m, 14 407 celdas) como control. El candidato de cada celda no es su centro
 geométrico. Es el **extremo de viaje observado más cercano al centroide de los extremos de
-la celda**, un punto donde de verdad se ha aparcado un patinete. Así la estación nunca cae
-en un patio, en el río o en mitad de una manzana.
+la celda**, una posición registrada en el GPS. La revisión urbana comprueba el agua,
+el acceso y la referencia vial antes de adoptar las ubicaciones.
 
 ### 2.3 Modelo: cobertura parcial con separación mínima
 
@@ -99,9 +122,9 @@ sujeto a     y_t ≤ Σ_{i ∈ O(t)} x_i                    para cada viaje t (o
   cubiertos, que es entero.
 - Los viajes con los mismos conjuntos O(t) y D(t) se agrupan en una sola variable con su
   peso.
-- Las restricciones de separación se refuerzan con **cliques**: todos los candidatos dentro
-  de un círculo de diámetro S son incompatibles entre sí, así que basta una fila Σ x ≤ 1
-  por círculo. Eso ajusta la relajación lineal.
+- Las restricciones se refuerzan con **cliques**. Los círculos de diámetro S en la
+  proyección local proponen grupos. Se comprueba que cada par del grupo sea
+  incompatible por haversine antes de añadir la fila Σ x ≤ 1.
 
 ### 2.4 Cómo se resuelve
 
@@ -170,7 +193,7 @@ Resolución 10, objetivo del 84 % en el ajuste. Cada fila es una separación mí
 | | 450 m (1,5 R) | no llega (81,7 % con 200) | | 133 | 6,2 % |
 | | 475 m | no llega (75,0 %) | | sin red en 40 min | |
 | 350 m | 0 | 111 | 13,3 % | | |
-| | 475 m | 117 | 9,4 % | 96 (H3 11) | 6,3 % |
+| | 475 m | 117 | 9,4 % | 96 (H3 11, antes del afinado) | 6,3 % |
 | 400 m | 0 | 86 | 12,0 % | | |
 | | 550 m | 94 | 8,2 % | | |
 
@@ -192,8 +215,9 @@ Resolución 10, objetivo del 84 % en el ajuste. Cada fila es una separación mí
 ### 3.3 ¿Sirve un radio mayor? (opción A)
 
 Con un radio mayor hacen falta menos estaciones: 96 a 350 m (MILP, cota 93), frente a 126.
-Pero el radio es distancia en línea recta, y en Roma andar por la calle alarga el trayecto
-un 33 % (factor medido en T29). En los dos sectores de T29, con la red de calles de
+El tiempo orientativo se calcula con el factor de rodeo 1,329 de T15, obtenido de
+los viajes registrados, y una velocidad a pie de 1,3 m/s. La cobertura peatonal se mide
+por separado en los dos sectores de T29, con la red de calles de
 OpenStreetMap:
 
 | Red | Minutos andando a R | ≤ 400 m a pie en los dos extremos, ajuste | Reserva |
@@ -206,7 +230,8 @@ OpenStreetMap:
 
 ![Viajes con estación a pie en los dos extremos](../resultados/figuras/movilidad/T28_ubicacion_a_pie.png)
 
-A 350 m, entre el 40 y el 50 % de los viajes pierde la estación a pie en algún extremo.
+A 350 m, con un umbral peatonal común de 400 m, el 41,1 % de los viajes comparables de
+ajuste y el 49,2 % de los de reserva carecen de estación a pie en algún extremo.
 **El radio se queda en 300 m.** Ahorrar 30 estaciones a costa de que el usuario ande seis
 o siete minutos contradice el criterio de acceso con el que se eligió el radio en T28.
 
@@ -229,10 +254,10 @@ anclajes.
   queda cerca de otra, se vuelve a fusionar, y así sucesivamente. A 375 m se pierde un
   tercio de los viajes cubiertos.
 - **Sumar los patinetes sobredimensiona.** La red fusionada a 375 m conserva 400 patinetes
-  y 966 anclajes, pero dimensionada con su propia demanda le bastan **287 patinetes y 610
-  anclajes**: sobran 113 patinetes (+39 %) y 356 anclajes (+58 %). La demanda de dos
-  estaciones fusionadas no es la suma de las dos, porque los viajes que antes iban de una a
-  otra desaparecen y los picos no coinciden.
+  y 966 anclajes. Al repetir el dimensionado y los traslados marginales, el caso llega al
+  umbral de servicio con **278 patinetes y 610 anclajes**. La nueva ubicación cambia la cobertura
+  y la asignación. Una recogida y una devolución pueden acabar en la misma estación
+  y los picos pueden caer en horas distintas.
 - **Fusionar y luego rellenar funciona, pero no basta.** Si después de fusionar se añaden
   estaciones hasta volver al 84 %, sale una red de 169 estaciones con el 13,7 % de solape.
   Con la ubicación exacta y la alternancia baja a 146. El MILP llega a 126.
@@ -258,9 +283,10 @@ como comparación.
 | Estaciones movidas por la ubicación exacta | 14 de 126 | |
 | Estaciones quitadas por la alternancia | 0 | |
 
-- **La ubicación exacta apenas cambia la red del MILP.** Mueve 14 estaciones y la cobertura
-  pasa del 84,0 al 84,1 %. El MILP ya las había puesto en buen sitio. La alternancia no
-  quita ninguna.
+- **El afinado archivado** mueve 14 estaciones y la cobertura pasa del 84,0 al 84,1 %.
+  El saldo es de 15 viajes a favor, con 49 pérdidas y 64 incorporaciones. La alternancia
+  no quita ninguna estación. El ajuste reproducido con la regla corregida está al inicio
+  del estudio.
 - **En la reserva cubre el 78,7 %:** 3,1 puntos más que la red actual y 1,4 menos que la
   heurística de 145. Su caída entre ajuste y reserva (5,4 puntos) es algo mayor que la de
   la red actual (4,4). Es lo esperable cuando se busca el mínimo de estaciones para el
@@ -290,6 +316,11 @@ Cada patinete hace 1,76 viajes al día en el ajuste, frente a 1,52 en la red act
 patinetes. Con menos estaciones, cada una concentra más demanda y los patinetes se usan
 más.
 
+La búsqueda descendente se detiene al primer incumplimiento. La revisión comprobó
+por separado todas las flotas de 1 a 363 y de 1 a 298 con el reparto y los anclajes
+archivados. En las redes de 300 y 350 m, respectivamente, 363 y 298 son las primeras
+flotas que alcanzan el 95 % de servicio sobre los cubiertos con ese reparto.
+
 Este dimensionado es un único stock por estación para todos los días. Separar laborables
 y fines de semana queda para la migración (sección 7, paso 7).
 
@@ -300,7 +331,7 @@ Para ubicar, no. El mismo modelo con catálogos cada vez más finos:
 | Catálogo | Candidatos | S | Estaciones | Método | Área solapada |
 |---|---:|---:|---:|---|---:|
 | T24 (H3 9, centros revisados) | 600 | 0 | **174** | MILP, óptimo demostrado | 20,7 % |
-| T24 | 600 | 375 m | — | no llega: cota superior del 74,3 % | — |
+| T24 | 600 | 375 m | — | no llega: cota superior del 75,2 % en la revisión | — |
 | H3 10 | 2 684 | 375 m | 132 | MILP (cota 129) | 8,2 % |
 | **H3 11 (recomendada)** | 7 264 | 375 m | **126** | MILP (cota 123) | 6,4 % |
 | H3 12 | 14 407 | 375 m | 126 | heurística sembrada con la recomendada | 6,6 % |
@@ -348,9 +379,8 @@ Distancia del extremo sin cubrir a la estación más cercana:
 | 600 m – 1 km | 406 |
 | Más de 1 km | 365 |
 
-El 42 % de los no cubiertos tiene una estación a 300–400 m, a uno o dos minutos más
-andando. No es un usuario sin servicio, sino uno que camina algo más de lo que fija el
-radio.
+El extremo sin cubrir de 1 125 de los 2 663 viajes queda a 300–400 m en recta.
+Medir el camino real o cambiar el radio permitiría comprobar cuánto acceso se recupera.
 
 **Cubiertos pero no atendidos.** De los 14 093 viajes cubiertos, 704 (5,0 %) no se atienden:
 565 porque no hay patinete en la estación de origen y 139 porque no queda anclaje libre en
@@ -375,32 +405,32 @@ las seis redes candidatas con **TOPSIS**. Hay un criterio por dimensión:
 
 - infraestructura: estaciones;
 - solape: área solapada;
-- servicio: viajes atendidos sobre el total en la reserva;
-- acceso a pie: ≤ 400 m por la calle en la reserva.
+- servicio: viajes atendidos sobre el total en el ajuste;
+- acceso a pie: ≤ 400 m por la calle en el ajuste.
 
 Patinetes y anclajes no entran como criterios aparte. Salen del dimensionado y van casi a
 la par que las estaciones y el servicio, así que incluirlos haría que el coste pesara tres
 veces.
 
-| Red | Estaciones | Patinetes / anclajes | Área solapada | Atendidos (reserva) | A pie (reserva) | TOPSIS, pesos iguales | Primera con pesos al azar | Primera, solo 300 m |
+| Red archivada | Estaciones | Patinetes / anclajes | Área solapada | Atendidos (ajuste) | A pie (ajuste) | TOPSIS, pesos iguales | Primera con pesos al azar | Primera, solo 300 m |
 |---|---:|---:|---:|---:|---:|---:|---:|---:|
-| Red actual (80 %) | 159 | 400 / 966 | 20,7 % | 70,6 % | 78,2 % | 0,23 | 0 % | 0 % |
-| Fusión y relleno | 169 | 479 / 989 | 13,7 % | 76,0 % | 82,6 % | 0,48 | 0,4 % | 0,7 % |
-| Fusión y relleno, ajustada | 146 | 410 / 956 | 11,6 % | 74,4 % | 75,2 % | 0,60 | 0 % | 0 % |
-| Heurística, ajustada | 145 | 387 / 934 | 11,5 % | 75,1 % | 79,6 % | 0,62 | 0,1 % | 0,4 % |
-| **MILP, ajustada** | **126** | **363 / 892** | **6,4 %** | **74,2 %** | **81,7 %** | **0,85** | **64 %** | **99 %** |
-| 350 m, S = 475 m (MILP) | 96 | 298 / 761 | 6,7 % | 74,6 % | 50,8 % | 0,74 | 36 % | — |
+| Red actual (80 %) | 159 | 400 / 966 | 20,7 % | 76,09 % | 78,22 % | 0,18 | 0 % | 0 % |
+| Fusión y relleno | 169 | 479 / 989 | 13,7 % | 79,97 % | 82,97 % | 0,45 | 0,01 % | 0,01 % |
+| Fusión y relleno, ajustada | 146 | 410 / 956 | 11,6 % | 80,01 % | 79,98 % | 0,59 | 0 % | 0 % |
+| Heurística, ajustada | 145 | 387 / 934 | 11,5 % | 79,96 % | 81,94 % | 0,61 | 0 % | 0 % |
+| **MILP, ajustada** | **126** | **363 / 892** | **6,4 %** | **79,91 %** | **82,77 %** | **0,85** | **57,57 %** | **99,99 %** |
+| 350 m, S = 475 m (MILP) | 96 | 298 / 761 | 6,7 % | 79,93 % | 58,93 % | 0,80 | 42,42 % | — |
 
 La sensibilidad se hizo con 10 000 juegos de pesos al azar (Dirichlet uniforme).
 
-- La red recomendada es la mejor con pesos iguales y la primera en el 64 % de los juegos.
-  El 36 % restante lo gana la de 350 m, pero solo cuando el acceso a pie pesa poco: en
-  esos juegos su peso medio es 0,09 y nunca pasa de 0,37.
+- La red de 126 es la mejor con pesos iguales y gana el 57,57 % de las simulaciones.
+  La de 350 m gana el 42,42 % y la fusión con relleno el 0,01 %.
 - Entre las redes que respetan el radio de 300 m elegido en T28, la recomendada gana en el
-  **99 %** de los juegos.
-- Hay dos redes **dominadas**, es decir, con otra igual o mejor en los cuatro criterios: la
-  actual (la superan la heurística y la del MILP) y la de fusión ajustada (la supera la
-  heurística).
+  **99,99 %** de los juegos.
+- La red del 80 % queda dominada. Hay otras redes con menos estaciones, menos solape,
+  más servicio y más cobertura a pie en el ajuste.
+- La [tabla de decisión](../resultados/tablas/movilidad/T28_ubicacion_decision.csv)
+  conserva las columnas de reserva para verificar la transferencia.
 
 ## 4. Decisión
 
@@ -451,7 +481,7 @@ anclajes.**
   muchos casos deprisa.
 - **¿Por qué la red del MILP cubre menos en la reserva que la de 145?** Porque tiene 19
   estaciones menos y ninguna de sobra: está ajustada al 84 % del ajuste. Aun así cubre el
-  78,7 %, más que la red actual (75,6 %), y atiende 3,6 puntos más de viajes que ella. Si
+  78,7 %, más que la red actual (75,6 %), y atiende 3,54 puntos más de viajes que ella. Si
   se quisiera asegurar más cobertura en semanas como la de la reserva, la vía coherente
   sería fijar el objetivo del ajuste con un margen y repetir el MILP, no añadir estaciones
   a mano. No está calculado.
@@ -464,12 +494,11 @@ anclajes.**
   con estaciones a 600 m o más, y con 475 m el MILP no encontró en 40 minutos ninguna red
   que llegue al 84 %.
 - **¿Por qué no fusionar y sumar los patinetes, como era la idea inicial?** Fusionar sin
-  más cubre solo el 52,7 % de los viajes, y sumar los patinetes deja 113 de más. Fusionar
+  más cubre solo el 52,7 % de los viajes, y sumar los patinetes deja 122 de más. Fusionar
   y rellenar llega a 146 estaciones, 20 más que el MILP.
-- **¿Se ha usado la semana reservada para elegir?** No. Todas las elecciones (separación,
-  candidatos, ubicación, flota) se hacen con el ajuste. La reserva solo aparece en las
-  tablas de control y en el multicriterio, que no construye la red: compara redes ya
-  construidas.
+- **¿Cómo se ha usado la semana reservada?** La construcción de las redes, el
+  dimensionado y la puntuación multicriterio se calculan con ajuste. La reserva
+  mide la transferencia de las redes archivadas.
 - **¿Por qué SciPy y no PuLP, Pyomo o CVXPY?** El modelo es lineal entero con variables
   0/1. `scipy.optimize.milp` llama a HiGHS, uno de los mejores solvers libres para MILP, y
   ya está instalado. PuLP y Pyomo son capas para escribir el modelo y usarían por debajo

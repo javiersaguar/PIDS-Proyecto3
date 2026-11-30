@@ -31,7 +31,7 @@ El reparto y la revisión cruzada de cada bloque están en [PLAN.md, sección 10
 | Fase 4 · Conclusiones, memoria y entrega | T60–T66 | Los dos (T62, T64 y T65 Javier, T63 Alejandro) |
 | Demo 3D | T70–T75 | Alejandro (T70, T71) |
 | Experimentos integrados | T80–T82 | Javier |
-| Revisión con los tutores · Red sin solape al 84 % | T83–T85 | Javier (T84 con Alejandro) |
+| Revisión con los tutores · Red al 84 % con separación mínima | T83–T85 | Javier (T84 con Alejandro) |
 
 ## Fase 0. Datos: puesta en marcha, limpieza y exploración (hasta el 23/11)
 
@@ -153,6 +153,6 @@ Los tutores pidieron quitar el solape entre estaciones y subir el objetivo de co
 
 | ID | Tarea | Tipo | Responsable | Estado | Entrega |
 |---|---|---|---|---|---|
-| T83 | Ubicar la red al 84 % sin solape: separación mínima, candidatos finos, ubicación exacta y patinetes por estación | E | Javier | revisión | [Estudio](estudio_ubicacion.md) · [Script](../movilidad/ubicacion.py) |
+| T83 | Ubicar la red al 84 % con menos solape: separación mínima, candidatos finos, ubicación exacta y patinetes por estación | E | Javier | revisión | [Comprobación de las posiciones archivadas](estudio_ubicacion.md#revisión-de-la-red-archivada) · [Script](../movilidad/ubicacion.py) · Pendiente de confirmar el afinado y resolver los avisos urbanos |
 | T84 | Llevar la red nueva a T24–T50, la web, la memoria y la presentación | E | Javier y Alejandro | pendiente | [Plan de migración](estudio_ubicacion.md#7-plan-de-migración) |
 | T85 | Patinetes por estación según el tipo de día (laborable y fin de semana): stock de cada tipo, anclajes únicos, una sola flota y rebalanceo al cambiar de tipo | E | Javier | pendiente | [Plan de migración, paso 7](estudio_ubicacion.md#7-plan-de-migración) |

@@ -296,14 +296,16 @@ class CoberturaSeparada:
         lb.append([objetivo])
         ub.append([np.inf])
         if separacion > 0:
-            # Cliques: candidatos dentro de un círculo de diámetro S alrededor de cada candidato.
+            # La proyección genera propuestas de cliques. Solo usamos las que
+            # también son incompatibles por parejas según haversine.
             arbol = cKDTree(cat[["x", "y"]].to_numpy())
             bolas = arbol.query_ball_point(cat[["x", "y"]].to_numpy(), r=separacion / 2 - 1e-6)
-            fi = np.repeat(np.arange(self.m), [len(b) for b in bolas])
-            ci = np.concatenate([np.asarray(b, int) for b in bolas])
-            a.append(coo_array((np.ones(len(fi)), (fi, ci)), shape=(self.m, self.m + ng)))
-            lb.append(np.full(self.m, -np.inf))
-            ub.append(np.ones(self.m))
+            cliques = [b for b in bolas if self.conf[b][:, b].nnz == len(b) * (len(b) - 1)]
+            fi = np.repeat(np.arange(len(cliques)), [len(b) for b in cliques])
+            ci = np.concatenate([np.asarray(b, int) for b in cliques])
+            a.append(coo_array((np.ones(len(fi)), (fi, ci)), shape=(len(cliques), self.m + ng)))
+            lb.append(np.full(len(cliques), -np.inf))
+            ub.append(np.ones(len(cliques)))
             if exacto:
                 c = coo_array(self.conf)
                 arriba = c.row < c.col
@@ -555,6 +557,10 @@ def fusion(radio=300, umbrales=(350, 375, 400, 450)):
     cat = catalogo_fino(ajuste, RES_AFINADO)
     base = red_80()
     reb = cargar_config()["movilidad"]["rebalanceo_base_patinetes_dia"]
+    red_base = Red.de_tabla(base, int(base.radio_m.iloc[0]))
+    uso = simular(Demanda.de_viajes(ajuste, red_base), red_base, base["stock_inicial"].to_numpy(int),
+                  base["anclajes"].to_numpy(int), reb).estaciones
+    base = base.merge(uso[["station_id", "salidas", "llegadas"]], on="station_id", validate="one_to_one")
     objetivo = ceil(len(ajuste) * OBJETIVO_PCT / 100)
     filas, redes = [], []
     for umbral in umbrales:
@@ -597,9 +603,7 @@ RONDAS = 4
 
 
 def acercar(red, cat, viajes, radio, separacion, vecindad=VECINDAD_M, rondas=RONDAS):
-    """Desplaza cada estación a un candidato fino a menos de `vecindad` si baja la suma de
-    distancias truncadas en el radio (min(d, R)) de los extremos, sin bajar los viajes
-    cubiertos y respetando la separación. Es una p-mediana truncada con la cobertura fija."""
+    """Acerca las estaciones a su demanda conservando cada viaje cubierto y la separación."""
     pts = extremos(viajes)
     n = len(viajes)
     a = alcance(pts, cat, radio).tocsc()
@@ -609,7 +613,6 @@ def acercar(red, cat, viajes, radio, separacion, vecindad=VECINDAD_M, rondas=RON
     arbol_c, arbol_p = cKDTree(xy_c), cKDTree(xy_p)
     red = list(red)
     cnt = np.asarray(a[:, red].sum(axis=1)).ravel()
-    cubiertos = int(((cnt[:n] > 0) & (cnt[n:] > 0)).sum())
     movimientos = 0
     for _ in range(rondas):
         cambios = 0
@@ -635,18 +638,17 @@ def acercar(red, cat, viajes, radio, separacion, vecindad=VECINDAD_M, rondas=RON
                 nuevo[a[:, [s]].indices] -= 1
                 nuevo[a[:, [c]].indices] += 1
                 viajes_f = np.unique(filas % n)
-                antes = ((cnt[viajes_f] > 0) & (cnt[viajes_f + n] > 0)).sum()
-                despues = ((nuevo[viajes_f] > 0) & (nuevo[viajes_f + n] > 0)).sum()
-                if despues < antes:
+                antes = (cnt[viajes_f] > 0) & (cnt[viajes_f + n] > 0)
+                despues = (nuevo[viajes_f] > 0) & (nuevo[viajes_f + n] > 0)
+                if np.any(antes & ~despues):
                     continue
                 valor = truncada(cerca + [c])
                 if valor < actual - 1e-6 and (mejor is None or valor < mejor[0]):
-                    mejor = (valor, c, nuevo, despues - antes)
+                    mejor = (valor, c, nuevo)
             if mejor is not None:
                 red[pos] = mejor[1]
                 en_red[s], en_red[mejor[1]] = False, True
                 cnt = mejor[2]
-                cubiertos += int(mejor[3])
                 cambios += 1
         movimientos += cambios
         if not cambios:
@@ -1001,9 +1003,9 @@ ALTERNATIVAS = {
 }
 # Un indicador por dimensión (columna: sentido). Patinetes y anclajes salen del dimensionado y
 # van casi a la par que las estaciones y el servicio; puestos como criterios aparte, el coste
-# pesaría tres veces. Servicio y acceso a pie se miden en la semana reservada.
-CRITERIOS = {"estaciones": -1, "pct_area_solapada": -1, "pct_atendidos_total_reserva": 1,
-             "pct_a_pie_400_reserva": 1}
+# pesaría tres veces. La puntuación y la dominancia se calculan con el ajuste.
+CRITERIOS = {"estaciones": -1, "pct_area_solapada": -1, "pct_atendidos_total_ajuste": 1,
+             "pct_a_pie_400_ajuste": 1}
 MUESTRAS_PESOS = 10_000
 
 
@@ -1018,10 +1020,11 @@ def topsis(x, sentido, pesos):
 
 def decision():
     from inventario import Demanda, Red, simular
-    reservada = cargar_viajes(periodo="reservada")
+    periodos = {"ajuste": "ajuste", "reserva": "reservada"}
+    viajes = {p: cargar_viajes(periodo=periodo) for p, periodo in periodos.items()}
     redes = pd.concat([leer(t) for t in TABLAS_REDES])
     dim = leer("T28_ubicacion_dimensionado").query("etapa == 'flota mínima tras traslados'")
-    a_pie = leer("T28_ubicacion_a_pie").query("radio_m == 400 and periodo == 'reservada'").set_index("network_id")["pct_a_pie"]
+    a_pie = leer("T28_ubicacion_a_pie").query("radio_m == 400").set_index(["network_id", "periodo"])["pct_a_pie"]
     est_actual = red_80()
     actual = est_actual.iloc[0]
     filas = []
@@ -1029,20 +1032,25 @@ def decision():
         if red_id == actual.network_id:
             ll = est_actual[["lon", "lat"]].to_numpy()
             rd = Red.de_tabla(est_actual, actual.radio_m)
-            r = simular(Demanda.de_viajes(reservada, rd), rd, est_actual["stock_inicial"].to_numpy(int),
-                        est_actual["anclajes"].to_numpy(int), cargar_config()["movilidad"]["rebalanceo_base_patinetes_dia"]).resumen
-            fila = {"patinetes": int(est_actual["stock_inicial"].sum()), "anclajes": int(est_actual["anclajes"].sum()),
-                    "pct_atendidos_total_reserva": r["pct_atendidos_total"]}
+            stock = est_actual["stock_inicial"].to_numpy(int)
+            anclajes = est_actual["anclajes"].to_numpy(int)
+            reb = cargar_config()["movilidad"]["rebalanceo_base_patinetes_dia"]
+            fila = {"patinetes": int(stock.sum()), "anclajes": int(anclajes.sum())}
+            for p, v in viajes.items():
+                r = simular(Demanda.de_viajes(v, rd), rd, stock, anclajes, reb).resumen
+                fila[f"pct_atendidos_total_{p}"] = r["pct_atendidos_total"]
             radio = int(actual.radio_m)
         else:
             ll = redes.query("network_id == @red_id")[["lon", "lat"]].to_numpy()
             d = dim.query("network_id == @red_id").set_index("periodo")
-            fila = {"patinetes": int(d.loc["ajuste", "flota"]), "anclajes": int(d.loc["ajuste", "anclajes"]),
-                    "pct_atendidos_total_reserva": float(d.loc["reservada", "pct_atendidos_total"])}
+            fila = {"patinetes": int(d.loc["ajuste", "flota"]), "anclajes": int(d.loc["ajuste", "anclajes"])}
+            for p, periodo in periodos.items():
+                fila[f"pct_atendidos_total_{p}"] = float(d.loc[periodo, "pct_atendidos_total"])
             radio = radio_de(red_id)
         filas.append({"network_id": red_id, "alternativa": nombre, "estaciones": len(ll), **fila,
                       "pct_area_solapada": solape(ll, radio)["pct_area_solapada"],
-                      "pct_a_pie_400_reserva": float(a_pie[red_id])})
+                      **{f"pct_a_pie_400_{p}": float(a_pie.loc[(red_id, periodo)])
+                         for p, periodo in periodos.items()}})
     tabla = pd.DataFrame(filas)
     tabla["radio_m"] = [int(actual.radio_m) if i == actual.network_id else radio_de(i) for i in tabla.network_id]
     sentido = np.array(list(CRITERIOS.values()))
@@ -1238,7 +1246,7 @@ def marginal(dem, red, stock, anclajes, reb, pasos=PASOS_MARGINALES):
 
 
 def flota_minima(dem, red, pesos, anclajes, reb, desde, paso=5):
-    """Menor flota, en pasos de `paso`, que mantiene el servicio objetivo repartida según `pesos`."""
+    """Reduce la flota según el reparto dado hasta el primer incumplimiento del objetivo."""
     from inventario import repartir_flota, simular
     elegida = None
     for flota in range(desde, 0, -paso):
