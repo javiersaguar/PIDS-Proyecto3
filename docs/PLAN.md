@@ -337,7 +337,7 @@ Cada escenario apunta a una sola red y a sus propias series. Guardar en el manif
 | 14/12 · revisión | Sensibilidad a días difíciles, carga inteligente y despliegue por etapas. Figuras y tablas de las doce mejoras, memoria casi final y reproducción en limpio. | Guion ensayado, resultados cotejados con la memoria, compilación sin red y respaldo grabado. |
 | 14–16/12 · cierre | Memoria, código reproducible, presentación en HTML y revisión del paquete. | Pasar la versión congelada al equipo que se usará en la defensa. |
 
-**Estado a 24/11.** Hay 50 de 72 tareas hechas. Las fases 0 y 1 están terminadas, a falta de confirmar la revisión cruzada de T19. T40–T46 están hechas. Los experimentos de anclajes y despliegue (T80–T81) mantienen el reparto de T32 y dejan el despliegue por etapas como alternativa. La reproducción en limpio (T64) regenera los resultados desde un clon nuevo con `requirements.txt`. El empaquetado (T65) genera el ZIP con el PDF y el código de la misma revisión. La memoria (T62) ya recoge los resultados de movilidad y consumo. El seguimiento del 30/11 se centra en el arranque de la estación de recarga (T50–T55), con la presentación (T63) y la demo (T70–T71) en paralelo. El avance de cada bloque se calcula con [TAREAS.md](TAREAS.md) y se publica en la [web](https://javiersaguar.github.io/PIDS-Proyecto3/#/inicio/seguimiento).
+**Estado a 24/11.** Hay 51 de 72 tareas hechas. Las fases 0 y 1 están terminadas. T40–T46 están hechas. Los experimentos de anclajes y despliegue (T80–T81) mantienen el reparto de T32 y dejan el despliegue por etapas como alternativa. La reproducción en limpio (T64) regenera los resultados desde un clon nuevo con `requirements.txt`. El empaquetado (T65) genera el ZIP con el PDF y el código de la misma revisión. La memoria (T62) ya recoge los resultados de movilidad y consumo. El seguimiento del 30/11 se centra en el arranque de la estación de recarga (T50–T55), con la presentación (T63) y la demo (T70–T71) en paralelo. El avance de cada bloque se calcula con [TAREAS.md](TAREAS.md) y se publica en la [web](https://javiersaguar.github.io/PIDS-Proyecto3/#/inicio/seguimiento).
 
 **Fases de trabajo.** Las fases 1 a 4 coinciden con los apartados del enunciado. El seguimiento de cada tarea está en [TAREAS.md](TAREAS.md).
 
@@ -359,7 +359,7 @@ Cada tarea pertenece a un bloque. La tabla de bloques de [TAREAS.md](TAREAS.md#b
 | Puesta en marcha y organización | T01–T09 | Javier (T05, los dos) | Alejandro reproduce el entorno en su copia. | 9 de 9 |
 | Fase 0 · Limpieza, recolocaciones, patrones temporales y tarifa | T10–T12, T18 | Javier | Alejandro contrasta umbrales y recuentos. | 4 de 4 |
 | Fase 0 · Exploración espacial, recorridos, energía de referencia y meteorología | T13–T17 | Alejandro | Javier comprueba que cada conclusión cita su tabla o figura. | 5 de 5 |
-| Fase 0 · Cierre de la exploración | T19 | Los dos | Revisión cruzada de `conclusiones_eda.md`. | En revisión |
+| Fase 0 · Cierre de la exploración | T19 | Los dos | Revisión cruzada de `conclusiones_eda.md`. | 1 de 1 |
 | Fase 1 · Matrices OD y zonificaciones | T20–T23 | Alejandro (T20) y Javier (T21–T23) | Cada uno revisa la parte del otro; Javier conecta las matrices con la red elegida y el mapa. | 4 de 4 |
 | Fase 1 · Candidatos, localización y validación de la red | T24–T30 | Javier | Alejandro contrasta hipótesis y recuentos. | 7 de 7 |
 | Fase 1 · Asignación, inventario, rebalanceo y flota | T31–T34 | Alejandro (T31, T34) y Javier (T32, T33) | Cada uno revisa las sumas del otro. | 4 de 4 |

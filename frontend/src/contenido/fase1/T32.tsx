@@ -271,7 +271,7 @@ function BloqueRebalanceo({ d }: { d: Inventario }) {
         `El límite de ${d.rebalanceo_base} se agota en ${agotadas} de las ${n.length} noches, con unos ${num(kmNoche)} km por noche, y quedan de media ${num(pendientes)} patinetes por reponer.`,
         `Los ${num(r.flota)} patinetes hacen ${num(r.viajes_por_patinete_dia, 2)} viajes por patinete y día y están en viaje el ${pc(r.pct_tiempo_en_viaje)} del tiempo.`,
         <>
-          En la semana reservada, con un 18 % más de demanda diaria, la misma red atiende el <strong>{pc(resBase.pct_atendidos_cubiertos)}</strong> de{" "}
+          En la semana reservada, con un 18,4 % más de demanda diaria, la misma red atiende el <strong>{pc(resBase.pct_atendidos_cubiertos)}</strong> de{" "}
           {num(resBase.cubiertas)} viajes cubiertos: aguanta fuera de la muestra, aunque debajo del {d.servicio_objetivo} %.
         </>,
       ]}

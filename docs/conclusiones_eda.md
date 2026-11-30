@@ -99,7 +99,7 @@ salto entre el final de un viaje y el inicio del siguiente.
 ## T12. Patrones temporales y viajes simultáneos (Javier)
 
 - **Volumen.**
-  - 797,9 viajes al día de media en el ajuste y 944,9 en la semana reservada (+18 %).
+  - 797,9 viajes al día de media en el ajuste y 944,9 en la semana reservada (+18,4 %).
   - La tendencia en el ajuste es de +9,4 viajes al día por cada día (`tablas/exploracion/T12_resumen.csv`, `figuras/exploracion/T12_serie_diaria`).
   - El día con menos viajes es el domingo 07/02 (403), pendiente de la meteorología de T17.
 - **Laborable frente a fin de semana.**
@@ -120,7 +120,7 @@ salto entre el final de un viaje y el inicio del siguiente.
 | Franjas horarias | Madrugada 0–7, punta de mañana 7–10, mediodía 10–16, punta de tarde 16–20, noche 20–24 | `T12_perfil_horario`, `T12_franjas.csv` | Ajuste | Las provisionales encajan con los cambios del perfil; se fijan como definitivas | Ninguno: ya están en `config.yaml` |
 | Tipos de día | Separar laborable y fin de semana en las matrices OD y en el simulador | `T12_perfil_horario`, `T12_calor_dia_hora` | Ajuste | Solo hay 6 días de fin de semana en el ajuste | Ninguno |
 | Cota inferior de la flota | 41 patinetes (máximo de viajes en curso) | `T12_simultaneos_diarios.csv` | Ajuste | Es una cota muy floja | El tamaño de flota lo decidirá dónde hacen falta patinetes, no cuántos se usan a la vez: la simulación de inventario por estación es la que manda |
-| Comparabilidad de la semana reservada | Tiene un 18 % más de demanda | `T12_viajes_diarios.csv` | Ambos | Crecimiento de un mes de invierno | La validación temporal es más exigente que un simple reparto aleatorio; decirlo en la memoria |
+| Comparabilidad de la semana reservada | Tiene un 18,4 % más de demanda | `T12_viajes_diarios.csv` | Ambos | Crecimiento de un mes de invierno | La validación temporal es más exigente que un simple reparto aleatorio; decirlo en la memoria |
 | Demanda nocturna | Es la de un mes con toque de queda de 22 a 5 h: no se extrapola | `T12_noche.csv`, DPCM 14/01/2021 | Mes completo | No hay un mes sin restricciones para comparar | Limitación en la memoria; la estación nocturna recibe poca energía en este escenario |
 
 ## T13. Densidad de orígenes y destinos (Alejandro)
@@ -351,8 +351,24 @@ evaluación. [Parámetros](../config.yaml) · [Plan de movilidad](PLAN.md#4-movi
 | T16 | A 13,5 Wh/km, la flota observada consume 22,13 kWh/día en ajuste y 27,20 en reserva. | Usar T44 para calcular la recarga de los viajes atendidos por la red. [Energía observada](../resultados/tablas/exploracion/T16_resumen.csv) |
 | T17 | La demanda media pasa de 797,9 a 944,9 viajes/día. El 07/02 registra 24,6 mm de lluvia y 403 viajes. | Conservar las jornadas y documentar que el mes tiene un cambio de volumen y tiempo meteorológico entre periodos. [Comparación temporal](../resultados/tablas/exploracion/T17_resumen.csv) · [Día anómalo](../resultados/tablas/exploracion/T17_dias_anomalos.csv) |
 
-La comprobación de Javier queda documentada con las tablas vigentes. T19
-queda en revisión hasta confirmar el contraste de Alejandro.
+La comprobación de Javier queda documentada con las tablas vigentes.
+Con los dos contrastes, T19 queda cerrada.
+
+### Contraste sobre T10–T12 y T18
+
+Las cifras se recalculan desde el CSV bruto con las reglas reescritas a partir de
+`config.yaml`, sin usar el código del proyecto ([script](../exploracion/contraste_t19.py)).
+
+| Tarea | Comprobación | Resultado |
+|---|---|---|
+| T10 | Elegibilidad de los 25 186 viajes con los umbrales y la excepción de los viajes con paradas | 23 370 elegibles (16 756 en el ajuste y 6 614 en la reservada), 78 de ellos con paradas. Coincide viaje a viaje con `viajes_limpios.parquet` |
+| T11 | Salto entre viajes consecutivos de cada patinete | 22 855 encadenamientos, ningún solape, salto mediano de 16,9 m y 5 111 recolocaciones de más de 200 m |
+| T12 | Medias diarias, día mínimo y viajes simultáneos | 797,9 y 944,9 viajes al día (+18,4 %); mínimo el 07/02 con 403. Máximo de 41 viajes a la vez en el ajuste y 44 en la reservada, muestreando cada minuto (45 en un instante entre dos muestras) |
+| T18 | Tarifa e importes | Ningún precio fuera de la tolerancia de 0,01 €; 63 205,67 € elegibles de 76 419,57 € (17,3 % en registros excluidos) |
+
+El aumento de la demanda en la semana reservada se cita en todo el proyecto como
+**+18,4 %** (944,857 / 797,905 viajes al día). T12 lo redondeaba al 18 % y la tabla
+de decisiones de T17 decía 18,2 %.
 
 ## T20. Primera matriz O-D en H3 (Alejandro)
 

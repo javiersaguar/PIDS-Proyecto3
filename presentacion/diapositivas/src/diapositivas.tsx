@@ -390,7 +390,7 @@ export const DIAPOSITIVAS: Diapositiva[] = [
             cifras={[
               { valor: num(d.inventario.anclajes), nombre: "anclajes", detalle: `de 2 a ${Math.max(...d.estaciones.map((e) => e.anclajes))} por estación (tamaño del punto)` },
               { valor: pc(d.inventario.pct), nombre: "atendidos en el ajuste", detalle: `${pc(d.inventario.sin_desvio)} sin desvíos` },
-              { valor: pc(d.inventario.reservada), nombre: "en la semana reservada", detalle: "misma red y flota, un 18 % más de demanda" },
+              { valor: pc(d.inventario.reservada), nombre: "en la semana reservada", detalle: "misma red y flota, un 18,4 % más de demanda" },
             ]}
           />
         </div>

@@ -88,7 +88,7 @@ a `resultados/` y las cifras están en [conclusiones_eda.md](../docs/conclusione
 | Movilidad (flota) | `figuras/exploracion/T14_saldo` y `T14_saldo_frente_operador` | Rebalanceo nocturno en el escenario base |
 | Consumo | `tablas/exploracion/T16_resumen.csv` y `figuras/exploracion/T16_flota_diaria` | Energía de referencia de la flota: 22,1 kWh/día en el ajuste |
 | Estación | `figuras/exploracion/T16_perfil_horario` | Dos tercios de la energía llegan sin sol: carga inteligente |
-| Conclusiones | `tablas/exploracion/T17_tendencia.csv` | La semana reservada tiene un 18,2 % más de viajes: la validación es más exigente |
+| Conclusiones | `tablas/exploracion/T17_tendencia.csv` | La semana reservada tiene un 18,4 % más de viajes: la validación es más exigente |
 
 Antes de cerrar la memoria hay que volver a ejecutar `python ejecutar_todo.py` y comprobar
 que estas cifras no cambian.

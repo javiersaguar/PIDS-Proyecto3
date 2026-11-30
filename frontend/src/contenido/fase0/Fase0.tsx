@@ -42,7 +42,7 @@ const DECISIONES = [
   ["Energía por estación", "De décimas de kWh a 1 kWh al día; más de la mitad llega de 16 a 24 h", "T16"],
   ["Días excluidos", "Ninguno: el 07/02 (lluvia) y el 13–14/02 (viento fuerte y frío) son días reales de tiempo adverso; se marcan y no se usan como días de diseño", "T17"],
   ["Viento", "Se asocia con menos viajes de fin de semana en un episodio. El simulador conserva la demanda observada.", "T17"],
-  ["Semana reservada", "18 % más de viajes, sin lluvia, más cálida y con menos viento: la validación es más exigente que el ajuste", "T17"],
+  ["Semana reservada", "18,4 % más de viajes, sin lluvia, más cálida y con menos viento: la validación es más exigente que el ajuste", "T17"],
   ["Importe nominal", "Comparar la demanda atendida con la tarifa observada y sobre los mismos viajes elegibles", "T18"],
 ];
 
