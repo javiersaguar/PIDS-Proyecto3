@@ -1,0 +1,32 @@
+{
+ "fuente": "OpenStreetMap",
+ "licencia": "Open Database License (ODbL) 1.0",
+ "atribucion": "© OpenStreetMap contributors",
+ "uso": "Acceso, superficie libre y sombra de las candidatas a estación de recarga (T51).",
+ "capas": {
+  "8b1e8050cd2bfff": {
+   "fichero": "osm_emplazamiento_8b1e8050cd2bfff.json.gz",
+   "formato": "osm_api_map",
+   "url": "https://api.openstreetmap.org/api/0.6/map.json?bbox=12.4932255%2C41.8884431%2C12.4969438%2C41.8912214",
+   "fecha_descarga": "2026-12-01",
+   "elementos": 4803,
+   "sha256": "c338fa12ca79bca293cc3876fa2885f53aa69be1d811df455b43a4587823b274"
+  },
+  "8b1e8052a6b4fff": {
+   "fichero": "osm_emplazamiento_8b1e8052a6b4fff.json.gz",
+   "formato": "osm_api_map",
+   "url": "https://api.openstreetmap.org/api/0.6/map.json?bbox=12.4881887%2C41.8910783%2C12.4919073%2C41.8938568",
+   "fecha_descarga": "2026-12-01",
+   "elementos": 3748,
+   "sha256": "a95899d5d8b986ca50b7307b8d31d42e2687a77551b58117ec44a79a7684a8bf"
+  },
+  "8b1e8050c00bfff": {
+   "fichero": "osm_emplazamiento_8b1e8050c00bfff.json.gz",
+   "formato": "osm_api_map",
+   "url": "https://api.openstreetmap.org/api/0.6/map.json?bbox=12.5081102%2C41.8829265%2C12.5118275%2C41.8857044",
+   "fecha_descarga": "2026-12-01",
+   "elementos": 3200,
+   "sha256": "c46f5d8e39ec4639cf5d43b754b0109e0058e36bf9b3b23e4e06df515eb8f439"
+  }
+ }
+}

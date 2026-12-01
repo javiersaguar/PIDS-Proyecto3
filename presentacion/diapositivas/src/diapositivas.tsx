@@ -460,13 +460,29 @@ export const DIAPOSITIVAS: Diapositiva[] = [
                 <>Reponer lo que gastan los viajes pide <strong>{num(r.kwh_dia, 1)} kWh al día</strong> a la red, con un pico de {num(r.pico_kw, 1)} kW para las {r.estaciones} estaciones (cargador con η = {num(r.eta, 2)}).</>,
                 <>El <strong>{pc(r.fuera_sol_pct, 0)}</strong> de esa energía llega con el sol bajo: sin batería, más de la mitad no coincidiría con los paneles.</>,
                 <>Con un cargador en cada anclaje nadie espera: como mucho cargan {r.simultaneas} patinetes a la vez. Con uno de cada cuatro esperarían {num(r.espera_c25)} sesiones, {num(r.espera_c25_min, 0)} min de media.</>,
-                <>Se diseña la estación <strong>{r.elegida.id.slice(-9, -4)}</strong>: {num(r.elegida.kwh, 1)} kWh en febrero y el {pc(r.elegida.fuera_sol_pct, 0)} sin sol. La {r.alternativa.id.slice(-9, -4)} pide {num(r.alternativa.kwh, 1)} kWh y se prueba también.</>,
+                <>T50 prioriza por demanda la candidata <strong>{r.elegida.id.slice(-9, -4)}</strong>, con {num(r.elegida.kwh, 1)} kWh en febrero. T51 compara la superficie y la sombra para elegir dónde diseñar.</>,
               ]}
             />
           </div>
         </>
       );
     },
+  },
+  {
+    id: "emplazamiento",
+    titulo: "Emplazamiento y producción",
+    contenido: ({ emplazamiento: e }) => (
+      <>
+        <Cabecera etiqueta="Fase 3 · T51–T53" titulo="La marquesina de Via del Colosseo"
+          entradilla="Emplazamiento de diseño para la red de referencia de 300 m." />
+        <Tarjetas items={[
+          ["Demanda", <>{e.direccion} · {e.anclajes} anclajes y {num(e.demanda, 2)} kWh AC en febrero.</>],
+          ["Sombra", <>{pc(e.sombra, 2)} de la directa de cielo despejado en febrero queda bajo el horizonte de edificios calculado.</>],
+          ["Disposición preliminar", <>{e.modulos} módulos al sur, {num(e.kwp, 2)} kWp con márgenes y separación entre filas. Falta comprobar el espacio en obra.</>],
+          ["Producción de referencia", <>{num(e.febrero_kwh_kwp, 1)} kWh AC por kWp en el febrero típico de PVWatts. T54 calculará cuánta energía coincide con la demanda.</>],
+        ]} />
+      </>
+    ),
   },
   {
     id: "acogida",
@@ -532,7 +548,7 @@ export const DIAPOSITIVAS: Diapositiva[] = [
             ["Flota decidida", <>{num(d.flota.minima)} patinetes (criterio del {d.flota.objetivo} %). La de {num(d.flota.diseno)} queda como alternativa con más margen si crece la demanda.</>],
             ["Consumo (10 %)", <>En febrero, {num(d.consumo.a_kwh_dia, 2)} kWh/día con A y {num(d.consumo.b_kwh_dia, 2)} con B.
               {d.consumo.cambia_estacion && " La estación de mayor energía cambia por el desnivel."} Recarga parte de A ({num(d.consumo.a_wh_km, 1)} Wh/km), contrasta cada estación con B y prueba un ±20 % de demanda (T46).</>],
-            ["Estación de recarga (20 %)", <>Demanda de las {d.recarga.estaciones} estaciones hecha (T50). Falta la estación {d.recarga.elegida.id.slice(-9, -4)}: emplazamiento, paneles con PVWatts y baterías de 4, 8 y 12 kWh para casar la generación con la recarga.</>],
+            ["Estación de recarga (20 %)", <>Para {d.emplazamiento.direccion}, falta cruzar la demanda horaria con el perfil solar y comparar las capacidades de almacenamiento (T54–T55).</>],
             ["Demo 3D", "Un día de operación sobre el mapa de Roma, con las estaciones, los flujos y la maqueta de una estación."],
           ]}
         />

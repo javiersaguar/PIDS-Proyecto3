@@ -1,0 +1,5 @@
+fuente,radiacion,periodo,reloj,cada_valor,horizonte
+PVWatts v8,NSRDB PSM V4 Meteosat Prime Meridian tmy-2022 1.0.0,Año típico (TMY 2022),Hora estándar local (UTC+1),Media de la hora que empieza en la marca,No
+PVGIS 5.3 (seriescalc),PVGIS-SARAH3 + ERA5,2021,UTC,Instante de la imagen de satélite (HH:10),"Sí, del terreno"
+PVGIS 5.3 (tmy),SARAH-3 + ERA5,Año típico 2005–2023,"UTC, marcas a HH:00",Centrado como HH:10 (comprobado con la irradiancia horizontal),Sí
+pvlib 0.16,La de cada clima de entrada,—,UTC con zona horaria,Se calcula el sol en el instante de cada muestra,No

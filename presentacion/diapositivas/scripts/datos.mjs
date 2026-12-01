@@ -46,6 +46,11 @@ const perfil = json("fase0/t12_perfil_horario.json");
 const cierre = json("fase1/cierre_movilidad.json");
 const consumo = json("fase2/consumo.json");
 const t50 = json("fase3/t50_demanda.json");
+const t51 = json("fase3/t51_emplazamientos.json").ficha;
+const t52 = json("fase3/t52_produccion.json").resumen;
+if (t51.station_id !== t52.station_id || t51.network_id !== t52.network_id) {
+  throw new Error("T51 y T52 deben usar el mismo emplazamiento y la misma red");
+}
 
 const finalistas = pareto.filter((f) => f.rol);
 const recomendada = finalistas.find((f) => f.rol === "recomendada");
@@ -94,6 +99,11 @@ const datos = {
     espera_c25_min: recargaC25.espera_media_min,
     elegida: candidata("elegida"),
     alternativa: candidata("alternativa"),
+  },
+  emplazamiento: {
+    id: t51.station_id, direccion: t51.direccion, sombra: t51.sombra_base_pct, demanda: t51.pedida_kwh,
+    anclajes: t51.anclajes, modulos: t52.modulos_marquesina_minima, kwp: t52.kwp_marquesina_minima,
+    febrero_kwh_kwp: t52.feb_ac_kwh_kwp,
   },
   embudo: {
     brutos: embudo[0].quedan,
