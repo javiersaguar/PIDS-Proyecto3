@@ -12,6 +12,11 @@ patinete carga desde que llega hasta llenarse. Las demás recortan infraestructu
   suficiente altura, el mismo criterio que T50), para casar la recarga con los paneles.
 - `compartidos`: cada estación tiene `cargadores[s]` puntos de carga; los patinetes que no
   caben esperan en cola por orden de llegada.
+- `sol_reserva` (T56): como `sol`, pero si al llegar o salir un patinete la estación se queda
+  con menos de `listos_min` unidades listas (carga ≥ `listo_pct`), empiezan a cargar ya, con
+  o sin sol, las que faltan (primero las más cargadas). También carga ya la que lleva más de
+  `espera_max_s` anclada. Una carga forzada sigue hasta llenar o salir. Con los valores por
+  defecto de estos parámetros no cambia ninguna de las otras políticas.
 
 Con `registrar_sesiones` se guardan los tramos en que cada unidad carga (para la curva de
 potencia) y, salvo en `anclaje`, la traza lleva los eventos `carga` y `corte` (empieza o deja
@@ -23,7 +28,8 @@ from dataclasses import dataclass
 
 import numpy as np
 
-POLITICAS = ("anclaje", "umbral", "sol", "compartidos")
+POLITICAS = ("anclaje", "umbral", "sol", "compartidos", "sol_reserva")
+SOLARES = ("sol", "sol_reserva")
 
 
 @dataclass(frozen=True)
@@ -39,6 +45,10 @@ class Carga:
     ventanas: tuple = ()
     cargadores: tuple | None = None
     registrar_sesiones: bool = False
+    # Solo para `sol_reserva` (T56).
+    listos_min: int = 0
+    listo_pct: float = 50.0
+    espera_max_s: float = float("inf")
 
 
 class FlotaElectrica:
@@ -50,8 +60,10 @@ class FlotaElectrica:
             raise ValueError("Parámetros de batería o consumos por viaje inválidos.")
         if carga.politica not in POLITICAS:
             raise ValueError(f"Política de carga desconocida: {carga.politica}")
-        if carga.politica == "sol" and not len(carga.ventanas):
-            raise ValueError("La política «sol» necesita las ventanas de sol.")
+        if carga.politica in SOLARES and not len(carga.ventanas):
+            raise ValueError(f"La política «{carga.politica}» necesita las ventanas de sol.")
+        if carga.listos_min < 0 or not 0 <= carga.listo_pct <= 100 or not carga.espera_max_s > 0:
+            raise ValueError("Reserva de patinetes listos inválida.")
         if carga.politica == "compartidos" and (carga.cargadores is None or len(carga.cargadores) != len(stock)
                                                 or min(carga.cargadores) < 1):
             raise ValueError("La política «compartidos» necesita al menos un cargador por estación.")
@@ -72,6 +84,10 @@ class FlotaElectrica:
         self.estacion_de = np.repeat(np.arange(len(stock)), stock)
         # `umbral`: si la unidad carga en esta estancia. Todas empiezan llenas.
         self.activa = np.zeros(n, dtype=bool)
+        # `sol_reserva`: desde cuándo carga sin esperar al sol (inf si no se ha forzado).
+        self.listos_min, self.listo = carga.listos_min, self.capacidad * carga.listo_pct / 100
+        self.espera_max = carga.espera_max_s
+        self.forzada = np.full(n, np.inf)
         # `compartidos`: unidades cargando (y desde cuándo) y en cola, por estación.
         self.cargadores = None if carga.cargadores is None else np.asarray(carga.cargadores, int)
         self.activos = [dict() for _ in stock]
@@ -146,6 +162,10 @@ class FlotaElectrica:
         if self.politica == "sol":
             sol = self.sol_hasta(t) - self.sol_hasta(self.desde[unidad])
             return min(self.capacidad, e + sol * self.wh_por_s)
+        if self.politica == "sol_reserva":
+            a, f = self.desde[unidad], self.inicio_forzado(unidad)
+            sol = self.sol_hasta(min(t, f)) - self.sol_hasta(a) if t > a else 0.
+            return min(self.capacidad, e + (sol + max(0., t - f)) * self.wh_por_s)
         s = self.estacion_de[unidad]
         self.actualizar(s, t)
         inicio = self.activos[s].get(unidad)
@@ -159,6 +179,9 @@ class FlotaElectrica:
         falta = (self.capacidad - e) / self.wh_por_s
         if self.politica == "anclaje" or (self.politica == "umbral" and self.activa[unidad]):
             self.sesion(unidad, estacion, a, min(t, a + falta))
+            return
+        if self.politica == "sol_reserva":
+            self.cerrar_estancia_reserva(unidad, estacion, t, e, a, falta)
             return
         if self.politica != "sol":
             return
@@ -175,6 +198,55 @@ class FlotaElectrica:
                 if fin < t and nivel < self.capacidad - 1e-9:
                     self.registrar(unidad, estacion, fin, "corte", nivel)
             k += 1
+
+    # --- Reserva de patinetes listos (`sol_reserva`) -------------------------------------------
+    def inicio_forzado(self, unidad):
+        """Instante desde el que la unidad carga sin esperar al sol."""
+        return min(self.forzada[unidad], self.desde[unidad] + self.espera_max)
+
+    def revisar(self, estacion, t):
+        """Si quedan menos de `listos_min` unidades listas, fuerza la carga de las que faltan."""
+        if self.politica != "sol_reserva" or self.listos_min == 0 or self.wh_por_s == 0:
+            return
+        niveles = sorted(((self.nivel(u, t), u) for u in self.unidades[estacion]), key=lambda x: (-x[0], x[1]))
+        faltan = self.listos_min - sum(n + 1e-9 >= self.listo for n, _ in niveles)
+        for n, u in niveles:
+            if faltan <= 0:
+                break
+            if n + 1e-9 < self.listo and self.inicio_forzado(u) > t:
+                self.forzada[u] = t
+                faltan -= 1
+
+    def cerrar_estancia_reserva(self, unidad, estacion, t, e, a, falta):
+        """Tramos de carga de `sol_reserva`: ventanas de sol hasta el forzado y continuo después."""
+        f = self.inicio_forzado(unidad)
+        tramos = []
+        k = max(0, np.searchsorted(self.v_fin, a, side="right"))
+        limite = min(t, f)
+        while k < len(self.v_ini) and self.v_ini[k] < limite:
+            ini, fin = max(a, self.v_ini[k]), min(limite, self.v_fin[k])
+            if fin > ini:
+                tramos.append([ini, fin])
+            k += 1
+        if f < t:
+            ini = max(a, f)
+            if tramos and tramos[-1][1] >= ini:
+                tramos[-1][1] = t
+            else:
+                tramos.append([ini, t])
+        nivel, resto = e, falta
+        for ini, fin in tramos:
+            fin = min(fin, ini + resto)
+            if fin <= ini:
+                break
+            self.registrar(unidad, estacion, ini, "carga", nivel)
+            nivel = min(self.capacidad, nivel + (fin - ini) * self.wh_por_s)
+            resto -= fin - ini
+            self.sesion(unidad, estacion, ini, fin)
+            if fin < t and nivel < self.capacidad - 1e-9:
+                self.registrar(unidad, estacion, fin, "corte", nivel)
+            if resto <= 1e-9:
+                break
 
     # --- Movimientos -------------------------------------------------------------------------
     def elegir(self, estacion, viaje, t):
@@ -200,6 +272,9 @@ class FlotaElectrica:
         self.recargada += nivel - self.energia[unidad]
         self.energia[unidad] = nivel
         self.unidades[estacion].remove(unidad)
+        if self.politica == "sol_reserva":
+            self.forzada[unidad] = np.inf
+            self.revisar(estacion, t)
 
     def viajar(self, unidad, estacion, t, viaje):
         self.salir(unidad, estacion, t)
@@ -216,6 +291,9 @@ class FlotaElectrica:
         self.unidades[estacion].add(unidad)
         self.registrar(unidad, estacion, t, evento, self.energia[unidad])
         self.activa[unidad] = False
+        if self.politica == "sol_reserva":
+            self.forzada[unidad] = np.inf
+            self.revisar(estacion, t)
         if self.energia[unidad] >= self.capacidad or self.wh_por_s == 0:
             return
         if self.politica == "umbral":

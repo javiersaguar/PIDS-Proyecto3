@@ -119,3 +119,15 @@ diseno:
   # Regla fijada antes de ver el barrido: el diseño más pequeño que cumple el objetivo con la
   # producción baja; primero la batería de menor capacidad nominal y después el menor número de módulos.
   capacidades_continuas_kwh: [0.25, 0.5, 0.75, 1.0, 1.25, 1.5, 1.75, 2.0, 2.5, 3.0, 3.5, 4.0]
+
+carga_solar:
+  # Política `sol_reserva` (T56): hipótesis de operación sin fuente publicada, con sensibilidad.
+  listos_min: 2  # Patinetes listos que se quieren en cada estación.
+  listos_min_sensibilidad: [1, 3]
+  listo_pct: 50  # Carga a partir de la cual un patinete cuenta como listo.
+  listo_pct_sensibilidad: [30, 80]
+  espera_max_h: 24  # Tiempo máximo anclado sin cargar.
+  espera_max_h_sensibilidad: [12]
+  # Deterioro de servicio admisible, fijado antes de simular: rechazos por batería de como mucho
+  # este porcentaje de los viajes atendidos con carga inmediata (hipótesis).
+  deterioro_admisible_pct: 0.1

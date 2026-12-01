@@ -130,3 +130,16 @@ producción baja (bloque `diseno` de la [configuración](config.yaml)). Añade c
 serie de PVWatts pedida con la potencia del diseño. Salidas: `T55_disenos.csv`,
 `T55_eleccion.csv`, `T55_capacidad_continua.csv`, `T55_capacidad_minima.csv`,
 `T55_sensibilidad.csv`, `T55_comprobacion_pvwatts.csv` y `T55_ficha_diseno.csv`.
+
+## T56 · Carga con el sol y reserva de patinetes listos
+
+[T56](T56_carga_solar.ipynb) repite la simulación acoplada de movilidad y baterías de T45 con
+tres políticas de carga ([módulo](carga_solar.py)): inmediata (la de T45), solo con sol y con
+sol manteniendo una reserva de patinetes listos (`sol_reserva`). Esta última es una política
+nueva de `movilidad/bateria.py`, con parámetros propios que por defecto no cambian las demás;
+el notebook comprueba que la carga inmediata reproduce T45. Los tramos de carga se pasan a kWh
+AC por hora y la estación elegida se lleva al balance de T54 con su diseño y sin batería.
+Hipótesis de la reserva y deterioro admisible en el bloque `carga_solar` de la
+[configuración](config.yaml). Salidas: `T56_politicas.csv`, `T56_dia_medio.csv` y
+`T56_control_t45.csv`. Las [pruebas](test_carga_solar.py) comprueban que sin reserva la política
+es la de sol, que la reserva y la espera máxima fuerzan la carga y el reparto horario.
