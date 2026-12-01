@@ -143,3 +143,11 @@ Hipótesis de la reserva y deterioro admisible en el bloque `carga_solar` de la
 [configuración](config.yaml). Salidas: `T56_politicas.csv`, `T56_dia_medio.csv` y
 `T56_control_t45.csv`. Las [pruebas](test_carga_solar.py) comprueban que sin reserva la política
 es la de sol, que la reserva y la espera máxima fuerzan la carga y el reparto horario.
+
+## T57 · Previsión de la demanda
+
+[T57](T57_prevision.ipynb) prevé la demanda horaria de la estación elegida y de toda la red
+(T50) con medias por tipo de día y franja u hora ([módulo](prevision.py)), con y sin el nivel
+de la última semana. Entrena con el periodo de ajuste (1–21 de febrero), valida con la semana
+reservada (22–28) y mide MAE, RMSE y el MASE de Hyndman y Koehler (2006) frente a repetir la
+semana anterior. Salidas: `T57_metricas.csv`, `T57_semana_reservada.csv` y `T57_perfiles.csv`.

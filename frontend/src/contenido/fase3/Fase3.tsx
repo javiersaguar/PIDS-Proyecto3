@@ -10,6 +10,7 @@ import { useRuta } from "../../ruta";
 import { T54 } from "./Balance";
 import { T55 } from "./T55";
 import { T56 } from "./T56";
+import { T57 } from "./T57";
 import { T52, T53 } from "./Solar";
 import { T51 } from "./T51";
 
@@ -48,6 +49,7 @@ const TAREAS = [
   { id: "t54", titulo: "Balance horario", objetivo: "Simular hora a hora la producción solar, la batería y la red de la estación en el lado AC y comprobar que cada hora cierra." },
   { id: "t55", titulo: "Diseño", objetivo: "Comparar números de paneles y las baterías de 0, 4, 8 y 12 kWh con producción de referencia y baja y elegir el diseño para el 90 % y el 95 % de horas autónomas." },
   { id: "t56", titulo: "Carga con el sol", objetivo: "Comparar la carga inmediata con la carga en horas de sol manteniendo una reserva de patinetes listos, con la simulación acoplada de baterías: red, pico, viajes perdidos por batería y carga pendiente al cierre." },
+  { id: "t57", titulo: "Previsión", objetivo: "Prever la demanda horaria de recarga con un modelo sencillo por tipo de día y franja, validado con la semana reservada del 22 al 28 de febrero y un error publicado." },
 ];
 const CASOS: Record<Caso, string> = {
   ideal: "Ideal (carga al llegar)", cargadores_100: "Un cargador por anclaje", cargadores_50: "Mitad de anclajes", cargadores_25: "Cuarta parte",
@@ -68,7 +70,7 @@ export function Fase3() {
         <span className="id">{t.id.toUpperCase()}</span>{t.titulo}</a>)}
       {actual.id === "t50" && <a href="#/fase3/decisiones">Decisiones</a>}
     </nav>
-    {actual.id === "t51" ? <T51 tarea={actual} /> : actual.id === "t52" ? <T52 tarea={actual} /> : actual.id === "t53" ? <T53 tarea={actual} /> : actual.id === "t54" ? <T54 tarea={actual} /> : actual.id === "t55" ? <T55 tarea={actual} /> : actual.id === "t56" ? <T56 tarea={actual} /> : <>
+    {actual.id === "t51" ? <T51 tarea={actual} /> : actual.id === "t52" ? <T52 tarea={actual} /> : actual.id === "t53" ? <T53 tarea={actual} /> : actual.id === "t54" ? <T54 tarea={actual} /> : actual.id === "t55" ? <T55 tarea={actual} /> : actual.id === "t56" ? <T56 tarea={actual} /> : actual.id === "t57" ? <T57 tarea={actual} /> : <>
     {datos && base && <Cifras cifras={[
       { valor: num(base.kwh_dia, 2) + " kWh/día", nombre: "Energía desde la red", detalle: datos.estaciones.filter((e) => e.periodo === periodo).length + " estaciones · cargador con η = " + num(datos.eta_cargador, 2) },
       { valor: num(base.pico_red_kw, 2) + " kW", nombre: "Pico de la red", detalle: "P95 de " + num(base.p95_red_kw, 2) + " kW en 15 min" },
