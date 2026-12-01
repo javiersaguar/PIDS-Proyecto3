@@ -91,3 +91,14 @@ y entrega los cuatro casos de cierre del plan (`T54_pruebas_cierre.csv`), los ca
 referencia (`T54_casos.csv`) y la serie horaria de un módulo con 4 kWh (`T54_hora.csv`). Las
 hipótesis de la batería están en el bloque `balance` de la [configuración](config.yaml) y las
 [pruebas](test_balance.py) repiten los cuatro casos y el cierre del mes.
+
+## T55 · Diseño
+
+[T55](T55_disenos.ipynb) barre de 0 a 10 módulos (los que caben en la marquesina) con las
+baterías de 0, 4, 8 y 12 kWh y con la producción de referencia y un 40 % menor, y elige para
+el 90 % y el 95 % de horas activas autónomas el diseño más pequeño que los cumple con
+producción baja (bloque `diseno` de la [configuración](config.yaml)). Añade capacidades
+útiles menores que las del enunciado, la sensibilidad a las hipótesis de la batería y la
+serie de PVWatts pedida con la potencia del diseño. Salidas: `T55_disenos.csv`,
+`T55_eleccion.csv`, `T55_capacidad_continua.csv`, `T55_capacidad_minima.csv`,
+`T55_sensibilidad.csv`, `T55_comprobacion_pvwatts.csv` y `T55_ficha_diseno.csv`.

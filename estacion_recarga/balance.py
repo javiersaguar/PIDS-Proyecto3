@@ -117,6 +117,30 @@ def indicadores(t, bateria=SIN_BATERIA, tol=None):
     }
 
 
+def barrido(demanda, solar_kwp, modulos, baterias, factores, kw_modulo, red=True):
+    """Indicadores de cada combinación de módulos, batería y factor de producción.
+
+    `baterias` es un dict {nombre: Bateria}; `factores` un dict {escenario: multiplicador de la producción}.
+    """
+    filas = []
+    for escenario, f in factores.items():
+        for nombre, b in baterias.items():
+            for n in modulos:
+                t = simular(demanda, solar_kwp * (n * kw_modulo * f), b, red=red)
+                ok, residuo = cierre(t)
+                assert ok, (escenario, nombre, n, residuo)
+                filas.append({"produccion": escenario, "bateria": nombre, "modulos": n, "kwp": n * kw_modulo, **indicadores(t, b)})
+    return pd.DataFrame(filas)
+
+
+def elegir(tabla, objetivo_pct, produccion="baja"):
+    """Diseño más pequeño que alcanza el objetivo: menor batería nominal y, después, menos módulos."""
+    ok = tabla[(tabla["produccion"] == produccion) & (tabla["autonomia_horas_pct"] >= objetivo_pct - 1e-9)]
+    if ok.empty:
+        return None
+    return ok.sort_values(["bateria_nominal_kwh", "modulos"]).iloc[0]
+
+
 # --- Entradas de la estación elegida ------------------------------------------------------
 
 @cache

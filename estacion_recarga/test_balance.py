@@ -67,9 +67,25 @@ def test_mes_cierra():
     assert np.isclose(i["demanda_kwh"], i["directa_kwh"] + i["descarga_kwh"] + i["red_kwh"])
 
 
+def test_elegir():
+    from balance import elegir
+    t = pd.DataFrame([
+        {"produccion": "baja", "bateria": "8", "modulos": 1, "bateria_nominal_kwh": 8, "autonomia_horas_pct": 99},
+        {"produccion": "baja", "bateria": "4", "modulos": 3, "bateria_nominal_kwh": 4, "autonomia_horas_pct": 96},
+        {"produccion": "baja", "bateria": "4", "modulos": 2, "bateria_nominal_kwh": 4, "autonomia_horas_pct": 91},
+        {"produccion": "referencia", "bateria": "4", "modulos": 1, "bateria_nominal_kwh": 4, "autonomia_horas_pct": 99},
+    ])
+    assert elegir(t, 90).modulos == 2 and elegir(t, 95).modulos == 3 and elegir(t, 98).bateria == "8"
+    assert elegir(t, 100) is None and elegir(t, 95, "referencia").modulos == 1
+
+
 def test_tablas():
     t = pd.read_csv(TABLAS / "T54_hora.csv")
     assert len(t) == 672 and t["residuo_kwh"].abs().max() < 1e-9
+    d = pd.read_csv(TABLAS / "T55_disenos.csv", dtype={"bateria": str})
+    assert len(d) == 2 * 4 * 11 and d["autonomia_horas_pct"].between(0, 100).all()
+    # Más módulos nunca aumentan la energía de red.
+    assert d.sort_values("modulos").groupby(["produccion", "bateria"])["red_kwh"].apply(lambda x: x.is_monotonic_decreasing).all()
 
 
 if __name__ == "__main__":
