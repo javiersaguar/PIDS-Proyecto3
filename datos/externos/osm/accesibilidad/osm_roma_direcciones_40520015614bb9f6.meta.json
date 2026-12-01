@@ -1,0 +1,9 @@
+{
+ "fuente": "OpenStreetMap (Overpass API)",
+ "licencia": "ODbL 1.0",
+ "atribucion": "© OpenStreetMap contributors",
+ "consulta": "nwr(around:100) con addr:housenumber alrededor de cada estación",
+ "estaciones": "40520015614bb9f6",
+ "osm_base": "2026-12-01T13:16:08Z",
+ "sha256": "bdd1125814fbf239fcdfd68b748721d2e149bf6b035cb069d71bd766432a4e14"
+}

@@ -1012,15 +1012,48 @@ la carga a las horas de sol es la alternativa.
   \caption{Energía que llega por hora del día (consumo de los viajes que acaban en esa hora), febrero.}\label{fig:perfil}
 \end{figure}
 
-\pendiente{Curvas de potencia y energía de todas las estaciones de la red elegida (T50).}
+
+T50 simula la red de referencia con un cargador por anclaje y un rendimiento
+del 90\pc{}, hipótesis ensayada entre el 85\pc{} y el 95\pc{}.
+Resultan \cifra{rec_red_kwh}~kWh AC en febrero y un pico agregado de
+\cifra{rec_red_pico}~kW AC. El \cifra{rec_red_sin_sol}\pc{} corresponde a
+intervalos con el sol por debajo del umbral geométrico de 10\textdegree{},
+una hipótesis para clasificar la demanda.
 
 \subsection{Estación elegida}
-\pendiente{Criterio de elección y ficha de la estación concreta: localización, anclajes,
-patinetes y demanda (T51).}
+T50 coloca a \texttt{\cifra{rec_candidata_t50}} como primera candidata por
+demanda. T51 compara tres alternativas de la red de referencia de 300~m y
+elige como emplazamiento de diseño \texttt{\cifra{rec_estacion}}, \cifra{rec_direccion}
+(\cifra{rec_lat}\textdegree{} N, \cifra{rec_lon}\textdegree{} E).
+La estación cuenta con \cifra{rec_anclajes} anclajes, \cifra{rec_patinete_inicio}
+patinetes iniciales y \cifra{rec_patinete_diseno} de diseño. Pide
+\cifra{rec_demanda}~kWh AC en febrero, con un pico de \cifra{rec_pico_w}~W.
+
+La marquesina de \cifra{rec_cubierta_m2}~m$^2$ queda dentro del suelo libre de
+la cartografía de OpenStreetMap. Su eje forma \cifra{rec_eje}\textdegree{} con
+el norte. En el centro de la cubierta los edificios ocultan el
+\cifra{rec_sombra}\pc{} de la radiación directa de cielo despejado en febrero
+según el modelo de Meinel y Meinel \cite{meinel1976}. Con 4~m de altura por
+planta estimada, la pérdida sube al \cifra{rec_sombra_alta}\pc{}.
+Quedan por verificar el paso peatonal y las restricciones del emplazamiento.
 
 \subsection{Una jornada de generación, consumo, batería y red}
-\pendiente{Producción fotovoltaica horaria con PVWatts \cite{pvwatts} (T52) y balance horario
-de paneles, batería y red en una jornada tipo (T54).}
+T52 aporta \cifra{rec_horas} horas de febrero en hora de Roma.
+El año típico de PVWatts v8 \cite{pvwatts_api} da \cifra{rec_feb_ac}~kWh AC y
+\cifra{rec_feb_dc}~kWh DC por kWp en febrero, y \cifra{rec_anual}~kWh AC/kWp
+al año. El módulo Trina de \cifra{rec_modulo_w}~W \cite{trina_neg9rh}
+se orienta al sur y se inclina \cifra{rec_tilt}\textdegree{}. La disposición
+preliminar encuentra \cifra{rec_modulos} módulos (\cifra{rec_kwp}~kWp) con
+márgenes de montaje y separación entre filas.
+
+T53 contrasta esa referencia con PVGIS \cite{pvgis}, que estima
+\cifra{rec_pvgis_2021}~kWh AC/kWp en febrero de 2021 y
+\cifra{rec_pvgis_media}~kWh AC/kWp en el promedio de febrero.
+Con la misma meteorología que PVWatts, pvlib \cite{pvlib} da un
+\cifra{rec_pvlib_pct}\pc{} más en el mes. La comparación orienta la
+sensibilidad de generación. La serie de PVWatts sirve como referencia
+meteorológica de T54 y queda por incorporar la sombra horaria de los edificios.
+\pendiente{Balance horario de paneles, batería y red (T54).}
 
 \subsection{Diseños y criterio de autonomía}
 \pendiente{Barrido de número de paneles por batería (4, 8 o 12~kWh), tabla de diseños y

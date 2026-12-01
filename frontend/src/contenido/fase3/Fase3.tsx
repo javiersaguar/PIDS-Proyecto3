@@ -71,10 +71,10 @@ export function Fase3() {
       { valor: num(base.kwh_dia, 2) + " kWh/día", nombre: "Energía desde la red", detalle: datos.estaciones.filter((e) => e.periodo === periodo).length + " estaciones · cargador con η = " + num(datos.eta_cargador, 2) },
       { valor: num(base.pico_red_kw, 2) + " kW", nombre: "Pico de la red", detalle: "P95 de " + num(base.p95_red_kw, 2) + " kW en 15 min" },
       { valor: pc(base.fuera_sol_pct, 0), nombre: "Energía sin sol", detalle: "Sol por debajo de " + datos.altura_solar_min + "°" },
-      { valor: corto(datos.elegida), nombre: "Estación elegida", detalle: datos.elegida },
+      { valor: corto(datos.elegida), nombre: "Candidata de demanda T50", detalle: datos.elegida },
     ]} />}
     <Seccion id={actual.id} tarea={actual.id.toUpperCase()} titulo={actual.titulo} responsable="Alejandro Cuevas"
-      objetivo={actual.objetivo} valor="Es la entrada del balance con paneles y batería (T54) y fija la estación que se diseña.">
+      objetivo={actual.objetivo} valor="Ordena las candidatas por demanda. T51 elige el emplazamiento, y T54 usa su perfil horario.">
       {!datos || !base ? <Cargando error={error} /> : <>
         <Red datos={datos} periodo={periodo} r={base} />
         <Estaciones datos={datos} periodo={periodo} />
@@ -93,7 +93,7 @@ export function Fase3() {
           ["Un cargador por anclaje", "Ninguna sesión espera y el pico es el ideal", "Los cargadores no limitan el diseño; el pico pasa al inversor"],
           ["Estación " + datos.elegida, "Mejor suma de puestos en energía, pico y energía sin sol en febrero",
             "T51 compara tres emplazamientos y T54 dimensiona paneles y batería"],
-          ["Alternativa " + (datos.alternativa ?? "—"), "Siguiente en la suma de puestos, con energía parecida", "T54 repite el balance con ella"],
+          ["Alternativa " + (datos.alternativa ?? "—"), "Siguiente en la suma de puestos, con energía parecida", "T51 compara su acceso, superficie y sombra"],
         ]} />}
     </section>
     </>}
@@ -139,7 +139,7 @@ function Estaciones({ datos, periodo }: { datos: Datos; periodo: Periodo }) {
         "Se elige " + el.station_id + ": puestos " + el.puesto_energia + ", " + el.puesto_pico + " y " + el.puesto_fuera_sol +
           " en energía, pico y energía sin sol en febrero, con " + pc(el.fuera_sol_pct, 0) + " sin sol.",
         alt ? "La alternativa " + alt.station_id + " pide casi lo mismo (" + num(alt.pedida_kwh, 1) + " frente a " + num(el.pedida_kwh, 1) +
-          " kWh); con el Modelo B la elegida queda en el puesto " + el.puesto_energia_mes_b + " de energía. T54 repite el balance con las dos." : "",
+          " kWh); con el Modelo B la primera candidata de T50 queda en el puesto " + el.puesto_energia_mes_b + " de energía. La elección física se documenta en T51." : "",
       ].filter(Boolean)}
       fuente="T50_estaciones.csv y T50_candidatas.csv">
       <Grafica descripcion="Energía frente a pico por estación" alto={360}
@@ -154,7 +154,7 @@ function Estaciones({ datos, periodo }: { datos: Datos; periodo: Periodo }) {
     </Bloque>
     <div className="loc-controles"><label>Estación
       <select value={estacion} onChange={(e) => setEstacion(e.target.value)}>
-        {est.map((e) => <option key={e.station_id} value={e.station_id}>{e.station_id}{e.station_id === datos.elegida ? " · elegida" : e.station_id === datos.alternativa ? " · alternativa" : ""}</option>)}
+        {est.map((e) => <option key={e.station_id} value={e.station_id}>{e.station_id}{e.station_id === datos.elegida ? " · primera candidata T50" : e.station_id === datos.alternativa ? " · segunda candidata T50" : ""}</option>)}
       </select></label></div>
     {perfil && <Grafica descripcion="Día medio de la estación seleccionada" alto={280} trazas={[{
       type: "scatter", mode: "lines", name: estacion, x: datos.minutos.map((m) => (m + 7.5) / 60), y: perfil.w, line: { color: COLOR.red, shape: "hv" },

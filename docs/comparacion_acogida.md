@@ -188,6 +188,68 @@ para emplazamientos comunes y permite ampliar, desplazar y descargar
 la gráfica. Las tablas y el mapa se alimentan de
 [los datos exportados por Python](../movilidad/web_acogida.py).
 
+## T94–T98. Acceso a pie, carga y escenarios en el mapa
+
+**T94. Distancia a pie.** [`distancias_a_pie.py`](../movilidad/distancias_a_pie.py) mide,
+con Dijkstra sobre el grafo peatonal de OpenStreetMap de toda Roma (calles, vías peatonales,
+callejones y accesos de servicio), la distancia andando de los 46 740 extremos de febrero a
+las estaciones de las cuatro redes, hasta 1 500 m. Frente a T29 en los dos sectores con
+barreras la diferencia es de −0,7 puntos en Tíber y −1,2 en Termini. Con la red de
+referencia, el 90,7 % de los extremos tiene estación a menos de 300 m en recta, pero solo el
+54,0 % andando: la mediana pasa de 206 a 288 m y el percentil 90, de 297 a 489 m.
+[Resumen por red](../resultados/tablas/movilidad/T94_resumen.csv)
+
+**T95. Escenarios.** [`estaciones_web.py`](../movilidad/estaciones_web.py) simula febrero
+para cada combinación de criterio, objetivo y distancia con el inventario, el rebalanceo y la
+batería de cada patinete. «Ahorrar» es la red de T88–T89; «acoger más» son las 128 estaciones
+de T86 con el stock y los anclajes que T91 les da para cada regla.
+
+| Escenario | Estaciones | Patinetes | Anclajes | Atendidos en recta | Atendidos a pie |
+|---|---:|---:|---:|---:|---:|
+| 300 m (referencia) | 128 | 400 | 978 | 18 861 | 6 874 |
+| 400 m · ahorrar | 86 | 271 | 674 | 18 669 | 7 718 |
+| 500 m · ahorrar | 59 | 220 | 490 | 18 721 | 7 305 |
+| ×2,5 · ahorrar | 16 | 60 | 153 | 18 705 | 14 684 |
+| 400 m · acoger más | 128 | 385 | 780 | 20 340 | 15 237 |
+| 500 m · acoger más | 128 | 322 | 644 | 21 036 | 18 077 |
+| ×2,5 · acoger más | 128 | 231 | 460 | 22 427 | 21 861 |
+
+Relajar la regla sobre las mismas 128 estaciones acepta hasta 3 566 viajes más con menos
+patinetes y anclajes. Las redes de ahorro se diseñaron en recta y pierden más de la mitad de
+los viajes cuando el acceso se mide andando; el criterio relativo es el que menos cae porque
+compara el rodeo real con el trayecto. Con la red actual sin redimensionar (400 patinetes y
+978 anclajes) las reglas de 400 m, 500 m y ×2,5 atienden 20 566, 21 481 y 22 601 viajes.
+[Escenarios](../resultados/tablas/movilidad/T95_escenarios.csv) ·
+[Red actual](../resultados/tablas/movilidad/T95_red_actual.csv)
+
+**T96. Carga y flota** sobre la referencia de 300 m en recta. El pico es la potencia máxima
+de toda la red en intervalos de 15 minutos, en el lado AC (rendimiento del 90 %), con las
+sesiones de carga reales de la simulación. Por eso no coincide con el perfil de T90, que
+abre una sesión por llegada con la energía del viaje.
+
+| Estrategia | Atendidos | Potencia instalada | Pico | Energía sin sol | Batería mínima |
+|---|---:|---:|---:|---:|---:|
+| Cargador en cada anclaje | 18 861 | 89,4 kW | 3,85 kW | 55 % | 41,2 % |
+| Un cargador cada 2 anclajes | 18 861 | 47,4 kW | 3,85 kW | 55 % | 41,2 % |
+| Un cargador cada 4 anclajes | 18 861 | 26,2 kW | 3,63 kW | 55 % | 41,2 % |
+| Solo por debajo del 80 % | 18 861 | 89,4 kW | 3,82 kW | 61 % | 28,9 % |
+| Solo con sol (altura ≥ 10°) | 18 861 | 89,4 kW | 13,63 kW | 0 % | 20,4 % |
+| 350 patinetes | 18 511 | 89,4 kW | 3,64 kW | 55 % | 41,2 % |
+| 300 patinetes | 18 087 | 89,4 kW | 3,56 kW | 55 % | 41,2 % |
+
+Un cargador cada 4 anclajes basta: no se pierde ningún viaje y la potencia instalada baja
+un 71 %. Cargar solo con sol elimina la energía nocturna, pero concentra la carga al
+amanecer (pico 3,5 veces mayor) y deja la batería mínima en la reserva: una solicitud se
+rechaza por batería, aunque el total atendido no cambia. Quitar 50 o 100 patinetes ahorra poco pico y pierde 350 y 774 viajes.
+
+**T97–T98. Mapa.** En `#/mapa` los capítulos de red, jornada y energía se ven con el
+escenario elegido (criterio, objetivo, distancia, carga y flota) y conservan día y hora al
+cambiarlo. Las cifras muestran la diferencia con la referencia y un quinto capítulo compara
+todos los escenarios con las curvas de T91. La batería de cada patinete se reconstruye en
+el navegador a partir de los eventos de carga y corte; coincide con la simulación con un
+error máximo de 0,13 Wh. La interfaz usa controles accesibles, cifras animadas, ayuda
+guiada y modo presentación (tecla P).
+
 ## T93. Recomendación
 
 La red de 400 m es la candidata para una comprobación sobre el terreno.

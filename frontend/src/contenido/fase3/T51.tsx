@@ -18,7 +18,7 @@ type Emplazamiento = {
   edificios: number; edificios_por_plantas_pct: number; patrimonio_60m: string | null; patrimonio_m: number | null;
 };
 type Ficha = {
-  station_id: string; direccion: string; lon: number; lat: number; anclajes: number; patinetes_inicio: number; patinetes_diseno: number;
+  station_id: string; network_id: string; direccion: string; lon: number; lat: number; anclajes: number; patinetes_inicio: number; patinetes_diseno: number;
   llegadas: number; pedida_kwh: number; kwh_dia_media: number; kwh_dia_p95: number; pico_w: number; fuera_sol_pct: number;
   parada: string; parada_modo: string; parada_m: number; marquesina_m: number; marquesina_m2: number; sombra_base_pct: number;
   foto_url: string | null; foto_pagina: string | null; foto_autor: string | null; foto_licencia: string | null;
@@ -47,7 +47,7 @@ export function T51({ tarea }: { tarea: { id: string; titulo: string; objetivo: 
       { valor: num(f.pedida_kwh, 1) + " kWh", nombre: "Demanda de febrero", detalle: "Pico de " + num(f.pico_w, 0) + " W AC (T50)" },
     ]} />}
     <Seccion id={tarea.id} tarea={tarea.id.toUpperCase()} titulo={tarea.titulo} responsable="Alejandro Cuevas" objetivo={tarea.objetivo}
-      valor="Fija dónde se pone la marquesina: la sombra de los edificios en invierno decide cuántos paneles y cuánta batería harán falta.">
+      valor="Compara tres ubicaciones para la red de referencia de 300 m. La instalación queda pendiente de comprobar el paso peatonal y los condicionantes del sitio.">
       {!datos || !f ? <Cargando error={error} /> : <>
         <Planta datos={datos} />
         <Horizonte datos={datos} />
@@ -95,7 +95,7 @@ function Planta({ datos }: { datos: Datos }) {
     comoLeer="Coordenadas en metros con el norte arriba. Los grises más oscuros son edificios más altos."
     conclusiones={[e.station_id + ": " + pc(e.sombra_base_pct, 1) + " del sol directo de febrero perdido; marquesina de " + num(e.marquesina_necesaria_m, 1) +
       " m para " + e.anclajes + " anclajes en " + num(e.libre_m2, 0) + " m² libres.",
-      "En las tres cabe la marquesina: la superficie no decide; la sombra sí."]}
+      "El suelo libre cartográfico excluye edificios y calzada. Queda por comprobar el paso peatonal libre y la ocupación real de la acera."]}
     fuente="T51_emplazamientos.csv · osm_emplazamiento_*.json.gz">
     <Segmentado etiqueta="Candidata" valor={estacion} cambiar={setEstacion}
       opciones={datos.emplazamientos.map((x) => ({ valor: x.station_id, texto: corto(x.station_id) + (x.papel === "elegida" ? " · elegida" : "") }))} />
@@ -120,7 +120,7 @@ function Horizonte({ datos }: { datos: Datos }) {
     comoLeer="Los puntos naranjas por debajo de la línea de una candidata son sol que no llega a su marquesina."
     conclusiones={["La elegida pierde " + pc(el.sombra_base_pct, 1) + " (" + pc(el.sombra_planta_4m_pct, 1) + " con 4 m por planta); " +
       otras.map((o) => corto(o.station_id) + " pierde " + pc(o.sombra_base_pct, 0) + " (" + pc(o.sombra_planta_4m_pct, 0) + ")").join(" y ") + ".",
-      "Ni en su punto más soleado del suelo libre bajan las otras de " + otras.map((o) => pc(o.sombra_mejor_punto_pct, 0)).join(" y ") + ": la elección no depende de dónde se ponga exactamente la marquesina."]}
+      "En los puntos más soleados muestreados, las otras candidatas pierden " + otras.map((o) => pc(o.sombra_mejor_punto_pct, 0)).join(" y ") + ". El ensayo evalúa puntos de la cubierta y radiación directa de cielo despejado."]}
     fuente="T51_horizonte.csv">
     <Grafica descripcion="Horizonte de edificios y posiciones del sol" alto={340} trazas={trazas}
       capa={{ xaxis: { range: [60, 300], dtick: 30, title: { text: "Acimut (grados desde el norte)" } }, yaxis: { range: [0, 70], title: { text: "Altura (grados)" } },
@@ -139,6 +139,7 @@ function FichaEstacion({ f }: { f: Ficha }) {
       <aside className="bloque-explicacion">
         <ul>
           <li>{f.direccion} · {num(f.lat, 5)}, {num(f.lon, 5)}</li>
+          <li>Red de referencia de 300 m · {f.network_id}</li>
           <li>{f.anclajes} anclajes · {f.patinetes_inicio} patinetes al inicio ({f.patinetes_diseno} de diseño)</li>
           <li>{num(f.llegadas)} llegadas y {num(f.pedida_kwh, 2)} kWh AC en febrero ({num(f.kwh_dia_media, 2)} kWh/día, P95 {num(f.kwh_dia_p95, 2)})</li>
           <li>Pico de {num(f.pico_w, 0)} W AC · {pc(f.fuera_sol_pct, 0)} de la energía sin sol</li>

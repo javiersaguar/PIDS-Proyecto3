@@ -31,12 +31,49 @@ export type EstacionWeb = {
   salidas_mes: number;
   llegadas_mes: number;
   foto: Foto | null;
-  // Energía que llega al día en batería (kWh, T44) y papel en la fase 3 (T50: elegida, alternativa o candidata).
+  // Energía que cargan al día sus patinetes (kWh en batería), papel en la fase 3 (T50: elegida,
+  // alternativa o candidata) y puntos de carga.
   kwh_dia: number;
   recarga: string;
+  cargadores: number;
+};
+
+/** Cifras de un escenario en el mes (T95 y T96). */
+export type Medidas = {
+  solicitudes: number; cubiertas: number; atendidos: number;
+  sin_patinete: number; sin_anclaje: number; sin_cobertura: number; sin_bateria: number;
+  pct_cubiertas: number; pct_atendidos: number;
+  estaciones: number; flota: number; anclajes: number; cargadores: number; potencia_instalada_kw: number;
+  kwh_dia_bateria: number; kwh_dia_ac: number; pico_red_kw_ac: number; pct_fuera_sol: number;
+  soc_min_pct: number; soc_p05_pct: number; acceso_p50_m: number; acceso_p90_m: number;
+  patinetes_movidos: number; km_rebalanceo: number;
+  fase3: { estacion: string; kwh_dia_ac: number; kwh_dia_fuera_sol_ac: number } | null;
+};
+
+export type Objetivo = "referencia" | "ahorrar" | "acoger";
+export type Distancia = "recta" | "pie";
+export type Politica = "anclaje" | "c2" | "c4" | "umbral" | "sol";
+
+export type InfoEscenario = {
+  id: string; red: string; criterio: string; etiqueta_criterio: string; objetivo: Objetivo;
+  distancia: Distancia; carga: Politica; etiqueta_carga: string; variante_flota: number | null;
+};
+export type Escenario = InfoEscenario & Medidas;
+
+export type Catalogo = {
+  por_defecto: string;
+  escenarios: Escenario[];
+  // Las 128 estaciones de la referencia, con su stock y anclajes, aceptando con cada regla.
+  red_actual: { criterio: string; distancia: Distancia; cubiertas: number; atendidos: number;
+    sin_patinete: number; sin_anclaje: number; sin_cobertura: number }[];
+  // Barrido de T91 (en recta): viajes y recursos frente al número de estaciones.
+  barrido: Record<string, { estaciones: number; pct_cubiertas: number; n_atendido: number; flota: number;
+    anclajes: number; kwh_dia_bateria: number; p90_pie_origen_m: number }[]>;
+  politicas: Record<Politica, string>;
 };
 
 export type RedWeb = {
+  escenario: InfoEscenario;
   red: string;
   modelo_consumo: string;
   flota: number;
@@ -44,36 +81,51 @@ export type RedWeb = {
   bateria_wh: number;
   horas_recarga: number;
   reserva_pct: number;
+  // anclaje: cada patinete carga en cuanto llega; el resto, solo entre eventos de carga y corte.
+  politica: "anclaje" | "compartidos" | "umbral" | "sol";
   dias: {
     fecha: string; viajes: number; rebalanceos: number; solicitudes: number;
-    sin_patinete: number; sin_anclaje: number; sin_cobertura: number;
+    sin_patinete: number; sin_anclaje: number; sin_cobertura: number; sin_bateria: number;
   }[];
   estaciones: EstacionWeb[];
+  medidas: Medidas;
   fuentes: Record<string, string>;
 };
 
-// estado: [unidad, estación (-1 si va en un viaje), energía Wh, anclada desde (s respecto a las 00:00)]
+// estado: [unidad, estación (-1 si va en un viaje), energía Wh, desde (s respecto a las 00:00), cargando]
 // eventos: [segundo del día, unidad, tipo, estación, energía Wh después del evento]
 export const SALIDA = 0;
 export const LLEGADA = 1;
 export const REBALANCEO = 2;
+export const CARGA = 3;
+export const CORTE = 4;
 // viajes: [salida, llegada, unidad, estación origen, estación destino, trip_id, patinete de Helbiz,
-//          lonO, latO, lonD, latD, distancia m, duración s, a pie hasta la estación m,
-//          a pie desde la estación m, energía Wh]
-// rechazos: [hora, tipo, estación cercana origen, estación cercana destino (-1 si no hay a 300 m),
-//            trip_id, patinete de Helbiz, lonO, latO, lonD, latD, distancia m, a la estación origen m,
+//          lonO, latO, lonD, latD, distancia m, duración s, acceso a la estación m,
+//          acceso desde la estación m, energía Wh]
+// rechazos: [hora, tipo, estación más cercana al origen, ídem al destino (-1 sin ruta), trip_id,
+//            patinete de Helbiz, lonO, latO, lonD, latD, distancia m, a la estación origen m,
 //            a la estación destino m]
+// El acceso se mide como el escenario: en recta o a pie por las calles (T94).
 type FilaViaje = [number, number, number, number, number, number, string, number, number, number, number,
   number, number, number, number, number];
 type FilaRechazo = [number, number, number, number, number, string, number, number, number, number,
   number, number, number];
 export type DiaWeb = {
   fecha: string;
-  estado: [number, number, number, number][];
+  estado: [number, number, number, number, number][];
   eventos: [number, number, number, number, number][];
   viajes: FilaViaje[];
   rechazos: FilaRechazo[];
 };
+
+// Ficheros: viajes [t0, t1, unidad, o, d, trip_id, acceso_o, acceso_d] y rechazos
+// [t, tipo, o, d, trip_id, acceso_o, acceso_d]; lo observado de cada solicitud es común a todos
+// los escenarios: trip_id → [patinete de Helbiz, lonO, latO, lonD, latD, distancia, duración, Wh].
+type DiaFichero = Omit<DiaWeb, "viajes" | "rechazos"> & {
+  viajes: [number, number, number, number, number, number, number, number][];
+  rechazos: [number, number, number, number, number, number, number][];
+};
+type Solicitud = [string, number, number, number, number, number, number, number];
 
 /** Un viaje observado del dataset que atiende un patinete del diseño. */
 export type ViajeReal = {
@@ -133,6 +185,8 @@ export type Unidad = {
   estacion: number;
   energia: number;
   desde: number;
+  // Enchufado y cargando desde `desde` (con la política «anclaje», siempre que está anclado).
+  cargando: boolean;
   viaje: Viaje | null;
 };
 
@@ -151,11 +205,52 @@ async function json<T>(ruta: string): Promise<T> {
   return r.json() as Promise<T>;
 }
 
-export const cargarRed = () => json<RedWeb>("red.json");
+export const ESCENARIO_BASE = "r300-recta";
+
+function memo<T>(cache: Map<string, Promise<T>>, clave: string, crear: () => Promise<T>): Promise<T> {
+  if (!cache.has(clave)) {
+    const p = crear();
+    cache.set(clave, p);
+    p.catch(() => cache.delete(clave));
+  }
+  return cache.get(clave)!;
+}
+
+let catalogo: Promise<Catalogo> | null = null;
+export function cargarCatalogo(): Promise<Catalogo> {
+  catalogo ??= json<Catalogo>("escenarios.json");
+  return catalogo;
+}
+
+const redes = new Map<string, Promise<RedWeb>>();
+export const cargarRed = (escenario = ESCENARIO_BASE) =>
+  memo(redes, escenario, () => json<RedWeb>(`escenarios/${escenario}/red.json`));
+
+const solicitudes = new Map<string, Promise<Record<string, Solicitud>>>();
 const dias = new Map<string, Promise<DiaWeb>>();
-export function cargarDia(fecha: string): Promise<DiaWeb> {
-  if (!dias.has(fecha)) dias.set(fecha, json<DiaWeb>(`dias/${fecha}.json`));
-  return dias.get(fecha)!;
+export function cargarDia(fecha: string, escenario = ESCENARIO_BASE): Promise<DiaWeb> {
+  return memo(dias, `${escenario}/${fecha}`, async () => {
+    const [d, s] = await Promise.all([
+      json<DiaFichero>(`escenarios/${escenario}/dias/${fecha}.json`),
+      memo(solicitudes, fecha, () => json<Record<string, Solicitud>>(`solicitudes/${fecha}.json`)),
+    ]);
+    const obs = (trip: number) => {
+      const x = s[trip];
+      if (!x) throw new Error(`Falta la solicitud ${trip} del ${fecha}`);
+      return x;
+    };
+    return {
+      ...d,
+      viajes: d.viajes.map(([t0, t1, u, o, de, trip, ao, ad]) => {
+        const [helbiz, lonO, latO, lonD, latD, dis, tt, wh] = obs(trip);
+        return [t0, t1, u, o, de, trip, helbiz, lonO, latO, lonD, latD, dis, tt, ao, ad, wh] as FilaViaje;
+      }),
+      rechazos: d.rechazos.map(([t, tipo, o, de, trip, ao, ad]) => {
+        const [helbiz, lonO, latO, lonD, latD, dis] = obs(trip);
+        return [t, tipo, o, de, trip, helbiz, lonO, latO, lonD, latD, dis, ao, ad] as FilaRechazo;
+      }),
+    };
+  });
 }
 
 export const idPatinete = (u: number) => `P-${String(u + 1).padStart(3, "0")}`;
@@ -263,7 +358,7 @@ export class Simulacion {
       const f = t1 > t0 ? Math.min(1, Math.max(0, (t - t0) / (t1 - t0))) : 1;
       return energia0 + (energia1 - energia0) * f;
     }
-    if (x.estacion < 0) return x.energia;
+    if (x.estacion < 0 || !x.cargando) return x.energia;
     return Math.min(this.red.bateria_wh, x.energia + Math.max(0, t - x.desde) * this.whPorS);
   }
 
@@ -272,10 +367,11 @@ export class Simulacion {
   }
 
   estado(t: number): Estado {
-    const unidades: Unidad[] = this.dia.estado.map(([u, estacion, energia, desde]) => {
+    const implicita = this.red.politica === "anclaje";
+    const unidades: Unidad[] = this.dia.estado.map(([u, estacion, energia, desde, cargando]) => {
       const p = estacion < 0 ? this.pendientes.get(u) : undefined;
       return {
-        u, estacion, energia, desde,
+        u, estacion, energia, desde, cargando: estacion >= 0 && (implicita || cargando === 1),
         viaje: p ? pendiente(p, energia, this.viajes) : null,
       };
     });
@@ -298,10 +394,17 @@ export class Simulacion {
         x.estacion = -1;
         x.energia = e;
         x.desde = te;
+        x.cargando = false;
+      } else if (tipo === CARGA || tipo === CORTE) {
+        x.energia = e;
+        x.desde = te;
+        x.cargando = tipo === CARGA;
+        continue;
       } else {
         x.estacion = est;
         x.energia = e;
         x.desde = te;
+        x.cargando = implicita;
         x.viaje = null;
       }
       ultimos[est] = k;
@@ -322,7 +425,7 @@ export class Simulacion {
     let k = 0;
     while (k < ev.length && ev[k][0] <= t) k++;
     for (k -= 1; k >= 0 && salida.length < n; k--) {
-      if (ev[k][3] === estacion) salida.push({ t: ev[k][0], u: ev[k][1], tipo: ev[k][2], viaje: this.viajeDeEvento[k] });
+      if (ev[k][3] === estacion && ev[k][2] <= REBALANCEO) salida.push({ t: ev[k][0], u: ev[k][1], tipo: ev[k][2], viaje: this.viajeDeEvento[k] });
     }
     return salida;
   }

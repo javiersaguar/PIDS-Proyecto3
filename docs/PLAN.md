@@ -252,6 +252,30 @@ queda como referencia y sus resultados no se tocan.
 - **Entregable.** Tabla de los cuatro criterios, curvas frente al número de estaciones, vista web
   con los selectores y un apartado de la memoria con el criterio recomendado.
 
+### Estrategias de acogida, distancia a pie y carga en el mapa (T94–T99)
+
+Se añade el 01/12 para ver en el mapa 3D lo que se gana al relajar el criterio y lo que se
+puede recortar en la carga.
+
+- **Dos objetivos por criterio.** *Ahorrar*: la red de T88 que mantiene el 84 % de viajes
+  cubiertos con menos estaciones, patinetes y anclajes. *Acoger más*: las mismas 128 estaciones
+  de la referencia (en el barrido de T91 la red de 128 de cada criterio es la de T86), con el stock
+  y los anclajes que T91 les da para el criterio. A 128 estaciones se cubre el 90,9 % (400 m), el
+  93,8 % (500 m) y el 97,1 % (×2,5), frente al 84,4 % de 300 m. Se añade la cifra de la red actual
+  sin tocar aceptando viajes con la regla relajada. Resultados en
+  [la comparación de criterios](comparacion_acogida.md#t94t98-acceso-a-pie-carga-y-escenarios-en-el-mapa).
+- **Distancia a pie.** Distancia por las calles de OpenStreetMap de cada extremo a las estaciones
+  de todas las redes, en toda Roma (T29 solo la midió en Tíber y Termini). En modo a pie la red no
+  se rediseña: cambian los viajes aceptados. Rediseñar midiendo andando queda en T99.
+- **Carga y flota.** Las baterías de los patinetes no limitan (0 rechazos por batería, mínimo del
+  41,2 %), pero la potencia instalada con un cargador por anclaje (≈ 80 kW) es unas 19 veces el
+  pico de la red (4,2 kW). Se simulan cargadores compartidos (1 cada 2 y cada 4 anclajes), carga
+  por debajo del 80 %, carga en horas de sol y flotas de 350 y 300 patinetes.
+- **Web.** Controles de criterio, objetivo, distancia, carga y flota en `#/mapa`, manteniendo día y
+  hora, con diferencias frente a la referencia y una comparación con las curvas de T91. La
+  interfaz se rehace con componentes accesibles, cifras animadas, barra de tiempo con el
+  histograma del día, viajes con estela y un modo presentación.
+
 ### Resultado preliminar y comparaciones
 
 En una comprobación exploratoria con la red T36 de 162 estaciones y radio de 300 m se hicieron cinco sustituciones entre los 508 emplazamientos distintos del barrido exportado. Se eligió cada cambio con los viajes del 1 al 21 de febrero, buscando más viajes con al menos dos estaciones accesibles en cada extremo por distancia geométrica y conservando la cobertura OD ordinaria del ajuste. En la semana del 22 al 28 subieron de **704 a 929** los viajes con esa redundancia, y de **4 982 a 4 993** los viajes con ambos extremos cubiertos. Regenerar la comparación con el código del proyecto y verificar cuánto se conserva al introducir distancias a pie, inventario y reservas. [Candidatos y red preliminar de T36](../frontend/public/demo/networks/barrido.json)

@@ -63,6 +63,13 @@ def test_rectangulo():
     assert mayor_rectangulo(box(-1, -1, 1, 1), 3.0)[0] == 0  # Ni en diagonal (2,83 m) cabe un fondo de 3 m.
 
 
+def test_rectangulo_con_obstaculo_entre_celdas():
+    zona = box(0, 0, 10, 4).difference(box(4.10, 0, 4.12, 4))
+    largo, _, rect = mayor_rectangulo(zona, 2.5)
+    assert 5 < largo < 6
+    assert zona.buffer(1e-8).covers(rect)
+
+
 def test_tablas():
     t = pd.read_csv(TABLAS / "T51_emplazamientos.csv", dtype={"station_id": str})
     c = pd.read_csv(TABLAS / "T50_candidatas.csv", dtype={"station_id": str})

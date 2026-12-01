@@ -1,5 +1,7 @@
 """Casos de control de T52 y T53 (serie solar, reloj de Roma y modelo de pvlib). Ejecutar tras los notebooks."""
 
+import argparse
+import gzip
 import json
 import os
 
@@ -8,7 +10,7 @@ import pandas as pd
 
 from demanda import TABLAS
 from solar import (EXTERNOS, ROMA, _sin_clave, a_horas, ajustes, centro_diario, estacion, febrero, mediodia_solar,
-                   modelo_pvlib, pvgis_2021_horas, pvwatts)
+                   modelo_pvlib, modulos_en_cubierta, pvgis_2021_horas, pvwatts)
 
 
 def test_a_horas():
@@ -25,12 +27,13 @@ def test_febrero_roma():
     s = pd.Series(1.0, index=t)
     f = febrero(s)
     assert len(f) == 672 and str(f.index.tz) == ROMA and f.index[0].hour == 0
-    try:
-        febrero(s.iloc[:800])
-    except AssertionError:
-        pass
-    else:
-        raise AssertionError("febrero() debe fallar si faltan horas")
+    for invalida in (s.iloc[:800], s.iloc[::-1], f.shift(freq="15min")):
+        try:
+            febrero(invalida)
+        except AssertionError:
+            pass
+        else:
+            raise AssertionError("febrero() requiere la cuadrícula horaria exacta")
 
 
 def test_mediodia_y_centro():
@@ -41,13 +44,23 @@ def test_mediodia_y_centro():
     assert abs(centro_diario(simetrica) - 12.0) < 1e-9
 
 
+def test_modulos_alineados_y_en_diagonal():
+    assert modulos_en_cubierta(0.5, 0.5, 90, 37)[0] == 0
+    assert modulos_en_cubierta(10.4, 2.5, 90, 37) == (8, "vertical")
+    assert modulos_en_cubierta(10.4, 2.5, 125, 37) == (2, "vertical")
+
+
 def test_sin_clave():
+    anterior = os.environ.get("NREL_API_KEY")
     os.environ["NREL_API_KEY"] = "abc123"
     try:
         x = _sin_clave({"inputs": {"api_key": "abc123", "lat": 1}, "url": "https://x?api_key=abc123", "l": ["abc123"]})
         assert "api_key" not in x["inputs"] and "abc123" not in json.dumps(x)
     finally:
-        del os.environ["NREL_API_KEY"]
+        if anterior is None:
+            del os.environ["NREL_API_KEY"]
+        else:
+            os.environ["NREL_API_KEY"] = anterior
 
 
 def test_modelo_pvlib():
@@ -71,20 +84,29 @@ def test_series_guardadas():
     g = febrero(pvgis_2021_horas())
     assert abs(centro_diario(g) - mediodia_solar(lon)) < 0.25
     # Ninguna respuesta guardada contiene una clave.
-    for p in (EXTERNOS / "pvwatts").glob("*"):
-        texto = p.read_bytes() if p.suffix == ".json" else b""
-        assert b"api_key" not in texto
+    for p in (EXTERNOS / "pvwatts").glob("*.json.gz"):
+        assert b'"api_key"' not in gzip.decompress(p.read_bytes())
 
 
 def test_tablas():
-    h = pd.read_csv(TABLAS / "T52_produccion_hora.csv")
-    assert len(h) == 672 and h["ac_w_kwp"].ge(0).all()
-    c = pd.read_csv(TABLAS / "T53_contraste.csv")
-    assert {"pvwatts_tmy", "pvgis_2021"} <= set(c["serie"])
+    h = pd.read_csv(TABLAS / "T52_produccion_hora.csv", parse_dates=["hora_roma"]).set_index("hora_roma")
+    h.index = h.index.tz_localize(ROMA)
+    c = pd.read_csv(TABLAS / "T53_contraste.csv").set_index("serie")
+    f = pd.read_csv(TABLAS / "T52_resumen.csv").iloc[0]
+    assert f.station_id == estacion()[0]
+    assert len(febrero(h)) == 672 and h[["ac_w_kwp", "dc_w_kwp"]].ge(0).all().all()
+    assert abs(h["ac_w_kwp"].sum() / 1000 - f.feb_ac_kwh_kwp) < 1e-5
+    assert abs(c.loc["pvwatts_tmy", "feb_kwh_kwp"] - f.feb_ac_kwh_kwp) < 1e-5
+    assert {"pvwatts_tmy", "pvgis_2021"} <= set(c.index)
 
 
 if __name__ == "__main__":
-    pruebas = [f for n, f in sorted(globals().items()) if n.startswith("test_")]
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--con-fuentes", action="store_true", help="incluye pvlib y las respuestas externas")
+    args = parser.parse_args()
+    externas = (test_modelo_pvlib, test_series_guardadas)
+    pruebas = [f for n, f in sorted(globals().items())
+               if n.startswith("test_") and (args.con_fuentes or f not in externas)]
     for f in pruebas:
         f()
         print(f"[ok] {f.__name__}")

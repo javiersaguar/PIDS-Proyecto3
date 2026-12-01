@@ -86,6 +86,12 @@ solar:
     dataset: nsrdb  # Incluye NSRDB PSM V4 Meteosat Prime Meridian (TMY 2022); se comprueba en weather_data_source.
     radio: 0  # Estación meteorológica más cercana, sin límite de distancia.
     timeframe: hourly
+  # Hipótesis geométricas de anteproyecto. Validar gálibos, soportes y separación real en T55.
+  cubierta:
+    margen_borde_m: 0.10
+    separacion_modulos_m: 0.02
+    altura_sol_filas_grados: 20
+    paso_busqueda_m: 0.05
   pvgis:
     base: PVGIS-SARAH3
     perdidas_pct: 14.08

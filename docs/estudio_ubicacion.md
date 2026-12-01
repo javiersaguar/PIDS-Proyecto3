@@ -243,7 +243,10 @@ y la presentación, todo con febrero completo:
   mejores redes conocidas, así que puede haber redes de 125–127 estaciones.
 - Las posiciones se han ajustado con OpenStreetMap y el GTFS; falta comprobar sobre el
   terreno el espacio libre y los avisos cartográficos de cada emplazamiento.
-- El acceso a pie solo se ha medido en dos sectores con barreras.
+- El diseño mide el acceso en línea recta. T94 lo mide andando en toda Roma: con la regla de
+  300 m solo el 54,0 % de los extremos tiene estación (90,7 % en recta) y la red atiende
+  6 874 viajes en lugar de 18 861 ([comparación de criterios](comparacion_acogida.md)).
+  Rediseñar la red con distancias a pie queda como T99.
 
 ## 8. Pendiente
 

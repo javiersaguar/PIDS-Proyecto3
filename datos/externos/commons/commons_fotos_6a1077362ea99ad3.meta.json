@@ -1,0 +1,11 @@
+{
+ "fuente": "Wikimedia Commons (list=geosearch y prop=imageinfo) y, cuando su búsqueda geográfica no responde, la foto principal de los artículos de it.wikipedia cercanos (generator=geosearch, prop=pageimages)",
+ "url": [
+  "https://commons.wikimedia.org/w/api.php",
+  "https://it.wikipedia.org/w/api.php"
+ ],
+ "consulta": "Commons: ficheros a menos de 150 m; Wikipedia: artículos a menos de 300 m",
+ "licencia": "La de cada foto (campo LicenseShortName); se muestra con su autor y enlace",
+ "fecha_descarga": "2026-12-01T13:17:05+00:00",
+ "estaciones": "6a1077362ea99ad3"
+}

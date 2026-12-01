@@ -27,6 +27,7 @@ import pandas as pd
 
 from comun.config import ruta
 from demanda import TABLAS, cargar_ajustes
+from fuentes import leer_respuesta
 
 EXTERNOS = ruta("externos")
 AGENTE = "academic-research-script/1.0 (urllib)"
@@ -77,11 +78,16 @@ def _guardar(carpeta, nombre, crudo, meta):
     (carpeta / f"{nombre}.json.gz").write_bytes(gzip.compress(crudo, mtime=0))
     meta = {**meta, "fichero": f"{nombre}.json.gz", "sha256": hashlib.sha256(crudo).hexdigest(),
             "fecha_descarga_utc": datetime.now(timezone.utc).isoformat(timespec="seconds")}
-    (carpeta / f"{nombre}.meta.json").write_text(json.dumps(meta, ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
+    (carpeta / f"{nombre}.meta.json").write_text(
+        json.dumps(meta, ensure_ascii=False, indent=1) + "\n", encoding="utf-8", newline="\n")
 
 
 def _leer(carpeta, nombre):
-    return json.loads(gzip.decompress((carpeta / f"{nombre}.json.gz").read_bytes()))
+    archivo = carpeta / f"{nombre}.json.gz"
+    if not archivo.is_file():
+        raise FileNotFoundError(f"Falta {archivo}. Consulta estacion_recarga/README.md.")
+    ficha = json.loads((carpeta / f"{nombre}.meta.json").read_text(encoding="utf-8"))
+    return leer_respuesta(archivo, ficha["sha256"])
 
 
 # --- PVGIS ------------------------------------------------------------------------------
@@ -190,9 +196,14 @@ def descargar_pvwatts(capacidad_kw=None, forzar=False):
         raise RuntimeError("Falta la variable de entorno NREL_API_KEY para consultar PVWatts.")
     param = _pvwatts_param(capacidad_kw)
     url = ajustes()["pvwatts"]["url"]
-    js = json.loads(_pedir(url + "?" + urlencode({"api_key": clave, **param})))
+    try:
+        js = json.loads(_pedir(url + "?" + urlencode({"api_key": clave, **param})))
+    except HTTPError as error:
+        raise RuntimeError(f"PVWatts respondió HTTP {error.code}. Revisa la clave o el servicio.") from None
+    except (URLError, TimeoutError, ValueError):
+        raise RuntimeError("No se pudo leer una respuesta válida de PVWatts.") from None
     if js.get("errors"):
-        raise RuntimeError(f"PVWatts devolvió errores: {js['errors']}")
+        raise RuntimeError(f"PVWatts devolvió errores: {_sin_clave(js['errors'])}")
     crudo = json.dumps(_sin_clave(js), ensure_ascii=False).encode()
     assert clave not in crudo.decode()
     _guardar(carpeta, nombre, crudo, {
@@ -217,6 +228,34 @@ def pvwatts(capacidad_kw=None):
     t = pd.date_range(inicio.tz_localize("UTC"), periods=len(h["ac"]), freq="h").tz_convert(ROMA)
     cols = [k for k in ("ac", "dc", "poa", "dn", "df", "tamb", "tcell", "wspd") if k in h]
     return pd.DataFrame({k: h[k] for k in cols}, index=t), js
+
+
+def pvwatts_publicado():
+    """Reconstruye la entrada de T52 a partir de sus series horarias versionadas."""
+    sid, lat, lon = estacion()
+    ficha = meta("pvwatts", nombre_pvwatts())
+    p = ficha["parametros"]
+    resumen = pd.read_csv(TABLAS / "T52_resumen.csv").iloc[0]
+    if resumen.station_id != sid or (p["lat"], p["lon"]) != (lat, lon):
+        raise ValueError("La serie publicada de PVWatts corresponde a otro emplazamiento")
+    if p["azimuth"] != ajustes()["acimut_grados"]:
+        raise ValueError("La serie publicada de PVWatts corresponde a otro acimut")
+    d = pd.read_csv(TABLAS / "T52_produccion_anual_hora.csv.gz")
+    t = pd.to_datetime(d.pop("hora_roma"), format="%Y-%m-%d %H:%M %z", utc=True)
+    d.index = pd.DatetimeIndex(t).tz_convert(ROMA)
+    d = d.rename(columns={"ac_w_kwp": "ac", "dc_w_kwp": "dc", "poa_w_m2": "poa", "tamb_c": "tamb"})
+    febrero_guardado = pd.read_csv(TABLAS / "T52_produccion_hora.csv", parse_dates=["hora_roma"])
+    febrero_guardado = febrero_guardado.set_index("hora_roma").tz_localize(ROMA)
+    d["tcell"] = febrero_guardado["tcell_c"]
+    if len(d) != 8760 or not d.index.is_unique or not d.index.is_monotonic_increasing:
+        raise ValueError("La serie anual publicada requiere 8 760 horas ordenadas")
+    f = febrero(d)
+    cols = {"ac": "ac_w_kwp", "dc": "dc_w_kwp", "poa": "poa_w_m2", "tamb": "tamb_c"}
+    if (f.isna().any().any() or not np.allclose(f[list(cols)], febrero_guardado[list(cols.values())],
+                                               rtol=0, atol=1e-8)):
+        raise ValueError("Las series horarias publicadas de PVWatts no cuadran")
+    info = {**ficha["estacion_meteorologica"], "weather_data_source": ficha["base_meteorologica"]}
+    return d, info
 
 
 # --- pvlib ------------------------------------------------------------------------------
@@ -317,19 +356,49 @@ def pvgis_mensual():
     return pd.DataFrame(js["outputs"]["monthly"]["fixed"]).set_index("month"), js["inputs"]
 
 
-def modulos_en_cubierta(largo_m, fondo_m):
-    """Módulos inclinados que caben en una cubierta de `largo_m` × `fondo_m` (en planta), en vertical o en horizontal.
+def modulos_en_cubierta(largo_m, fondo_m, eje_grados, inclinacion_grados):
+    """Disposición factible en planta con el acimut FV y las filas separadas.
 
-    Cada fila ocupa en planta su lado inclinado × cos(inclinación). Se toma la disposición con más módulos.
+    Cada fila se coloca transversal al acimut. Se prueban los dos giros del módulo
+    y desfases de la primera fila. El paso evita sombra mutua con sol perpendicular
+    a las filas por encima de la altura de diseño.
     """
-    m = ajustes()["modulo"]
-    c = np.cos(np.radians(inclinacion()))
-    opciones = {}
-    for nombre, a_lo_largo, inclinado in (("vertical", m["ancho_m"], m["largo_m"]), ("horizontal", m["largo_m"], m["ancho_m"])):
-        filas = int(fondo_m // (inclinado * c))
-        opciones[nombre] = filas * int(largo_m // a_lo_largo)
-    mejor = max(opciones, key=opciones.get)
-    return opciones[mejor], mejor
+    s = ajustes()
+    m = s["modulo"]
+    g = s["cubierta"]
+    beta = np.radians(inclinacion_grados)
+    giro = np.radians(eje_grados - (s["acimut_grados"] - 90))
+    a, b = np.cos(giro), np.sin(giro)
+    margen = g["margen_borde_m"]
+    mejor = (0, "sin encaje")
+    for nombre, ancho, inclinado in (("vertical", m["ancho_m"], m["largo_m"]),
+                                     ("horizontal", m["largo_m"], m["ancho_m"])):
+        fondo = inclinado * np.cos(beta)
+        # Intervalos de centros cuyo módulo proyectado queda dentro de los cuatro bordes.
+        limites = ((a, b, largo_m / 2 - margen - (abs(a) * ancho + abs(b) * fondo) / 2),
+                   (-b, a, fondo_m / 2 - margen - (abs(b) * ancho + abs(a) * fondo) / 2))
+        if min(d for _, _, d in limites) < 0:
+            continue
+        paso_x = ancho + g["separacion_modulos_m"]
+        sombra = inclinado * np.sin(beta) / np.tan(np.radians(g["altura_sol_filas_grados"]))
+        paso_y = fondo + max(g["separacion_modulos_m"], sombra)
+        mitad_y = sum(abs(v) * d for _, v, d in limites)
+        for desfase in np.arange(0, min(paso_y, 2 * mitad_y) + 1e-8, g["paso_busqueda_m"]):
+            cuenta = 0
+            for y in np.arange(-mitad_y + desfase, mitad_y + 1e-8, paso_y):
+                lo, hi = -np.inf, np.inf
+                for u, v, d in limites:
+                    if abs(u) < 1e-10:
+                        if abs(v * y) > d + 1e-10:
+                            hi = -np.inf
+                        continue
+                    extremos = sorted(((-d - v * y) / u, (d - v * y) / u))
+                    lo, hi = max(lo, extremos[0]), min(hi, extremos[1])
+                if hi >= lo:
+                    cuenta += 1 + int((hi - lo + 1e-8) // paso_x)
+            if cuenta > mejor[0]:
+                mejor = cuenta, nombre
+    return mejor
 
 
 def meta(fuente, nombre):
@@ -342,15 +411,20 @@ def febrero(serie):
     """Las horas de febrero de 2021 en hora de Roma (672: no hay cambio de hora)."""
     s = serie.tz_convert(ROMA)
     s = s[(s.index >= pd.Timestamp("2021-02-01", tz=ROMA)) & (s.index < pd.Timestamp("2021-03-01", tz=ROMA))]
-    assert len(s) == 672 and s.index.is_unique, len(s)
+    esperado = pd.date_range("2021-02-01", "2021-03-01", freq="h", inclusive="left", tz=ROMA)
+    assert s.index.equals(esperado), "Febrero requiere 672 horas de reloj consecutivas y ordenadas"
     return s
 
 
 def mediodia_solar(lon, fecha="2021-02-15"):
     """Hora de Roma (CET, UTC+1) del mediodía solar, con la ecuación del tiempo de Spencer (1971)."""
-    import pvlib
-    eot = float(pvlib.solarposition.equation_of_time_spencer71(pd.Timestamp(fecha).dayofyear))
-    return 12 + (15 - lon) / 15 - eot / 60
+    dia = pd.Timestamp(fecha).dayofyear
+    gamma = 2 * np.pi * (dia - 1) / 365
+    eot = (1440 / (2 * np.pi)) * (
+        0.0000075 + 0.001868 * np.cos(gamma) - 0.032077 * np.sin(gamma)
+        - 0.014615 * np.cos(2 * gamma) - 0.040849 * np.sin(2 * gamma)
+    )
+    return 12 + (15 - lon) / 15 - float(eot) / 60
 
 
 def a_horas(valores, instantes):

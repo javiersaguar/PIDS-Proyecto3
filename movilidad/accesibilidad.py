@@ -40,7 +40,7 @@ import zipfile
 from datetime import datetime, timezone
 from pathlib import Path
 from urllib.parse import urlencode
-from urllib.error import HTTPError
+from urllib.error import HTTPError, URLError
 from urllib.request import Request, urlopen
 
 import numpy as np
@@ -98,6 +98,11 @@ def pedir(url, datos=None, intentos=4):
             if e.code not in (429, 502, 503, 504) or intento == intentos - 1:
                 raise
             time.sleep(60 * (intento + 1))
+        except (URLError, TimeoutError):
+            # Cortes de red o de DNS pasajeros.
+            if intento == intentos - 1:
+                raise
+            time.sleep(30 * (intento + 1))
 
 
 def descargar():
@@ -552,8 +557,10 @@ def limpiar_html(texto):
     return re.sub(r"\s+", " ", re.sub(r"<[^>]+>", "", texto or "")).strip()
 
 
-def fichas():
-    est = estaciones_red()
+def fichas(est=None, nombre="T28_estaciones_fichas"):
+    """Dirección y foto de cada estación. Sin argumentos, las de la red de 300 m (T28); con
+    `est` (station_id, lon, lat y opcionalmente via), las de otra red (T95)."""
+    est = estaciones_red() if est is None else est.reset_index(drop=True)
     xy = proyectar(est[["lon", "lat"]].to_numpy())
     dirs = descargar_direcciones(est)
     arbol_d = cKDTree(proyectar(dirs[["lon", "lat"]].to_numpy()))
@@ -563,11 +570,13 @@ def fichas():
     for i, s in est.iterrows():
         d, k = arbol_d.query(xy[i])
         dr = dirs.iloc[k]
+        via = (acc.at[s["station_id"], "via_osm"] if s["station_id"] in acc.index
+               else s.get("via", "") if isinstance(s.get("via", ""), str) else "")
         fila = {"station_id": s["station_id"], "lon": s["lon"], "lat": s["lat"],
                 "direccion": f"{dr['calle']}, {dr['numero']}" if d <= RADIO_DIRECCION_M else "",
                 "codigo_postal": dr["cp"] if d <= RADIO_DIRECCION_M else "",
                 "direccion_m": float(d) if d <= RADIO_DIRECCION_M else np.nan,
-                "via_osm": acc.at[s["station_id"], "via_osm"] if s["station_id"] in acc.index else ""}
+                "via_osm": via}
         r = fotos.get(s["station_id"], {})
         cand = {c["titulo"]: c for c in r.get("candidatos", [])}
         categorias = {p["title"]: p["imageinfo"][0].get("extmetadata", {}).get("Categories", {}).get("value", "")
@@ -588,10 +597,17 @@ def fichas():
                      "foto_fecha": limpiar_html(meta.get("DateTimeOriginal", {}).get("value", ""))[:20]}
         filas.append(fila)
     tabla = pd.DataFrame(filas)
-    guardar(tabla, "T28_estaciones_fichas")
+    guardar(tabla, nombre)
     print(f"Con dirección: {tabla['direccion'].ne('').sum()} de {len(tabla)}; con foto: {tabla['foto_url'].notna().sum()}")
     print(tabla[["direccion_m", "foto_m"]].describe().round(1).to_string())
 
 
+def fichas_alternativas():
+    """T95: dirección y foto de las estaciones de las redes de 400 m, 500 m y 2,5 veces."""
+    for slug in ("r400", "r500", "x25"):
+        fichas(leer(f"T88_estaciones_{slug}")[["station_id", "lon", "lat", "via"]], f"T95_fichas_{slug}")
+
+
 if __name__ == "__main__":
-    {"descargar": descargar, "ajustar": ajustar, "medidas": medidas, "fichas": fichas}[sys.argv[1]]()
+    {"descargar": descargar, "ajustar": ajustar, "medidas": medidas, "fichas": fichas,
+     "fichas_alternativas": fichas_alternativas}[sys.argv[1]]()

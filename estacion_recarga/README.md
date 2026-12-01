@@ -42,14 +42,15 @@ con T44.
 ## T51 · Emplazamiento
 
 [T51](T51_emplazamientos.ipynb) compara las tres candidatas de T50 en su posición accesible
-de T28 con capas de OpenStreetMap descargadas alrededor de cada una (`python
+de T28 con capas de la API de OpenStreetMap descargadas alrededor de cada una (`python
 estacion_recarga/emplazamiento.py descargar`; respuestas y ficha de procedencia en
 `datos/externos/osm/estacion_recarga/`). El [módulo de emplazamiento](emplazamiento.py) mide:
 
 - el acceso a pie (espacio peatonal, vías peatonales a menos de 50 m, escaleras y la parada
   más cercana de T28);
 - el suelo libre de edificios y calzada a menos de 25 m y el rectángulo más largo de 2,5 m
-  de fondo que cabe, para una marquesina de 0,8 m por anclaje;
+  de fondo que cabe, para una marquesina de 0,8 m por anclaje. Se verifica todo el
+  polígono contra el suelo libre antes de aceptar una candidata;
 - la fracción de la irradiancia directa de febrero (cielo despejado, Meinel y Meinel) que
   tapan los edificios vistos desde la cubierta, con sensibilidad a la altura por planta, a los
   árboles y al punto más soleado del suelo libre.
@@ -69,9 +70,12 @@ cada respuesta con su `.meta.json`. La clave de PVWatts se lee solo de la variab
 orientación, pérdidas, relación DC/AC e inversor) está en el bloque `solar` de la
 [configuración](config.yaml).
 
-- [T52](T52_produccion_pvwatts.ipynb) pasa la serie de 1 kWp de PVWatts al reloj de Roma,
-  comprueba las 672 horas de febrero y la alineación con el mediodía solar y cuenta los
-  módulos que caben en la marquesina de T51. Salidas: `T52_produccion_hora.csv` (febrero),
+- [T52](T52_produccion_pvwatts.ipynb) pasa la serie de 1 kWp de PVWatts al reloj de Roma
+  y comprueba las 672 horas consecutivas de febrero y la alineación con el mediodía solar.
+  La búsqueda geométrica encaja las filas con el acimut de los módulos, el eje de la
+  marquesina de T51, márgenes y una altura solar de diseño para la separación. Es una
+  disposición preliminar con sol perpendicular a las filas. El balance T54 debe tratar
+  la sombra de edificios como un efecto adicional a la serie meteorológica. Salidas: `T52_produccion_hora.csv` (febrero),
   `T52_produccion_anual_hora.csv.gz` (año típico), `T52_mensual.csv` y `T52_resumen.csv`.
 - [T53](T53_contraste_solar.ipynb) contrasta PVWatts con PVGIS (media 2005–2023, año típico y
   febrero de 2021) y con pvlib sobre tres climas, y documenta la base de radiación y la
@@ -79,6 +83,30 @@ orientación, pérdidas, relación DC/AC e inversor) está en el bloque `solar` 
 
 Las [pruebas](test_solar.py) comprueban el paso a medias horarias, las 672 horas de febrero,
 el mediodía solar, que no se guarda ninguna clave y el modelo de pvlib en condiciones estándar.
+
+### Regeneración con respuestas externas
+
+Las fichas de procedencia se versionan y las respuestas comprimidas siguen excluidas
+por Git. Restaura los ficheros que indica cada ficha en su carpeta original. Los
+lectores comprueban el SHA-256 del contenido descomprimido. Desde la raíz:
+
+```powershell
+$env:PYTHONPATH = ".;movilidad;estacion_recarga"
+$env:PYTHONIOENCODING = "utf-8"
+.venv/Scripts/python.exe ejecutar_todo.py --desde estacion_recarga/T51_emplazamientos.ipynb
+```
+
+La cadena completa conserva las salidas archivadas de T51–T53 cuando faltan entradas
+y continúa con las comprobaciones locales. Para regenerar T51 de forma independiente,
+limita el tramo con el argumento `--hasta estacion_recarga/T51_emplazamientos.ipynb`.
+T52 puede regenerar el resumen y las figuras a partir de sus series horarias
+versionadas si se mantiene el emplazamiento. Para repetir T53 hacen falta las respuestas solares y pvlib.
+`python estacion_recarga/test_solar.py --con-fuentes` activa las pruebas de la API
+archivada y pvlib.
+
+Para actualizar deliberadamente las fuentes, ejecuta `estacion_recarga/emplazamiento.py
+descargar --actualizar` y `estacion_recarga/solar.py descargar` con el Python del
+proyecto. Las fichas registran la procedencia de las nuevas respuestas.
 
 ## T54 · Balance horario
 
