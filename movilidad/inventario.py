@@ -220,6 +220,9 @@ class Resultado:
     noches: pd.DataFrame
     resumen: dict
     traza_carga: pd.DataFrame | None = None
+    # Con carga: patinete que hace cada solicitud (-1 si no se atiende) y tramos de carga.
+    unidad_viaje: np.ndarray | None = None
+    sesiones: pd.DataFrame | None = None
 
 
 def simular(dem, red, stock, anclajes, rebalanceo_max, *, desvio=True, hora_corte=HORA_CORTE,
@@ -456,9 +459,12 @@ def simular(dem, red, stock, anclajes, rebalanceo_max, *, desvio=True, hora_cort
         "patinetes_movidos": int(noches["patinetes_movidos"].sum()),
         "km_rebalanceo": float(noches["km"].sum()),
     }
-    traza = None
+    traza = sesiones = unidad_viaje = None
     if electrica is not None:
         resumen.update(electrica.balance(t_fin, inv))
+        unidad_viaje = electrica.unidad_viaje
         if electrica.traza is not None:
             traza = pd.DataFrame(electrica.traza, columns=["unidad", "t", "estacion", "evento", "energia_wh"])
-    return Resultado(viajes, estaciones, noches, resumen, traza)
+        if electrica.sesiones is not None:
+            sesiones = pd.DataFrame(electrica.sesiones, columns=["unidad", "estacion", "inicio", "fin"])
+    return Resultado(viajes, estaciones, noches, resumen, traza, unidad_viaje, sesiones)

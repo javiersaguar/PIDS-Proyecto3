@@ -1,0 +1,11 @@
+{
+ "fuente": "OpenStreetMap, servida por la Overpass API (https://overpass-api.de/)",
+ "licencia": "Open Database License (ODbL) 1.0",
+ "atribucion": "© OpenStreetMap contributors",
+ "uso": "Grafo peatonal de toda Roma de T94 (movilidad/distancias_a_pie.py)",
+ "consulta": "[out:json][timeout:240];(way[\"highway\"~\"^(service|residential|unclassified)$\"][\"service\"](41.79,12.40,41.97,12.58);way[\"highway\"~\"^(track|primary_link|secondary_link|tertiary_link)$\"](41.79,12.40,41.97,12.58););out geom qt;",
+ "osm_base": "2026-12-01T12:31:39Z",
+ "fecha_descarga_utc": "2026-12-01T12:32:59+00:00",
+ "elementos": 12204,
+ "sha256": "a8b486a2012ae4f66b8385070b3bb428832d49c31215505e3bd055d6605a8d6c"
+}

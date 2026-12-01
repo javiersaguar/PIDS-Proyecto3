@@ -258,10 +258,12 @@ Se añade el 01/12 para ver en el mapa 3D lo que se gana al relajar el criterio 
 puede recortar en la carga.
 
 - **Dos objetivos por criterio.** *Ahorrar*: la red de T88 que mantiene el 84 % de viajes
-  cubiertos con menos estaciones, patinetes y anclajes. *Acoger más*: una red con las mismas 128
-  estaciones que la referencia, diseñada para el criterio. Con el barrido de T91, a 128 estaciones
-  se cubre el 90,9 % (400 m), el 93,8 % (500 m) y el 97,1 % (×2,5), frente al 84,4 % de 300 m. Se
-  añade la cifra de la red actual sin tocar aceptando viajes con la regla relajada.
+  cubiertos con menos estaciones, patinetes y anclajes. *Acoger más*: las mismas 128 estaciones
+  de la referencia (en el barrido de T91 la red de 128 de cada criterio es la de T86), con el stock
+  y los anclajes que T91 les da para el criterio. A 128 estaciones se cubre el 90,9 % (400 m), el
+  93,8 % (500 m) y el 97,1 % (×2,5), frente al 84,4 % de 300 m. Se añade la cifra de la red actual
+  sin tocar aceptando viajes con la regla relajada. Resultados en
+  [la comparación de criterios](comparacion_acogida.md#t94t98-acceso-a-pie-carga-y-escenarios-en-el-mapa).
 - **Distancia a pie.** Distancia por las calles de OpenStreetMap de cada extremo a las estaciones
   de todas las redes, en toda Roma (T29 solo la midió en Tíber y Termini). En modo a pie la red no
   se rediseña: cambian los viajes aceptados. Rediseñar midiendo andando queda en T99.

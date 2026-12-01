@@ -181,6 +181,55 @@ def test_traza_carga_opcional_no_cambia_resultado():
     assert np.allclose(r.traza_carga["energia_wh"], [100, 29.75, 29.75, 9.25, 9.25, 100])
 
 
+def test_politica_umbral_no_carga_por_encima():
+    # Capacidad 100 Wh, carga completa en 1 h. Tras gastar 10 Wh queda al 90 %: con umbral del
+    # 80 % no carga, y el segundo viaje (95 Wh + 0 de reserva) ya no tiene energía.
+    dem = demanda([(T0, T0 + 60, [0], [0]), (T0 + 3600, T0 + 3660, [0], [0])])
+    wh = np.array([10., 95.])
+    base = sim(dem, red(1), [1], [1], carga=Carga(wh, 100, 1))
+    umbral = sim(dem, red(1), [1], [1], carga=Carga(wh, 100, 1, politica="umbral", umbral_pct=80,
+                                                     registrar_sesiones=True))
+    assert base.viajes["resultado"].tolist() == ["atendido", "atendido"]
+    assert umbral.viajes["resultado"].tolist() == ["atendido", "sin_bateria"]
+    assert umbral.sesiones.empty
+    assert np.isclose(umbral.resumen["traccion_kwh"], umbral.resumen["recargada_kwh"] + umbral.resumen["pendiente_kwh"])
+
+
+def test_politica_sol_solo_carga_en_ventana():
+    # Llega a las 8:01 con 30 Wh; la ventana de sol es de 10 a 11 h: a las 9:30 no ha cargado
+    # nada y a las 12 h ha cargado una hora (100 Wh/h), hasta llenarse.
+    dem = demanda([(T0, T0 + 60, [0], [0]), (T0 + 5400, T0 + 5460, [0], [0]),
+                   (T0 + 4 * 3600, T0 + 4 * 3600 + 60, [0], [0])])
+    wh = np.array([70., 50., 90.])
+    ventanas = ((T0 + 2 * 3600, T0 + 3 * 3600),)
+    r = sim(dem, red(1), [1], [1], carga=Carga(wh, 100, 1, politica="sol", ventanas=ventanas,
+                                                registrar_traza=True, registrar_sesiones=True))
+    assert r.viajes["resultado"].tolist() == ["atendido", "sin_bateria", "atendido"]
+    assert r.sesiones[["inicio", "fin"]].values.tolist() == [[T0 + 7200, T0 + 7200 + 2520]]
+    assert "carga" in r.traza_carga["evento"].tolist()
+
+
+def test_politica_compartidos_hace_cola():
+    # Dos patinetes llegan a la vez a una estación con un solo cargador: el segundo espera.
+    dem = demanda([(T0, T0 + 60, [0], [1]), (T0, T0 + 60, [0], [1])])
+    wh = np.array([50., 50.])
+    r = sim(dem, red(2), [2, 0], [2, 2], carga=Carga(wh, 100, 1, politica="compartidos", cargadores=(1, 1),
+                                                      registrar_sesiones=True))
+    s = r.sesiones.sort_values("inicio")[["inicio", "fin"]].to_numpy()
+    assert np.allclose(s, [[T0 + 60, T0 + 60 + 1800], [T0 + 60 + 1800, T0 + 60 + 3600]])
+    assert np.isclose(r.resumen["traccion_kwh"], r.resumen["recargada_kwh"] + r.resumen["pendiente_kwh"])
+    assert r.unidad_viaje.tolist() == [0, 1] or sorted(r.unidad_viaje.tolist()) == [0, 1]
+
+
+def test_politica_anclaje_igual_que_antes():
+    dem = demanda([(T0, T0 + 60, [0], [0]), (T0 + 420, T0 + 480, [0], [0])])
+    wh = np.array([70.25, 30.5])
+    a = sim(dem, red(1), [1], [1], carga=Carga(wh, 100, 1, registrar_traza=True))
+    b = sim(dem, red(1), [1], [1], carga=Carga(wh, 100, 1, registrar_traza=True, registrar_sesiones=True))
+    assert a.resumen == b.resumen and a.traza_carga.equals(b.traza_carga)
+    assert len(b.sesiones) == 2
+
+
 if __name__ == "__main__":
     pruebas = [f for nombre, f in sorted(globals().items()) if nombre.startswith("test_")]
     for f in pruebas:

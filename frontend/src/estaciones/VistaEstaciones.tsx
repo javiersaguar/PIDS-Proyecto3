@@ -408,6 +408,29 @@ export default function VistaEstaciones() {
 const duracion = (s: number) => (s >= 3600 ? `${Math.floor(s / 3600)} h ${Math.round((s % 3600) / 60)} min` : `${Math.max(1, Math.round(s / 60))} min`);
 const km = (m: number) => (m >= 1000 ? `${num(m / 1000, 2)} km` : `${num(m)} m`);
 
+/** Regla de acogida del escenario, para los textos de las fichas. */
+export function regla(red: RedWeb) {
+  const { criterio, distancia } = red.escenario;
+  const radio = /^r\d+$/.test(criterio) ? Number(criterio.slice(1)) : 0;
+  const pie = distancia === "pie";
+  const medida = pie ? "a pie por las calles" : "en línea recta";
+  return {
+    radio, pie,
+    acceso: (m: number) => (m < 0 ? "sin ruta a pie" : pie ? `${km(m)} a pie` : `${km(m)} en línea recta`),
+    cerca: radio ? `a menos de ${radio} m (${medida})` : "dentro del recorrido permitido",
+    texto: radio
+      ? `con estación a menos de ${radio} m ${medida} de los dos extremos`
+      : `si ir andando a una estación, cruzar en patinete y andar hasta el destino (${medida}) suma menos de 2,5 veces el trayecto observado`,
+  };
+}
+
+const SIN_CARGAR: Record<RedWeb["politica"], string> = {
+  anclaje: "Cargada",
+  compartidos: "En cola para un cargador",
+  umbral: "Por encima del 80 %: no se enchufa",
+  sol: "Esperando a que haya sol",
+};
+
 type FichaProps = {
   e: EstacionWeb;
   sim: Simulacion;
@@ -489,7 +512,9 @@ export function Ficha({ e, sim, t, unidades, llegando, reserva, acercar, verViaj
                     </span>
                     {pct.toFixed(0)} %
                   </td>
-                  <td>{pct >= 99.95 ? "Cargada" : `Cargando desde ${x.desde < 0 ? "el día anterior" : hora(x.desde)}`}</td>
+                  <td>{pct >= 99.95 ? "Cargada" : x.cargando
+                    ? `Cargando desde ${x.desde < 0 ? "el día anterior" : hora(x.desde)}`
+                    : SIN_CARGAR[sim.red.politica]}</td>
                 </tr>
               );
             })}
@@ -556,6 +581,7 @@ export function FichaViaje({ v, red, t, cerrar, verEstacion }: FichaViajeProps) 
     : t < v.t1 ? `En marcha: llega en ${duracion(v.t1 - t)}`
       : "Terminado";
   const enOtroDia = (s: number) => (s < 0 ? " (día anterior)" : s >= 86400 ? " (día siguiente)" : "");
+  const { acceso } = regla(red);
   return (
     <div className="est-ficha">
       <p className="est-volver"><button type="button" className="est-enlace" onClick={cerrar}>← Volver</button></p>
@@ -564,11 +590,11 @@ export function FichaViaje({ v, red, t, cerrar, verEstacion }: FichaViajeProps) 
       <ol className="est-recorrido">
         <li>
           <strong>{hora(Math.max(0, v.t0))}{enOtroDia(v.t0)}</strong> · sale de <NombreEstacion e={a} ver={verEstacion} />, {lugarDe(a)}
-          <span>El usuario camina {km(v.pieOrigen)} desde su origen real ({v.desde[1].toFixed(5)}, {v.desde[0].toFixed(5)}).</span>
+          <span>El usuario está a {acceso(v.pieOrigen)} de su origen real ({v.desde[1].toFixed(5)}, {v.desde[0].toFixed(5)}).</span>
         </li>
         <li>
           <strong>{hora(Math.min(86399, v.t1))}{enOtroDia(v.t1)}</strong> · llega a <NombreEstacion e={b} ver={verEstacion} />, {lugarDe(b)}
-          <span>Camina {km(v.pieDestino)} hasta su destino real ({v.hasta[1].toFixed(5)}, {v.hasta[0].toFixed(5)}).</span>
+          <span>Le quedan {acceso(v.pieDestino)} hasta su destino real ({v.hasta[1].toFixed(5)}, {v.hasta[0].toFixed(5)}).</span>
         </li>
       </ol>
       <dl className="est-datos">
@@ -596,20 +622,20 @@ type FichaRechazoProps = {
 export function FichaRechazo({ r, red, cerrar, verEstacion }: FichaRechazoProps) {
   const o = r.o >= 0 ? red.estaciones[r.o] : null;
   const d = r.d >= 0 ? red.estaciones[r.d] : null;
+  const rg = regla(red);
   let motivo: React.ReactNode;
   if (r.tipo === SIN_PATINETE && o) {
-    motivo = <>No queda ningún patinete en <NombreEstacion e={o} ver={verEstacion} /> ni en otra estación a menos de 300 m del origen.</>;
+    motivo = <>No queda ningún patinete en <NombreEstacion e={o} ver={verEstacion} /> ni en otra estación {rg.cerca} del origen.</>;
   } else if (r.tipo === SIN_ANCLAJE && d) {
-    motivo = <>Hay patinete en la salida, pero no queda anclaje libre en <NombreEstacion e={d} ver={verEstacion} /> ni en otra estación a menos de 300 m del destino.</>;
+    motivo = <>Hay patinete en la salida, pero no queda anclaje libre en <NombreEstacion e={d} ver={verEstacion} /> ni en otra estación {rg.cerca} del destino.</>;
   } else if (r.tipo === SIN_BATERIA) {
     motivo = <>Los patinetes de la estación no tienen batería suficiente para el viaje.</>;
   } else {
     const extremo = (nombre: string, m: number) =>
-      m > 300 ? `el ${nombre} está a ${km(m)} de la estación más cercana` : `el ${nombre} tiene una a ${km(m)}`;
+      m < 0 ? `el ${nombre} no tiene ruta a pie hasta ninguna estación` : `la estación más cercana al ${nombre} está a ${rg.acceso(m)}`;
     motivo = (
       <>
-        La red solo cubre los viajes con estación a menos de 300 m de los dos extremos:
-        {" "}{extremo("origen", r.aOrigen)} y {extremo("destino", r.aDestino)}.
+        La red solo cubre los viajes {rg.texto}: {extremo("origen", r.aOrigen)} y {extremo("destino", r.aDestino)}.
       </>
     );
   }
@@ -622,8 +648,8 @@ export function FichaRechazo({ r, red, cerrar, verEstacion }: FichaRechazoProps)
       <dl className="est-datos">
         <dt>Viaje real</dt><dd>n.º {r.trip} del dataset, patinete <strong>{r.helbiz}</strong> de Helbiz</dd>
         <dt>Recorrido</dt><dd>{km(r.metros)} de ({r.desde[1].toFixed(5)}, {r.desde[0].toFixed(5)}) a ({r.hasta[1].toFixed(5)}, {r.hasta[0].toFixed(5)})</dd>
-        {o && <><dt>Estación de salida</dt><dd><NombreEstacion e={o} ver={verEstacion} /> a {km(r.aOrigen)}</dd></>}
-        {d && <><dt>Estación de llegada</dt><dd><NombreEstacion e={d} ver={verEstacion} /> a {km(r.aDestino)}</dd></>}
+        {o && <><dt>Estación de salida</dt><dd><NombreEstacion e={o} ver={verEstacion} /> a {rg.acceso(r.aOrigen)}</dd></>}
+        {d && <><dt>Estación de llegada</dt><dd><NombreEstacion e={d} ver={verEstacion} /> a {rg.acceso(r.aDestino)}</dd></>}
       </dl>
     </div>
   );
