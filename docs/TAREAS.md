@@ -130,7 +130,7 @@ responde a una pregunta y deja una tabla o figura que se cita en `docs/conclusio
 | ID | Tarea | Tipo | Responsable | Estado | Entrega |
 |---|---|---|---|---|---|
 | T70 | Definir el esquema y exportar los escenarios y series desde Python | E | Alejandro | en curso | `manifest.json` y `networks/` del plan en `frontend/public/demo/`; faltan los escenarios simulados |
-| T71 | Integrar el mapa inclinado, el reloj y la ficha de estación con T36 y T70 | E | Alejandro | en curso | Web, `#/mapa` |
+| T71 | Integrar el mapa inclinado, el reloj y la ficha de estación con T36 y T70 | E | Alejandro | en curso | Web, `#/mapa`. Javier lo reduce a lo esencial (indicación de los profesores): cuatro capítulos (demanda, red con los criterios de T87–T93, jornada con la demanda real y energía) sobre la red de 128 estaciones, con la ficha de la vista de estaciones (foto, coordenadas y batería de cada patinete) |
 | T72 | Crear la maqueta 3D de la estación con anclajes, paneles, batería y balance horario | E | | pendiente | |
 | T73 | Mostrar operación normal, cierre y red mejorada con el mismo cierre y cotejar los indicadores | E | | pendiente | |
 | T74 | Probar teclado, legibilidad, rendimiento, versión sin red y vista sin WebGL | E | | pendiente | |

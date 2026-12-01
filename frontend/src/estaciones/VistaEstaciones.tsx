@@ -26,7 +26,7 @@ const COLOR_VIAJE: RGBA = [36, 94, 155, 235];
 const MODOS: Record<string, string> = { metro: "Metro", tren: "Tren", "tranvía": "Tranvía", "autobús": "Autobús" };
 const TIPOS = { [SALIDA]: "Sale", [LLEGADA]: "Llega", [REBALANCEO]: "Rebalanceo" } as Record<number, string>;
 // Las solicitudes sin patinete o sin anclaje usan el color de estación vacía o llena.
-const RECHAZO: Record<number, { nombre: string; color: RGBA }> = {
+export const RECHAZO: Record<number, { nombre: string; color: RGBA }> = {
   [SIN_PATINETE]: { nombre: "Sin patinete", color: [...TEMA.vacia, 255] },
   [SIN_ANCLAJE]: { nombre: "Sin anclaje libre", color: [...TEMA.llena, 255] },
   [SIN_COBERTURA]: { nombre: "Fuera de cobertura", color: [128, 127, 122, 255] },
@@ -54,7 +54,7 @@ const fmtFecha = (iso: string) =>
   new Date(`${iso}T12:00:00Z`).toLocaleDateString("es-ES", { weekday: "long", day: "numeric", month: "long", timeZone: "UTC" });
 
 /** Calle de la estación; si OSM no tiene calle a mano, la parada que tiene al lado. */
-function lugarDe(x: EstacionWeb): string {
+export function lugarDe(x: EstacionWeb): string {
   return x.direccion || x.via || (x.parada?.nombre ? `junto a la parada ${x.parada.nombre}` : `${x.lat.toFixed(5)}, ${x.lon.toFixed(5)}`);
 }
 
@@ -419,7 +419,7 @@ type FichaProps = {
   verViaje: (k: number) => void;
 };
 
-function Ficha({ e, sim, t, unidades, llegando, reserva, acercar, verViaje }: FichaProps) {
+export function Ficha({ e, sim, t, unidades, llegando, reserva, acercar, verViaje }: FichaProps) {
   const lista = [...unidades].sort((a, b) => sim.nivel(b, t) - sim.nivel(a, t) || a.u - b.u);
   const historial = sim.historial(e.i, t);
   const hoy = sim.resumenEstacion(e.i, t);
@@ -549,7 +549,7 @@ type FichaViajeProps = {
   verEstacion: (i: number) => void;
 };
 
-function FichaViaje({ v, red, t, cerrar, verEstacion }: FichaViajeProps) {
+export function FichaViaje({ v, red, t, cerrar, verEstacion }: FichaViajeProps) {
   const a = red.estaciones[v.o], b = red.estaciones[v.d];
   const pct = (wh: number) => (Number.isNaN(wh) ? "—" : `${((100 * wh) / red.bateria_wh).toFixed(0)} %`);
   const ahora = t < v.t0 ? `Sale dentro de ${duracion(v.t0 - t)}`
@@ -593,7 +593,7 @@ type FichaRechazoProps = {
   verEstacion: (i: number) => void;
 };
 
-function FichaRechazo({ r, red, cerrar, verEstacion }: FichaRechazoProps) {
+export function FichaRechazo({ r, red, cerrar, verEstacion }: FichaRechazoProps) {
   const o = r.o >= 0 ? red.estaciones[r.o] : null;
   const d = r.d >= 0 ? red.estaciones[r.d] : null;
   let motivo: React.ReactNode;
@@ -630,7 +630,7 @@ function FichaRechazo({ r, red, cerrar, verEstacion }: FichaRechazoProps) {
 }
 
 // Solicitudes por hora del día: atendidas y perdidas por motivo, apiladas.
-function GraficoHoras({ demanda, t, irA }: { demanda: Demanda; t: number; irA: (h: number) => void }) {
+export function GraficoHoras({ demanda, t, irA }: { demanda: Demanda; t: number; irA: (h: number) => void }) {
   const [sobre, setSobre] = useState<number | null>(null);
   const series = [
     { clave: -1, nombre: "Atendidas", color: css(COLOR_VIAJE), valor: (h: Demanda["horas"][number]) => h.atendidas },

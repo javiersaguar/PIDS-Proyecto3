@@ -31,6 +31,7 @@ from comun.config import cargar_config  # noqa: E402
 
 MOV = RAIZ / "resultados" / "tablas" / "movilidad"
 CONSUMO = RAIZ / "resultados" / "tablas" / "consumo"
+RECARGA = RAIZ / "resultados" / "tablas" / "estacion_recarga"
 SALIDA = RAIZ / "frontend" / "public" / "estaciones"
 PROCESADOS = RAIZ / "datos" / "procesados"
 MODELO = "a"
@@ -51,6 +52,10 @@ def estaciones():
     red_id, = t32["network_id"].unique()
     acc = pd.read_csv(MOV / "T28_ubicacion_accesible.csv").set_index("station_id")
     fichas = pd.read_csv(MOV / "T28_estaciones_fichas.csv", dtype={"codigo_postal": str}).set_index("station_id")
+    # Energía que llega a cada estación (T44, red habitual, modelo A) y su papel en la fase 3 (T50).
+    energia = pd.read_csv(CONSUMO / "T44_estaciones.csv").query("red == 'habitual' and modelo == @MODELO")
+    energia = energia.set_index("station_id")["media_wh_dia"]
+    papel = pd.read_csv(RECARGA / "T50_candidatas.csv").set_index("station_id")["papel"]
     assert acc["network_id"].eq(red_id).all() and set(acc.index) == set(t32["station_id"])
     # T32 usa las posiciones ajustadas: la web enseña las mismas.
     assert np.allclose(acc.loc[t32["station_id"], ["lon", "lat"]].to_numpy(), t32[["lon", "lat"]].to_numpy(), atol=1e-7)
@@ -75,6 +80,8 @@ def estaciones():
             "patinetes": int(s["stock_inicial"]), "anclajes": int(s["anclajes"]),
             "salidas_mes": int(s["salidas"]), "llegadas_mes": int(s["llegadas"]),
             "foto": foto,
+            "kwh_dia": round(float(energia.get(s["station_id"], 0.0)) / 1000, 4),
+            "recarga": texto(papel.get(s["station_id"])),
         })
     return red_id, filas
 

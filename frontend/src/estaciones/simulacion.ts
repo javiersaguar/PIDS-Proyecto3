@@ -31,6 +31,9 @@ export type EstacionWeb = {
   salidas_mes: number;
   llegadas_mes: number;
   foto: Foto | null;
+  // Energía que llega al día en batería (kWh, T44) y papel en la fase 3 (T50: elegida, alternativa o candidata).
+  kwh_dia: number;
+  recarga: string;
 };
 
 export type RedWeb = {
