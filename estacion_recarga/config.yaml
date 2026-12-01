@@ -131,3 +131,11 @@ carga_solar:
   # Deterioro de servicio admisible, fijado antes de simular: rechazos por batería de como mucho
   # este porcentaje de los viajes atendidos con carga inmediata (hipótesis).
   deterioro_admisible_pct: 0.1
+
+anual:
+  # Estacionalidad de la demanda: no se ha encontrado una serie mensual publicada de viajes en
+  # patinete compartido en Roma. Se usan escenarios (factor sobre febrero), no datos.
+  escenarios:
+    plana: [1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1]
+    verano_50: [1, 1, 1.25, 1.5, 1.5, 1.5, 1.5, 1.5, 1.5, 1.25, 1, 1]
+  objetivo_mes_pct: 95  # Un mes deja de ser autónomo si baja de este porcentaje de horas activas autónomas.

@@ -79,6 +79,21 @@ def test_elegir():
     assert elegir(t, 100) is None and elegir(t, 95, "referencia").modulos == 1
 
 
+def test_anual():
+    from anual import demanda_anual, simular_anual, solar_anual_kwp
+    s = solar_anual_kwp()
+    assert len(s) == 8760 and s.index.is_unique
+    d = demanda_anual(s.index)
+    feb = demanda_febrero()
+    f = d[(d.index.month == 2)]
+    np.testing.assert_allclose(f.to_numpy(), feb.to_numpy())
+    # Cada día repite uno de febrero con el mismo día de la semana: el 1 de marzo (lunes) es el 1 de febrero (lunes).
+    np.testing.assert_allclose(d.loc["2021-03-01"].to_numpy(), feb.loc["2021-02-01"].to_numpy())
+    b = Bateria.del_enunciado("b4")
+    frio, caliente = simular_anual(0.445, b, calentar=False), simular_anual(0.445, b)
+    assert caliente.red.sum() <= frio.red.sum() + 1e-12 and caliente.b_ini.iloc[0] > 0 and cierre(caliente)[0]
+
+
 def test_tablas():
     t = pd.read_csv(TABLAS / "T54_hora.csv")
     assert len(t) == 672 and t["residuo_kwh"].abs().max() < 1e-9

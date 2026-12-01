@@ -151,3 +151,11 @@ es la de sol, que la reserva y la espera máxima fuerzan la carga y el reparto h
 de la última semana. Entrena con el periodo de ajuste (1–21 de febrero), valida con la semana
 reservada (22–28) y mide MAE, RMSE y el MASE de Hyndman y Koehler (2006) frente a repetir la
 semana anterior. Salidas: `T57_metricas.csv`, `T57_semana_reservada.csv` y `T57_perfiles.csv`.
+
+## T58 · Año completo
+
+[T58](T58_anual.ipynb) lleva el balance a las 8760 horas del año típico de PVWatts
+([módulo](anual.py)). La demanda repite los días reales de febrero con su día de la semana y su
+hora de reloj; la estacionalidad son escenarios sin fuente (bloque `anual` de la
+[configuración](config.yaml)). La batería empieza el año en su estado periódico. Salidas:
+`T58_mensual.csv`, `T58_resumen.csv` y `T58_capacidad_minima_mes.csv`.
