@@ -31,6 +31,8 @@ El reparto y la revisión cruzada de cada bloque están en [PLAN.md, sección 10
 | Fase 4 · Conclusiones, memoria y entrega | T60–T66 | Los dos (T62, T64 y T65 Javier, T63 Alejandro) |
 | Demo 3D | T70–T75 | Alejandro (T70, T71) |
 | Experimentos integrados | T80–T82 | Javier |
+| Revisión con los tutores · Red al 84 % con separación mínima | T83–T86 | Javier (T84 con Alejandro) |
+| Comparación de criterios de acogida y del número de estaciones | T87–T93 | Javier |
 
 ## Fase 0. Datos: puesta en marcha, limpieza y exploración (hasta el 23/11)
 
@@ -57,7 +59,7 @@ responde a una pregunta y deja una tabla o figura que se cita en `docs/conclusio
 | T16 | Kilómetros y energía de referencia por patinete y día, con contraste en llano con el modelo físico | R | Alejandro | hecha | [Commit](https://github.com/javiersaguar/PIDS-Proyecto3/commit/dbb1b7911b64e8a4b35a72d83bf8bbde93495cd7) · [Notebook](https://github.com/javiersaguar/PIDS-Proyecto3/commit/19ffdcb1bd5233d38151985db2b5918cb5909fe5) |
 | T17 | Meteorología frente a demanda, días anómalos y comprobación de la hora local | E | Alejandro | hecha | [Commit](https://github.com/javiersaguar/PIDS-Proyecto3/commit/aba574d0bcaf45023cb66aaa73f23ed4b0b08dec) · [Notebook](https://github.com/javiersaguar/PIDS-Proyecto3/commit/19ffdcb1bd5233d38151985db2b5918cb5909fe5) |
 | T18 | Modelo de tarifa e ingresos | E | Javier | hecha | [Commit](https://github.com/javiersaguar/PIDS-Proyecto3/commit/af9efdc77e0f7c3f07e3f5cdb1d7d45626d65070) · [Notebook](../exploracion/T18_tarifa_ingresos.ipynb) · [Web](https://javiersaguar.github.io/PIDS-Proyecto3/#/fase0/t18) |
-| T19 | Conclusiones de la exploración (`docs/conclusiones_eda.md`) y seguimiento del 23/11 | R | Los dos | revisión | [Conclusiones](conclusiones_eda.md#t19-cierre-de-la-exploración) · [Cierre inicial](https://github.com/javiersaguar/PIDS-Proyecto3/commit/af9efdc77e0f7c3f07e3f5cdb1d7d45626d65070) · [Parte de Alejandro](https://github.com/javiersaguar/PIDS-Proyecto3/commit/582fcba0ad9bd11fe2898c06c4ce125d093c77e8) · [Contraste de Javier](conclusiones_eda.md#contraste-de-javier-sobre-t13t17) · Pendiente de confirmar la revisión cruzada de Alejandro |
+| T19 | Conclusiones de la exploración (`docs/conclusiones_eda.md`) y seguimiento del 23/11 | R | Los dos | hecha | [Conclusiones](conclusiones_eda.md#t19-cierre-de-la-exploración) · [Cierre inicial](https://github.com/javiersaguar/PIDS-Proyecto3/commit/af9efdc77e0f7c3f07e3f5cdb1d7d45626d65070) · [Parte de Alejandro](https://github.com/javiersaguar/PIDS-Proyecto3/commit/582fcba0ad9bd11fe2898c06c4ce125d093c77e8) · [Contraste de Javier](conclusiones_eda.md#contraste-de-javier-sobre-t13t17) · [Contraste de T10–T12 y T18](conclusiones_eda.md#contraste-sobre-t10t12-y-t18) |
 
 ## Fase 1. Movilidad (60 %)
 
@@ -100,7 +102,7 @@ responde a una pregunta y deja una tabla o figura que se cita en `docs/conclusio
 
 | ID | Tarea | Tipo | Responsable | Estado | Entrega |
 |---|---|---|---|---|---|
-| T50 | Curvas de potencia y energía de todas las estaciones | R | Alejandro | revisión | [Notebook](../estacion_recarga/T50_demanda_estaciones.ipynb) · [Pruebas](../estacion_recarga/test_demanda.py) · [Por estación](../resultados/tablas/estacion_recarga/T50_estaciones.csv) · [Web](https://javiersaguar.github.io/PIDS-Proyecto3/#/fase3/t50) (estación 891e8051d07ffff y alternativa 891e8052a6bffff, a confirmar con Javier) |
+| T50 | Curvas de potencia y energía de todas las estaciones | R | Alejandro | hecha | [Notebook](../estacion_recarga/T50_demanda_estaciones.ipynb) · [Pruebas](../estacion_recarga/test_demanda.py) · [Por estación](../resultados/tablas/estacion_recarga/T50_estaciones.csv) · [Web](https://javiersaguar.github.io/PIDS-Proyecto3/#/fase3/t50) · Estación elegida 8b1e8050cd2bfff y alternativa 8b1e8052a6b4fff con la red de 128 estaciones · Revisada por Javier el 01/12: pruebas, cuadre con T44 (578,1 kWh AC = energía de T44 / 0,90) y notebook sin errores. Antes de T54 hay que citar una fuente para el rendimiento del cargador (0,90) y para el umbral solar de 10° |
 | T51 | Comparar tres emplazamientos por acceso, superficie y sombra y elegir una estación | R | | pendiente | |
 | T52 | Producción FV con PVWatts (API, guardada) | R | | pendiente | |
 | T53 | Contraste con PVGIS de febrero de 2021 y pvlib | E | | pendiente | |
@@ -128,7 +130,7 @@ responde a una pregunta y deja una tabla o figura que se cita en `docs/conclusio
 | ID | Tarea | Tipo | Responsable | Estado | Entrega |
 |---|---|---|---|---|---|
 | T70 | Definir el esquema y exportar los escenarios y series desde Python | E | Alejandro | en curso | `manifest.json` y `networks/` del plan en `frontend/public/demo/`; faltan los escenarios simulados |
-| T71 | Integrar el mapa inclinado, el reloj y la ficha de estación con T36 y T70 | E | Alejandro | en curso | Web, `#/mapa` |
+| T71 | Integrar el mapa inclinado, el reloj y la ficha de estación con T36 y T70 | E | Alejandro | en curso | Web, `#/mapa`. Javier lo reduce a lo esencial (indicación de los profesores): cuatro capítulos (demanda, red con los criterios de T87–T93, jornada con la demanda real y energía) sobre la red de 128 estaciones, con la ficha de la vista de estaciones (foto, coordenadas y batería de cada patinete) |
 | T72 | Crear la maqueta 3D de la estación con anclajes, paneles, batería y balance horario | E | | pendiente | |
 | T73 | Mostrar operación normal, cierre y red mejorada con el mismo cierre y cotejar los indicadores | E | | pendiente | |
 | T74 | Probar teclado, legibilidad, rendimiento, versión sin red y vista sin WebGL | E | | pendiente | |
@@ -143,3 +145,43 @@ Las doce mejoras acordadas, sus dependencias y los criterios de cierre están en
 | T80 | Redistribuir diez anclajes con flota y capacidad total fijas y medir viajes recuperados | E | Javier | hecha | [Commit](https://github.com/javiersaguar/PIDS-Proyecto3/commit/01e28fd3a20d38fa3ee1221336b7b4d8e7c7df50) · [Notebook](../movilidad/T80_T81_capacidad.ipynb) · [Resultados](../resultados/tablas/movilidad/T80_anclajes.csv) · [Web](https://javiersaguar.github.io/PIDS-Proyecto3/#/fase1/t80) |
 | T81 | Simular el despliegue en dos etapas con ampliación modular por saturación | E | Javier | hecha | [Commit](https://github.com/javiersaguar/PIDS-Proyecto3/commit/01e28fd3a20d38fa3ee1221336b7b4d8e7c7df50) · [Notebook](../movilidad/T80_T81_capacidad.ipynb) · [Etapas](../resultados/tablas/movilidad/T81_etapas.csv) · [Web](https://javiersaguar.github.io/PIDS-Proyecto3/#/fase1/t80) |
 | T82 | Incorporar al plan las doce mejoras acordadas | E | Javier | hecha | [Commit](https://github.com/javiersaguar/PIDS-Proyecto3/commit/e394d6286eebefa7b77ce32c1e5faf5a4a4276c7) |
+
+## Revisión con los tutores
+
+Los tutores pidieron quitar el solape entre estaciones, fijar el objetivo de cobertura con
+un criterio publicado y no apartar una semana de reserva. El objetivo del 84 % sale de la
+norma de acceso de la TTC ([objetivo_cobertura.md](objetivo_cobertura.md)). El estudio, la
+decisión y la migración están en [estudio_ubicacion.md](estudio_ubicacion.md).
+
+| ID | Tarea | Tipo | Responsable | Estado | Entrega |
+|---|---|---|---|---|---|
+| T83 | Ubicar la red al 84 % con menos solape: separación mínima, candidatos finos, ubicación exacta y patinetes por estación | E | Javier | hecha | [Estudio](estudio_ubicacion.md) · [Objetivo con la norma de la TTC](objetivo_cobertura.md) · [Script](../movilidad/ubicacion.py) · Red de 128 estaciones, 375 m de separación, regla `recuento` |
+| T84 | Llevar la red nueva a T24–T50, la web, la memoria y la presentación, con febrero completo y sin semana reservada | E | Javier y Alejandro | revisión | [Migración](estudio_ubicacion.md#6-migración) · Falta que Alejandro revise los cambios en T13–T17, T20, T31, T34 y T50 |
+| T85 | Patinetes por estación según el tipo de día (laborable y fin de semana): stock de cada tipo, anclajes únicos, una sola flota y rebalanceo al cambiar de tipo | E | Javier | pendiente | [Pendiente](estudio_ubicacion.md#8-pendiente) |
+| T86 | Mover cada estación a un sitio accesible a pie y hacia paradas de transporte (OSM y GTFS) y vista web de estaciones con dirección, foto y simulación por horas de patinetes y batería | E | Javier | revisión | [Ajuste accesible](estudio_ubicacion.md#5-ajuste-a-sitios-accesibles) · [Script](../movilidad/accesibilidad.py) · [Vista](https://javiersaguar.github.io/PIDS-Proyecto3/#/estaciones) |
+
+## Comparación de criterios de acogida y del número de estaciones
+
+Todo el trabajo hecho con el criterio de 300 m (red, ubicación accesible, dimensionado,
+consumo, demanda de recarga, web y memoria) se repite con otros tres criterios para
+compararlos. El de 300 m se queda como referencia. Un viaje se acoge:
+
+- **400 m**: si hay estación a menos de 400 m de su origen y de su destino;
+- **500 m**: si hay estación a menos de 500 m de su origen y de su destino;
+- **2,5 veces el trayecto**: si el recorrido pasando por estaciones (a pie hasta la de
+  salida, en patinete hasta la de llegada y a pie hasta el destino) mide menos de 2,5 veces
+  la distancia del viaje observado.
+
+Además se barre el número de estaciones para ver cómo cambian los viajes cubiertos y
+atendidos, los patinetes y los anclajes. Los resultados de cada criterio se guardan aparte
+(sufijo del criterio en tablas, figuras y datos de la web) para no pisar los de 300 m.
+
+| ID | Tarea | Tipo | Responsable | Estado | Entrega |
+|---|---|---|---|---|---|
+| T87 | Fijar los tres criterios (400 m, 500 m y 2,5 veces el trayecto) como escenarios en `movilidad/criterios.yaml` (el `config.yaml` raíz solo se toca de acuerdo con Alejandro), con una fuente publicada para cada umbral o la justificación de usarlo solo como comparación, y la misma medida a pie (`factor_rodeo`) que T29 | E | Javier | hecha | [Parámetros](../movilidad/criterios.yaml) · [Definición y criterio por pares](comparacion_acogida.md#t87-definición) |
+| T88 | Repetir la red por criterio (T24–T30, T83 y T86): candidatos, cobertura, separación mínima, número de estaciones para el objetivo, ubicación exacta y ajuste a sitios accesibles | E | Javier | hecha | [Redes de diseño](comparacion_acogida.md#t88-redes-de-diseño) |
+| T89 | Repetir el dimensionado por criterio (T31–T39 y T80–T81): viajes atendidos y perdidos por motivo, flota, anclajes, stock inicial y rebalanceo | E | Javier | hecha | [Capacidad y operación](comparacion_acogida.md#t89-capacidad-y-operación) |
+| T90 | Repetir consumo y recarga por criterio (T44, T45 y T50): energía y pico por estación, batería mínima y estación elegida | E | Javier | hecha | [Consumo y recarga](comparacion_acogida.md#t90-consumo-y-recarga) |
+| T91 | Barrer el número de estaciones (de 60 a 200, cada 10, más la red elegida) con cada criterio: viajes cubiertos y atendidos, patinetes, anclajes y kWh al día; tabla y curvas | E | Javier | hecha | [Método y resultados](comparacion_acogida.md#t91-barrido-del-número-de-estaciones) · [Curvas](../resultados/figuras/movilidad/T91_comparacion.pdf) |
+| T92 | Web: elegir criterio y número de estaciones en `#/estaciones` y una página de comparación con las curvas de T91, todo exportado desde Python | E | Javier | hecha | [Estudio y vistas](comparacion_acogida.md#t92-web) |
+| T93 | Memoria, presentación y conclusiones: tabla comparativa de los cuatro criterios, efecto del número de estaciones y criterio recomendado | E | Javier | hecha | [Recomendación](comparacion_acogida.md#t93-recomendación) · [Memoria](../memoria/G05-P3.pdf) · [Presentación](../presentacion/presentacion.html) |

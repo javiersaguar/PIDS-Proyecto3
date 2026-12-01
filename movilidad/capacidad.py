@@ -1,6 +1,6 @@
 """Experimentos de capacidad con flota y anclajes fijos (T80) y despliegue por etapas (T81).
 
-Las reglas se fijan con el ajuste (1–21/02) y la semana reservada solo las comprueba.
+Las reglas se fijan y se evalúan con los viajes de febrero completo.
 """
 
 import numpy as np
@@ -32,20 +32,22 @@ def guardar(df, nombre):
 
 
 class Base:
-    """Red elegida con su stock y anclajes de T32 y la demanda de cada periodo."""
+    """Red elegida con su stock y anclajes de T32 y la demanda de febrero."""
 
-    def __init__(self):
+    def __init__(self, tabla=None, radio=None, preparar_demanda=Demanda.de_viajes):
         cfg = cargar_config()
         self.cfg = cfg
         self.limite = cfg["movilidad"]["rebalanceo_base_patinetes_dia"]
-        tabla = leer("T32_estaciones").sort_values("station_id")
-        finalistas = leer("T28_finalistas")
-        elegida = finalistas.loc[finalistas["rol"].eq("recomendada")].iloc[0]
-        self.red = Red.de_tabla(tabla, elegida["radio_m"])
+        if tabla is None:
+            tabla = leer("T32_estaciones").sort_values("station_id")
+            finalistas = leer("T28_finalistas")
+            radio = finalistas.loc[finalistas["rol"].eq("recomendada"), "radio_m"].item()
+        self.red = Red.de_tabla(tabla, radio)
         self.stock = tabla["stock_inicial"].to_numpy()
         self.anclajes = tabla["anclajes"].to_numpy()
-        self.viajes = {p: cargar_viajes(periodo=p) for p in cfg["datos"]["periodos"]}
-        self.demandas = {p: Demanda.de_viajes(v, self.red) for p, v in self.viajes.items()}
+        self.viajes = {"mes": cargar_viajes()}
+        self.preparar_demanda = preparar_demanda
+        self.demandas = {p: preparar_demanda(v, self.red) for p, v in self.viajes.items()}
 
     def simular(self, periodo, anclajes, demanda=None):
         assert anclajes.sum() >= self.stock.sum() and (anclajes >= self.stock).all()
@@ -64,13 +66,14 @@ def puede_ceder(base, anclajes):
 
 
 def por_uso(base):
-    """Diez anclajes de las estaciones menos llenas a las más usadas del ajuste."""
-    r = base.simular("ajuste", base.anclajes)
+    """Diez anclajes de las estaciones menos llenas a las más usadas del mes."""
+    r = base.simular("mes", base.anclajes)
     e = r.estaciones
     uso = (e["salidas"] + e["llegadas"]).to_numpy()
     reciben = np.lexsort((np.arange(len(uso)), -uso))[:TRASLADOS]
     libres = np.flatnonzero(puede_ceder(base, base.anclajes) & ~np.isin(np.arange(len(uso)), reciben))
     ceden = libres[np.lexsort((libres, e["pct_tiempo_llena"].to_numpy()[libres]))][:TRASLADOS]
+    reciben = reciben[:len(ceden)]
     anclajes = base.anclajes.copy()
     anclajes[ceden] -= 1
     anclajes[reciben] += 1
@@ -79,10 +82,10 @@ def por_uso(base):
 
 
 def por_beneficio(base):
-    """Búsqueda voraz: en cada paso, el traslado que más viajes atiende en el ajuste."""
-    dem = base.demandas["ajuste"]
+    """Búsqueda voraz: en cada paso, el traslado que más viajes atiende en el mes."""
+    dem = base.demandas["mes"]
     anclajes = base.anclajes.copy()
-    actual = base.simular("ajuste", anclajes)
+    actual = base.simular("mes", anclajes)
     pasos = []
     for paso in range(TRASLADOS):
         e = actual.estaciones
@@ -90,6 +93,8 @@ def por_beneficio(base):
         rechazos = rechazos_por_estacion(dem, actual, base.red.n)
         # Cede la estación con hueco que menos tiempo pasa llena; recibe una de las que más rechazan.
         libres = np.flatnonzero(puede_ceder(base, anclajes) & (rechazos == 0))
+        if not len(libres):
+            break
         cede = libres[np.lexsort((libres, llena[libres]))[0]]
         candidatas = np.flatnonzero(rechazos > 0)
         candidatas = candidatas[np.lexsort((candidatas, -rechazos[candidatas]))][:CANDIDATOS]
@@ -98,7 +103,7 @@ def por_beneficio(base):
             prueba = anclajes.copy()
             prueba[cede] -= 1
             prueba[c] += 1
-            r = base.simular("ajuste", prueba)
+            r = base.simular("mes", prueba)
             if mejor is None or r.resumen["n_atendido"] > mejor[1].resumen["n_atendido"]:
                 mejor = (c, r)
         if mejor is None or mejor[1].resumen["n_atendido"] <= actual.resumen["n_atendido"]:
@@ -106,12 +111,12 @@ def por_beneficio(base):
         anclajes[cede] -= 1
         anclajes[mejor[0]] += 1
         pasos.append({"paso": paso + 1, "sale": base.red.ids[cede], "entra": base.red.ids[mejor[0]],
-                      "ganancia_ajuste": mejor[1].resumen["n_atendido"] - actual.resumen["n_atendido"]})
+                      "ganancia": mejor[1].resumen["n_atendido"] - actual.resumen["n_atendido"]})
         actual = mejor[1]
     return anclajes, pasos
 
 
-def anclajes_t80(base):
+def anclajes_t80(base, publicar=guardar):
     actual = base.anclajes
     uso, pasos_uso = por_uso(base)
     beneficio, pasos_beneficio = por_beneficio(base)
@@ -140,18 +145,18 @@ def anclajes_t80(base):
                                             "anclajes": a, "cambio": a - actual}))
     traslados = pd.concat([pd.DataFrame(pasos_uso).assign(estrategia="uso"),
                            pd.DataFrame(pasos_beneficio).assign(estrategia="beneficio")], ignore_index=True)
-    return (guardar(pd.DataFrame(filas), "T80_anclajes"), guardar(traslados, "T80_traslados"),
+    return (publicar(pd.DataFrame(filas), "T80_anclajes"), publicar(traslados, "T80_traslados"),
             pd.concat(estaciones, ignore_index=True))
 
 
 def semanas(base):
-    """Semanas del ajuste: 1–7, 8–14 y 15–21 de febrero."""
-    v = base.viajes["ajuste"]
+    """Las cuatro semanas de febrero: 1–7, 8–14, 15–21 y 22–28."""
+    v = base.viajes["mes"]
     dia = v["tsO"].dt.day
-    return [(k + 1, v.loc[dia.between(7 * k + 1, 7 * k + 7)].reset_index(drop=True)) for k in range(3)]
+    return [(k + 1, v.loc[dia.between(7 * k + 1, 7 * k + 7)].reset_index(drop=True)) for k in range(4)]
 
 
-def despliegue_t81(base):
+def despliegue_t81(base, publicar=guardar):
     """Primera etapa ajustada al stock y ampliaciones semanales con el mismo total que T32."""
     # Cada estación empieza con los módulos justos para su stock inicial más un hueco libre.
     inicial = MODULO * np.ceil(np.maximum(base.stock + 1, MINIMO_ANCLAJES) / MODULO).astype(int)
@@ -160,9 +165,9 @@ def despliegue_t81(base):
     filas, ampliaciones = [], []
     lista = semanas(base)
     for semana, v in lista:
-        dem = Demanda.de_viajes(v, base.red)
-        r = base.simular("ajuste", anclajes, dem)
-        completo = base.simular("ajuste", base.anclajes, dem)
+        dem = base.preparar_demanda(v, base.red)
+        r = base.simular("mes", anclajes, dem)
+        completo = base.simular("mes", base.anclajes, dem)
         rechazos = rechazos_por_estacion(dem, r, base.red.n)
         llena = r.estaciones["pct_tiempo_llena"].to_numpy()
         saturadas = np.flatnonzero((rechazos >= UMBRAL_RECHAZOS) | (llena >= UMBRAL_LLENA_PCT))
@@ -172,7 +177,7 @@ def despliegue_t81(base):
         cupo = int(np.ceil((presupuesto - usados) / (len(lista) - semana + 1)))
         n_saturadas = len(saturadas)
         saturadas = saturadas[:cupo]
-        filas.append({"etapa": f"semana {semana}", "periodo": "ajuste", "anclajes": int(anclajes.sum()),
+        filas.append({"etapa": f"semana {semana}", "periodo": "semana", "anclajes": int(anclajes.sum()),
                       "atendidos": r.resumen["n_atendido"], "sin_anclaje": r.resumen["n_sin_anclaje"],
                       "atendidos_completo": completo.resumen["n_atendido"], "anclajes_completo": int(base.anclajes.sum()),
                       "solicitudes": r.resumen["solicitudes"], "saturadas": n_saturadas, "modulos_nuevos": len(saturadas)})
@@ -180,12 +185,13 @@ def despliegue_t81(base):
                              "pct_llena": llena[s], "anclajes_antes": int(anclajes[s])} for s in saturadas)
         anclajes = anclajes.copy()
         anclajes[saturadas] += MODULO
+    # Las tres configuraciones, simuladas con todo el mes.
     for nombre, a in (("primera etapa", inicial), ("tras las ampliaciones", anclajes), ("despliegue completo", base.anclajes)):
-        r = base.simular("reservada", a)
-        filas.append({"etapa": nombre, "periodo": "reservada", "anclajes": int(a.sum()), "atendidos": r.resumen["n_atendido"],
+        r = base.simular("mes", a)
+        filas.append({"etapa": nombre, "periodo": "mes", "anclajes": int(a.sum()), "atendidos": r.resumen["n_atendido"],
                       "sin_anclaje": r.resumen["n_sin_anclaje"], "solicitudes": r.resumen["solicitudes"]})
     t = pd.DataFrame(filas)
-    res = t.loc[t["periodo"].eq("reservada")].set_index("etapa")
+    res = t.loc[t["periodo"].eq("mes")].set_index("etapa")
     modulos = int((anclajes - inicial).sum() // MODULO)
     t.attrs["modulos"] = modulos
     t.attrs["recuperados_por_modulo"] = ((res.loc["tras las ampliaciones", "atendidos"] - res.loc["primera etapa", "atendidos"])
@@ -194,8 +200,8 @@ def despliegue_t81(base):
     t.attrs["presupuesto"] = presupuesto
     estaciones = pd.DataFrame({"station_id": base.red.ids, "stock_inicial": base.stock, "etapa_1": inicial,
                                "final": anclajes, "completo": base.anclajes})
-    guardar(estaciones, "T81_estaciones")
-    return guardar(t, "T81_etapas"), guardar(pd.DataFrame(ampliaciones), "T81_ampliaciones"), estaciones
+    publicar(estaciones, "T81_estaciones")
+    return publicar(t, "T81_etapas"), publicar(pd.DataFrame(ampliaciones), "T81_ampliaciones"), estaciones
 
 
 def publicar():

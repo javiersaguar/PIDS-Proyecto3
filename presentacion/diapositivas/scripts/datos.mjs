@@ -35,13 +35,13 @@ const json = (ruta) => JSON.parse(readFileSync(join(WEB, ruta), "utf8"));
 const indicadores = (filas) => Object.fromEntries(filas.map((f) => [f.indicador, f.valor]));
 
 const embudo = csv(join(TABLAS, "exploracion", "T10_embudo.csv"));
-const periodos = csv(join(TABLAS, "exploracion", "T10_viajes_por_periodo.csv"));
 const pareto = csv(join(TABLAS, "movilidad", "T28_comparacion.csv"));
 const estaciones = csv(join(TABLAS, "movilidad", "T32_estaciones.csv"));
 const t20 = indicadores(json("fase1/t20_resumen.json"));
 const t31 = json("fase1/t31_asignacion.json");
 const t32 = json("fase1/t32_inventario.json");
 const t34 = json("fase1/t34_flota.json");
+const t30 = json("fase1/t30_validacion_red.json");
 const perfil = json("fase0/t12_perfil_horario.json");
 const cierre = json("fase1/cierre_movilidad.json");
 const consumo = json("fase2/consumo.json");
@@ -50,34 +50,39 @@ const t50 = json("fase3/t50_demanda.json");
 const finalistas = pareto.filter((f) => f.rol);
 const recomendada = finalistas.find((f) => f.rol === "recomendada");
 const busca = (filas, filtro) => filas.find((f) => Object.entries(filtro).every(([k, v]) => f[k] === v));
-const perdida = (red) => cierre.cierres.filter((f) => f.periodo === "reservada" && f.red === red).reduce((s, f) => s + f.perdidos - f.recuperados, 0);
+const perdida = (red) => cierre.cierres.filter((f) => f.periodo === "mes" && f.red === red).reduce((s, f) => s + f.perdidos - f.recuperados, 0);
 const zonas = (red) => {
-  const z = cierre.zonas.filter((f) => f.periodo === "reservada" && f.prioritaria && f.red === red);
+  const z = cierre.zonas.filter((f) => f.periodo === "mes" && f.prioritaria && f.red === red);
   return z.reduce((s, f) => s + f.pct, 0) / z.length;
 };
 const ind31 = Object.fromEntries(t31.indicadores.map((f) => [f.indicador, f.atendidos]));
-const consumoA = busca(consumo.resumen, { periodo: "reservada", modelo: "a" });
-const consumoB = busca(consumo.resumen, { periodo: "reservada", modelo: "b" });
-const recargaBase = busca(t50.resumen, { periodo: "ajuste", modelo: "a", caso: "cargadores_100" });
-const recargaC25 = busca(t50.resumen, { periodo: "ajuste", modelo: "a", caso: "cargadores_25" });
+const consumoA = busca(consumo.resumen, { periodo: "mes", modelo: "a" });
+const consumoB = busca(consumo.resumen, { periodo: "mes", modelo: "b" });
+const recargaBase = busca(t50.resumen, { periodo: "mes", modelo: "a", caso: "cargadores_100" });
+const recargaC25 = busca(t50.resumen, { periodo: "mes", modelo: "a", caso: "cargadores_25" });
 const candidata = (papel) => {
   const c = t50.candidatas.find((f) => f.papel === papel);
-  return { id: c.station_id, kwh: c.pedida_kwh, fuera_sol_pct: c.fuera_sol_pct, puesto_reserva: c.puesto_energia_reservada_a };
+  return { id: c.station_id, kwh: c.pedida_kwh, fuera_sol_pct: c.fuera_sol_pct, puesto_b: c.puesto_energia_mes_b };
 };
+// Semanas de febrero (1–7, 8–14, 15–21 y 22–28) con el rebalanceo base de T32.
+const semanas32 = t32.semanas.filter((f) => f.rebalanceo_max === t32.rebalanceo_base);
+const peor32 = semanas32.reduce((a, b) => (b.pct_atendidos_cubiertos < a.pct_atendidos_cubiertos ? b : a));
+const reb = (politica, limite) => busca(cierre.rebalanceo, { periodo: "mes", politica, limite });
 // Tramo de horas de sol del día medio (inicio y fin en horas).
 const conSol = t50.minutos.filter((_, i) => t50.sol[i]);
 
 const datos = {
+  acogida: json("fase1/t92_comparacion.json"),
   consumo: {
-    a_wh_km: busca(consumo.fisico, { periodo: "ajuste" }).a_wh_km,
+    a_wh_km: busca(consumo.fisico, { periodo: "mes" }).a_wh_km,
     a_kwh_dia: consumoA.kwh_dia,
     b_kwh_dia: consumoB.kwh_dia,
     cambia_estacion: consumoA.estacion_energia_max !== consumoB.estacion_energia_max,
   },
   recarga: {
     horas: t50.minutos.map((m) => (m + 7.5) / 60),
-    ajuste: t50.perfil_red.ajuste.map((w) => w / 1000),
-    reservada: t50.perfil_red.reservada.map((w) => w / 1000),
+    mes: t50.perfil_red.mes.map((w) => w / 1000),
+    estaciones: estaciones.length,
     sol: [conSol[0] / 60, (conSol.at(-1) + 15) / 60],
     altura_sol: t50.altura_solar_min,
     eta: t50.eta_cargador,
@@ -94,7 +99,7 @@ const datos = {
     brutos: embudo[0].quedan,
     elegibles: embudo.at(-1).quedan,
     pasos: embudo.filter((f) => f.excluidos > 0).map((f) => ({ regla: f.regla, descripcion: f.descripcion, excluidos: f.excluidos, quedan: f.quedan })),
-    periodos: periodos.map((f) => ({ periodo: f.periodo, elegibles: f.elegibles })),
+    semanas: semanas32.map((f) => ({ semana: f.semana, elegibles: f.solicitudes })),
   },
   perfil: { horas: perfil.horas, laborable: perfil.laborable, fin_de_semana: perfil.fin_de_semana },
   od: {
@@ -109,7 +114,9 @@ const datos = {
     .filter((f) => f.pareto_radio && f.radio_m <= 300)
     .map((f) => ({ id: f.network_id, metodo: f.metodo, radio: f.radio_m, k: f.k, pct: f.pct_viajes_cubiertos })),
   finalistas: finalistas.map((f) => ({ id: f.network_id, rol: f.rol, radio: f.radio_m, k: f.k, pct: f.pct_viajes_cubiertos, p90: f.d_p90_m })),
-  red: { id: recomendada.network_id, radio: recomendada.radio_m, k: recomendada.k, pct: recomendada.pct_viajes_cubiertos, p90: recomendada.d_p90_m },
+  red: { id: recomendada.network_id, radio: recomendada.radio_m, k: recomendada.k, pct: recomendada.pct_viajes_cubiertos, p90: recomendada.d_p90_m,
+    extremos: recomendada.pct_extremos_cubiertos },
+  objetivo: t30.objetivo_pct,
   estaciones: estaciones.map((e) => ({ id: e.station_id, lon: e.lon, lat: e.lat, anclajes: e.anclajes, stock: e.stock_inicial, salidas: e.salidas })),
   lineas: t31.pares_top.map((p) => ({ o: p.origen, d: p.destino, n: p.atendidos })),
   asignacion: {
@@ -127,7 +134,7 @@ const datos = {
     cuantil: t32.cuantil,
     rebalanceo: t32.rebalanceo_base,
     sin_desvio: t32.resumen.pct_atendidos_sin_desvio,
-    reservada: t32.reservada.find((f) => f.periodo === "reservada" && f.rebalanceo_max === t32.rebalanceo_base).pct_atendidos_cubiertos,
+    peor_semana: { semana: peor32.semana, pct: peor32.pct_atendidos_cubiertos },
   },
   flota: {
     objetivo: t34.servicio_objetivo,
@@ -139,20 +146,25 @@ const datos = {
       rebalanceo: reb,
       puntos: t34.curva.filter((f) => f.rebalanceo_max === reb).map((f) => ({ flota: f.flota, pct: f.pct_atendidos_cubiertos, uso: f.viajes_por_patinete_dia })),
     })),
-    reservada: t34.comparacion.filter((f) => f.periodo === "reservada").map((f) => ({ flota: f.flota, pct: f.pct_atendidos_cubiertos })),
+    semanas: t34.comparacion.filter((f) => f.periodo.startsWith("semana"))
+      .map((f) => ({ flota: f.flota, semana: Number(f.periodo.split(" ")[1]), pct: f.pct_atendidos_cubiertos })),
   },
   cierre: {
     limite: cierre.limite,
-    reb_pct: busca(cierre.rebalanceo, { periodo: "ajuste", politica: "deficit", limite: cierre.limite }).pct_atendidos_cubiertos,
-    sin_reb_pct: busca(cierre.rebalanceo, { periodo: "ajuste", politica: "deficit", limite: 0 }).pct_atendidos_cubiertos,
-    doble_rechazos: busca(cierre.bateria, { periodo: "ajuste", caso: "consumo_doble" }).n_sin_bateria,
-    sin_recarga_pct: busca(cierre.bateria, { periodo: "ajuste", caso: "sin_recarga" }).pct_atendidos_cubiertos,
-    sin_recarga_dias: busca(cierre.bateria, { periodo: "ajuste", caso: "sin_recarga" }).dias_hasta_primer_rechazo,
+    reb_pct: reb("deficit", cierre.limite).pct_atendidos_cubiertos,
+    sin_reb_pct: reb("deficit", 0).pct_atendidos_cubiertos,
+    marginal_viajes: reb("beneficio", cierre.limite).n_atendido - reb("deficit", cierre.limite).n_atendido,
+    marginal_km: reb("deficit", cierre.limite).km_rebalanceo - reb("beneficio", cierre.limite).km_rebalanceo,
+    doble_rechazos: busca(cierre.bateria, { periodo: "mes", caso: "consumo_doble" }).n_sin_bateria,
+    sin_recarga_pct: busca(cierre.bateria, { periodo: "mes", caso: "sin_recarga" }).pct_atendidos_cubiertos,
+    sin_recarga_dias: busca(cierre.bateria, { periodo: "mes", caso: "sin_recarga" }).dias_hasta_primer_rechazo,
+    cambios_equidad: cierre.cambios.filter((c) => c.red === "equidad").length,
+    cambios_redundante: cierre.cambios.filter((c) => c.red === "redundante").length,
     equidad_pp: zonas("equidad") - zonas("habitual"),
     perdida_elegida: perdida("habitual"),
     perdida_redundante: perdida("redundante"),
-    kwh_dia: busca(cierre.redes, { periodo: "reservada", red: "habitual" }).kwh_dia,
-    pico_kw: busca(cierre.redes, { periodo: "reservada", red: "habitual" }).pico_red_kw,
+    kwh_dia: busca(cierre.redes, { periodo: "mes", red: "habitual" }).kwh_dia,
+    pico_kw: busca(cierre.redes, { periodo: "mes", red: "habitual" }).pico_red_kw,
   },
 };
 

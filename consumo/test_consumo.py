@@ -48,10 +48,10 @@ def test_escala_solo_en_resistencias_y_electronica():
     assert 0 < factor_viento(1.2, 0.5, 10) < 1
 
 
-def test_calibracion_y_reserva():
+def test_calibracion():
     t = pd.read_csv(TABLAS / "T43_calibracion.csv").set_index("periodo")
     assert t["k"].nunique() == 1
-    assert np.isclose(t.loc["ajuste", "b_wh_km"], cargar_config()["patinete"]["consumo_wh_km"])
+    assert np.isclose(t.loc["mes", "b_wh_km"], cargar_config()["patinete"]["consumo_wh_km"])
     assert (t["cero_b"] == 0).all() and (t["excede_bateria_b"] == 0).all()
 
 

@@ -36,6 +36,8 @@ PASOS = [
     "movilidad/T26_cobertura_parcial.ipynb",
     "movilidad/T27_pmediana_mclp.ipynb",
     "movilidad/certificados.py",
+    # El estudio de ubicación (movilidad/ubicacion.py, órdenes en su cabecera) tarda varias horas
+    # por los MILP y se ejecuta aparte: T28 lee sus tablas T28_ubicacion_*.
     "movilidad/T28_pareto_eleccion.ipynb",
     "movilidad/T29_rutas_peatonales.ipynb",
     "movilidad/T30_validacion_temporal.ipynb",
@@ -56,6 +58,12 @@ PASOS = [
     # Fase 3. Estación de recarga
     "estacion_recarga/T50_demanda_estaciones.ipynb",
     "estacion_recarga/test_demanda.py",
+    # Comparación de acogida. Requiere la red accesible archivada de T86.
+    "movilidad/barrido_acogida.py",
+    "movilidad/redes_acogida.py",
+    "movilidad/dimensionado_acogida.py",
+    "movilidad/energia_acogida.py",
+    "movilidad/web_acogida.py",
 ]
 
 

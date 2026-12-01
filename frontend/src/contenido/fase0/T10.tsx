@@ -12,7 +12,8 @@ import { COLOR, trazaEscalon, trazaZona, trazasUmbral } from "../../graficas";
 type Embudo = {
   pasos: { paso: number; regla: string; descripcion: string; excluidos: number; quedan: number }[];
   recuento: { motivo: string; viajes: number; unico_motivo: number; porcentaje: number }[];
-  periodos: { periodo: string; viajes: number; elegibles: number; porcentaje_elegibles: number }[];
+  viajes: number;
+  elegibles: number;
 };
 type Histograma = { etiqueta: string; escala: "log" | "lineal"; bordes: number[]; cuentas: number[]; umbrales: number[] };
 type Histogramas = { n_viajes: number; variables: Record<Variable, Histograma> };
@@ -20,7 +21,7 @@ type Barrido = { etiqueta: string; elegido: number; umbral: number[]; excluidos:
 type Comparacion = {
   umbrales: Record<"principal" | "permisiva", Record<string, number>>;
   indicadores: Record<string, number | string>[];
-  diferencia_ajuste_pc: { indicador: string; clave: string; diferencia_pc: number }[];
+  diferencia_pc: { indicador: string; clave: string; diferencia_pc: number }[];
 };
 type Lentos = { indicador: string; valor: number }[];
 type GrupoParadas = {
@@ -71,7 +72,6 @@ export function T10() {
   const p = embudo.datos;
   const total = p?.pasos[0].quedan ?? 0;
   const final = p?.pasos[p.pasos.length - 1].quedan ?? 0;
-  const periodo = (n: string) => p?.periodos.find((x) => x.periodo === n);
   const estructurales = p?.pasos.filter((x) => x.paso >= 1 && x.paso <= 7) ?? [];
 
   return (
@@ -89,16 +89,6 @@ export function T10() {
           cifras={[
             { valor: num(total), nombre: "viajes en el CSV", detalle: "1–28/02/2021" },
             { valor: num(final), nombre: "viajes elegibles", detalle: pc((100 * final) / total) + " del total" },
-            {
-              valor: num(periodo("ajuste")!.elegibles),
-              nombre: "en el periodo de ajuste",
-              detalle: pc(periodo("ajuste")!.porcentaje_elegibles) + " de sus viajes",
-            },
-            {
-              valor: num(periodo("reservada")!.elegibles),
-              nombre: "en la semana reservada",
-              detalle: pc(periodo("reservada")!.porcentaje_elegibles) + " de sus viajes",
-            },
             {
               valor: `${estructurales.filter((x) => x.excluidos > 0).length} de ${estructurales.length}`,
               nombre: "comprobaciones estructurales con errores",
@@ -153,8 +143,8 @@ function BloqueEmbudo({ e }: { e: Embudo }) {
           Las reglas de 2 h y 2 km/h no se aplican a los viajes con paradas del apartado 4.
         </>,
         <>
-          Los dos periodos pierden una proporción parecida ({pc(e.periodos[0].porcentaje_elegibles)} y{" "}
-          {pc(e.periodos[1].porcentaje_elegibles)} de elegibles), así que la limpieza no sesga la validación.
+          Quedan {num(e.elegibles)} viajes elegibles ({pc((100 * e.elegibles) / e.viajes)}). Son la demanda de todo el
+          proyecto.
         </>,
       ]}
       fuente="tablas/exploracion/T10_embudo.csv y T10_recuento_motivos.csv"
@@ -206,7 +196,7 @@ function BloqueDistribuciones() {
   return (
     <Bloque
       titulo="2. Distribuciones de duración, distancia y velocidad con los umbrales"
-      queMuestra={`Histograma de los ${num(datos.n_viajes)} viajes del periodo de ajuste (1–21/02) para cada variable, con los umbrales en línea discontinua y en gris la zona que queda fuera.`}
+      queMuestra={`Histograma de los ${num(datos.n_viajes)} viajes de febrero para cada variable, con los umbrales en línea discontinua y en gris la zona que queda fuera.`}
       porQue="Un umbral es defendible si separa dos poblaciones distintas (desbloqueos frente a viajes, viajes cerrados frente a olvidados). Si cortara por la mitad de la distribución, estaríamos quitando demanda real."
       comoLeer="Duración y distancia van en escala logarítmica para ver a la vez los segundos y las horas. Pasa el ratón por el escalón para ver cuántos viajes hay en cada intervalo."
       conclusiones={[
@@ -273,7 +263,7 @@ function BloqueLentos() {
   return (
     <Bloque
       titulo="3. Los viajes casi parados"
-      queMuestra="Detalle de la velocidad media entre 0 y 8 km/h en el periodo de ajuste y qué son los viajes del pico junto a 0 km/h."
+      queMuestra="Detalle de la velocidad media entre 0 y 8 km/h en febrero y qué son los viajes del pico junto a 0 km/h."
       porQue="Un viaje a 1 km/h que recorre 500 m ocupa el patinete media hora. En la simulación de flota inflaría el tiempo de uso, así que hay que decidir de forma explícita qué hacer con ellos."
       conclusiones={[
         <>
@@ -446,13 +436,13 @@ function BloqueSensibilidad() {
   return (
     <Bloque
       titulo="5. Sensibilidad de cada umbral"
-      queMuestra="Qué porcentaje de los viajes del periodo de ajuste excluiría cada umbral por sí solo al moverlo, con el valor elegido en línea discontinua."
+      queMuestra="Qué porcentaje de los viajes de febrero excluiría cada umbral por sí solo al moverlo, con el valor elegido en línea discontinua."
       porQue="Si un pequeño cambio de umbral moviera muchos viajes, la decisión sería frágil y habría que justificarla mejor o revisar su efecto en los resultados."
       comoLeer="Elige un parámetro y mueve el deslizador para ver cuántos viajes quitaría cada valor. Cada umbral se evalúa solo, sin las demás reglas."
       conclusiones={[
-        "Duración mínima: la curva sube sin codo. 60 s es el criterio natural de «menos de un minuto no es un viaje» y excluye por sí solo el 3,7 %.",
-        "Distancia mínima: el salto está por debajo de 25 m (3,5 %); a partir de ahí la curva es casi lineal, así que 50 m o 100 m cambian poco.",
-        "Velocidad mínima: la curva sube suave; 2 km/h excluye el 5,0 % por sí solo, pero casi todos ya caen por las reglas anteriores.",
+        "Duración mínima: la curva sube sin codo. 60 s es el criterio natural de «menos de un minuto no es un viaje» y excluye por sí solo el 3,8 %.",
+        "Distancia mínima: el salto está por debajo de 25 m (3,7 %); a partir de ahí la curva es casi lineal, así que 50 m o 100 m cambian poco.",
+        "Velocidad mínima: la curva sube suave; 2 km/h excluye el 5,3 % por sí solo, pero casi todos ya caen por las reglas anteriores.",
         "Velocidad y duración máximas: las curvas se aplanan antes del umbral elegido (25 km/h y 2 h), así que son decisiones estables.",
       ]}
       fuente="tablas/exploracion/T10_sensibilidad_umbrales.csv"
@@ -471,7 +461,7 @@ function BloqueSensibilidad() {
         </label>
       </div>
       <p className="lectura">
-        Con {num(b.umbral[i], b.umbral[i] % 1 ? 1 : 0)} {unidad} se excluirían {num(b.excluidos[i])} viajes del ajuste (
+        Con {num(b.umbral[i], b.umbral[i] % 1 ? 1 : 0)} {unidad} se excluirían {num(b.excluidos[i])} viajes de febrero (
         {pc(b.porcentaje[i], 2)}).
       </p>
       <Grafica
@@ -492,7 +482,7 @@ function BloqueSensibilidad() {
 function BloqueComparacion() {
   const { datos, error } = useDatos<Comparacion>(`${FASE}/t10_comparacion`);
   if (!datos) return <Cargando error={error} />;
-  const d = datos.diferencia_ajuste_pc;
+  const d = datos.diferencia_pc;
   const trazas: Data[] = [
     {
       type: "bar",
@@ -506,8 +496,7 @@ function BloqueComparacion() {
       hovertemplate: "<b>%{y}</b><br>%{x:+.2f} % con la limpieza permisiva<extra></extra>",
     } as Data,
   ];
-  const ind = (limpieza: string, periodo: string) =>
-    datos.indicadores.find((x) => x.limpieza === limpieza && x.periodo === periodo)!;
+  const ind = (limpieza: string) => datos.indicadores.find((x) => x.limpieza === limpieza)!;
   const filas = [
     ["Viajes elegibles", "viajes_elegibles", 0],
     ["Distancia mediana (m)", "dis_m_mediana", 1],
@@ -522,12 +511,12 @@ function BloqueComparacion() {
   return (
     <Bloque
       titulo="6. Limpieza permisiva frente a la principal"
-      queMuestra={`Cuánto cambia cada indicador del periodo de ajuste si se usa una limpieza menos restrictiva: ${u.permisiva.tt_min_s} s, ${u.permisiva.dis_min_m} m, sin velocidad mínima, ${u.permisiva.vel_max_kmh} km/h y ${num(u.permisiva.tt_max_s / 3600)} h.`}
+      queMuestra={`Cuánto cambia cada indicador de febrero si se usa una limpieza menos restrictiva: ${u.permisiva.tt_min_s} s, ${u.permisiva.dis_min_m} m, sin velocidad mínima, ${u.permisiva.vel_max_kmh} km/h y ${num(u.permisiva.tt_max_s / 3600)} h.`}
       porQue="Es la prueba de robustez de la limpieza. Si los indicadores que usarán las fases siguientes apenas cambian, las conclusiones del proyecto no dependen de los umbrales."
       conclusiones={[
         <>
-          La permisiva deja un {pc(d[0].diferencia_pc)} más de viajes en el ajuste ({num(Number(ind("permisiva", "ajuste").viajes_elegibles))}{" "}
-          frente a {num(Number(ind("principal", "ajuste").viajes_elegibles))}).
+          La permisiva deja un {pc(d[0].diferencia_pc)} más de viajes elegibles ({num(Number(ind("permisiva").viajes_elegibles))}{" "}
+          frente a {num(Number(ind("principal").viajes_elegibles))}).
         </>,
         <>
           Las medianas de distancia, duración y velocidad cambian menos de un 3 %; los kilómetros y la energía, un{" "}
@@ -535,7 +524,7 @@ function BloqueComparacion() {
         </>,
         <>
           La concentración espacial es la misma: el 20 % de celdas H3 más usadas reúne el{" "}
-          {pc(Number(ind("principal", "ajuste").extremos_en_20pc_celdas_pc))} de los extremos con las dos limpiezas.
+          {pc(Number(ind("principal").extremos_en_20pc_celdas_pc))} de los extremos con las dos limpiezas.
         </>,
         <>
           <strong>Se usa la limpieza principal</strong>: las conclusiones no dependen de los umbrales. La comparación
@@ -563,14 +552,12 @@ function BloqueComparacion() {
       />
       <TablaDesplegable
         titulo="Ver los indicadores de las dos limpiezas"
-        cabeceras={["Indicador", "Principal, ajuste", "Permisiva, ajuste", "Principal, reservada", "Permisiva, reservada"]}
-        numericas={[1, 2, 3, 4]}
+        cabeceras={["Indicador", "Principal", "Permisiva"]}
+        numericas={[1, 2]}
         filas={filas.map(([nombre, clave, dec]) => [
           nombre,
-          num(Number(ind("principal", "ajuste")[clave]), dec),
-          num(Number(ind("permisiva", "ajuste")[clave]), dec),
-          num(Number(ind("principal", "reservada")[clave]), dec),
-          num(Number(ind("permisiva", "reservada")[clave]), dec),
+          num(Number(ind("principal")[clave]), dec),
+          num(Number(ind("permisiva")[clave]), dec),
         ])}
       />
     </Bloque>

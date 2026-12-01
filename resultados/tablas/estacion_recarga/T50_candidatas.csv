@@ -1,3 +1,4 @@
-station_id,criterios,lon,lat,anclajes,llegadas,pedida_kwh,kwh_dia_media,kwh_dia_p95,pico_w,p95_w,fuera_sol_kwh,fuera_sol_pct,simultaneas_max,puesto_energia,puesto_pico,puesto_fuera_sol,suma_puestos,puesto_energia_reservada_a,puesto_energia_ajuste_b,puesto_energia_reservada_b,papel
-891e8051d07ffff,pico;fuera_sol,12.484269241,41.843996513,8,204,7.075878391,0.336946590,0.632355343,497.859104762,91.428571429,5.848894232,82.659620598,6,2,1,1,4,5,3,6,elegida
-891e8052a6bffff,energia,12.491962944,41.891969936,11,170,7.220058907,0.343812329,0.743103213,482.837706667,91.428571429,4.513177229,62.508869903,6,1,2,2,5,1,2,3,alternativa
+station_id,criterios,lon,lat,anclajes,llegadas,pedida_kwh,kwh_dia_media,kwh_dia_p95,pico_w,p95_w,fuera_sol_kwh,fuera_sol_pct,simultaneas_max,puesto_energia,puesto_pico,puesto_fuera_sol,suma_puestos,puesto_energia_mes_b,papel
+8b1e8050cd2bfff,energia,12.495084694,41.889832222,12,336,12.243458676,0.437266381,0.746337342,413.245678095,109.843796063,6.969797778,56.926706434,5,1,8,2,11,2,elegida
+8b1e8052a6b4fff,pico,12.490048000,41.892467550,13,256,10.444877003,0.373031322,0.911518174,567.161904762,91.428571429,6.166863815,59.041995543,7,5,1,6,12,7,alternativa
+8b1e8050c00bfff,fuera_sol,12.509968906,41.884315435,16,436,11.779899219,0.420710686,0.590267044,305.489019683,91.428571429,7.077683080,60.082713346,4,2,29,1,32,4,candidata

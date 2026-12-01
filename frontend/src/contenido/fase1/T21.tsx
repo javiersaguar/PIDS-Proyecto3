@@ -10,7 +10,6 @@ import { num, pc } from "../../formato";
 import { ESCALA_AZUL } from "../../graficas";
 
 type Nivel = "municipio" | "zona_urbanistica";
-type Periodo = "mes" | "ajuste" | "reservada";
 type Zona = { codigo: string; nombre: string; etiqueta: string };
 type Par = { nombre_origen: string; nombre_destino: string; viajes: number };
 type MatrizPeriodo = {
@@ -25,7 +24,7 @@ type MatrizPeriodo = {
   viajes_visibles: number;
   pares: Par[];
 };
-type DatosT21 = Record<Nivel, { zonas: Zona[]; periodos: Record<Periodo, MatrizPeriodo> }>;
+type DatosT21 = Record<Nivel, { zonas: Zona[]; periodos: { mes: MatrizPeriodo } }>;
 
 export function T21() {
   const { datos, error } = useDatos<DatosT21>("fase1/t21_od_administrativas");
@@ -48,10 +47,9 @@ const porcentaje = (valor: number | null) => valor === null ? "—" : pc(valor);
 
 function MatrizAdministrativa({ datos }: { datos: DatosT21 }) {
   const [nivel, setNivel] = useState<Nivel>("municipio");
-  const [periodo, setPeriodo] = useState<Periodo>("mes");
   const [diagonal, setDiagonal] = useState<"con" | "sin">("con");
   const { zonas, periodos } = datos[nivel];
-  const { resumen, matriz, viajes_visibles, pares } = periodos[periodo];
+  const { resumen, matriz, viajes_visibles, pares } = periodos.mes;
   const etiquetas = zonas.map((zona) => zona.etiqueta);
   const traza = {
     type: "heatmap",
@@ -70,7 +68,7 @@ function MatrizAdministrativa({ datos }: { datos: DatosT21 }) {
   return (
     <Bloque
       titulo="Viajes entre zonas de Roma"
-      queMuestra="La matriz de los 15 municipios o de las 20 zonas urbanísticas con más extremos en el ajuste. Los indicadores abarcan toda la división territorial seleccionada."
+      queMuestra="La matriz de los 15 municipios o de las 20 zonas urbanísticas con más extremos en febrero. Los indicadores abarcan toda la división territorial seleccionada."
       porQue="Un cambio en los límites o en la escala agrupa viajes distintos dentro de la diagonal."
       comoLeer="Cada fila es un origen y cada columna es un destino. Pasa el cursor por una celda para ver los nombres completos y el número de viajes."
       conclusiones={[
@@ -83,11 +81,6 @@ function MatrizAdministrativa({ datos }: { datos: DatosT21 }) {
         <Segmentado etiqueta="División" valor={nivel} cambiar={setNivel} opciones={[
           { valor: "municipio", texto: "Municipios" },
           { valor: "zona_urbanistica", texto: "Zonas urbanísticas" },
-        ]} />
-        <Segmentado etiqueta="Periodo" valor={periodo} cambiar={setPeriodo} opciones={[
-          { valor: "mes", texto: "Mes completo" },
-          { valor: "ajuste", texto: "Ajuste" },
-          { valor: "reservada", texto: "Semana reservada" },
         ]} />
         <Segmentado etiqueta="Diagonal" valor={diagonal} cambiar={setDiagonal} opciones={[
           { valor: "con", texto: "Con diagonal" },

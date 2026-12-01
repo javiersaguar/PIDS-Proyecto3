@@ -1,0 +1,8 @@
+etapa,periodo,anclajes,atendidos,sin_anclaje,atendidos_completo,anclajes_completo,solicitudes,saturadas,modulos_nuevos
+semana 1,semana,92,4391,0,4294.000000000,153.000000000,5334,13.000000000,4.000000000
+semana 2,semana,108,4244,0,4190.000000000,153.000000000,5228,10.000000000,4.000000000
+semana 3,semana,124,4983,0,4963.000000000,153.000000000,6194,8.000000000,4.000000000
+semana 4,semana,140,5299,0,5259.000000000,153.000000000,6614,3.000000000,3.000000000
+primera etapa,mes,92,18987,2,,,23370,,
+tras las ampliaciones,mes,152,18733,0,,,23370,,
+despliegue completo,mes,153,18701,0,,,23370,,

@@ -3,7 +3,7 @@ import type { Candidato } from "./modelo";
 import { BuscarEmplazamiento, FichaEmplazamiento } from "./Controles";
 import type { Punto } from "../mapa/datos";
 import {
-  contornoSector, PERIODOS, ROLES, SECTORES, type EstadoValidacion, type Periodo, type Sector,
+  contornoSector, ROLES, SECTORES, type EstadoValidacion, type Sector,
 } from "./validacion";
 
 export function pp(x: number | null, decimales = 1) {
@@ -23,12 +23,6 @@ export function FiltrosValidacion({ estado: e }: { estado: EstadoValidacion }) {
           {e.datos.redes.map((r) => <option key={r.network_id} value={r.network_id}>
             {ROLES[r.rol]} · {r.k} est. · {r.radio_m} m
           </option>)}
-        </select>
-      </label>
-      <label>
-        Periodo evaluado
-        <select value={e.periodo} onChange={(x) => e.cambiarPeriodo(x.target.value as Periodo)}>
-          {Object.entries(PERIODOS).map(([id, titulo]) => <option key={id} value={id}>{titulo}</option>)}
         </select>
       </label>
       <label>
@@ -104,7 +98,7 @@ export function PanelValidacion({ estado: e, enfocar, enfocarArea }: {
       {e.elegido && <FichaEmplazamiento candidato={e.elegido} acercar={() => enfocar(e.elegido!)} />}
       <div className="loc-acciones">
         <a href={["#/fase1/t29", e.periodo, e.sector, e.red.network_id].join("/")}>Sensibilidad a pie</a>
-        <a href={["#/fase1/t30", e.periodo, e.sector, e.red.network_id].join("/")}>Validación temporal</a>
+        <a href={["#/fase1/t30", e.periodo, e.sector, e.red.network_id].join("/")}>Variación temporal</a>
       </div>
     </>
   );

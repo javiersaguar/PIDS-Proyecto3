@@ -10,6 +10,7 @@ Uso: python memoria/generar_cifras.py (lo llama memoria/compilar.py).
 from __future__ import annotations
 
 import math
+import re
 from decimal import ROUND_HALF_UP, Decimal
 from pathlib import Path
 
@@ -70,16 +71,15 @@ def cifras() -> dict[str, str]:
     embudo = leer("exploracion/T10_embudo.csv")
     brutos, elegibles = int(embudo["quedan"].iloc[0]), int(embudo["quedan"].iloc[-1])
     comp = leer("exploracion/T10_comparacion_limpiezas.csv")
-    p_aj, p_res = fila(comp, limpieza="principal", periodo="ajuste"), fila(comp, limpieza="principal", periodo="reservada")
-    perm = comp[comp["limpieza"] == "permisiva"]["viajes_elegibles"].sum()
+    principal = fila(comp, limpieza="principal", periodo="mes")
+    perm = fila(comp, limpieza="permisiva", periodo="mes")["viajes_elegibles"]
     c |= {
         "viajes_brutos": num(brutos), "viajes_elegibles": num(elegibles),
         "pct_elegibles": num(100 * elegibles / brutos, 1),
-        "viajes_ajuste": num(p_aj["viajes_elegibles"]), "viajes_reservada": num(p_res["viajes_elegibles"]),
         "excluidos_umbral": num(brutos - elegibles),
         "permisiva_mas_pct": num(100 * (perm / elegibles - 1), 1),
-        "concentracion_20pc_res8": num(p_aj["extremos_en_20pc_celdas_pc"], 1),
-        "km_ajuste": num(p_aj["km_totales"]),
+        "concentracion_20pc_res8": num(principal["extremos_en_20pc_celdas_pc"], 1),
+        "km_mes": num(principal["km_totales"]),
     }
     paradas = leer("exploracion/T10_viajes_con_paradas.csv").set_index("grupo")
     lentos = paradas.loc["lentos con paradas (rescatados de vel_baja)"]
@@ -116,31 +116,33 @@ def cifras() -> dict[str, str]:
     t12 = indicadores("exploracion/T12_resumen.csv")
     franjas = leer("exploracion/T12_franjas.csv").set_index("franja")
     c |= {
-        "viajes_dia_ajuste": num(t12["viajes_dia_media_ajuste"], 1),
-        "viajes_dia_reservada": num(t12["viajes_dia_media_reservada"], 1),
-        "viajes_dia_laborable": num(t12["viajes_dia_laborable_ajuste"], 1),
-        "viajes_dia_finde": num(t12["viajes_dia_fin_de_semana_ajuste"], 1),
+        "viajes_dia": num(t12["viajes_dia_media"], 1),
+        "viajes_dia_semana_1": num(t12["viajes_dia_semana_1"], 1),
+        "viajes_dia_semana_2": num(t12["viajes_dia_semana_2"], 1),
+        "viajes_dia_semana_3": num(t12["viajes_dia_semana_3"], 1),
+        "viajes_dia_semana_4": num(t12["viajes_dia_semana_4"], 1),
+        "tendencia_viajes_dia": num(t12["tendencia_viajes_por_dia"], 1),
+        "ultima_semana_mas_pct": num(t12["aumento_ultima_semana_pct"], 1),
+        "viajes_dia_laborable": num(t12["viajes_dia_laborable"], 1),
+        "viajes_dia_finde": num(t12["viajes_dia_fin_de_semana"], 1),
         "punta_manana_lab_pct": num(franjas.loc["punta_manana", "laborable_cuota_pc"], 1),
         "punta_manana_finde_pct": num(franjas.loc["punta_manana", "fin_de_semana_cuota_pc"], 1),
         "punta_tarde_lab_pct": num(franjas.loc["punta_tarde", "laborable_cuota_pc"], 1),
         "punta_tarde_finde_pct": num(franjas.loc["punta_tarde", "fin_de_semana_cuota_pc"], 1),
         "diferencia_perfiles_pct": num(t12["diferencia_perfiles_laborable_finde_pc"], 1),
-        "simultaneos_max": num(t12["simultaneos_max_ajuste"]),
-        "patinetes_activos_dia": num(t12["patinetes_activos_dia_media_ajuste"], 1),
+        "simultaneos_max": num(t12["simultaneos_max"]),
+        "patinetes_activos_dia": num(t12["patinetes_activos_dia_media"], 1),
         "patinetes_elegibles": num(t12["patinetes_mes"]),
     }
 
     # T13. Densidad.
     res = leer("exploracion/T13_resoluciones_h3.csv").set_index("res")
     conc = leer("exploracion/T13_concentracion.csv").set_index("res")
-    est = leer("exploracion/T13_estabilidad.csv").set_index("res")
     c |= {
         "arista_res8_m": num(res.loc[8, "arista_media_m"]), "arista_res9_m": num(res.loc[9, "arista_media_m"]),
         "celdas_res8": num(res.loc[8, "celdas_con_demanda"]), "celdas_res9": num(res.loc[9, "celdas_con_demanda"]),
         "celdas_res9_80": num(conc.loc[9, "celdas_80pct"]), "celdas_res9_95": num(conc.loc[9, "celdas_95pct"]),
         "concentracion_20pc_res9": num(conc.loc[9, "pct_extremos_top20pct_celdas"], 1),
-        "estabilidad_res8": num(est.loc[8, "spearman_cuotas"], 2),
-        "estabilidad_res9": num(est.loc[9, "spearman_cuotas"], 2),
     }
 
     # T14. Saldo.
@@ -171,10 +173,10 @@ def cifras() -> dict[str, str]:
     t16 = indicadores("exploracion/T16_resumen.csv")
     t16p = indicadores("exploracion/T16_patinete_resumen.csv")
     c |= {
-        "flota_kwh_dia": num(t16["flota_kwh_dia_media_ajuste"], 1),
-        "flota_kwh_dia_max": num(t16["flota_kwh_dia_max_ajuste"], 1),
-        "flota_kwh_dia_reservada": num(t16["flota_kwh_dia_media_reservada"], 1),
-        "flota_cargas_dia": num(t16["flota_cargas_dia_media_ajuste"], 1),
+        "flota_kwh_dia": num(t16["flota_kwh_dia_media"], 1),
+        "flota_kwh_dia_max": num(t16["flota_kwh_dia_max"], 1),
+        "flota_kwh_dia_ultima_semana": num(t16["flota_kwh_dia_media_ultima_semana"], 1),
+        "flota_cargas_dia": num(t16["flota_cargas_dia_media"], 1),
         "celda_kwh_max": num(t16["celda_kwh_dia_max"], 2), "celda_kwh_p50": num(t16["celda_kwh_dia_p50"], 2),
         "energia_sol_pct": num(t16["pct_energia_llega_10_16h"], 1),
         "energia_tarde_pct": num(t16["pct_energia_llega_16_24h"], 1),
@@ -190,14 +192,16 @@ def cifras() -> dict[str, str]:
     vh = leer("exploracion/T17_viento_horario.csv")
     vs = leer("exploracion/T17_viento_horas_secas.csv").set_index("tipo_dia")
     serie = leer("exploracion/T17_serie_diaria.csv").set_index("fecha")
+    semanas17 = leer("exploracion/T17_semanas.csv").set_index("semana")
     fds_v = fila(vd, variable="viento_max_kmh", grupo="fin_de_semana")
     viento = lambda tipo, modelo: fila(vh, tipo_dia=tipo, modelo=modelo, efecto="+10 km/h de viento")
     c |= {
-        "lluvia_ajuste_mm": num(t17["lluvia_total_ajuste_mm"], 1),
-        "dias_lluvia": num(t17["dias_lluvia_mayor_1mm_ajuste"]),
-        "temp_ajuste": num(t17["temperatura_media_ajuste_c"], 1),
-        "temp_reservada": num(t17["temperatura_media_reservada_c"], 1),
-        "reservada_mas_pct": num(100 * (t17["viajes_dia_media_reservada"] / t17["viajes_dia_media_ajuste"] - 1), 1),
+        "lluvia_mes_mm": num(t17["lluvia_total_mm"], 1),
+        "dias_lluvia": num(t17["dias_con_lluvia_mayor_1mm"]),
+        "temp_mes": num(t17["temperatura_media_c"], 1),
+        "lluvia_semanas_12_mm": num(semanas17.loc[[1, 2], "lluvia_mm"].sum(), 1),
+        "lluvia_semanas_34_mm": num(semanas17.loc[[3, 4], "lluvia_mm"].sum(), 1),
+        "semana4_sobre_media_pct": num(semanas17.loc[4, "pct_sobre_media_mes"], 1),
         "rho_lluvia": num(fila(corr, variable="precipitacion_mm", grupo="todos")["spearman_rho"], 2),
         "rho_lluvia_finde": num(fila(corr, variable="precipitacion_mm", grupo="fin_de_semana")["spearman_rho"], 2),
         "cociente_lluvia": num(100 * lluvia.loc["todos", "cociente_agregado"]),
@@ -207,12 +211,10 @@ def cifras() -> dict[str, str]:
         "pct_mediana_0702": num(serie.loc["2021-02-07", "pct_mediana_tipo_dia"], 1),
         "lluvia_0702": num(serie.loc["2021-02-07", "precipitacion_mm"], 1),
         "viajes_1402": num(serie.loc["2021-02-14", "viajes"]),
-        "pendiente_ajuste": num(fila(tend, modelo="tendencia", periodo="ajuste")["pendiente_viajes_dia_por_dia"], 1),
-        "pendiente_mes": num(fila(tend, modelo="tendencia + fin_de_semana", periodo="mes")["pendiente_viajes_dia_por_dia"], 1),
-        "pendiente_mes_tiempo": num(fila(tend, modelo="tendencia + fin_de_semana + lluvia + temperatura",
-                                         periodo="mes")["pendiente_viajes_dia_por_dia"], 1),
-        "viento_max_ajuste": num(t17["viento_max_medio_ajuste_kmh"], 1),
-        "viento_max_reservada": num(t17["viento_max_medio_reservada_kmh"], 1),
+        "pendiente_mes": num(fila(tend, modelo="tendencia + fin_de_semana")["pendiente_viajes_dia_por_dia"], 1),
+        "pendiente_mes_tiempo": num(fila(tend, modelo="tendencia + fin_de_semana + lluvia + temperatura")
+                                    ["pendiente_viajes_dia_por_dia"], 1),
+        "viento_max_mes": num(t17["viento_max_medio_kmh"], 1),
         "rho_viento_finde": num(fds_v["rho_viajes"], 2), "rho_viento_lluvia_finde": num(fds_v["rho_con_lluvia"], 2),
         "rho_viento_parcial_finde": num(fds_v["rho_parcial_sin_lluvia"], 2),
         "rho_lluvia_parcial_finde": num(fds_v["rho_lluvia_parcial_sin_viento"], 2),
@@ -237,7 +239,7 @@ def cifras() -> dict[str, str]:
     zona = fila(t21, nivel="zona_urbanistica", periodo="mes")
     t22 = leer("movilidad/T22_segmentos.csv")
     t23 = leer("movilidad/T23_indicadores.csv")
-    flujo = fila(t23, nivel="h3", periodo="ajuste", tipo_dia="todos", franja="todas")
+    flujo = fila(t23, nivel="h3", periodo="mes", tipo_dia="todos", franja="todas")
     c |= {
         "od_adm_asignados": num(municipio["asignados"]),
         "od_adm_sin_zona": num(municipio["sin_asignar"]),
@@ -245,11 +247,11 @@ def cifras() -> dict[str, str]:
         "od_urbanistica_intra_pct": num(zona["pct_intrazonales"], 1),
         "od_h3_intra_muestra_adm_pct": num(municipio["pct_intrazonales_h3"], 1),
         "od_matrices_temporales": num(t23["tipo_dia"].ne("todos").sum()),
-        "od_manana_lab_dia": num(fila(t22, periodo="ajuste", tipo_dia="laborable",
+        "od_manana_lab_dia": num(fila(t22, periodo="mes", tipo_dia="laborable",
                                     franja="punta_manana")["viajes_dia"], 1),
-        "od_manana_fds_dia": num(fila(t22, periodo="ajuste", tipo_dia="fin_de_semana",
+        "od_manana_fds_dia": num(fila(t22, periodo="mes", tipo_dia="fin_de_semana",
                                     franja="punta_manana")["viajes_dia"], 1),
-        "od_interzonales_ajuste": num(flujo["interzonales"]),
+        "od_interzonales": num(flujo["interzonales"]),
         "od_top10_inter_pct": num(flujo["pct_top10_interzonales"], 1),
         "od_asimetria_obs_pct": num(100 * flujo["asimetria"], 1),
         "od_asimetria_azar_pct": num(100 * flujo["asimetria_azar"], 1),
@@ -287,29 +289,24 @@ def cifras() -> dict[str, str]:
     red = fila(finalistas, rol="recomendada")
     alternativa = fila(finalistas, rol="menos_estaciones")
     radio_menor = fila(finalistas, rol="radio_menor")
-    ajuste = {"network_id": red["network_id"], "periodo": "ajuste"}
+    principal = {"network_id": red["network_id"], "periodo": "mes"}
     cota = fila(leer("movilidad/T26_certificados.csv"), radio_m=red["radio_m"])
     t27 = leer("movilidad/T27_resultados.csv")
     presupuesto = {"radio_m": cota["radio_m"], "k": cota["k_factible"]}
     mclp = fila(t27, **presupuesto, metodo="mclp")
     voraz = fila(t27, **presupuesto, metodo="voraz")
     cota_mclp = fila(leer("movilidad/T27_certificados.csv"), network_id=mclp["network_id"])
-    t30_geo = leer("movilidad/T30_validacion_geometrica.csv")
-    t30_pie = leer("movilidad/T30_validacion_peatonal.csv")
-    t30_radios = leer("movilidad/T30_sensibilidad_peatonal.csv")
-    radio_max = t30_radios["radio_m"].max()
-    efectos = leer("movilidad/T30_efectos_temporales.csv").groupby("network_id")[["mezcla_pp", "dentro_pp"]].sum()
-    efecto = efectos.loc[red["network_id"]]
-    dias = leer("movilidad/T30_cobertura_diaria.csv")
-    dias = dias.loc[dias["network_id"].eq(red["network_id"]) & dias["periodo"].eq("reservada") & dias["viajes"].gt(0)]
-    peor = dias.loc[(dias["viajes_cubiertos"] / dias["viajes"]).idxmin()]
-    pie_a = fila(t30_pie, **ajuste, sector="ambos")
-    geo_a = fila(t30_geo, **ajuste)
-    geo_r = fila(t30_geo, network_id=red["network_id"], periodo="reservada")
     c |= {
         "red_estaciones": num(red["k"]),
         "red_radio": num(red["radio_m"]),
+        "red_separacion": num(red["separacion_m"]),
+        "red_pct": num(red["pct_viajes_cubiertos"], 2),
+        "red_extremos_pct": num(red["pct_extremos_cubiertos"], 1),
+        "red_p90": num(red["d_p90_m"], 1),
+        "red_solape_pct": num(red["pct_area_solapada"], 1),
+        "red_vecino_min": num(red["vecino_min_m"]),
         "red_alternativa_k": num(alternativa["k"]),
+        "red_alternativa_radio": num(alternativa["radio_m"]),
         "red_alternativa_pct": num(alternativa["pct_viajes_cubiertos"], 2),
         "red_radio_menor": num(radio_menor["radio_m"]),
         "red_radio_menor_k": num(radio_menor["k"]),
@@ -318,29 +315,143 @@ def cifras() -> dict[str, str]:
         "red_lscp_margen": num(cota["viajes_margen"]),
         "red_mclp_ganancia": num(mclp["viajes_cubiertos"] - voraz["viajes_cubiertos"]),
         "red_mclp_brecha": num(cota_mclp["brecha_viajes"]),
-        "red_pierde_o": num(pie_a["pierde_origen"]),
-        "red_pierde_d": num(pie_a["pierde_destino"]),
-        "red_pierde_ambos": num(pie_a["pierde_ambos"]),
-        "red_pie_umbral_max": num(radio_max),
-        "red_pie_sensibilidad_pct": num(fila(t30_radios, **ajuste, sector="ambos", radio_m=radio_max)["pct_a_pie"], 1),
-        "red_variacion_geo": num(geo_r["pct_viajes_cubiertos"] - geo_a["pct_viajes_cubiertos"], 2),
-        "red_variacion_mezcla": num(efecto["mezcla_pp"], 2),
-        "red_variacion_dentro": num(efecto["dentro_pp"], 2),
-        "red_peor_dia": pd.Timestamp(peor["fecha"]).strftime("%d/%m"),
-        "red_peor_pct": num(100 * peor["viajes_cubiertos"] / peor["viajes"], 2),
-        "red_peor_viajes": num(peor["viajes"]),
     }
-    for periodo in ("ajuste", "reservada"):
-        geom = fila(t30_geo, network_id=red["network_id"], periodo=periodo)
-        pie = fila(t30_pie, network_id=red["network_id"], periodo=periodo, sector="ambos")
-        c |= {
-            f"red_{periodo}_geo_pct": num(geom["pct_viajes_cubiertos"], 2),
-            f"red_{periodo}_comparables": num(pie["viajes_comparables"]),
-            f"red_{periodo}_linea_pct": num(pie["pct_linea"], 1),
-            f"red_{periodo}_pie_pct": num(pie["pct_a_pie"], 1),
-            f"red_{periodo}_pie_delta": num(pie["delta_pp"], 1),
-            f"red_{periodo}_ruta_p90": num(pie["p90_a_pie_m"]),
-        }
+
+    # Estudio de ubicación con separación mínima (movilidad/ubicacion.py).
+    exacto = leer("movilidad/T28_ubicacion_exacto.csv").set_index("network_id")
+    base_id = red["network_id"].removesuffix("_final")
+    milp = exacto.loc[base_id]
+    resolucion = leer("movilidad/T28_ubicacion_resolucion.csv")
+    t24_libre = fila(resolucion, candidatos=615, separacion_m=0)
+    t24_sep = fila(resolucion, candidatos=615, separacion_m=int(red["separacion_m"]))
+    exacta = leer("movilidad/T28_ubicacion_exacta.csv").set_index("network_id")
+    afinado, afinado_viajes = exacta.loc[f"{base_id}_exacta"], exacta.loc[f"{base_id}_exacta_viajes"]
+    decision = leer("movilidad/T28_ubicacion_decision.csv").set_index("network_id")
+    elegida, anterior = decision.loc[red["network_id"]], decision.loc["lscp_r300_k159"]
+    no_cub = leer("movilidad/T28_ubicacion_no_cubiertos_resumen.csv").set_index("tipo")
+    poco = no_cub[no_cub["motivo"].str.startswith("la estación")]
+    final = leer("movilidad/T28_ubicacion_final.csv").set_index("network_id")
+    objetivo = leer("movilidad/T28_ubicacion_objetivo.csv")
+    coste = leer("movilidad/T28_ubicacion_coste_rechazos.csv").set_index("patinetes_extra")
+    c |= {
+        "ubic_candidatos_h11": num(milp["candidatos"]),
+        "ubic_cota": num(milp["cota_inferior"]),
+        "ubic_vecindad_m": num(150),
+        "ubic_candidatos_vecindad": num(milp["candidatos_vecindad"]),
+        "ubic_t24_k": num(t24_libre["k"]),
+        "ubic_t24_cota": num(t24_libre["cota_inferior"]),
+        "ubic_t24_solape_pct": num(t24_libre["pct_area_solapada"], 1),
+        "ubic_t24_redundantes_pct": num(t24_libre["pct_extremos_redundantes"], 1),
+        "ubic_t24_sep_pct": num(t24_sep["pct_viajes_cubiertos"], 1),
+        "ubic_redundantes_pct": num(final.loc[red["network_id"], "pct_extremos_redundantes"], 1),
+        "ubic_vecino_mediana": num(final.loc[red["network_id"], "vecino_mediana_m"]),
+        "ubic_k_completo": num(milp["k_modelo_completo"]),
+        "ubic_movidas": num(afinado["estaciones_movidas"]),
+        "ubic_movidas_viajes": num(afinado_viajes["estaciones_movidas"]),
+        "ubic_dmed_antes": num(afinado["d_mediana_antes_m"], 1),
+        "ubic_dmed_despues": num(afinado["d_mediana_despues_m"], 1),
+        "ubic_dmed_viajes": num(afinado_viajes["d_mediana_despues_m"], 1),
+        "ubic_anterior_k": num(anterior["estaciones"]),
+        "ubic_anterior_solape_pct": num(anterior["pct_area_solapada"], 1),
+        "ubic_anterior_pie_pct": num(anterior["pct_a_pie_400"], 1),
+        "ubic_pie_pct": num(elegida["pct_a_pie_400"], 1),
+        "ubic_topsis": num(elegida["topsis_pesos_iguales"], 2),
+        "ubic_topsis_primera": num(elegida["pct_veces_primera"], 1),
+        "ubic_topsis_r300": num(elegida["topsis_pesos_iguales_r300"], 2),
+        "ubic_topsis_r300_primera": num(elegida["pct_veces_primera_r300"], 1),
+        "ubic_nocub_destino": num(poco.loc["falta el destino", "viajes"]),
+        "ubic_nocub_origen": num(poco.loc["falta el origen", "viajes"]),
+        "ubic_nocub_ambos": num(poco.loc["faltan los dos extremos", "viajes"]),
+        "ubic_nocub_dos": num(no_cub.loc[no_cub["motivo"].str.startswith("necesita"), "viajes"].sum()),
+        "ubic_pie_r250": num(decision.loc[radio_menor["network_id"], "pct_a_pie_400"], 1),
+        "ubic_pie_r350": num(decision.loc[alternativa["network_id"], "pct_a_pie_400"], 1),
+        "ubic_topsis_r350_primera": num(decision.loc[alternativa["network_id"], "pct_veces_primera"], 1),
+        "ubic_fusion_k": num(decision.loc["fusion_relleno_r300_u375_final", "estaciones"]),
+        "ubic_fusion_pie_pct": num(decision.loc["fusion_relleno_r300_u375_final", "pct_a_pie_400"], 1),
+        "ubic_patinetes": num(elegida["patinetes"]),
+        "ubic_anclajes": num(elegida["anclajes"]),
+        "ubic_extra100": num(coste.loc[100, "atendidos"] - coste.loc[0, "atendidos"]),
+        "ubic_extra10": num(coste.loc[10, "atendidos"] - coste.loc[0, "atendidos"]),
+    }
+    # Ajuste de cada estación a un sitio accesible (movilidad/accesibilidad.py).
+    acc = leer("movilidad/T28_ubicacion_accesible.csv")
+    acc_res = leer("movilidad/T28_ubicacion_accesible_resumen.csv").set_index("momento")
+    junto = acc[acc["motivo"].eq("hacia la parada")]
+    c |= {
+        "acc_junto": num(len(junto)),
+        "acc_junto_mediana": num(junto["parada_objetivo_despues_m"].median()),
+        "acc_junto_50": num((junto["parada_objetivo_despues_m"] <= 50).sum()),
+        "acc_junto_metro": num(junto["parada_objetivo_modo"].isin(["metro", "tren"]).sum()),
+        "acc_junto_tranvia": num(junto["parada_objetivo_modo"].eq("tranvía").sum()),
+        "acc_junto_bus": num(junto["parada_objetivo_modo"].eq("autobús").sum()),
+        "acc_publico": num(acc["motivo"].eq("a espacio público").sum()),
+        "acc_quietas": num(acc["motivo"].str.startswith("sin punto").sum()),
+        "acc_peatonal": num(acc["tipo_lugar"].eq("peatonal").sum()),
+        "acc_desplaz_mediana": num(acc["desplazamiento_m"].median()),
+        "acc_desplaz_max": num(acc["desplazamiento_m"].max()),
+        "acc_parada_antes": num(acc_res.loc["antes", "parada_mediana_m"]),
+        "acc_parada_despues": num(acc_res.loc["despues", "parada_mediana_m"]),
+        "acc_50_antes": num(acc_res.loc["antes", "estaciones_parada_50m"]),
+        "acc_50_despues": num(acc_res.loc["despues", "estaciones_parada_50m"]),
+        "acc_cub_antes": num(acc_res.loc["antes", "pct_viajes_cubiertos"], 2),
+        "acc_cub_despues": num(acc_res.loc["despues", "pct_viajes_cubiertos"], 2),
+    }
+    dia_gtfs = str(acc["dia_gtfs"].iloc[0])
+    assert dia_gtfs[4:6] == "12", "El texto de la memoria da el día de referencia del GTFS en diciembre"
+    c["acc_dia_gtfs"] = f"{int(dia_gtfs[6:])} de diciembre de {dia_gtfs[:4]}"
+    # El objetivo y la norma se fijan en movilidad/redes.py; se leen de ahí sin importar el módulo.
+    constantes = dict(re.findall(r"^(OBJETIVO_PCT|EXTREMOS_NORMA_PCT) = (\d+)", (RAIZ.parent / "movilidad/redes.py")
+                                 .read_text(encoding="utf-8"), flags=re.M))
+    OBJETIVO_PCT, EXTREMOS_NORMA_PCT = int(constantes["OBJETIVO_PCT"]), int(constantes["EXTREMOS_NORMA_PCT"])
+    obj = objetivo.set_index("objetivo_pct")
+    assert obj.loc[OBJETIVO_PCT, "cumple_norma"] and not obj.loc[OBJETIVO_PCT - 1, "cumple_norma"]
+    c |= {"objetivo_pct": num(OBJETIVO_PCT), "norma_extremos_pct": num(EXTREMOS_NORMA_PCT),
+          "objetivo_extremos_pct": num(obj.loc[OBJETIVO_PCT, "pct_extremos_cubiertos"], 1),
+          "objetivo_anterior_pct": num(OBJETIVO_PCT - 1),
+          "objetivo_anterior_extremos_pct": num(obj.loc[OBJETIVO_PCT - 1, "pct_extremos_cubiertos"], 1)}
+    for _, o in objetivo.iterrows():
+        p = int(o["objetivo_pct"])
+        c |= {f"obj_{p}_k": num(o["k"]), f"obj_{p}_cota": num(o["cota_inferior"]),
+              f"obj_{p}_extremos": num(o["pct_extremos_cubiertos"], 1)}
+
+    # T29. Acceso por calles en Tíber y Termini.
+    t29 = leer("movilidad/T29_cobertura_peatonal.csv")
+    t29_radios = leer("movilidad/T29_sensibilidad_radio.csv")
+    radio_max = t29_radios["radio_m"].max()
+    pie = fila(t29, **principal, sector="ambos")
+    c |= {
+        "red_pie_comparables": num(pie["viajes_comparables"]),
+        "red_pie_linea_pct": num(pie["pct_linea"], 1),
+        "red_pie_pct": num(pie["pct_a_pie"], 1),
+        "red_pie_delta": num(pie["delta_pp"], 1),
+        "red_pierde_o": num(pie["pierde_origen"]),
+        "red_pierde_d": num(pie["pierde_destino"]),
+        "red_pierde_ambos": num(pie["pierde_ambos"]),
+        "red_ruta_p90": num(pie["p90_a_pie_m"]),
+        "red_pie_umbral_max": num(radio_max),
+        "red_pie_sensibilidad_pct": num(fila(t29_radios, **principal, sector="ambos", radio_m=radio_max)["pct_a_pie"], 1),
+    }
+
+    # T30. Variación de la cobertura por días, semanas y franjas.
+    var = fila(leer("movilidad/T30_variacion.csv"), network_id=red["network_id"])
+    semanas30 = var[[f"pct_semana_{s}" for s in range(1, 5)]].astype(float)
+    franja = str(var["franja_min"]).split(" · ")
+    c |= {
+        "red_dia_min_pct": num(var["pct_dia_min"], 1),
+        "red_dia_min": pd.Timestamp(var["fecha_min"]).strftime("%d/%m"),
+        "red_dia_max_pct": num(var["pct_dia_max"], 1),
+        "red_dia_max": pd.Timestamp(var["fecha_max"]).strftime("%d/%m"),
+        "red_dias_bajo": num(var["dias_bajo_objetivo"]),
+        "red_correlacion": num(var["correlacion_viajes_cobertura"], 2),
+        "red_semana_min_pct": num(semanas30.min(), 1),
+        "red_semana_min": num(int(semanas30.idxmin().rsplit("_", 1)[1])),
+        "red_semana_max_pct": num(semanas30.max(), 1),
+        "red_semana_max": num(int(semanas30.idxmax().rsplit("_", 1)[1])),
+        "red_franja_min_pct": num(var["pct_franja_min"], 1),
+        "red_franja_min": {"madrugada": "la madrugada", "punta_manana": "la punta de mañana", "mediodia": "el mediodía",
+                           "punta_tarde": "la punta de tarde", "noche": "la noche"}.get(franja[1], franja[1].replace("_", " "))
+                          + (" de los laborables" if franja[0] == "laborable" else " del fin de semana"),
+    }
 
     # Comprobaciones de robustez (T11, T12, T13, T16, T17, T20 y T30).
     enc = leer("exploracion/T11_encadenados.csv").set_index("pausa_max_s")
@@ -348,12 +459,14 @@ def cifras() -> dict[str, str]:
     conc = leer("exploracion/T11_concentracion_res9.csv").set_index("serie")
     noche = leer("exploracion/T12_noche.csv").set_index("hora")["viajes_mes"]
     oferta = leer("exploracion/T13_oferta_celdas.csv").head(30)
-    activos = leer("exploracion/T12_simultaneos_diarios.csv")
     fisico = leer("exploracion/T16_modelo_fisico.csv")
     central = fila(fisico, rodadura=0.015, area_cd_m2=0.55)
     desfase = leer("exploracion/T17_desfase_lluvia.csv").set_index("desfase_h")
     estab = leer("movilidad/T20_estabilidad_pares.csv").set_index("comparacion")
-    semanas = estab[estab.index.str.startswith("semana") & ~estab.index.str.contains("reservada")]
+    semanas = estab[estab.index.str.startswith("semana")]
+    # Semanas consecutivas: «semana 1–7 frente a 8–14» (el segundo tramo empieza al día siguiente).
+    seguidas = semanas[[int(s.split("frente a ")[1].split("–")[0]) - int(s.split("–")[1].split(" ")[0]) == 1
+                        for s in semanas.index]]
     rob = leer("movilidad/T30_robustez_encadenados.csv")
     entregas = leer("movilidad/T30_entregas_operador.csv").set_index("puntos")["pct_a_menos_del_radio"]
     c |= {
@@ -364,26 +477,27 @@ def cifras() -> dict[str, str]:
         "enc_vuelve": num(enc_p["pct_vuelve"], 1),
         "enc_ref_sigue": num(enc_ref["pct_sigue"], 1),
         "enc_ref_vuelve": num(enc_ref["pct_vuelve"], 1),
-        "enc_cob_ajuste": num(fila(rob, periodo="ajuste", version="encadenados unidos")["pct_viajes_cubiertos"], 2),
+        "enc_cob": num(fila(rob, periodo="mes", version="encadenados unidos")["pct_viajes_cubiertos"], 2),
         "entregas_top20": num(conc.loc["entregas", "pct_top20_celdas"], 1),
         "recogidas_top20": num(conc.loc["recogidas", "pct_top20_celdas"], 1),
         "entregas_red_pct": num(entregas["entregas del operador"], 1),
-        "origenes_red_pct": num(entregas["orígenes del ajuste"], 1),
+        "origenes_red_pct": num(entregas["orígenes de los viajes"], 1),
         "noche_pct": num(100 * noche[(noche.index >= 22) | (noche.index < 5)].sum() / noche.sum(), 1),
         "caida_22_pct": num(100 * (1 - noche[22] / noche[21]), 0),
         "caida_21_pct": num(100 * (1 - noche[21] / noche[20]), 0),
         "oferta_vacia_mediana": num(oferta["pct_tiempo_vacia"].median(), 1),
         "oferta_vacia_max": num(oferta["pct_tiempo_vacia"].max(), 1),
-        "patinetes_activos_dia": num(activos.loc[activos["periodo"].eq("ajuste"), "patinetes_activos"].mean(), 1),
         "fisico_central": num(central["wh_km_velocidad_media"], 1),
         "fisico_crucero": num(central["wh_km_crucero"], 1),
         "fisico_max": num(fisico[["wh_km_velocidad_media", "wh_km_crucero"]].max().max(), 1),
         "desfase_0": num(desfase.loc[0, "deficit_pc"], 1),
         "desfase_mas1": num(desfase.loc[1, "deficit_pc"], 1),
-        "pares_tvd": num(estab.loc["ajuste frente a reservada", "tvd_pc"], 1),
-        "pares_azar": num(estab.loc["ajuste frente a reservada", "tvd_azar_pc"], 1),
-        "pares_semanas_min": num(semanas["exceso_pp"].min(), 1),
-        "pares_semanas_max": num(semanas["exceso_pp"].max(), 1),
+        "pares_tvd_min": num(seguidas["tvd_pc"].min(), 1), "pares_tvd_max": num(seguidas["tvd_pc"].max(), 1),
+        "pares_azar_min": num(seguidas["tvd_azar_pc"].min(), 1),
+        "pares_azar_max": num(seguidas["tvd_azar_pc"].max(), 1),
+        "pares_semanas_min": num(seguidas["exceso_pp"].min(), 1),
+        "pares_semanas_max": num(seguidas["exceso_pp"].max(), 1),
+        "pares_lejanas_max": num(semanas["exceso_pp"].max(), 1),
     }
     # Inventario (T32).
     inv = indicadores("movilidad/T32_resumen.csv")
@@ -396,12 +510,14 @@ def cifras() -> dict[str, str]:
     est = leer("movilidad/T32_estaciones.csv")
     noches = leer("movilidad/T32_noches.csv")
     ref = leer("movilidad/T32_referencia.csv")
-    reservada = fila(leer("movilidad/T32_reservada.csv"), periodo="reservada", rebalanceo_max=base_reb)
+    sem32 = leer("movilidad/T32_semanas.csv")
+    sem32 = sem32[sem32["rebalanceo_max"].eq(base_reb)].set_index("semana")["pct_atendidos_cubiertos"]
     c |= {
         "inv_objetivo": num(95),
         "inv_cuantil": f"P{round(100 * q)}",
         "inv_flota": num(float(inv["flota"])),
         "inv_anclajes": num(float(inv["anclajes"])),
+        "inv_anclajes_min": num(est["anclajes"].min()),
         "inv_anclajes_max": num(est["anclajes"].max()),
         "inv_anclajes_mediana": num(est["anclajes"].median()),
         "inv_pct": num(float(inv["pct_atendidos_cubiertos"]), 1),
@@ -419,7 +535,10 @@ def cifras() -> dict[str, str]:
         "inv_noches_agotadas": num(int(noches["patinetes_movidos"].eq(base_reb).sum())),
         "inv_noches": num(len(noches)),
         "inv_vpd": num(float(inv["viajes_por_patinete_dia"]), 2),
-        "inv_reservada_pct": num(reservada["pct_atendidos_cubiertos"], 1),
+        "inv_peor_semana": num(sem32.idxmin()),
+        "inv_peor_semana_pct": num(sem32.min(), 1),
+        "inv_mejor_semana": num(sem32.idxmax()),
+        "inv_mejor_semana_pct": num(sem32.max(), 1),
         "inv_flota_diseno": num(base.loc[i_q, "flota"]),
         "inv_pct_diseno": num(base.loc[i_q, "pct_atendidos_cubiertos"], 1),
     }
@@ -456,6 +575,8 @@ def cifras() -> dict[str, str]:
     mejor = cb.loc[cb["pct_atendidos_cubiertos"].idxmax()]
     sin_reb = curva[curva["rebalanceo_max"].eq(0)]
     comp = leer("movilidad/T34_comparacion.csv")
+    sem34 = comp[comp["periodo"].str.startswith("semana") & comp["flota"].eq(flota_min)]
+    peor34 = sem34.loc[sem34["pct_atendidos_cubiertos"].idxmin()]
     assert flota_min == int(inv["flota"]), "La flota de T32 no es la mínima de T34"
     c |= {
         "flota_min": num(flota_min),
@@ -470,128 +591,152 @@ def cifras() -> dict[str, str]:
         "flota_sin_reb_pct": num(sin_reb["pct_atendidos_cubiertos"].max(), 1),
         "flota_vpd_min": num(fila(cb, flota=flota_min)["viajes_por_patinete_dia"], 2),
         "flota_vpd_max": num(mejor["viajes_por_patinete_dia"], 2),
-        "flota_res_min": num(fila(comp, periodo="reservada", flota=flota_min)["pct_atendidos_cubiertos"], 1),
-        "flota_res_diseno": num(fila(comp, periodo="reservada", caso="diseño T32")["pct_atendidos_cubiertos"], 1),
+        "flota_peor_min": num(peor34["pct_atendidos_cubiertos"], 1),
+        "flota_peor_semana": peor34["periodo"].removeprefix("semana "),
+        "flota_peor_diseno": num(fila(comp, periodo=peor34["periodo"], caso="diseño T32")["pct_atendidos_cubiertos"], 1),
     }
     t33 = leer("movilidad/T33_politicas.csv")
-    base = fila(t33, periodo="ajuste", politica="deficit", limite=base_reb)
-    alterna = fila(t33, periodo="reservada", politica="beneficio", limite=base_reb)
-    base_reserva = fila(t33, periodo="reservada", politica="deficit", limite=base_reb)
-    factibles = t33.loc[t33["periodo"].eq("ajuste") & t33["pct_atendidos_cubiertos"].ge(95)]
-    assert factibles.loc[factibles["km_rebalanceo"].idxmin(), "limite"] == base_reb
-    assert factibles.loc[factibles["km_rebalanceo"].idxmin(), "politica"] == "deficit"
+    deficit = fila(t33, periodo="mes", politica="deficit", limite=base_reb)
+    beneficio = fila(t33, periodo="mes", politica="beneficio", limite=base_reb)
+    sin_reb33 = fila(t33, periodo="mes", politica="deficit", limite=0)
+    factibles = t33.loc[t33["pct_atendidos_cubiertos"].ge(95)]
+    mejor33 = factibles.loc[factibles["km_rebalanceo"].idxmin()]
+    assert (mejor33["politica"], mejor33["limite"]) == ("beneficio", base_reb), "Cambia la regla de rebalanceo elegida"
     t35_todo = leer("movilidad/T35_carga.csv")
-    t35 = fila(t35_todo, periodo="reservada", caso="reserva20")
-    doble_aj, doble_res = (fila(t35_todo, periodo=p, caso="consumo_doble") for p in ("ajuste", "reservada"))
-    sin_rec = fila(t35_todo, periodo="ajuste", caso="sin_recarga")
-    red_red_a = fila(leer("movilidad/T39_redes.csv"), red="redundante", periodo="ajuste")
-    red_red_r = fila(leer("movilidad/T39_redes.csv"), red="redundante", periodo="reservada")
-    intercambios = leer("movilidad/T37_T38_intercambios.csv").query("red == 'redundante'")
-    t37 = leer("movilidad/T37_zonas.csv").query("prioritaria and periodo == 'reservada'")
-    tasas = t37.groupby("red")["pct"].mean()
-    cierres = leer("movilidad/T38_cierres.csv").query("periodo == 'reservada'").groupby("red")[["perdidos", "recuperados"]].sum()
+    t35 = fila(t35_todo, periodo="mes", caso="reserva20")
+    doble = fila(t35_todo, periodo="mes", caso="consumo_doble")
+    sin_rec = fila(t35_todo, periodo="mes", caso="sin_recarga")
     t39 = leer("movilidad/T39_redes.csv")
-    red_a = fila(t39, red="habitual", periodo="ajuste")
-    red_r = fila(t39, red="habitual", periodo="reservada")
+    red39 = {r: fila(t39, red=r, periodo="mes") for r in t39["red"].unique()}
+    intercambios = leer("movilidad/T37_T38_intercambios.csv")
+    t37 = leer("movilidad/T37_zonas.csv").query("prioritaria and periodo == 'mes'")
+    tasas = t37.groupby("red")["pct"].mean()
+    cierres = leer("movilidad/T38_cierres.csv").query("periodo == 'mes'").groupby("red")[["perdidos", "recuperados"]].sum()
+    habitual = red39["habitual"]
     c |= {
-        "cierre_km_ajuste": num(base["km_rebalanceo"], 1),
-        "cierre_km_ahorro": num(base_reserva["km_rebalanceo"] - alterna["km_rebalanceo"], 1),
-        "cierre_extra_reb": num(alterna["n_atendido"] - base_reserva["n_atendido"]),
+        "cierre_km_deficit": num(deficit["km_rebalanceo"]),
+        "cierre_km_beneficio": num(beneficio["km_rebalanceo"]),
+        "cierre_km_ahorro": num(deficit["km_rebalanceo"] - beneficio["km_rebalanceo"]),
+        "cierre_extra_reb": num(beneficio["n_atendido"] - deficit["n_atendido"]),
+        "cierre_beneficio_pct": num(beneficio["pct_atendidos_cubiertos"], 1),
+        "cierre_sin_reb_atendidos": num(sin_reb33["n_atendido"]),
         "cierre_bat_rechazos": num(t35["n_sin_bateria"]),
         "cierre_bat_pendiente": num(t35["pendiente_kwh"], 3),
-        "cierre_bat_doble_aj": num(doble_aj["n_sin_bateria"]),
-        "cierre_bat_doble_res": num(doble_res["n_sin_bateria"]),
+        "cierre_bat_doble": num(doble["n_sin_bateria"]),
+        "cierre_bat_doble_dias": num(doble["dias_hasta_primer_rechazo"], 1),
         "cierre_sinrec_rechazos": num(sin_rec["n_sin_bateria"]),
         "cierre_sinrec_dias": num(sin_rec["dias_hasta_primer_rechazo"], 1),
         "cierre_sinrec_pct": num(sin_rec["pct_atendidos_cubiertos"], 1),
-        "cierre_red_intercambios": num(len(intercambios)),
-        "cierre_red_atendidos_aj": num(red_red_a["n_atendido"]),
-        "cierre_red_atendidos_res": num(red_red_r["n_atendido"]),
+        "cierre_equidad_cambios": num(intercambios["red"].eq("equidad").sum()),
+        "cierre_red_intercambios": num(intercambios["red"].eq("redundante").sum()),
         "cierre_zonas": num(t37["zona"].nunique()),
+        "cierre_equidad_antes": num(tasas["habitual"], 1),
+        "cierre_equidad_despues": num(tasas["equidad"], 1),
         "cierre_equidad_pp": num(tasas["equidad"] - tasas["habitual"], 2),
+        "cierre_equidad_atendidos": num(red39["equidad"]["n_atendido"]),
+        "cierre_red_atendidos": num(red39["redundante"]["n_atendido"]),
         "cierre_fallos_habitual": num(cierres.loc["habitual", "perdidos"] - cierres.loc["habitual", "recuperados"]),
         "cierre_fallos_redundante": num(cierres.loc["redundante", "perdidos"] - cierres.loc["redundante", "recuperados"]),
-        "cierre_anc": num(red_a["anclajes"]),
-        "cierre_atendidos_aj": num(red_a["n_atendido"]),
-        "cierre_atendidos_res": num(red_r["n_atendido"]),
-        "cierre_solicitudes_res": num(red_r["solicitudes"]),
-        "cierre_pct_total_res": num(red_r["pct_atendidos_total"], 2),
-        "cierre_pct_cub_res": num(red_r["pct_atendidos_cubiertos"], 2),
-        "cierre_kwh_dia_aj": num(red_a["kwh_dia"], 2),
-        "cierre_kwh_dia_res": num(red_r["kwh_dia"], 2),
-        "cierre_kw_red": num(red_r["pico_red_kw"], 2),
-        "cierre_kw_est": num(red_r["pico_estacion_kw"], 2),
-        "cierre_top10": num(red_r["cuota_top10_pct"], 2),
+        "cierre_anc": num(habitual["anclajes"]),
+        "cierre_atendidos": num(habitual["n_atendido"]),
+        "cierre_solicitudes": num(habitual["solicitudes"]),
+        "cierre_pct_total": num(habitual["pct_atendidos_total"], 2),
+        "cierre_pct_cub": num(habitual["pct_atendidos_cubiertos"], 2),
+        "cierre_kwh_dia": num(habitual["kwh_dia"], 2),
+        "cierre_kw_red": num(habitual["pico_red_kw"], 2),
+        "cierre_kw_est": num(habitual["pico_estacion_kw"], 2),
+        "cierre_top10": num(habitual["cuota_top10_pct"], 2),
+        "cierre_r350_atendidos": num(red39["menos_estaciones"]["n_atendido"]),
+        "cierre_r350_pct": num(red39["menos_estaciones"]["pct_atendidos_cubiertos"], 1),
+        "cierre_r250_atendidos": num(red39["radio_menor"]["n_atendido"]),
+        "cierre_r250_pct": num(red39["radio_menor"]["pct_atendidos_cubiertos"], 1),
     }
     t80 = leer("movilidad/T80_anclajes.csv")
     t81 = leer("movilidad/T81_etapas.csv")
-    voraz_a = fila(t80, periodo="ajuste", estrategia="beneficio")
-    voraz_r = fila(t80, periodo="reservada", estrategia="beneficio")
-    uso_r = fila(t80, periodo="reservada", estrategia="uso")
-    etapa = {e: fila(t81, periodo="reservada", etapa=e) for e in ("primera etapa", "tras las ampliaciones", "despliegue completo")}
+    voraz80 = fila(t80, periodo="mes", estrategia="beneficio")
+    uso80 = fila(t80, periodo="mes", estrategia="uso")
+    etapa = {e: fila(t81, periodo="mes", etapa=e) for e in ("primera etapa", "tras las ampliaciones", "despliegue completo")}
     primera, ampliada, completa = etapa.values()
-    modulos = (ampliada["anclajes"] - primera["anclajes"]) / 4
+    semanas81 = t81[t81["periodo"].eq("semana")]
+    modulos = int(semanas81["modulos_nuevos"].sum())
     c |= {
-        "t80_voraz_aj": num(voraz_a["recuperados"]),
-        "t80_voraz_res": num(voraz_r["recuperados"]),
-        "t80_uso_res": num(uso_r["recuperados"]),
+        "t80_movidos": num(voraz80["anclajes_movidos"]),
+        "t80_voraz": num(voraz80["recuperados"]),
+        "t80_por_anclaje": num(voraz80["por_anclaje"], 1),
+        "t80_uso": num(uso80["recuperados"]),
         "t81_anc_inicial": num(primera["anclajes"]),
+        "t81_anc_inicial_pct": num(100 * (1 - primera["anclajes"] / completa["anclajes"])),
         "t81_anc_final": num(ampliada["anclajes"]),
+        "t81_ampliaciones": num(semanas81["modulos_nuevos"].gt(0).sum()),
         "t81_modulos": num(modulos),
         "t81_perdida_inicial": num(completa["atendidos"] - primera["atendidos"]),
         "t81_perdida_final": num(completa["atendidos"] - ampliada["atendidos"]),
+        "t81_sin_anclaje_inicial": num(primera["sin_anclaje"]),
+        "t81_sin_anclaje_completo": num(completa["sin_anclaje"]),
         "t81_por_modulo": num((ampliada["atendidos"] - primera["atendidos"]) / modulos, 1),
     }
-    fisica = leer("consumo/T43_calibracion.csv")
-    f_a, f_r = (fila(fisica, periodo=p) for p in ("ajuste", "reservada"))
-    desnivel = fila(leer("consumo/T42_desnivel.csv"), periodo="ajuste")
+    fisica = fila(leer("consumo/T43_calibracion.csv"), periodo="mes")
+    desnivel = fila(leer("consumo/T42_desnivel.csv"), periodo="mes")
     reparto = leer("consumo/T44_resumen.csv")
-    observado = leer("consumo/T44_observado_flota.csv")
+    observado = fila(leer("consumo/T44_observado_flota.csv"), periodo="mes")
     conciliacion = leer("consumo/T44_conciliacion.csv")
     soc = leer("consumo/T45_resultados.csv")
-    ranking = fila(leer("consumo/T44_ranking.csv"), periodo="ajuste", red="habitual")
+    ranking = fila(leer("consumo/T44_ranking.csv"), periodo="mes", red="habitual")
     c |= {
-        "consumo_llano": num(f_a["llano_t16_wh_km"], 2),
-        "consumo_bruto": num(f_a["b_bruto_wh_km"], 2),
-        "consumo_factor": num(f_a["k"], 4),
-        "consumo_b_res": num(f_r["b_wh_km"], 2),
-        "consumo_a_max": num(fisica["max_a_wh"].max(), 2),
-        "consumo_mae": num(f_r["mae_wh"], 2),
+        "consumo_llano": num(fisica["llano_t16_wh_km"], 2),
+        "consumo_bruto": num(fisica["b_bruto_wh_km"], 2),
+        "consumo_factor": num(fisica["k"], 4),
+        "consumo_b": num(fisica["b_wh_km"], 2),
+        "consumo_a_max": num(fisica["max_a_wh"], 2),
+        "consumo_mae": num(fisica["mae_wh"], 2),
         "consumo_desnivel": num(desnivel["p95_abs_m"], 1),
         "consumo_desnivel_kwh": num(desnivel["aporte_kwh"], 2),
-        "consumo_bajo": num(f_a["rango_bajo_wh_km"], 2),
-        "consumo_alto": num(f_a["rango_alto_wh_km"], 2),
-        "consumo_viento": num(f_a["viento_wh_km"], 2),
+        "consumo_bajo": num(fisica["rango_bajo_wh_km"], 2),
+        "consumo_alto": num(fisica["rango_alto_wh_km"], 2),
+        "consumo_viento": num(fisica["viento_wh_km"], 2),
         "consumo_picos_b": num(ranking["estaciones_pico_b_mayor"]),
+        "consumo_spearman": num(ranking["spearman"], 3),
+        "consumo_traccion_nula": num(fisica["traccion_nula_b"]),
+        "consumo_ceros_antes": num(fisica["cero_calibracion_total"]),
     }
-    for periodo, prefijo in (("ajuste", "aj"), ("reservada", "res")):
-        observado_p = fila(observado, periodo=periodo)
-        for m in ("a", "b"):
-            s = fila(reparto, periodo=periodo, modelo=m, red="habitual")
-            z = fila(soc, periodo=periodo, modelo=m)
-            c |= {
-                f"consumo_obs_{prefijo}_{m}": num(observado_p[f"energia_wh_{m}"] / 1000, 2),
-                f"consumo_sim_{prefijo}_{m}": num(s["kwh_dia"], 2),
-                f"consumo_pico_{prefijo}_{m}": num(s["pico_red_w"] / 1000, 2),
-                f"consumo_soc_{prefijo}_{m}": num(z["min_soc_pct"], 2),
-            }
-            if periodo == "reservada":
-                c[f"consumo_estacion_res_{m}"] = str(s["estacion_energia_max"])
-    conc_res = fila(conciliacion, periodo="reservada", modelo="a", red="habitual")
-    zres = fila(soc, periodo="reservada", modelo="a")
-    c |= {"consumo_sin_destino_res": num(conc_res["sin_destino_en_red"]),
-          "consumo_sin_destino_kwh": num(conc_res["sin_destino_wh"] / 1000, 2),
-          "consumo_reserva": num(zres["reserva_pct"]),
+    for m in ("a", "b"):
+        s = fila(reparto, periodo="mes", modelo=m, red="habitual")
+        z = fila(soc, periodo="mes", modelo=m)
+        c |= {
+            f"consumo_obs_{m}": num(observado[f"energia_wh_{m}"] / 1000, 2),
+            f"consumo_sim_{m}": num(s["kwh_dia"], 2),
+            f"consumo_pico_{m}": num(s["pico_red_w"] / 1000, 2),
+            f"consumo_soc_{m}": num(z["min_soc_pct"], 2),
+            f"consumo_estacion_{m}": str(s["estacion_energia_max"]),
+        }
+    conc_mes = fila(conciliacion, periodo="mes", modelo="a", red="habitual")
+    z_a = fila(soc, periodo="mes", modelo="a")
+    c |= {"consumo_sin_destino": num(conc_mes["sin_destino_en_red"]),
+          "consumo_sin_destino_kwh": num(conc_mes["sin_destino_wh"] / 1000, 2),
+          "consumo_reserva": num(z_a["reserva_pct"]),
           "consumo_rechazos_bateria": num(soc["rechazos_bateria"].sum())}
     tornado = leer("consumo/T46_tornado.csv")
     fisicos = tornado.loc[~tornado["parametro"].isin(["central", "referencia_relativa", "calibracion"])]
-    referencia = tornado.loc[tornado["parametro"].eq("referencia_relativa") & tornado["periodo"].eq("ajuste")]
-    c |= {"consumo_traccion_nula": num(f_a["traccion_nula_b"]),
-          "consumo_ceros_antes": num(f_a["cero_calibracion_total"]),
-          "consumo_t46_estacion": num(fisicos["cambio_estacion_max_kwh_dia_pct"].abs().max(), 1),
+    referencia = tornado.loc[tornado["parametro"].eq("referencia_relativa")]
+    c |= {"consumo_t46_estacion": num(fisicos["cambio_estacion_max_kwh_dia_pct"].abs().max(), 1),
+          "consumo_t46_pico": num(fisicos["cambio_pico_red_kw_pct"].abs().max(), 1),
           "consumo_t46_spearman": num(fisicos["spearman_central"].min(), 3),
           "consumo_t46_pico_bajo": num(referencia["pico_red_kw"].min(), 2),
           "consumo_t46_pico_alto": num(referencia["pico_red_kw"].max(), 2)}
+    c["acogida_rodeo"] = num(cfg["movilidad"]["factor_rodeo"], 3)
+    disenos = leer("movilidad/T90_comparacion.csv").set_index("criterio")
+    ref, recomendado = disenos.loc["r300"], disenos.loc["r400"]
+    for campo in ("estaciones", "atendidos", "flota", "anclajes"):
+        c[f"acogida_ahorro_{campo}"] = num(ref[campo] - recomendado[campo])
+    for criterio in disenos.index:
+        barrido = leer(f"movilidad/T91_barrido_{criterio}.csv").set_index("estaciones")
+        for desde, hasta in ((60, 120), (160, 200)):
+            c[f"acogida_{criterio}_{desde}_{hasta}"] = num(
+                barrido.at[hasta, "n_atendido"] - barrido.at[desde, "n_atendido"])
+        if criterio != "r300":
+            red = leer(f"movilidad/T88_red_{criterio}.csv").iloc[0]
+            c[f"acogida_recta_{criterio}"] = num(red["p90_recta_m"])
+            c[f"acogida_soc_{criterio}"] = num(disenos.at[criterio, "min_soc_pct_a"], 2)
     return c
 
 
@@ -632,6 +777,19 @@ def tabla_estaciones() -> str:
     return "\n".join(filas) + FIN_TABLA
 
 
+def tabla_acogida() -> str:
+    disenos = leer("movilidad/T90_comparacion.csv")
+    etiquetas = {"r300": "300 m", "r400": "400 m", "r500": "500 m", "x25": "Relativo (2,5 veces)"}
+    filas = []
+    for f in disenos.itertuples(index=False):
+        filas.append(
+            f"{etiquetas[f.criterio]} & {num(f.estaciones)} & {num(f.pct_cubiertas, 2)}"
+            f" & {num(f.atendidos)} & {num(f.flota)} & {num(f.anclajes)}"
+            f" & {num(f.kwh_dia_bateria, 2)}" + r" \\"
+        )
+    return "\n".join(filas) + FIN_TABLA
+
+
 def main() -> None:
     SALIDA.mkdir(exist_ok=True)
     lineas = ["% Generado por memoria/generar_cifras.py a partir de resultados/tablas. No editar a mano."]
@@ -640,6 +798,7 @@ def main() -> None:
     cabecera = "% Generado por memoria/generar_cifras.py. No editar a mano.\n"
     (SALIDA / "tabla_embudo.tex").write_text(cabecera + tabla_embudo(), encoding="utf-8", newline="\n")
     (SALIDA / "tabla_estaciones.tex").write_text(cabecera + tabla_estaciones(), encoding="utf-8", newline="\n")
+    (SALIDA / "tabla_acogida.tex").write_text(cabecera + tabla_acogida(), encoding="utf-8", newline="\n")
     print(f"Cifras y tablas escritas en {SALIDA}")
 
 

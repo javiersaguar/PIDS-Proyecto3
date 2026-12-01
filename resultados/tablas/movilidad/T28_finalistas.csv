@@ -1,4 +1,4 @@
-network_id,metodo,radio_m,k,viajes,viajes_cubiertos,pct_viajes_cubiertos,d_media_m,d_p90_m,pareto_radio,pareto_principal,rol
-lscp_r250_k225,lscp,250,225,16756,13412,80.042969683,169.492744212,265.137792037,True,True,radio_menor
-lscp_r300_k159,lscp,300,159,16756,13409,80.025065648,197.557871835,309.776483674,True,True,recomendada
-mclp_r300_k158,mclp,300,158,16756,13370,79.792313201,197.998747278,310.427670248,True,True,menos_estaciones
+rol,network_id,metodo,radio_m,k,viajes,viajes_cubiertos,viajes_un_extremo,viajes_sin_cobertura,pct_viajes_cubiertos,d_media_m,d_p90_m,d_origen_p90_m,d_destino_p90_m,separacion_m,pct_area_solapada,vecino_min_m,pct_extremos_cubiertos,cumple_objetivo,pareto_radio,pareto_principal
+recomendada,milp_r300_s375_h11_final,milp_separacion,300,128,23370,19719,2942,709,84.377406932,223.573396260,296.695585177,291.153645354,309.818967812,375,6.198692035,382.839850601,90.671801455,True,True,True
+menos_estaciones,milp_r350_s475_h11_final,milp_separacion,350,102,23370,19638,3021,711,84.030808729,254.225226595,346.928475290,339.947327276,357.345985872,475,6.302700221,476.645608905,90.494223363,True,True,False
+radio_menor,milp_r250_s312_h11_final,milp_separacion,250,174,23370,19632,2962,776,84.005134788,189.253446042,248.328909938,242.061225003,260.953606510,312,5.645285690,331.791077758,90.342319213,True,False,False

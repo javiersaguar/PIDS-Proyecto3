@@ -96,7 +96,7 @@ export function PerfilHorario({ p }: { p: Datos["perfil"] }) {
       <div className="leyenda">
         <span style={color("var(--azul)")}>Laborable</span>
         <span style={color("var(--naranja)")}>Fin de semana</span>
-        <span>Viajes por hora y día, periodo de ajuste</span>
+        <span>Viajes por hora y día, febrero</span>
       </div>
     </div>
   );
@@ -105,7 +105,7 @@ export function PerfilHorario({ p }: { p: Datos["perfil"] }) {
 // Día medio de la potencia que piden todas las estaciones, con la franja de horas de sol detrás.
 export function DemandaRecarga({ r }: { r: Datos["recarga"] }) {
   const W = 900, H = 520, izq = 80, der = 20, arr = 20, abj = 90;
-  const ymax = Math.ceil(Math.max(...r.ajuste, ...r.reservada) * 2) / 2;
+  const ymax = Math.ceil(Math.max(...r.mes) * 2) / 2;
   const x = escala(0, 24, izq, W - der);
   const y = escala(0, ymax, H - abj, arr);
   const sol = useEntrada(0.2, 1);
@@ -125,13 +125,11 @@ export function DemandaRecarga({ r }: { r: Datos["recarga"] }) {
         </motion.text>
         <EjeY y={y} valores={marcas} x0={izq} x1={W - der} fmt={(v) => num(v, 1)} />
         <EjeX x={x} valores={[0, 6, 12, 18, 24]} y={H - abj} texto="Hora local" fmt={(v) => `${v} h`} />
-        <Linea xs={r.horas.map(x)} ys={r.reservada.map(y)} c="var(--naranja)" ancho={4} retardo={0.6} duracion={1.8} />
-        <Linea xs={r.horas.map(x)} ys={r.ajuste.map(y)} c="var(--azul)" retardo={1} duracion={1.8} base={H - abj} />
+        <Linea xs={r.horas.map(x)} ys={r.mes.map(y)} c="var(--azul)" retardo={0.8} duracion={1.8} base={H - abj} />
       </svg>
       <div className="leyenda">
-        <span style={color("var(--azul)")}>1–21 de febrero</span>
-        <span style={color("var(--naranja)")}>22–28 de febrero</span>
-        <span>kW que piden las 159 estaciones, día medio</span>
+        <span style={color("var(--azul)")}>1–28 de febrero</span>
+        <span>kW que piden las {r.estaciones} estaciones, día medio</span>
       </div>
     </div>
   );
@@ -187,7 +185,7 @@ export function Embudo({ e }: { e: Datos["embudo"] }) {
 const COLOR_RADIO: Record<number, string> = { 200: "var(--gris)", 250: "var(--naranja)", 300: "var(--azul)" };
 
 // Frente de Pareto: estaciones frente a viajes cubiertos, una línea por radio.
-export function Pareto({ redes, finalistas, elegida }: { redes: Datos["pareto"]; finalistas: Datos["finalistas"]; elegida: string }) {
+export function Pareto({ redes, finalistas, elegida, objetivo }: { redes: Datos["pareto"]; finalistas: Datos["finalistas"]; elegida: string; objetivo: number }) {
   const estatico = useEstatico();
   const W = 1000, H = 600, izq = 90, der = 30, arr = 20, abj = 100;
   const x = escala(50, 450, izq, W - der);
@@ -200,9 +198,9 @@ export function Pareto({ redes, finalistas, elegida }: { redes: Datos["pareto"];
       <svg viewBox={`0 0 ${W} ${H}`}>
         <EjeY y={y} valores={[40, 60, 80, 100]} x0={izq} x1={W - der} fmt={(v) => `${v} %`} />
         <EjeX x={x} valores={[100, 200, 300, 400]} y={H - abj} texto="Estaciones de la red" />
-        <motion.line x1={izq} x2={W - der} y1={y(80)} y2={y(80)} stroke="var(--naranja)" strokeWidth={2} strokeDasharray="8 8" {...useEntrada(0.3, 0.8)({ opacity: 0 }, { opacity: 1 })} />
-        <text className="rotulo" x={W - der} y={y(80) + 30} textAnchor="end">
-          Objetivo: 80 % de los viajes
+        <motion.line x1={izq} x2={W - der} y1={y(objetivo)} y2={y(objetivo)} stroke="var(--naranja)" strokeWidth={2} strokeDasharray="8 8" {...useEntrada(0.3, 0.8)({ opacity: 0 }, { opacity: 1 })} />
+        <text className="rotulo" x={W - der} y={y(objetivo) + 30} textAnchor="end">
+          Objetivo: {objetivo} % de los viajes
         </text>
         {radios.map((r, i) => {
           // Envolvente: para cada número de estaciones, la mejor cobertura con ese número o menos.
@@ -344,7 +342,7 @@ const NOMBRES: Record<string, [string, string]> = {
   sin_cobertura: ["Sin estación a 300 m", "var(--gris)"],
 };
 
-// Barra apilada de las solicitudes del ajuste por resultado.
+// Barra apilada de las solicitudes de febrero por resultado.
 export function Conciliacion({ filas }: { filas: Datos["asignacion"]["conciliacion"] }) {
   const estatico = useEstatico();
   const total = filas.reduce((s, f) => s + f.viajes, 0);

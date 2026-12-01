@@ -1,5 +1,3 @@
 limpieza,periodo,viajes_elegibles,porcentaje_elegibles,dis_m_mediana,tt_s_mediana,vel_kmh_mediana,km_totales,energia_kwh_13_5,celdas_h3_res8,extremos_en_20pc_celdas_pc
-principal,ajuste,16756,93.07,1619.4,490.0,12.46,34430.6,464.8,111,56.91
-principal,reservada,6614,92.09,1671.3,500.0,12.47,14103.6,190.4,108,54.99
-permisiva,ajuste,17183,95.44,1576.2,481.0,12.35,34533.0,466.2,111,56.94
-permisiva,reservada,6782,94.43,1628.6,491.0,12.34,14151.4,191.0,109,54.94
+principal,mes,23370,92.79,1634.7,490.0,12.46,48534.2,655.2,112,56.61
+permisiva,mes,23965,95.15,1590.0,489.0,12.35,48684.4,657.2,113,56.61

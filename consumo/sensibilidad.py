@@ -4,8 +4,8 @@ import numpy as np
 import pandas as pd
 
 from agregados import potencia_por_intervalo
-from ajustes import cargar_ajustes, parametros_fisicos
-from analisis_fisico import (PROCESADOS, energia_b, escala_ajuste, guardar, meteo_por_viaje, por_viaje,
+from ajustes import cargar_ajustes, parametros_fisicos, periodos
+from analisis_fisico import (PROCESADOS, energia_b, escala_calibrada, guardar, meteo_por_viaje, por_viaje,
                              viento_conductor)
 from comun.config import cargar_config
 
@@ -70,21 +70,20 @@ def publicar_sensibilidad():
     l = pd.read_parquet(PROCESADOS / "T44_entrada_recarga.parquet")
     l = l.loc[l["red"].eq(a["red_diseno"])]
     pos = pd.Series(np.arange(len(v)), index=v["trip_id"])
-    ajuste = v["periodo"].eq("ajuste").to_numpy()
-    km_ajuste = v.loc[ajuste, "dis_m"].sum() / 1000
+    km = v["dis_m"].sum() / 1000
     filas, por_estacion = [], []
     for nombre, parametro, valor, opciones, factor in escenarios(v, meteo):
-        k = escala_ajuste(v, objetivo * factor, **opciones)
+        k = escala_calibrada(v, objetivo * factor, **opciones)
         wh = energia_b(v, k=k, **opciones)
-        fisico = energia_b(v.loc[ajuste], k=1.0, **{**opciones, "modo": "rodadura_aire"})
+        fisico = energia_b(v, k=1.0, **{**opciones, "modo": "rodadura_aire"})
         for periodo, g in l.groupby("periodo"):
             ids = pd.Index(sorted(g["estacion_destino"].unique()))
             e, pico_red = demanda_estaciones(g, wh[pos.loc[g["trip_id"]].to_numpy()], ids,
-                                             cfg["datos"]["periodos"][periodo], paso, potencia)
-            dias = len(pd.date_range(*cfg["datos"]["periodos"][periodo]))
+                                             periodos()[periodo], paso, potencia)
+            dias = len(pd.date_range(*periodos()[periodo]))
             maxima = e.loc[e["kwh"].idxmax()]
             filas.append({"factor": nombre, "parametro": parametro, "valor": str(valor), "periodo": periodo,
-                          "k": k, "fisico_wh_km": fisico.sum() / km_ajuste, "kwh_dia": e["kwh"].sum() / dias,
+                          "k": k, "fisico_wh_km": fisico.sum() / km, "kwh_dia": e["kwh"].sum() / dias,
                           "estacion_max": maxima["station_id"], "estacion_max_kwh_dia": maxima["kwh"] / dias,
                           "estacion_max_p95_kwh": maxima["p95_dia_kwh"], "pico_red_kw": pico_red / 1000,
                           "pico_estacion_w": e["pico_w"].max(),

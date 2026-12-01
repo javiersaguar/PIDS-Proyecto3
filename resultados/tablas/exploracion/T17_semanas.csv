@@ -1,0 +1,5 @@
+semana,desde,hasta,viajes_dia_media,lluvia_mm,dias_lluvia_mayor_1mm,temp_media_c,viento_max_medio_kmh,viajes_dia_laborable,viajes_dia_fin_de_semana,pct_sobre_media_mes
+1,2021-02-01,2021-02-07,762.0,27.3,2,11.63,16.8,787.6,698.0,-8.7
+2,2021-02-08,2021-02-14,746.86,48.2,4,9.13,24.79,760.6,712.5,-10.52
+3,2021-02-15,2021-02-21,884.86,0.2,0,7.21,13.23,850.8,970.0,6.02
+4,2021-02-22,2021-02-28,944.86,0.0,0,10.94,13.51,948.2,936.5,13.2

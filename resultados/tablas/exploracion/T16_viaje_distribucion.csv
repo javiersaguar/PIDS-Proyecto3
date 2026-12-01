@@ -1,3 +1,2 @@
 periodo,viajes,energia_wh_media,energia_wh_p5,energia_wh_p25,energia_wh_p50,energia_wh_p75,energia_wh_p95,energia_wh_p99,energia_wh_max,pct_bateria_media,pct_bateria_p5,pct_bateria_p25,pct_bateria_p50,pct_bateria_p75,pct_bateria_p95,pct_bateria_p99,pct_bateria_max,viajes_mayor_bateria
-ajuste,16756,27.74,4.705,12.091,21.862,37.714,70.021,100.801,246.618,4.816,0.817,2.099,3.795,6.547,12.156,17.5,42.816,0
-reservada,6614,28.787,4.81,12.054,22.562,39.57,73.622,103.161,231.549,4.998,0.835,2.093,3.917,6.87,12.782,17.91,40.199,0
+mes,23370,28.036,4.74,12.086,22.068,38.233,71.393,101.267,246.618,4.867,0.823,2.098,3.831,6.638,12.395,17.581,42.816,0

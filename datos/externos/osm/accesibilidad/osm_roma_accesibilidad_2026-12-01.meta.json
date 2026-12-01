@@ -1,0 +1,35 @@
+{
+ "fuente": "OpenStreetMap, servida por la Overpass API (https://overpass-api.de/)",
+ "licencia": "Open Database License (ODbL) 1.0",
+ "atribucion": "© OpenStreetMap contributors",
+ "caja": {
+  "sur": 41.826,
+  "oeste": 12.438,
+  "norte": 41.941,
+  "este": 12.536
+ },
+ "uso": "Ajuste fino de las estaciones a espacio público y junto al transporte (movilidad/accesibilidad.py).",
+ "capas": {
+  "transporte": {
+   "fichero": "osm_roma_transporte_2026-12-01.json.gz",
+   "consulta": "[out:json][timeout:180];(node[\"railway\"~\"^(subway_entrance|station|halt|tram_stop)$\"](41.826,12.438,41.941,12.536);node[\"highway\"=\"bus_stop\"](41.826,12.438,41.941,12.536);node[\"public_transport\"~\"^(platform|station)$\"](41.826,12.438,41.941,12.536););out body qt;",
+   "osm_base": "2026-12-01T08:42:57Z",
+   "elementos": 2697,
+   "sha256": "049942a3855bc8b52458806894079b759bd1f037d2c978639cca54b51a8376f9"
+  },
+  "aparcamientos": {
+   "fichero": "osm_roma_aparcamientos_2026-12-01.json.gz",
+   "consulta": "[out:json][timeout:180];(nwr[\"amenity\"~\"^(bicycle_parking|motorcycle_parking)$\"](41.826,12.438,41.941,12.536);nwr[\"amenity\"=\"parking\"][\"small_electric_vehicle\"](41.826,12.438,41.941,12.536););out center tags qt;",
+   "osm_base": "2026-12-01T08:43:58Z",
+   "elementos": 457,
+   "sha256": "d943b82761354d8748df3201a968020f3e25dfe3208196fc995171d74f8d21f3"
+  },
+  "peatonal": {
+   "fichero": "osm_roma_peatonal_2026-12-01.json.gz",
+   "consulta": "[out:json][timeout:240];(way[\"highway\"~\"^(footway|pedestrian|path|cycleway|steps|living_street|corridor)$\"](41.826,12.438,41.941,12.536);way[\"place\"=\"square\"](41.826,12.438,41.941,12.536);way[\"area:highway\"](41.826,12.438,41.941,12.536););out geom qt;",
+   "osm_base": "2026-12-01T08:45:01Z",
+   "elementos": 50167,
+   "sha256": "5b103ffad5909937f6ce35961da38599e1ed4e0b3ad5f393a181dfa050ea9e7a"
+  }
+ }
+}

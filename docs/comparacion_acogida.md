@@ -1,0 +1,226 @@
+# Comparación de criterios de acogida
+
+## T87. Definición
+
+La referencia de 300 m mantiene el límite geométrico inclusivo por extremo y la
+red accesible de T86. Se añaden los criterios de [movilidad/criterios.yaml](../movilidad/criterios.yaml).
+
+| Criterio | Condición de acogida | Justificación |
+|---|---|---|
+| 400 m | Distancia geométrica inferior a 400 m en ambos extremos | Escenario de comparación. Amplía el radio de referencia en un tercio y coincide con el extremo superior del contraste previo de radios de T29. |
+| 500 m | Distancia geométrica inferior a 500 m en ambos extremos | Escenario de comparación. Amplía el radio de referencia en dos tercios para medir cuánto servicio adicional se obtiene al exigir más recorrido a pie. |
+| 2,5 veces | Al menos un par de estaciones abiertas cumple el límite estricto sobre la longitud completa de acceso, desplazamiento y salida | Escenario de comparación. El suplemento permitido es proporcional a la distancia observada. Un viaje corto tiene una tolerancia absoluta menor que uno largo. |
+
+Para estimar un tramo a pie se multiplica su distancia geodésica por el
+`factor_rodeo = 1,329` fijado en T15. Se usa el mismo factor para comparar los
+tres radios y para sumar los tramos a pie del recorrido relativo. Los radios
+siguen siendo geométricos. T29 midió también rutas sobre dos sectores de un
+grafo peatonal. El factor es una aproximación común para todo febrero y
+segmentos sin ruta medida. La longitud en patinete entre estaciones se aproxima
+con la geodésica. Los tres umbrales alternativos son escenarios del estudio.
+[Rodeo de T15](conclusiones_eda.md#t15-recorridos-y-radios-de-acceso-alejandro) ·
+[Validación local de T29](conclusiones_eda.md#t29-cuánto-acceso-se-pierde-al-caminar)
+
+Para un viaje de distancia observada D, el par de estaciones i y j es válido
+si `1,329 × d(origen,i) + d(i,j) + 1,329 × d(j,destino) < 2,5 × D`. Esto
+también admite i = j cuando ambos accesos a pie cumplen la condición. La función
+de cobertura cuenta cada viaje una sola vez cuando al menos un par válido está
+abierto. Se pueden descartar pares si cualquiera de sus tramos ya agota el
+presupuesto. La contribución de una estación nueva depende de qué otras están
+abiertas. T91 calcula la condición para todos los pares potencialmente válidos
+de cada red ensayada. Para T88, la selección por el criterio relativo debe
+contar los pares mediante la apertura de sus dos estaciones, o medir de nuevo
+esta condición en cada red candidata de una búsqueda heurística.
+
+## T91. Barrido del número de estaciones
+
+Se usan los 23 370 viajes elegibles de febrero y 16 tamaños por criterio.
+Los cuatro criterios comparten los emplazamientos de cada tamaño. Para pasar
+de 128 a 60 estaciones, se retira cada vez la que deja fuera a menos viajes
+con el radio de referencia. Para pasar de 128 a 200 se añaden candidatos H3 11
+con ganancia de cobertura a 300 m, con un peso adicional por los extremos
+que ganan acceso. Se verifica la separación de 375 m. Los puntos añadidos
+se revisarán para accesibilidad en T88.
+
+El diseño provisional usa el menor cuantil diario de T32 que permite atender
+al menos el 95 % de los viajes cubiertos, con hasta 100 movimientos por noche.
+En el punto de 300 m y 128 estaciones se usa el reparto archivado de 400
+patinetes y 978 anclajes. En los demás puntos el cuantil vuelve a calcular
+stock y anclajes. El ajuste marginal y la reducción de flota quedan para T89.
+Los kWh/día se estiman con los kilómetros observados de los viajes atendidos
+y 13,5 Wh/km del Modelo A. Se expresan en batería antes de pérdidas del cargador.
+
+### Comparación sobre los 128 emplazamientos de T86
+
+| Criterio | Viajes cubiertos | Viajes atendidos | Patinetes | Anclajes | kWh/día | P90 a pie en origen / destino |
+|---|---:|---:|---:|---:|---:|---:|
+| 300 m, reparto archivado | 84,38 % | 18 861 | 400 | 978 | 18,58 | 363 / 362 m |
+| 400 m | 90,95 % | 20 340 | 385 | 780 | 20,07 | 373 / 380 m |
+| 500 m | 93,77 % | 21 036 | 322 | 644 | 20,78 | 388 / 406 m |
+| 2,5 veces | 97,12 % | 22 427 | 231 | 460 | 23,23 | 568 / 629 m |
+
+El simulador comprueba el par usado incluso cuando desvía una recogida o una
+devolución. En el criterio relativo, el 17,77 % de los viajes atendidos en la
+red de 128 sale y vuelve a la misma estación, frente al 14,10 % de la referencia.
+La proporción forma parte del resultado porque la fórmula permite ese caso.
+
+### Lectura de las curvas
+
+- De 60 a 120 estaciones, los atendidos suben de 11 069 a 18 485 a 300 m,
+  de 12 013 a 19 475 a 400 m, de 12 881 a 20 471 a 500 m y de 19 061 a
+  22 361 con el criterio relativo.
+- De 160 a 200 estaciones, el beneficio cae a 903, 529, 229 y 83 viajes
+  atendidos adicionales, respectivamente. Con 500 m, el cuantil elegido
+  cambia de 0,70 a 0,60 al pasar de 170 a 180 estaciones. Por eso descienden
+  momentáneamente la flota, las plazas y el recuento atendido, aun cuando
+  la cobertura sigue subiendo.
+- En las redes comunes ensayadas, el primer punto con al menos el 84 % de
+  cobertura completa es 128 estaciones a 300 m, 120 a 400 m, 110 a 500 m y
+  70 con el criterio relativo. Son resultados del barrido. T88 calcula
+  el tamaño y revisar los emplazamientos para cada criterio.
+- Con 400 m y 128 emplazamientos se atienden 1 479 viajes más que en la
+  referencia y el P90 estimado a pie en origen aumenta unos 11 m. A 500 m
+  se recuperan 696 viajes adicionales sobre 400 m, con mayor distancia a pie.
+  Con 60 estaciones, el criterio relativo atiende más viajes que la
+  referencia archivada de 128 y el P90 en origen llega a 1,75 km. Conviene
+  contrastar los radios de 400 y 500 m con acceso por calles y tratar el
+  criterio relativo como una sensibilidad a recorridos de acceso largos.
+
+[Curvas de los cuatro criterios](../resultados/figuras/movilidad/T91_comparacion.pdf) ·
+[300 m](../resultados/tablas/movilidad/T91_barrido_r300.csv) ·
+[400 m](../resultados/tablas/movilidad/T91_barrido_r400.csv) ·
+[500 m](../resultados/tablas/movilidad/T91_barrido_r500.csv) ·
+[2,5 veces](../resultados/tablas/movilidad/T91_barrido_x25.csv)
+
+Para reproducir el barrido desde la raíz en PowerShell:
+
+```powershell
+$env:PYTHONPATH = ".;movilidad"
+$env:PYTHONIOENCODING = "utf-8"
+.venv/Scripts/python.exe movilidad/barrido_acogida.py
+```
+
+## T88. Redes de diseño
+
+Se parte del catálogo de extremos observados en H3 11. Cada candidato se
+ajusta a un punto de la cartografía local filtrada de T86 (aparcamiento,
+tramo peatonal o calle). Se descartan desplazamientos superiores a 150 m
+y posiciones duplicadas. El catálogo conserva el punto original, su
+desplazamiento, el tipo de vía y la parada más próxima. Es una propuesta
+cartográfica, pendiente de verificar sobre el terreno.
+
+Para 400 y 500 m se abre por ganancia de cobertura, con separación de
+375 m, hasta el 84 % de viajes completos y el 90 % de extremos. Se retiran
+las estaciones que se pueden quitar manteniendo los dos objetivos.
+Para 2,5 veces, se parte de la red accesible de 400 m y se prueba retirar
+cada estación contando exactamente los pares válidos que quedarían.
+Se retira la de menor pérdida mientras se mantiene el 84 %. Los tamaños
+son factibles de este procedimiento heurístico. El criterio relativo
+carece de un radio fijo al que aplicar el objetivo de extremos.
+
+| Criterio | Estaciones | Cobertura completa | Extremos en radio | Separación efectiva mínima |
+|---|---:|---:|---:|---:|
+| 400 m | 86 | 84,04 % | 90,79 % | 377,26 m |
+| 500 m | 59 | 84,32 % | 91,22 % | 425,64 m |
+| 2,5 veces | 16 | 84,21 % | — | 927,76 m |
+
+El P90 geométrico hasta la estación más cercana en la red relativa es de
+1 210 m sobre todos los extremos. La acogida relativa y el acceso absoluto
+se interpretan conjuntamente.
+
+[Red de 400 m](../resultados/tablas/movilidad/T88_red_r400.csv) ·
+[Red de 500 m](../resultados/tablas/movilidad/T88_red_r500.csv) ·
+[Red relativa](../resultados/tablas/movilidad/T88_red_x25.csv)
+
+## T89. Capacidad y operación
+
+Se ensayan los cuantiles de T32, se reduce la flota hasta el primer
+incumplimiento del 95 % de servicio sobre viajes cubiertos y se repite
+la reducción tras hasta seis traslados marginales de recursos.
+La asignación respeta las parejas válidas de cada viaje. Cada salida
+reserva plaza en destino y el rebalanceo de referencia permite
+hasta 100 traslados a las 04:00.
+
+| Criterio | Patinetes | Anclajes | Atendidos | Fuera de cobertura | Sin patinete | Sin anclaje |
+|---|---:|---:|---:|---:|---:|---:|
+| 400 m | 271 | 674 | 18 669 | 3 731 | 821 | 149 |
+| 500 m | 220 | 490 | 18 721 | 3 664 | 739 | 246 |
+| 2,5 veces | 60 | 153 | 18 701 | 3 689 | 980 | 0 |
+
+Las salidas incluyen la matriz OD, el resultado por viaje, el stock y
+ocupación por estación, el rebalanceo por noche y la sensibilidad
+a su capacidad. Se repiten los traslados de anclajes de T80 y el
+despliegue de T81 para las tres redes. Los recuentos se concilian con
+las 23 370 solicitudes y se comprueba la conservación de la flota.
+
+[Tablas](../resultados/tablas/movilidad/) ·
+[Script](../movilidad/dimensionado_acogida.py)
+
+## T90. Consumo y recarga
+
+Se unen por identificador las asignaciones atendidas con los dos modelos
+energéticos de T43. T44 agrega la reposición al destino y conserva la energía
+en los perfiles horarios. T45 vuelve a simular las parejas y baterías
+individuales con reserva del 20 %. T50 usa el modelo de sesiones y cola
+existente, con carga ideal, y un cargador por anclaje, la mitad o un cuarto.
+La candidata de recarga se selecciona con el ranking de energía, pico y
+energía fuera de horas solares. La demanda en AC incluye el rendimiento
+del cargador. La estación candidata requiere la evaluación física de T51.
+
+La alternativa relativa atiende un volumen parecido a 300 m, pero acepta
+viajes observados más largos y eleva la demanda de 18,58 a 21,83 kWh/día
+en batería. Su batería mínima simulada con el Modelo A queda en 20,02 %,
+muy cerca de la reserva. Se conservan perfiles y trazas con sufijo para
+cada alternativa. [Comparación consolidada](../resultados/tablas/movilidad/T90_comparacion.csv)
+
+## T92. Web
+
+En `#/estaciones` se puede elegir el criterio y el tamaño de red.
+La referencia de 300 m y 128 estaciones conserva la reproducción
+operativa. Las alternativas ofrecen la ficha individual de cada
+estación con su ubicación y, para las redes de diseño, stock,
+anclajes, salidas y llegadas. La opción de barrido muestra su
+dimensionado preliminar y el emplazamiento de cada estación.
+
+En `#/comparacion`, la tabla de redes de diseño va acompañada de
+seis curvas interactivas de T91. Cada curva compara los criterios
+para emplazamientos comunes y permite ampliar, desplazar y descargar
+la gráfica. Las tablas y el mapa se alimentan de
+[los datos exportados por Python](../movilidad/web_acogida.py).
+
+## T93. Recomendación
+
+La red de 400 m es la candidata para una comprobación sobre el terreno.
+Sobre las 23 370 solicitudes de febrero mantiene el objetivo del 84 % y,
+frente al diseño de referencia, reduce 42 estaciones, 129 patinetes y
+304 anclajes con 192 viajes atendidos menos. La demanda en batería se mantiene
+cerca de la referencia y el pico AC baja de 4,22 a 3,96 kW. Este balance
+prioriza conservar acceso y margen eléctrico junto al ahorro de infraestructura.
+
+La red de 500 m reduce otras 27 estaciones y atiende 52 viajes más que la de
+400 m. El coste para el usuario se aprecia en el percentil 90 de distancia
+geométrica hasta la estación más cercana, calculado para todos los extremos:
+492 m frente a 395 m. El margen mínimo sobre la reserva del 20 % del Modelo A
+baja de 4,16 a 1,10 puntos porcentuales y el pico AC aumenta a 4,55 kW.
+Con el criterio relativo el P90 geométrico llega a 1 210 m, el margen de
+batería es de 0,02 puntos y son habituales los pares en la misma estación.
+Este escenario muestra cuánta cobertura puede registrar una definición
+que tolera accesos largos y aporta una sensibilidad para el estudio.
+
+Los tres diseños se ajustan y se simulan sobre febrero. Para decidir un
+despliegue faltan rutas peatonales completas, comprobación física de los
+puntos, otro periodo de demanda y la evaluación de la instalación de recarga.
+El número de estaciones corresponde a las soluciones encontradas con la
+búsqueda descrita en T88.
+
+Con las entradas de febrero y T86 ya calculadas se pueden regenerar solo
+estas alternativas. Desde la raíz, el siguiente tramo del ejecutor enlaza
+barrido, ubicación, dimensionado, energía y exportación web:
+
+```powershell
+$env:PYTHONPATH = ".;movilidad"
+$env:PYTHONIOENCODING = "utf-8"
+.venv/Scripts/python.exe ejecutar_todo.py --desde movilidad/barrido_acogida.py
+```
+
+[Memoria](../memoria/G05-P3.pdf) · [Presentación](../presentacion/presentacion.html)

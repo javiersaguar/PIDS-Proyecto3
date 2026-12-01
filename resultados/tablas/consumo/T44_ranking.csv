@@ -1,7 +1,4 @@
 red,periodo,spearman,estaciones_pico_b_mayor,mayor_aumento_pico_b_w,comunes_top
-equidad,ajuste,0.975426917,49,65.631531332,10
-equidad,reservada,0.975447815,37,42.429216404,8
-habitual,ajuste,0.977355505,45,44.860030286,9
-habitual,reservada,0.976265823,36,42.429216404,10
-redundante,ajuste,0.972919155,40,44.860030286,8
-redundante,reservada,0.969871029,39,61.244939781,9
+equidad,mes,0.972229216,37,80.122776400,9
+habitual,mes,0.971227797,33,80.122776400,10
+redundante,mes,0.970861564,38,80.122776400,8

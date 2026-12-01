@@ -1,16 +1,14 @@
-import { useState } from "react";
 import type { Data } from "plotly.js-dist-min";
 import { Bloque } from "../../componentes/Bloque";
 import { Cifras } from "../../componentes/Cifras";
-import { Cargando, Segmentado } from "../../componentes/Controles";
+import { Cargando } from "../../componentes/Controles";
 import { Grafica } from "../../componentes/Grafica";
 import { Seccion } from "../../componentes/Seccion";
 import { useDatos } from "../../datos";
 import { num, pc } from "../../formato";
 
-type Periodo = "mes" | "ajuste" | "reservada";
 type Totales = {
-  periodo: Periodo;
+  periodo: "mes";
   importe_elegible_eur: number;
   importe_elegible_dia_eur: number;
   pct_importe_excluido: number;
@@ -18,7 +16,6 @@ type Totales = {
 };
 type Dia = {
   fecha: string;
-  periodo: Exclude<Periodo, "mes">;
   importe_desbloqueo_eur: number;
   importe_tiempo_eur: number;
 };
@@ -26,7 +23,6 @@ type Datos = {
   tarifa: { desbloqueo_eur: number; minuto_eur: number };
   resumen: Totales[];
   diario: Dia[];
-  inicio_reservada: string;
 };
 
 export function T18() {
@@ -42,10 +38,8 @@ export function T18() {
 }
 
 function Importes({ datos }: { datos: Datos }) {
-  const [periodo, setPeriodo] = useState<Periodo>("mes");
-  const resumen = datos.resumen.find((r) => r.periodo === periodo);
-  const dias = datos.diario.filter((d) => periodo === "mes" || d.periodo === periodo);
-  if (!resumen) return <Cargando error="El periodo seleccionado no está disponible." />;
+  const resumen = datos.resumen[0];
+  const dias = datos.diario;
 
   const traza = (nombre: string, color: string, clave: "importe_desbloqueo_eur" | "importe_tiempo_eur"): Data => ({
     type: "bar", name: nombre, x: dias.map((d) => d.fecha), y: dias.map((d) => d[clave]),
@@ -57,14 +51,8 @@ function Importes({ datos }: { datos: Datos }) {
       queMuestra={`La tarifa de ${num(fijo, 2)} € por desbloqueo y ${num(minuto, 2)} € por minuto, aplicada a los viajes elegibles.`}
       porQue="Las duraciones anómalas concentran parte del importe bruto del fichero."
       comoLeer="Cada barra suma desbloqueo y tiempo para las salidas de un día. Las cifras proceden de los precios registrados."
-      conclusiones={[`${num(resumen.precios_fuera_tolerancia)} precios superan la tolerancia de la comprobación en el periodo seleccionado.`]}
+      conclusiones={[`${num(resumen.precios_fuera_tolerancia)} precios superan la tolerancia de la comprobación en febrero.`]}
       fuente="tablas/exploracion/T18_resumen.csv y T18_ingresos_diarios.csv">
-      <div className="controles">
-        <Segmentado etiqueta="Periodo del importe" valor={periodo} cambiar={setPeriodo} opciones={[
-          { valor: "mes", texto: "Mes completo" }, { valor: "ajuste", texto: "Ajuste" },
-          { valor: "reservada", texto: "Semana reservada" },
-        ]} />
-      </div>
       <Cifras cifras={[
         { valor: `${num(resumen.importe_elegible_eur, 2)} €`, nombre: "importe nominal elegible" },
         { valor: `${num(resumen.importe_elegible_dia_eur, 2)} €`, nombre: "importe nominal diario" },
@@ -75,11 +63,6 @@ function Importes({ datos }: { datos: Datos }) {
         capa={{
           barmode: "stack", xaxis: { type: "date", tickformat: "%d/%m", showgrid: false },
           yaxis: { title: { text: "Importe nominal (€)" }, rangemode: "tozero" },
-          shapes: periodo === "mes" ? [{
-            type: "line", xref: "x", yref: "paper",
-            x0: `${datos.inicio_reservada}T00:00:00`, x1: `${datos.inicio_reservada}T00:00:00`,
-            y0: 0, y1: 1, line: { dash: "dot", color: "#716657", width: 1 },
-          }] : [],
         }} />
     </Bloque>
   );

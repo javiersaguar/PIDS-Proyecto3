@@ -8,6 +8,7 @@ import { enlaceValidacion, ROLES, type DatosValidacion } from "../../localizacio
 const COLORES: Record<string, string> = {
   lscp: "#975738", mclp: "#238471", pmediana: "#82629e",
   voraz: "#677685", kmedoids: "#306eae", kmeans: "#a26c37",
+  separacion: "#c08a2b", milp_separacion: "#191c23", fusion: "#b0567a",
 };
 
 export const umbralCobertura = (y: number): Partial<Shape> => ({
@@ -47,7 +48,7 @@ export function CoberturaParcial({ datos }: { datos: DatosValidacion }) {
           <tbody>{filas.map((r) => <tr key={r.network_id} className={r.network_id === datos.seleccionada ? "val-fila" : undefined}>
             <th scope="row">{r.radio_m} m{r.radio_m === 400 && " · sensibilidad"}</th><td>{r.k_voraz}</td>
             <td>{r.cota_previa}</td><td>{r.cota_inferior}</td><td>{r.k_factible}</td>
-            <td>{num(r.viajes_cubiertos)} de {num(datos.periodos.ajuste.viajes)}</td>
+            <td>{num(r.viajes_cubiertos)} de {num(datos.periodos.mes.viajes)}</td>
             <td>+{num(r.viajes_margen)}</td><td>{r.brecha_estaciones || "0 · óptimo"}</td><td>{r.origen_solucion === "MILP" ? "MILP" : "Heurística OD"}</td>
           </tr>)}</tbody>
         </table>
@@ -57,7 +58,7 @@ export function CoberturaParcial({ datos }: { datos: DatosValidacion }) {
         <p>El objetivo exige cubrir {num(filas[0].objetivo_viajes)} viajes completos. Se comprueba cada solución candidata recalculando el acceso de los viajes. La cobertura voraz aporta una referencia factible.</p>
         <p>Al permitir aperturas fraccionarias se obtiene una cota inferior. La formulación comparte una variable por conjunto de candidatos accesibles. Se verifica el dual con aritmética entera y se redondea hacia arriba. Se conserva también la mejor cota de la resolución original.</p>
         {principal?.cota_lp_verificada != null && <p>A {principal.radio_m} m, la cota verificada antes de redondear es {num(principal.cota_lp_verificada, 3)}.
-          El intervalo mide cuántas estaciones se podrían llegar a ahorrar y se refiere al catálogo y la demanda del ajuste.</p>}
+          El intervalo mide cuántas estaciones se podrían llegar a ahorrar y se refiere al catálogo y a los viajes de febrero.</p>}
       </details>
     </>
   );
@@ -92,7 +93,7 @@ export function PresupuestoFijo({ datos }: { datos: DatosValidacion }) {
       </div>
       <p className="val-texto"><strong>MCLP</strong> maximiza viajes cubiertos en ambos extremos con {k} estaciones.
         <strong> P-mediana</strong> minimiza la distancia media de los extremos agrupados por H3, ponderada por su frecuencia.
-        Todas las redes que se muestran para este presupuesto se miden después sobre los mismos viajes de ajuste.</p>
+        Todas las redes que se muestran para este presupuesto se miden después sobre los mismos viajes de febrero.</p>
       <div className="val-hallazgo">
         <strong>{num(mclp.viajes_cubiertos - voraz.viajes_cubiertos)} viajes</strong>
         <p>Diferencia de viajes completos entre MCLP y la heurística voraz ({pp(mclp.pct_viajes_cubiertos - voraz.pct_viajes_cubiertos)}), a {radio} m y con {k} estaciones.</p>
@@ -101,7 +102,7 @@ export function PresupuestoFijo({ datos }: { datos: DatosValidacion }) {
       <Grafica descripcion="Viajes con dos, uno o cero extremos cubiertos por método" alto={330}
         trazas={series.map(({ nombre, color, valores }): Data => ({ type: "bar", name: nombre, y: x, x: valores,
           orientation: "h", marker: { color }, hovertemplate: "%{x} viajes<extra>%{fullData.name}</extra>" }))}
-        capa={{ barmode: "stack", xaxis: { title: { text: "Viajes de ajuste" } }, yaxis: { autorange: "reversed" } }} />
+        capa={{ barmode: "stack", xaxis: { title: { text: "Viajes de febrero" } }, yaxis: { autorange: "reversed" } }} />
       <div className="tabla-scroll">
         <table>
           <thead><tr><th>Método</th><th>Ambos</th><th>Solo uno</th><th>Ninguno</th><th>Distancia media</th><th>P90</th><th>P90 origen</th><th>P90 destino</th></tr></thead>
@@ -156,14 +157,14 @@ export function ElegirRed({ datos }: { datos: DatosValidacion }) {
   });
   return (
     <>
-      <p className="val-texto">El frente conserva alternativas sin otra red que las iguale o mejore en estaciones, cobertura y P90, con mejora estricta en al menos un criterio. La elección principal comprueba el {datos.objetivo_pct} % en los radios de 200, 250 y 300 m. Entre las redes que cumplen, ordena por menos estaciones, menor P90, más viajes cubiertos y menor radio.</p>
+      <p className="val-texto">El frente conserva alternativas sin otra red que las iguale o mejore en estaciones, cobertura y P90, con mejora estricta en al menos un criterio. El escenario de abajo aplica a las redes de 200 a 300 m la regla de menos estaciones, menor P90, más viajes cubiertos y menor radio. La red congelada no sale de esa regla: las redes con menos estaciones pisan buena parte de sus círculos, y el estudio de ubicación elige con separación mínima y cuatro criterios (estaciones, solape, servicio simulado y acceso a pie) la red del {datos.objetivo_pct} %.</p>
       <div className="loc-controles">
         <label>Radios del gráfico<select value={radio} onChange={(e) => cambiarRadio(Number(e.target.value))}>
           <option value={0}>Principales · 200–300 m</option>
           {datos.lscp_audit.map(({ radio_m: r }) => <option key={r} value={r}>{r} m{r === 400 ? " · sensibilidad" : ""}</option>)}</select></label>
         <label>Eje horizontal<select value={eje} onChange={(e) => cambiarEje(e.target.value as typeof eje)}>
           <option value="k">Número de estaciones</option><option value="d_p90_m">P90 de acceso</option></select></label>
-        <label className="val-rango">Objetivo de cobertura en el ajuste
+        <label className="val-rango">Objetivo de cobertura en febrero
           <span><input type="range" min={75} max={90} step={0.1} value={objetivo}
             onChange={(e) => cambiarObjetivo(Number(e.target.value))} /> <output>{pc(objetivo)}</output></span>
         </label>
@@ -171,30 +172,30 @@ export function ElegirRed({ datos }: { datos: DatosValidacion }) {
       <div className="val-hallazgo">
         <strong>{escenario ? escenario.k + " estaciones · " + escenario.radio_m + " m" : "Sin escenario observado"}</strong>
         <p>{escenario ? datos.metodos[escenario.metodo] + " alcanza " + pc(escenario.pct_viajes_cubiertos, 2) + " con P90 de " +
-          num(escenario.d_p90_m, 1) + " m. Es la primera alternativa del ajuste según la regla para " + pc(objetivo) + "." :
+          num(escenario.d_p90_m, 1) + " m. Es la primera alternativa según la regla para " + pc(objetivo) + "." :
           "Las alternativas ensayadas a 200–300 m quedan por debajo de " + pc(objetivo) + "."}</p>
       </div>
       <h3>Presupuesto, cobertura y distancia</h3>
       <p className="loc-nota">Los puntos grandes pertenecen al frente para los radios visibles. La estrella marca la red congelada al {datos.objetivo_pct} %. La línea indica el objetivo del escenario.</p>
-      <Grafica descripcion="Frente de Pareto de redes candidatas en el ajuste" alto={375} trazas={trazas}
+      <Grafica descripcion="Frente de Pareto de redes candidatas en febrero" alto={375} trazas={trazas}
         capa={{ xaxis: { title: { text: eje === "k" ? "Estaciones" : "P90 de todos los extremos (m)" } },
           yaxis: { title: { text: "Viajes completos cubiertos (%)" }, ticksuffix: " %" }, shapes: [umbralCobertura(objetivo)] }} />
       <h3>Redes congeladas para comprobar el acceso</h3>
       <div className="tabla-scroll">
         <table>
-          <thead><tr><th>Decisión</th><th>Método</th><th>Estaciones</th><th>Radio</th><th>Cobertura de ajuste</th><th>Margen sobre objetivo</th><th>P90</th><th>Mapa</th></tr></thead>
+          <thead><tr><th>Decisión</th><th>Método</th><th>Estaciones</th><th>Radio</th><th>Cobertura en febrero</th><th>Margen sobre objetivo</th><th>P90</th><th>Mapa</th></tr></thead>
           <tbody>{datos.redes.map((r) => {
             const m = datos.barrido.find((x) => x.network_id === r.network_id)!;
             return <tr key={r.network_id} className={r.rol === "recomendada" ? "val-fila" : undefined}>
               <th scope="row">{ROLES[r.rol]}</th><td>{datos.metodos[r.metodo]}</td><td>{r.k}</td><td>{r.radio_m} m</td>
               <td>{num(m.viajes_cubiertos)} · {pc(m.pct_viajes_cubiertos, 2)}</td>
               <td>{pp(m.pct_viajes_cubiertos - datos.objetivo_pct, 2)}</td><td>{num(m.d_p90_m, 1)} m</td>
-              <td><a href={enlaceValidacion("ajuste", "ambos", r.network_id)}>Ver en Roma</a></td>
+              <td><a href={enlaceValidacion("mes", "ambos", r.network_id)}>Ver en Roma</a></td>
             </tr>;
           })}</tbody>
         </table>
       </div>
-      <p className="loc-nota">El objetivo explorado cambia solo la lectura de los ensayos. T29 y T30 usan las ubicaciones de esta tabla, seleccionadas antes de medir la semana reservada.</p>
+      <p className="loc-nota">El objetivo explorado cambia solo la lectura de los ensayos. T29 y T30 usan las ubicaciones de esta tabla.</p>
     </>
   );
 }

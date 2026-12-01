@@ -24,8 +24,10 @@ type FilaEstabilidad = {
 export function BloqueEstabilidadPares() {
   const { datos: d, error } = useDatos<FilaEstabilidad[]>("fase1/t20_estabilidad");
   if (!d) return <Cargando error={error} />;
-  const ar = d[0];
-  const semanas = d.filter((f) => f.comparacion.startsWith("semana") && !f.comparacion.includes("reservada"));
+  const seguidas = d.slice(0, 3);
+  const lejanas = d.slice(3);
+  const rango = (f: FilaEstabilidad[], v: (x: FilaEstabilidad) => number, dec = 1) =>
+    `${num(Math.min(...f.map(v)), dec)} a ${num(Math.max(...f.map(v)), dec)}`;
   const barras = (x: number[], nombre: string, color: string): Data =>
     ({
       type: "bar",
@@ -39,16 +41,16 @@ export function BloqueEstabilidadPares() {
   return (
     <Bloque
       titulo="5. Estabilidad de los pares OD"
-      queMuestra="Cuánto cambia el reparto de viajes entre pares de celdas de resolución 8 del ajuste a la semana reservada, frente a lo que cambiaría solo por azar y a lo que cambia de una semana a otra dentro del ajuste."
-      porQue="Las celdas son estables (T13), pero cada par tiene muchos menos viajes y puede moverse más. Si la reservada cambiara más que dos semanas cualesquiera, no serviría para validar a nivel de par."
+      queMuestra="Cuánto cambia el reparto de viajes entre pares de celdas de resolución 8 de una semana de febrero a otra, frente a lo que cambiaría solo por azar con los mismos tamaños."
+      porQue="Las celdas son estables (T13), pero cada par tiene muchos menos viajes y puede moverse más. Si el reparto entre pares cambiara mucho más que por azar, la red no podría diseñarse para pares concretos."
       comoLeer="La medida es la distancia de variación total: el porcentaje de viajes que habría que cambiar de par para pasar de una matriz a la otra. La barra gris es lo que daría el azar con los mismos tamaños de muestra."
       conclusiones={[
-        `El ${pc(ar.pct_viajes_b_en_pares_de_a)} de los viajes de la reservada va por pares que ya tenían viajes en el ajuste, y ${ar.top20_comunes} de los 20 pares principales coinciden.`,
+        `Entre dos semanas, del ${rango(d, (f) => f.pct_viajes_b_en_pares_de_a)} % de los viajes de una va por pares que ya tenían viajes en la otra, y ${rango(d, (f) => f.top20_comunes, 0)} de los 20 pares principales coinciden.`,
         <>
-          El reparto cambia un {pc(ar.tvd_pc)}, pero solo por azar ya cambiaría un {pc(ar.tvd_azar_pc)}: el cambio real es de{" "}
-          <strong>{num(ar.exceso_pp, 1)} puntos</strong>.
+          Entre semanas seguidas el reparto cambia un {rango(seguidas, (f) => f.tvd_pc)} %, pero solo por azar ya cambiaría un{" "}
+          {rango(seguidas, (f) => f.tvd_azar_pc)} %: el cambio real es de <strong>{rango(seguidas, (f) => f.exceso_pp)} puntos</strong>.
         </>,
-        `Es lo mismo que cambian dos semanas del ajuste (de ${num(Math.min(...semanas.map((f) => f.exceso_pp)), 1)} a ${num(Math.max(...semanas.map((f) => f.exceso_pp)), 1)} puntos sobre el azar): la semana reservada no es especial.`,
+        `Entre semanas más alejadas sube a ${rango(lejanas, (f) => f.exceso_pp)} puntos sobre el azar: el reparto deriva poco a poco a lo largo del mes, sin saltos entre semanas.`,
         <>
           Un par concreto es sobre todo ruido. <strong>La red se diseña y valida con extremos y cobertura OD, no con pares sueltos.</strong>
         </>,
@@ -56,7 +58,7 @@ export function BloqueEstabilidadPares() {
       fuente="tablas/movilidad/T20_estabilidad_pares.csv"
     >
       <Grafica
-        descripcion="Barras horizontales de la distancia de variación total observada y por azar entre periodos"
+        descripcion="Barras horizontales de la distancia de variación total observada y por azar entre semanas"
         trazas={[barras(d.map((f) => f.tvd_azar_pc), "Solo por azar", COLOR.eje), barras(d.map((f) => f.tvd_pc), "Observada", COLOR.serie1)]}
         alto={320}
         capa={{
@@ -98,7 +100,7 @@ export function BloqueRobustez() {
   const { datos: d, error } = useDatos<Robustez>("fase1/t30_robustez");
   if (!d) return <Cargando error={error} />;
   const fila = (periodo: string, version: string) => d.encadenados.find((f) => f.periodo === periodo && f.version === version)!;
-  const [aj, ajU, re, reU] = [fila("ajuste", "tal cual"), fila("ajuste", "encadenados unidos"), fila("reservada", "tal cual"), fila("reservada", "encadenados unidos")];
+  const [mes, mesU] = [fila("mes", "tal cual"), fila("mes", "encadenados unidos")];
   const e = Object.fromEntries(d.entregas.map((x) => [x.puntos, x.pct_a_menos_del_radio]));
   const trazas: Data[] = [
     {
@@ -122,8 +124,8 @@ export function BloqueRobustez() {
       porQue="Si la cobertura dependiera de cómo se parte un trayecto, la red no sería robusta a esa decisión de limpieza. Y una red que dejara fuera los puntos donde el operador ya deja los patinetes le obligaría a cambiar su operación."
       comoLeer="La gráfica compara entregas, recogidas y orígenes. La tabla da la cobertura con los viajes tal cual y con los encadenados unidos."
       conclusiones={[
-        `Al unir los encadenados, la cobertura pasa del ${pc(aj.pct_viajes_cubiertos, 2)} al ${pc(ajU.pct_viajes_cubiertos, 2)} en el ajuste y del ${pc(re.pct_viajes_cubiertos, 2)} al ${pc(reU.pct_viajes_cubiertos, 2)} en la reservada. Mantenerlos separados no cambia la red.`,
-        `El ${pc(e["entregas del operador"])} de las entregas queda a menos de ${d.radio_m} m de una estación, como los orígenes del ajuste (${pc(e["orígenes del ajuste"])}) y más que las recogidas (${pc(e["recogidas del operador"])}). La red cubre los puntos de despliegue actuales.`,
+        `Al unir los encadenados, la cobertura de febrero pasa del ${pc(mes.pct_viajes_cubiertos, 2)} al ${pc(mesU.pct_viajes_cubiertos, 2)}. Mantenerlos separados no cambia la red.`,
+        `El ${pc(e["entregas del operador"])} de las entregas queda a menos de ${d.radio_m} m de una estación, como los orígenes de los viajes (${pc(e["orígenes de los viajes"])}) y más que las recogidas (${pc(e["recogidas del operador"])}). La red cubre los puntos de despliegue actuales.`,
       ]}
       fuente="tablas/movilidad/T30_robustez_encadenados.csv y T30_entregas_operador.csv"
     >

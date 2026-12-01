@@ -1,6 +1,31 @@
-"""Intercambios de emplazamientos con cobertura completa protegida."""
+"""Intercambios de emplazamientos con cobertura completa protegida.
+
+Con `conflicto` (matriz candidatos × candidatos con 1 si dos candidatos están a menos de la
+separación mínima, `ubicacion.conflictos`) solo entra un candidato que no quede a menos de esa
+separación de ninguna estación de la red, salvo de la que sale.
+"""
 
 import numpy as np
+
+
+class _Separacion:
+    """Estaciones de la red a menos de la separación mínima de cada candidato."""
+
+    def __init__(self, conflicto, red, n):
+        self.c = None if conflicto is None else conflicto.tocsc()
+        self.cuenta = np.zeros(n) if self.c is None else np.asarray(self.c[:, red].sum(axis=1)).ravel()
+
+    def _columna(self, j):
+        return self.c[:, [j]].toarray().ravel()
+
+    def libres(self, cerradas, sale):
+        if self.c is None:
+            return cerradas
+        return cerradas[(self.cuenta - self._columna(sale))[cerradas] == 0]
+
+    def cambiar(self, sale, entra):
+        if self.c is not None:
+            self.cuenta += self._columna(entra) - self._columna(sale)
 
 
 def _ganancia(o, d, ambos, co, cd, umbral, pesos):
@@ -12,7 +37,7 @@ def _ganancia(o, d, ambos, co, cd, umbral, pesos):
             + (pesos * (al_limite_o & al_limite_d)) @ ambos)
 
 
-def intercambiar(modelo, base, pesos, objetivo, maximo, protegidas=(), minimo_cubiertos=None):
+def intercambiar(modelo, base, pesos, objetivo, maximo, protegidas=(), minimo_cubiertos=None, conflicto=None):
     """Mejora local exhaustiva de un intercambio, con desempate estable.
 
     `objetivo` exige ese número de sitios accesibles en cada extremo del
@@ -28,6 +53,7 @@ def intercambiar(modelo, base, pesos, objetivo, maximo, protegidas=(), minimo_cu
     suelo = int(((co >= 1) & (cd >= 1)).sum()) if minimo_cubiertos is None else minimo_cubiertos
     actual = float(pesos @ ((co >= objetivo) & (cd >= objetivo)))
     fijas = set(protegidas)
+    separacion = _Separacion(conflicto, red, modelo.n)
     historial = []
     for paso in range(maximo):
         cerradas = np.setdiff1d(np.arange(modelo.n), red)
@@ -39,7 +65,8 @@ def intercambiar(modelo, base, pesos, objetivo, maximo, protegidas=(), minimo_cu
             b = cd - dc[:, [sale]].toarray().ravel()
             cobertura = _ganancia(o, d, ambos, a, b, 1, unitarios)
             valor = _ganancia(o, d, ambos, a, b, objetivo, pesos)
-            posibles = cerradas[(cobertura[cerradas] >= suelo) & (valor[cerradas] > actual + 1e-10)]
+            libres = separacion.libres(cerradas, sale)
+            posibles = libres[(cobertura[libres] >= suelo) & (valor[libres] > actual + 1e-10)]
             if not len(posibles):
                 continue
             entra = min(posibles, key=lambda j: (-round(valor[j], 10), -cobertura[j], j))
@@ -53,6 +80,7 @@ def intercambiar(modelo, base, pesos, objetivo, maximo, protegidas=(), minimo_cu
         cd += (dc[:, [entra]].toarray() - dc[:, [sale]].toarray()).ravel()
         assert cubiertos == ((co >= 1) & (cd >= 1)).sum()
         assert np.isclose(valor, pesos @ ((co >= objetivo) & (cd >= objetivo)))
+        separacion.cambiar(sale, entra)
         red = np.sort(np.r_[red[red != sale], entra])
         historial.append({"paso": paso + 1, "sale": int(sale), "entra": int(entra),
                           "valor_antes": actual, "valor_despues": float(valor), "viajes_cubiertos": cubiertos})
@@ -69,7 +97,7 @@ def _cubiertos_sin(o, d, ambos, a, b, oc, dc, cierres, pesos):
     return total
 
 
-def blindar(modelo, base, cierres, maximo, minimo_cubiertos):
+def blindar(modelo, base, cierres, maximo, minimo_cubiertos, conflicto=None):
     """Intercambios que maximizan la cobertura que queda al cerrar cada sitio de `cierres`.
 
     Los sitios de `cierres` no se retiran y la cobertura con todas las estaciones
@@ -89,6 +117,7 @@ def blindar(modelo, base, cierres, maximo, minimo_cubiertos):
 
     actual = robustez(co, cd)
     fijas = set(cierres)
+    separacion = _Separacion(conflicto, red, modelo.n)
     historial = []
     for paso in range(maximo):
         cerradas = np.setdiff1d(np.arange(modelo.n), red)
@@ -100,7 +129,8 @@ def blindar(modelo, base, cierres, maximo, minimo_cubiertos):
             b = cd - dc[:, [sale]].toarray().ravel()
             cobertura = _ganancia(o, d, ambos, a, b, 1, unos)
             valor = _cubiertos_sin(o, d, ambos, a, b, oc, dc, cierres, unos)
-            posibles = cerradas[(cobertura[cerradas] >= minimo_cubiertos) & (valor[cerradas] > actual + 1e-10)]
+            libres = separacion.libres(cerradas, sale)
+            posibles = libres[(cobertura[libres] >= minimo_cubiertos) & (valor[libres] > actual + 1e-10)]
             if not len(posibles):
                 continue
             entra = min(posibles, key=lambda j: (-round(valor[j], 10), -cobertura[j], j))
@@ -114,6 +144,7 @@ def blindar(modelo, base, cierres, maximo, minimo_cubiertos):
         cd += (dc[:, [entra]].toarray() - dc[:, [sale]].toarray()).ravel()
         assert cubiertos == ((co >= 1) & (cd >= 1)).sum()
         assert np.isclose(valor, robustez(co, cd))
+        separacion.cambiar(sale, entra)
         red = np.sort(np.r_[red[red != sale], entra])
         historial.append({"paso": paso + 1, "sale": int(sale), "entra": int(entra),
                           "valor_antes": actual, "valor_despues": float(valor), "viajes_cubiertos": cubiertos})

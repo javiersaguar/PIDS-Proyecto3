@@ -1,54 +1,104 @@
-// Mapa 3D de Roma para la defensa: un relato por capítulos sobre los datos del notebook
-// movilidad/T36_capas_mapa.ipynb. Ruta: #/mapa/<capítulo>.
-import { FlyToInterpolator, WebMercatorViewport, type MapViewState, type PickingInfo } from "@deck.gl/core";
+// Mapa 3D de Roma para la defensa. Cuatro capítulos con la red de referencia (128 estaciones,
+// 300 m) y las redes de 400 m, 500 m y 2,5 veces el trayecto para comparar. Los datos los
+// exportan movilidad/estaciones_web.py (red y días), movilidad/web_acogida.py (criterios) y
+// movilidad/T36_capas_mapa.ipynb (mapa base y demanda). Ruta: #/mapa/<capítulo>.
+import { FlyToInterpolator, type Layer, type MapViewState, type PickingInfo } from "@deck.gl/core";
+import { H3HexagonLayer } from "@deck.gl/geo-layers";
+import { ColumnLayer, LineLayer, ScatterplotLayer, TextLayer } from "@deck.gl/layers";
 import DeckGL from "@deck.gl/react";
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { num } from "../formato";
-import { capasLocalizacion, capasValidacion, fondoLocalizacion, rotulosLocalizacion } from "../localizacion/capas";
-import { PanelLocalizacion, useLocalizacionDemo } from "../localizacion/DemoLocalizacion";
-import type { Candidato, Marcador } from "../localizacion/modelo";
-import { PanelValidacion } from "../localizacion/PanelValidacion";
-import { ControlOperacion, tooltipOperacion, useOperacion, type VistaOperacion } from "../localizacion/operacion";
-import { contornoSector, SECTORES, useValidacionRed, type SectorMapa } from "../localizacion/validacion";
+import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
+import { num, pc } from "../formato";
 import { useRuta } from "../ruta";
-import { capaEtiquetas, capasBase, capasDatos, luces, maximosDe, pasoOcupacion, valorDemanda, valorSaldo } from "./capas";
-import { CAPITULOS, type Capas, type Contexto, type TipoDia } from "./capitulos";
-import { horaDelDia, horaReloj, useDemo, type CeldaDemanda, type CeldaSaldo, type Demo, type Estacion, type Punto } from "./datos";
-import { Ficha } from "./Ficha";
-import { CurvaCobertura } from "./Graficas";
+import "../estaciones/estaciones.css";
+import {
+  Ficha, FichaRechazo, FichaViaje, GraficoHoras, RECHAZO, lugarDe,
+} from "../estaciones/VistaEstaciones";
+import {
+  SIN_ANCLAJE, SIN_COBERTURA, SIN_PATINETE, Simulacion, cargarDia, cargarRed, hora, idPatinete,
+  type DiaWeb, type EstacionWeb, type Rechazo, type RedWeb, type Unidad,
+} from "../estaciones/simulacion";
+import { ENCIMA, MATERIAL, capaEtiquetas, capasBase, luces } from "./capas";
+import { cargarBaseRoma, type Base, type CeldaDemanda, type Demanda, type Punto } from "./datos";
 import "./mapa.css";
-import { css, rampa, TEMAS, type Tema } from "./tema";
+import { conAlfa, css, rampa, TEMAS, type RGBA, type Tema } from "./tema";
 
-type Vista = MapViewState & {
-  transitionDuration?: number;
-  transitionInterpolator?: FlyToInterpolator;
-  padding?: { left: number; right: number; top: number; bottom: number };
-};
+type Vista = MapViewState & { padding?: { left: number; right: number; top: number; bottom: number } };
 
-const DIA_S = 24 * 3600;
-const VELOCIDADES = [
-  { valor: 360, nombre: "×1", detalle: "una hora cada 10 s" },
-  { valor: 720, nombre: "×2", detalle: "una hora cada 5 s" },
-  { valor: 1440, nombre: "×4", detalle: "una hora cada 2,5 s" },
+type IdCapitulo = "demanda" | "red" | "jornada" | "energia";
+const CAPITULOS: { id: IdCapitulo; corto: string; titulo: string; vista: Omit<MapViewState, "longitude" | "latitude"> }[] = [
+  { id: "demanda", corto: "Demanda", titulo: "Dónde empiezan y acaban los viajes", vista: { zoom: 12.35, pitch: 48, bearing: 12 } },
+  { id: "red", corto: "Red", titulo: "Estaciones, patinetes y anclajes", vista: { zoom: 12.3, pitch: 45, bearing: -10 } },
+  { id: "jornada", corto: "Jornada", titulo: "Un día de operación con la demanda real", vista: { zoom: 12.45, pitch: 50, bearing: -16 } },
+  { id: "energia", corto: "Energía", titulo: "Energía que hay que reponer en cada estación", vista: { zoom: 12.35, pitch: 52, bearing: 18 } },
 ];
+const ROMA = { longitude: 12.4905, latitude: 41.8885 };
+const VELOCIDADES = [
+  { valor: 300, nombre: "×1", detalle: "5 minutos por segundo" },
+  { valor: 900, nombre: "×3", detalle: "15 minutos por segundo" },
+  { valor: 1800, nombre: "×6", detalle: "30 minutos por segundo" },
+];
+const ALTURA_ANCLAJE = 44; // m por anclaje
+const ALTURA_ENERGIA = 1100; // m para la estación con más kWh/día
+const ALTURA_DEMANDA = 40; // m por origen o destino al día
+const VENTANA_RECHAZO_S = 20 * 60;
+const COLOR_PIE: RGBA = [137, 135, 129, 220];
+
+type Criterio = { id: string; etiqueta: string };
+type Diseno = {
+  criterio: string; etiqueta: string; estaciones: number; pct_cubiertas: number; atendidos: number; flota: number;
+  anclajes: number; kwh_dia_bateria: number; kwh_dia_ac: number; pico_red_kw_ac: number; estacion_recarga: string;
+};
+type Comparacion = { criterios: Criterio[]; disenos: Diseno[] };
+type EstacionCriterio = {
+  station_id: string; lon: number; lat: number; stock_inicial: number; anclajes: number; salidas: number; llegadas: number;
+  via?: string | null; parada?: string | null; parada_m?: number | null;
+};
+type Datos = { base: Base; demanda: Demanda; red: RedWeb; comparacion: Comparacion };
+
+const BASE_URL = import.meta.env.BASE_URL;
+async function pedir<T>(ruta: string): Promise<T> {
+  const r = await fetch(BASE_URL + ruta);
+  if (!r.ok) throw new Error(`No se pudo leer ${ruta} (${r.status})`);
+  return (await r.json()) as T;
+}
+
+const redesCriterio = new Map<string, Promise<EstacionCriterio[]>>();
+function cargarCriterio(id: string): Promise<EstacionCriterio[]> {
+  if (!redesCriterio.has(id)) {
+    redesCriterio.set(id, pedir<{ redes: { id: string; estaciones: EstacionCriterio[] }[] }>(`datos/fase1/t92_estaciones_${id}.json`)
+      .then((d) => d.redes.find((r) => r.id === "diseno")?.estaciones ?? []));
+  }
+  return redesCriterio.get(id)!;
+}
+
+const radioDe = (criterio: string) => (/^r\d+$/.test(criterio) ? Number(criterio.slice(1)) : 0);
+const fmtFecha = (iso: string) =>
+  new Date(`${iso}T12:00:00Z`).toLocaleDateString("es-ES", { weekday: "long", day: "numeric", month: "long", timeZone: "UTC" });
 
 const leerTema = (): Tema["nombre"] => {
-  // ?tema=claro u ?tema=oscuro en la URL manda (útil para abrir la defensa con el tema del proyector).
   const pedido = new URLSearchParams(window.location.search).get("tema");
   if (pedido === "claro" || pedido === "oscuro") return pedido;
   try {
-    return localStorage.getItem("mapa-tema") === "claro" ? "claro" : "oscuro";
+    return localStorage.getItem("mapa-tema") === "oscuro" ? "oscuro" : "claro";
   } catch {
-    return "oscuro";
+    return "claro";
   }
 };
-
-const movimientoReducido = () =>
-  typeof window !== "undefined" && window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
+const movimientoReducido = () => typeof window !== "undefined" && window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
 
 export default function Mapa3D() {
-  const carga = useDemo();
+  const [datos, setDatos] = useState<Datos | null>(null);
+  const [error, setError] = useState<string | null>(null);
   const [tema, setTema] = useState<Tema["nombre"]>(leerTema);
+  useEffect(() => {
+    Promise.all([
+      cargarBaseRoma("base/roma.json"),
+      pedir<Demanda>("demo/demanda/celdas_res9.json"),
+      cargarRed(),
+      pedir<Comparacion>("datos/fase1/t92_comparacion.json"),
+    ]).then(([base, demanda, red, comparacion]) => setDatos({ base, demanda, red, comparacion }))
+      .catch((e: Error) => setError(e.message));
+  }, []);
   useEffect(() => {
     try {
       localStorage.setItem("mapa-tema", tema);
@@ -56,191 +106,101 @@ export default function Mapa3D() {
       /* sin almacenamiento: el tema no se recuerda */
     }
   }, [tema]);
-
-  if (!carga.demo) {
+  if (!datos) {
     return (
       <div className={`mapa3d tema-${tema}`}>
         <div className="mapa-carga">
-          {carga.error ? (
+          {error ? (
             <>
-              <p>No se pudieron cargar los datos del mapa: {carga.error}</p>
+              <p>No se pudieron cargar los datos del mapa: {error}</p>
               <a href="#/">Volver a la web de resultados</a>
             </>
           ) : (
-            <>
-              <div className="mapa-carga-titulo">Roma · estaciones de recarga</div>
-              <div className="mapa-carga-barra">
-                <span style={{ width: `${Math.round(carga.progreso * 100)}%` }} />
-              </div>
-            </>
+            <div className="mapa-carga-titulo">Roma · estaciones de recarga</div>
           )}
         </div>
       </div>
     );
   }
-  return <Escena demo={carga.demo} tema={tema} setTema={setTema} />;
+  return <Escena datos={datos} nombreTema={tema} setTema={setTema} />;
 }
 
-function Escena({ demo, tema: nombreTema, setTema }: { demo: Demo; tema: Tema["nombre"]; setTema: (t: Tema["nombre"]) => void }) {
+type Seleccion = { tipo: "estacion"; i: number } | { tipo: "otra"; id: string } | { tipo: "viaje"; k: number } | { tipo: "rechazo"; k: number } | null;
+
+function Escena({ datos, nombreTema, setTema }: { datos: Datos; nombreTema: Tema["nombre"]; setTema: (t: Tema["nombre"]) => void }) {
+  const { base, demanda, red, comparacion } = datos;
   const tema = TEMAS[nombreTema];
-  const [, idRuta, ...parametros] = useRuta();
+  const [, idRuta] = useRuta();
   const indice = Math.max(0, CAPITULOS.findIndex((c) => c.id === idRuta));
   const capitulo = CAPITULOS[indice];
-  const esLocalizacion = capitulo.id === "localizacion";
-  const esValidacion = capitulo.id === "validacion";
-  const esEstudio = esLocalizacion || esValidacion;
-  const localizacion = useLocalizacionDemo(esLocalizacion, parametros.join("/"));
-  const validacion = useValidacionRed(esValidacion, parametros.join("/"));
-  const modoOperacion = parametros[3] === "operacion";
-  const [vistaOperacion, setVistaOperacion] = useState<VistaOperacion>(modoOperacion ? "cobertura" : "ninguna");
-  useEffect(() => {
-    if (modoOperacion) setVistaOperacion("cobertura");
-  }, [modoOperacion]);
-  const operacion = useOperacion(validacion, esValidacion, vistaOperacion);
   const reducido = useMemo(movimientoReducido, []);
-
-  const radioDefecto = demo.manifiesto.networks.find((r) => r.network_id === demo.manifiesto.network_por_defecto)!.radio_m;
-  const [radio, setRadio] = useState(radioDefecto);
-  const red = demo.redes.get(radio)!;
-  const barrido = demo.barrido.radios[String(radio)];
-  const [k, setK] = useState(barrido.k_referencia);
-  const [t, setT] = useState(capitulo.horaInicial ?? 0);
-  const [reproduciendo, setReproduciendo] = useState(false);
-  const [velocidad, setVelocidad] = useState(VELOCIDADES[1].valor);
-  const [tipoDia, setTipoDia] = useState<TipoDia>("laborable");
-  const [franja, setFranja] = useState(-1);
-  const [seleccion, setSeleccion] = useState<string | null>(null);
-  const [panelVisible, setPanelVisible] = useState(true);
-  const [capasLibres, setCapasLibres] = useState<Capas>(capitulo.capas);
-  const [errorWebgl, setErrorWebgl] = useState<string | null>(null);
   const estrecho = typeof window !== "undefined" && window.innerWidth < 820;
 
-  const capas = capitulo.controles.capas ? capasLibres : capitulo.capas;
-  const hora = horaDelDia(t, demo.manifiesto.hora_reposicion);
+  const [panelVisible, setPanelVisible] = useState(true);
+  const [criterio, setCriterio] = useState("r300");
+  const [otras, setOtras] = useState<EstacionCriterio[] | null>(null);
+  const [fecha, setFecha] = useState(red.dias.find((d) => d.fecha === "2021-02-11")?.fecha ?? red.dias[0].fecha);
+  const [dia, setDia] = useState<DiaWeb | null>(null);
+  const [t, setT] = useState(8 * 3600);
+  const [jugando, setJugando] = useState(false);
+  const [velocidad, setVelocidad] = useState(VELOCIDADES[0].valor);
+  const [seleccion, setSeleccion] = useState<Seleccion>(null);
+  const [errorWebgl, setErrorWebgl] = useState<string | null>(null);
 
-  // Cámara controlada: los capítulos vuelan a su vista y el usuario puede moverla libremente.
-  const ahoraBase = { vacias: 0, llenas: 0, enCurso: 0 };
-  const contextoVista: Contexto = { demo, red, radio, barrido, k, t, tipoDia, ahora: ahoraBase };
-  const vistaDe = useCallback(
-    (ctx: Contexto, conTransicion: boolean): Vista => {
-      const v = capitulo.vista(ctx);
-      return {
-        ...v,
-        zoom: v.zoom - (estrecho ? 0.9 : 0),
-        maxPitch: 75,
-        minZoom: 10.5,
-        maxZoom: esEstudio ? 19 : 17,
-        padding: { left: panelVisible && !estrecho ? 430 : 0, right: 0, top: 0, bottom: estrecho ? 220 : 0 },
-        ...(conTransicion && !reducido
-          ? { transitionDuration: 2200, transitionInterpolator: new FlyToInterpolator({ speed: 1.3 }) }
-          : {}),
-      };
-    },
-    [capitulo, esEstudio, estrecho, panelVisible, reducido],
-  );
-  const [vista, setVista] = useState<Vista>(() => vistaDe(contextoVista, false));
-  const interaccion = useRef({ usuario: false, transicion: false });
-  const navegacion = useRef<HTMLElement>(null);
-
-  const enfocar = useCallback((c: Candidato) => {
-    interaccion.current = { usuario: true, transicion: false };
-    setVista((v) => ({
-      ...v, longitude: c.lon, latitude: c.lat, zoom: estrecho ? 15.5 : 16.25, bearing: 0, pitch: 15, maxZoom: 19,
-      padding: { left: panelVisible && !estrecho ? 430 : 0, right: 0, top: 0, bottom: estrecho ? 220 : 0 },
-      transitionDuration: 0,
-    }));
-  }, [estrecho, panelVisible]);
-
-  const enfocarArea = (puntos: Punto[]) => {
-    if (!puntos.length) return;
-    const padding = { left: panelVisible && !estrecho ? 430 : 0, right: 0, top: 0, bottom: estrecho ? 220 : 0 };
-    const bounds: [Punto, Punto] = [
-      [Math.min(...puntos.map(([lon]) => lon)), Math.min(...puntos.map(([, lat]) => lat))],
-      [Math.max(...puntos.map(([lon]) => lon)), Math.max(...puntos.map(([, lat]) => lat))],
-    ];
-    const { latitude, longitude, zoom } = new WebMercatorViewport({
-      width: Math.max(180, window.innerWidth - padding.left), height: Math.max(180, window.innerHeight - padding.bottom),
-    }).fitBounds(bounds, { padding: 52, maxZoom: 17 });
-    interaccion.current = { usuario: true, transicion: false };
-    setVista((v) => ({ ...v, latitude, longitude, zoom, padding, bearing: 0, pitch: 0, transitionDuration: 0 }));
-  };
-
-  // Al entrar en un capítulo: cámara, reloj, k y selección.
   useEffect(() => {
-    interaccion.current = { usuario: false, transicion: true };
-    setVista(vistaDe({ ...contextoVista }, true));
-    if (capitulo.horaInicial !== undefined) setT(capitulo.horaInicial);
-    setReproduciendo(Boolean(capitulo.reproducir) && !reducido);
-    setFranja(-1);
-    if (capitulo.controles.capas) setCapasLibres(capitulo.capas);
-    if (capitulo.seleccionarMaxEnergia) {
-      const max = red.estaciones.reduce((a, b) => (b.energia_kwh_dia > a.energia_kwh_dia ? b : a));
-      setSeleccion(max.station_id);
-    } else {
-      setSeleccion(null);
+    let activo = true;
+    cargarDia(fecha).then((d) => activo && setDia(d)).catch(() => activo && setDia(null));
+    return () => { activo = false; };
+  }, [fecha]);
+  useEffect(() => {
+    if (criterio === "r300") {
+      setOtras(null);
+      return;
     }
-    if (capitulo.animarK && !reducido) {
-      const fin = barrido.k_referencia;
-      const inicio = performance.now();
-      let marco = 0;
-      const avanzar = (ahora: number) => {
-        const f = Math.min(1, (ahora - inicio) / 3800);
-        setK(Math.max(1, Math.round(fin * (1 - (1 - f) ** 2))));
-        if (f < 1) marco = requestAnimationFrame(avanzar);
-      };
-      marco = requestAnimationFrame(avanzar);
-      return () => cancelAnimationFrame(marco);
-    }
-    setK(barrido.k_referencia);
+    let activo = true;
+    cargarCriterio(criterio).then((e) => activo && setOtras(e));
+    return () => { activo = false; };
+  }, [criterio]);
+
+  const sim = useMemo(() => (dia ? new Simulacion(dia, red) : null), [dia, red]);
+  const estado = useMemo(() => sim?.estado(t) ?? null, [sim, t]);
+  const demandaDia = useMemo(() => sim?.demanda(t) ?? null, [sim, t]);
+
+  // Cámara: cada capítulo vuela a su vista; el usuario la mueve libremente.
+  const padding = { left: panelVisible && !estrecho ? 430 : 0, right: 0, top: 0, bottom: estrecho ? 220 : 0 };
+  const vistaCapitulo = useCallback((conTransicion: boolean): Vista => ({
+    ...ROMA, ...capitulo.vista, zoom: capitulo.vista.zoom - (estrecho ? 0.9 : 0), maxPitch: 75, minZoom: 10.5, maxZoom: 18,
+    padding: { left: panelVisible && !estrecho ? 430 : 0, right: 0, top: 0, bottom: estrecho ? 220 : 0 },
+    ...(conTransicion && !reducido ? { transitionDuration: 2000, transitionInterpolator: new FlyToInterpolator({ speed: 1.3 }) } : {}),
+  }), [capitulo, estrecho, panelVisible, reducido]);
+  const [vista, setVista] = useState<Vista>(() => vistaCapitulo(false));
+  useEffect(() => {
+    setVista(vistaCapitulo(true));
+    setSeleccion(null);
+    setJugando(capitulo.id === "jornada" && !reducido);
+    if (capitulo.id !== "red") setCriterio("r300");
     // Solo al cambiar de capítulo.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [capitulo.id]);
 
-  useEffect(() => {
-    navegacion.current?.querySelector('[aria-current="step"]')?.scrollIntoView({ block: "nearest", inline: "nearest" });
-  }, [indice, panelVisible]);
-
-  const elegidoLocal = esValidacion ? validacion.elegido : localizacion.elegido;
-  useEffect(() => {
-    if (esEstudio && elegidoLocal) enfocar(elegidoLocal);
-  }, [esEstudio, elegidoLocal, enfocar]);
-
-  // Al cambiar de radio, la red de referencia de ese radio.
-  useEffect(() => {
-    setK(barrido.k_referencia);
-    // Los identificadores se repiten entre redes pero son estaciones distintas: se cierra la ficha.
-    setSeleccion(
-      capitulo.seleccionarMaxEnergia
-        ? red.estaciones.reduce((a, b) => (b.energia_kwh_dia > a.energia_kwh_dia ? b : a)).station_id
-        : null,
-    );
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [radio]);
-
-  // Reloj y giro suave de la cámara en la portada.
-  const refs = useRef({ reproduciendo, velocidad, girar: Boolean(capitulo.girar) && !reducido });
-  refs.current = { reproduciendo, velocidad, girar: Boolean(capitulo.girar) && !reducido };
+  // Reloj de la jornada.
+  const refs = useRef({ jugando, velocidad });
+  refs.current = { jugando, velocidad };
   useEffect(() => {
     let marco = 0;
     let antes = performance.now();
     const latido = (ahora: number) => {
       const dt = Math.min(0.1, (ahora - antes) / 1000);
       antes = ahora;
-      const r = refs.current;
-      if (r.reproduciendo) setT((x) => (x + dt * r.velocidad) % DIA_S);
-      if (r.girar && !interaccion.current.usuario && !interaccion.current.transicion) {
-        setVista((v) => ({ ...v, bearing: (v.bearing ?? 0) + dt * 2.2, transitionDuration: 0 }));
-      }
+      if (refs.current.jugando) setT((x) => (x + dt * refs.current.velocidad) % 86400);
       marco = requestAnimationFrame(latido);
     };
     marco = requestAnimationFrame(latido);
     return () => cancelAnimationFrame(marco);
   }, []);
 
-  // Navegación entre capítulos con el teclado (sin robar las flechas a los controles).
   const ir = useCallback((i: number) => {
-    const destino = CAPITULOS[Math.min(CAPITULOS.length - 1, Math.max(0, i))];
-    window.location.hash = `#/mapa/${destino.id}`;
+    window.location.hash = `#/mapa/${CAPITULOS[Math.min(CAPITULOS.length - 1, Math.max(0, i))].id}`;
   }, []);
   useEffect(() => {
     const tecla = (e: KeyboardEvent) => {
@@ -249,148 +209,300 @@ function Escena({ demo, tema: nombreTema, setTema }: { demo: Demo; tema: Tema["n
       if (e.altKey || e.ctrlKey || e.metaKey) return;
       if (!enControl && (e.key === "ArrowRight" || e.key === "PageDown")) ir(indice + 1);
       else if (!enControl && (e.key === "ArrowLeft" || e.key === "PageUp")) ir(indice - 1);
-      else if (e.key === "Escape") {
-        if (esValidacion) validacion.elegir(null);
-        else if (esLocalizacion) localizacion.elegir(null);
-        else setSeleccion(null);
-      }
-      else if (!enControl && e.key === " " && capitulo.controles.reloj) {
+      else if (e.key === "Escape") setSeleccion(null);
+      else if (!enControl && e.key === " " && capitulo.id === "jornada") {
         e.preventDefault();
-        setReproduciendo((r) => !r);
+        setJugando((j) => !j);
       } else if (!enControl && e.key.toLowerCase() === "h") setPanelVisible((p) => !p);
       else if (!enControl && e.key.toLowerCase() === "t") setTema(nombreTema === "oscuro" ? "claro" : "oscuro");
-      else if (!enControl && e.key.toLowerCase() === "f") {
-        if (document.fullscreenElement) void document.exitFullscreen();
-        else void document.documentElement.requestFullscreen?.();
-      }
     };
     window.addEventListener("keydown", tecla);
     return () => window.removeEventListener("keydown", tecla);
-  }, [indice, ir, capitulo.controles.reloj, nombreTema, setTema, esLocalizacion, esValidacion,
-      localizacion.elegir, validacion.elegir]);
+  }, [indice, ir, capitulo.id, nombreTema, setTema]);
 
-  // Estado de las estaciones en este instante (capítulo de la jornada).
-  const paso = pasoOcupacion(demo, t);
-  const ahora = useMemo(() => {
-    const occ = demo.dia.ocupacion[red.resumen.network_id];
-    let vacias = 0;
-    let llenas = 0;
-    red.estaciones.forEach((s) => {
-      const n = occ[s.indice][paso];
-      if (n === 0) vacias += 1;
-      else if (n >= s.anclajes) llenas += 1;
-    });
-    const enCurso = demo.dia.viajes.filter((v) => v.salida <= t && t <= v.llegada);
-    return { vacias, llenas, enCurso: enCurso.length };
-  }, [demo, red, paso, t]);
-  const contexto: Contexto = { demo, red, radio, barrido, k, t, tipoDia, ahora };
+  const est = red.estaciones;
+  const maxDemanda = useMemo(() => Math.max(...demanda.celdas.map((c) => c.extremos)) / demanda.dias_total, [demanda]);
+  const maxEnergia = useMemo(() => Math.max(...est.map((e) => e.kwh_dia)), [est]);
+  const viajeSel = seleccion?.tipo === "viaje" && sim ? sim.viajes[seleccion.k] : null;
+  const rechazoSel = seleccion?.tipo === "rechazo" && sim ? sim.rechazos[seleccion.k] : null;
+  const elegida = seleccion?.tipo === "estacion" ? est[seleccion.i] : null;
+  const otraSel = seleccion?.tipo === "otra" && otras ? otras.find((s) => s.station_id === seleccion.id) ?? null : null;
+  const diseno = comparacion.disenos.find((d) => d.criterio === criterio)!;
+  const referencia = comparacion.disenos.find((d) => d.criterio === "r300")!;
 
-  const detalleVial = esEstudio && vista.zoom >= 14;
-  const base = useMemo(
-    () => esEstudio ? fondoLocalizacion(demo.base, tema, detalleVial) : capasBase(demo.base, tema),
-    [demo, tema, esEstudio, detalleVial],
-  );
-  const barrios = vista.zoom >= 12.9;
-  const etiquetas = useMemo(
-    () => esEstudio
-      ? rotulosLocalizacion(demo.base, tema, barrios)
-      : capaEtiquetas(demo.base.etiquetas, tema, barrios ? 13 : 12),
-    [demo, tema, esEstudio, barrios],
-  );
-  const efectos = useMemo(() => [luces(tema)], [tema]);
-  const radioLocal = esLocalizacion && localizacion.pestana === "redes" && localizacion.filtros.radiosVisibles
-    ? localizacion.filtros.radio : 0;
-  const marcadores = esValidacion ? validacion.marcadores : localizacion.marcadores;
-  const capasLocal = useMemo(
-    () => esEstudio ? capasLocalizacion(marcadores, elegidoLocal, radioLocal, tema) : [],
-    [esEstudio, marcadores, elegidoLocal, radioLocal, tema],
-  );
-  const capasRutas = useMemo(
-    () => esValidacion ? capasValidacion(validacion.visibles, validacion.caso) : [],
-    [esValidacion, validacion.visibles, validacion.caso],
-  );
-  const datos = esEstudio ? [...operacion.capas, ...capasRutas, ...capasLocal] : capasDatos(demo, { capas, red, radio, k, t, tipoDia, franja, seleccion }, tema);
-
-  const estacionElegida = seleccion ? red.estaciones.find((s) => s.station_id === seleccion) : undefined;
+  const capasMapa = useMemo(() => {
+    const lista: Layer[] = [...capasBase(base, tema)];
+    const enJornada = capitulo.id === "jornada";
+    if (capitulo.id === "demanda") {
+      lista.push(new H3HexagonLayer<CeldaDemanda>({
+        id: "demanda", data: demanda.celdas, getHexagon: (c) => c.h3, extruded: true, coverage: 0.9,
+        getElevation: (c) => (c.extremos / demanda.dias_total) * ALTURA_DEMANDA,
+        getFillColor: (c) => rampa(tema.demanda, (c.extremos / demanda.dias_total / maxDemanda) ** 0.7, 235),
+        material: MATERIAL, pickable: true, updateTriggers: { getFillColor: tema.nombre },
+      }));
+    }
+    if (capitulo.id === "red" && criterio !== "r300") {
+      const radio = radioDe(criterio);
+      const datosRed = otras ?? [];
+      if (radio) {
+        lista.push(new ScatterplotLayer<EstacionCriterio>({
+          id: "radios", data: datosRed, getPosition: (s) => [s.lon, s.lat], getRadius: radio, radiusUnits: "meters",
+          stroked: true, getFillColor: conAlfa(tema.estacion, 26), getLineColor: conAlfa(tema.estacion, 150),
+          lineWidthUnits: "pixels", getLineWidth: 1, updateTriggers: { getFillColor: tema.nombre },
+        }));
+      }
+      lista.push(...columnas<EstacionCriterio>("otras", datosRed, (s) => [s.lon, s.lat], (s) => s.anclajes,
+        (s) => s.stock_inicial, () => conAlfa(tema.estacion, 255), conAlfa(tema.estacion, 60), [criterio, tema.nombre]));
+    }
+    if ((capitulo.id === "red" && criterio === "r300") || enJornada) {
+      if (capitulo.id === "red") {
+        lista.push(new ScatterplotLayer<EstacionWeb>({
+          id: "radios", data: est, getPosition: (s) => [s.lon, s.lat], getRadius: 300, radiusUnits: "meters",
+          stroked: true, getFillColor: conAlfa(tema.estacion, 26), getLineColor: conAlfa(tema.estacion, 150),
+          lineWidthUnits: "pixels", getLineWidth: 1, updateTriggers: { getFillColor: tema.nombre },
+        }));
+      }
+      const ahora = (s: EstacionWeb) => (enJornada && estado ? estado.porEstacion[s.i].length : s.patinetes);
+      const color = (s: EstacionWeb): RGBA => {
+        if (!enJornada) return conAlfa(tema.estacion, 255);
+        const n = ahora(s);
+        if (n === 0) return conAlfa(tema.vacia, 255);
+        if (n >= s.anclajes) return conAlfa(tema.llena, 255);
+        return conAlfa(tema.normal, 235);
+      };
+      lista.push(...columnas<EstacionWeb>("estaciones", est, (s) => [s.lon, s.lat], (s) => s.anclajes, ahora, color,
+        enJornada ? tema.hueco : conAlfa(tema.estacion, 60), [enJornada, estado, tema.nombre]));
+    }
+    if (enJornada && sim && estado) {
+      const recientes = sim.rechazos.filter((r) => r.t <= t && t - r.t < VENTANA_RECHAZO_S);
+      lista.push(new ScatterplotLayer<Rechazo>({
+        id: "rechazos", data: recientes, pickable: true, radiusUnits: "pixels", getPosition: (r) => r.desde,
+        getRadius: (r) => (rechazoSel?.k === r.k ? 8 : 6), filled: false, stroked: true, lineWidthUnits: "pixels", getLineWidth: 2,
+        getLineColor: (r) => conAlfa(RECHAZO[r.tipo].color, Math.round(255 * (1 - 0.7 * (t - r.t) / VENTANA_RECHAZO_S))),
+        parameters: ENCIMA, updateTriggers: { getLineColor: [t], getRadius: [rechazoSel] },
+      }));
+      const moviles = estado.enViaje.filter((x) => x.viaje && x.viaje.origen >= 0 && x.viaje.destino >= 0);
+      const posicion = (x: Unidad): Punto => {
+        const v = x.viaje!;
+        const a = est[v.origen], b = est[v.destino];
+        const f = v.t1 > v.t0 ? Math.min(1, Math.max(0, (t - v.t0) / (v.t1 - v.t0))) : 1;
+        return [a.lon + (b.lon - a.lon) * f, a.lat + (b.lat - a.lat) * f];
+      };
+      lista.push(new LineLayer<Unidad>({
+        id: "estelas", data: moviles, getSourcePosition: (x) => [est[x.viaje!.origen].lon, est[x.viaje!.origen].lat],
+        getTargetPosition: posicion, getColor: conAlfa(tema.estacion, 150), getWidth: 2, widthUnits: "pixels",
+        parameters: ENCIMA, updateTriggers: { getTargetPosition: [t], getColor: tema.nombre },
+      }));
+      if (viajeSel) {
+        const v = viajeSel, a = est[v.o], b = est[v.d];
+        const tramos: { de: Punto; a: Punto; pie: boolean }[] = [
+          { de: v.desde, a: [a.lon, a.lat], pie: true },
+          { de: [a.lon, a.lat], a: [b.lon, b.lat], pie: false },
+          { de: [b.lon, b.lat], a: v.hasta, pie: true },
+        ];
+        lista.push(new LineLayer<(typeof tramos)[number]>({
+          id: "recorrido", data: tramos, getSourcePosition: (x) => x.de, getTargetPosition: (x) => x.a,
+          getColor: (x) => (x.pie ? COLOR_PIE : conAlfa(tema.monumento, 255)), getWidth: (x) => (x.pie ? 2 : 4),
+          widthUnits: "pixels", parameters: ENCIMA, updateTriggers: { getColor: tema.nombre },
+        }));
+      }
+      lista.push(new ScatterplotLayer<Unidad>({
+        id: "viajes", data: moviles, pickable: true, radiusUnits: "pixels", getPosition: posicion,
+        getRadius: (x) => (x.viaje!.k === viajeSel?.k ? 7 : 4.5), getFillColor: conAlfa(tema.estacion, 255),
+        stroked: true, getLineColor: (x) => (x.viaje!.k === viajeSel?.k ? tema.monumento : tema.halo),
+        lineWidthUnits: "pixels", getLineWidth: (x) => (x.viaje!.k === viajeSel?.k ? 2.5 : 1.2), parameters: ENCIMA,
+        updateTriggers: { getPosition: [t], getRadius: [viajeSel], getLineColor: [viajeSel, tema.nombre], getLineWidth: [viajeSel] },
+      }));
+    }
+    if (capitulo.id === "energia") {
+      lista.push(new ColumnLayer<EstacionWeb>({
+        id: "energia", data: est, getPosition: (s) => [s.lon, s.lat], diskResolution: 20, radius: 55, extruded: true,
+        getElevation: (s) => (s.kwh_dia / maxEnergia) * ALTURA_ENERGIA,
+        getFillColor: (s) => rampa(tema.energia, 0.15 + (0.85 * s.kwh_dia) / maxEnergia, 250),
+        material: MATERIAL, pickable: true, updateTriggers: { getFillColor: tema.nombre },
+      }));
+      const fase3 = est.filter((s) => s.recarga === "elegida" || s.recarga === "alternativa");
+      lista.push(new TextLayer<EstacionWeb>({
+        id: "energia-rotulos", data: fase3, getPosition: (s) => [s.lon, s.lat, (s.kwh_dia / maxEnergia) * ALTURA_ENERGIA + 60],
+        getText: (s) => `${s.nombre} · ${s.recarga === "elegida" ? "estación de la fase 3" : "alternativa"}`,
+        getTextAnchor: (s) => (s.recarga === "elegida" ? "start" : "end"),
+        getPixelOffset: (s) => (s.recarga === "elegida" ? [10, 0] : [-10, 0]),
+        getSize: 13, getColor: tema.monumento, outlineWidth: 4, outlineColor: tema.halo,
+        fontFamily: 'system-ui, -apple-system, "Segoe UI", sans-serif', fontWeight: 650,
+        fontSettings: { sdf: true, fontSize: 64, buffer: 6 }, characterSet: "auto", billboard: true, parameters: ENCIMA,
+        updateTriggers: { getColor: tema.nombre },
+      }));
+    }
+    const sel = elegida ?? (otraSel ? { lon: otraSel.lon, lat: otraSel.lat } : null);
+    if (sel) {
+      lista.push(new ScatterplotLayer<{ lon: number; lat: number }>({
+        id: "seleccion", data: [sel], getPosition: (s) => [s.lon, s.lat], getRadius: 115, radiusUnits: "meters",
+        radiusMinPixels: 12, filled: false, stroked: true, getLineColor: tema.monumento, lineWidthUnits: "pixels",
+        getLineWidth: 2, parameters: ENCIMA, updateTriggers: { getLineColor: tema.nombre },
+      }));
+    }
+    lista.push(capaEtiquetas(base.etiquetas, tema, vista.zoom));
+    return lista;
+  }, [base, tema, capitulo.id, demanda, maxDemanda, criterio, otras, est, estado, sim, t, viajeSel, rechazoSel,
+      maxEnergia, elegida, otraSel, vista.zoom]);
 
   const alPulsar = (info: PickingInfo) => {
     const id = info.layer?.id ?? "";
-    if (id === "localizacion-puntos" && info.object) {
-      (esValidacion ? validacion.elegir : localizacion.elegir)((info.object as Marcador).candidato.candidate_id);
-      return;
-    }
-    if (id === "validacion-sectores" && info.object) {
-      const s = info.object as SectorMapa;
-      validacion.cambiarSector(s.id);
-      enfocarArea(contornoSector(s));
-      return;
-    }
-    const o = info.object as Estacion | { rango: number } | undefined;
+    const o = info.object;
     if (!o) return;
-    if (id.startsWith("estaciones")) setSeleccion((o as Estacion).station_id);
-    else if (id === "barrido") {
-      const r = (o as { rango: number }).rango;
-      if (r <= barrido.k_referencia) setSeleccion(`E${String(r).padStart(3, "0")}`);
-    }
+    if (id.startsWith("estaciones") || id === "energia") setSeleccion({ tipo: "estacion", i: (o as EstacionWeb).i });
+    else if (id.startsWith("otras")) setSeleccion({ tipo: "otra", id: (o as EstacionCriterio).station_id });
+    else if (id === "viajes") {
+      const k = (o as Unidad).viaje?.k ?? -1;
+      if (k >= 0) setSeleccion({ tipo: "viaje", k });
+    } else if (id === "rechazos") setSeleccion({ tipo: "rechazo", k: (o as Rechazo).k });
   };
 
   const tooltip = (info: PickingInfo) => {
-    const operativa = tooltipOperacion(info);
-    if (operativa) return operativa;
-    if (info.layer?.id === "validacion-sectores" && info.object) {
-      return { text: SECTORES[(info.object as SectorMapa).id] };
-    }
-    if (info.layer?.id === "localizacion-puntos" && info.object) {
-      const c = (info.object as Marcador).candidato;
-      return { text: (c.via_cercana ?? c.candidate_id) + "\n" + num(c.extremos) + " extremos en el ajuste" };
-    }
-    return descripcion(info, demo, capas.demanda, hora, tipoDia, franja, tema);
+    const id = info.layer?.id ?? "";
+    const o = info.object;
+    if (!o) return null;
+    let html = "";
+    if (id === "demanda") {
+      const c = o as CeldaDemanda;
+      html = `<b>${num(c.extremos / demanda.dias_total, 1)}</b> orígenes y destinos al día<br><span>${num(c.extremos)} en febrero</span>`;
+    } else if (id.startsWith("estaciones") || id === "energia") {
+      const s = o as EstacionWeb;
+      const n = capitulo.id === "jornada" && estado ? estado.porEstacion[s.i].length : s.patinetes;
+      html = `<b>${s.nombre}</b> · ${lugarDe(s)}<br><span>${n} patinetes de ${s.anclajes} anclajes · ${num(s.kwh_dia * 1000)} Wh/día · pulsa para ver la ficha</span>`;
+    } else if (id.startsWith("otras")) {
+      const s = o as EstacionCriterio;
+      html = `<b>${s.via || s.parada || s.station_id}</b><br><span>${s.stock_inicial} patinetes al empezar · ${s.anclajes} anclajes</span>`;
+    } else if (id === "viajes" && sim) {
+      const v = sim.viajes[(o as Unidad).viaje?.k ?? -1];
+      if (!v) return null;
+      html = `<b>${idPatinete(v.u)}</b> · ${est[v.o].nombre} → ${est[v.d].nombre}<br><span>llega a las ${hora(v.t1)} · pulsa para ver el viaje</span>`;
+    } else if (id === "rechazos") {
+      const r = o as Rechazo;
+      html = `<b>${hora(r.t)}</b> · ${RECHAZO[r.tipo].nombre}<br><span>pulsa para ver la solicitud</span>`;
+    } else return null;
+    const oscuro = tema.nombre === "oscuro";
+    return {
+      html,
+      style: {
+        background: oscuro ? "rgba(26,26,25,0.94)" : "rgba(255,255,255,0.96)", color: oscuro ? "#f0efec" : "#0b0b0b",
+        font: '12.5px/1.45 system-ui, -apple-system, "Segoe UI", sans-serif', padding: "8px 10px", borderRadius: "8px",
+        boxShadow: "0 4px 18px rgba(0,0,0,0.25)", maxWidth: "300px",
+      },
+    };
   };
 
-  const vistaInicial = () => {
-    interaccion.current = { usuario: false, transicion: true };
-    setVista(vistaDe(contexto, true));
+  const verEstacion = (i: number) => {
+    setSeleccion({ tipo: "estacion", i });
+    const e = est[i];
+    setVista((v) => ({ ...v, longitude: e.lon, latitude: e.lat, zoom: Math.max(v.zoom, 15), padding, transitionDuration: 0 } as Vista));
   };
+  const verViaje = (k: number) => setSeleccion({ tipo: "viaje", k });
+  const resumenDia = red.dias.find((d) => d.fecha === fecha);
+  const solicitudesMes = red.dias.reduce((a, d) => a + d.solicitudes, 0);
+  const fase3 = est.find((s) => s.recarga === "elegida");
+
+  let cuerpo: ReactNode = null;
+  let cifras: { valor: string; nombre: string }[] = [];
+  if (capitulo.id === "demanda") {
+    cuerpo = (
+      <p>
+        Cada hexágono es una celda de 0,1 km² y su altura, los orígenes y destinos al día de febrero de 2021. Son las
+        {" "}{num(solicitudesMes)} solicitudes de Helbiz del dataset: la red tiene que ponerles una estación cerca.
+      </p>
+    );
+    cifras = [
+      { valor: num(solicitudesMes), nombre: "solicitudes en febrero" },
+      { valor: num(solicitudesMes / red.dias.length), nombre: "solicitudes al día" },
+      { valor: num(demanda.celdas.length), nombre: "celdas con demanda" },
+    ];
+  } else if (capitulo.id === "red") {
+    cuerpo = (
+      <p>
+        Columnas: el contorno son los anclajes de cada estación y el relleno, los patinetes al empezar el mes. La red de
+        referencia acoge un viaje si tiene estación a menos de 300 m de su origen y de su destino; las otras redes usan
+        400 m, 500 m o un recorrido por estaciones menor que 2,5 veces el del viaje. Todas buscan el mismo objetivo del
+        84 % de viajes cubiertos.
+      </p>
+    );
+    cifras = [
+      { valor: num(diseno.estaciones), nombre: "estaciones" },
+      { valor: pc(diseno.pct_cubiertas, 1), nombre: "viajes cubiertos" },
+      { valor: num(diseno.atendidos), nombre: "viajes atendidos en febrero" },
+      { valor: `${num(diseno.flota)} · ${num(diseno.anclajes)}`, nombre: "patinetes · anclajes" },
+    ];
+  } else if (capitulo.id === "jornada") {
+    cuerpo = (
+      <p>
+        Las solicitudes reales del día, a su hora, con los {num(red.flota)} patinetes de la red de referencia. Si hay
+        patinete en la salida y anclaje libre en la llegada, uno de los nuestros hace el viaje; si no, la solicitud se pierde
+        y se marca en el mapa. Pulsa una estación para ver su foto, su dirección y la batería de cada patinete, o un
+        patinete en marcha para ver su viaje.
+      </p>
+    );
+    cifras = estado && demandaDia ? [
+      { valor: num(estado.unidades.length - estado.enViaje.length), nombre: "patinetes en estaciones" },
+      { valor: num(estado.enViaje.length), nombre: "en viaje ahora" },
+      { valor: `${num(demandaDia.atendidas)} / ${num(demandaDia.solicitudes)}`, nombre: `atendidas hasta las ${hora(t)}` },
+      {
+        valor: `${num(demandaDia.porTipo[SIN_PATINETE] + demandaDia.porTipo[SIN_ANCLAJE])} · ${num(demandaDia.porTipo[SIN_COBERTURA])}`,
+        nombre: "perdidas por patinete o anclaje · fuera de cobertura",
+      },
+    ] : [];
+  } else {
+    cuerpo = (
+      <p>
+        Altura y color: energía que hay que reponer al día en cada estación por los viajes que acaban en ella (modelo de
+        consumo A, en batería). La estación que se dimensiona con paneles y batería en la fase 3 es la que pide más energía.
+      </p>
+    );
+    cifras = [
+      { valor: `${num(referencia.kwh_dia_bateria, 1)} kWh`, nombre: "al día en batería, toda la red" },
+      { valor: `${num(referencia.kwh_dia_ac, 1)} kWh`, nombre: "al día desde la red eléctrica" },
+      { valor: `${num(referencia.pico_red_kw_ac, 1)} kW`, nombre: "pico de toda la red" },
+      { valor: fase3 ? `${fase3.nombre} · ${num(fase3.kwh_dia * 1000)} Wh` : "—", nombre: "estación de la fase 3, al día" },
+    ];
+  }
+
+  const ficha = viajeSel ? (
+    <FichaViaje v={viajeSel} red={red} t={t} cerrar={() => setSeleccion(null)} verEstacion={verEstacion} />
+  ) : rechazoSel ? (
+    <FichaRechazo r={rechazoSel} red={red} cerrar={() => setSeleccion(null)} verEstacion={verEstacion} />
+  ) : elegida && sim && estado ? (
+    <Ficha e={elegida} sim={sim} t={t} unidades={estado.porEstacion[elegida.i]}
+      llegando={estado.enViaje.filter((x) => x.viaje?.destino === elegida.i)} reserva={red.reserva_pct}
+      acercar={() => verEstacion(elegida.i)} verViaje={(k) => { verViaje(k); if (capitulo.id !== "jornada") ir(2); }} />
+  ) : otraSel ? <FichaOtra s={otraSel} criterio={comparacion.criterios.find((c) => c.id === criterio)?.etiqueta ?? criterio} /> : null;
 
   return (
     <div className={`mapa3d tema-${nombreTema}${panelVisible ? "" : " sin-panel"}`} style={{ background: tema.fondo }}>
       <DeckGL
         viewState={vista}
-        onViewStateChange={({ viewState, interactionState }) => {
-          const i = interactionState ?? {};
-          interaccion.current.transicion = Boolean(i.inTransition);
-          if (i.isDragging || i.isPanning || i.isRotating || i.isZooming) interaccion.current.usuario = true;
-          setVista(viewState as Vista);
-        }}
+        onViewStateChange={({ viewState }) => setVista(viewState as Vista)}
         controller={{ inertia: true, touchRotate: true }}
-        layers={[...base, ...datos, etiquetas]}
-        effects={efectos}
+        layers={capasMapa}
+        effects={[luces(tema)]}
+        pickingRadius={6}
         getTooltip={tooltip}
         onClick={alPulsar}
         onError={(e) => setErrorWebgl(e.message)}
         getCursor={({ isHovering, isDragging }) => (isDragging ? "grabbing" : isHovering ? "pointer" : "grab")}
       />
-
       {errorWebgl && (
         <div className="mapa-aviso" role="alert">
-          El navegador no pudo dibujar el mapa 3D ({errorWebgl}). Las mismas cifras están en la{" "}
-          <a href="#/fase1">web de resultados</a>.
+          El navegador no pudo dibujar el mapa 3D ({errorWebgl}). Las mismas estaciones están en <a href="#/estaciones">la vista de estaciones</a>.
         </div>
       )}
 
       <div className="mapa-barra-superior">
-        <a className="mapa-volver" href="#/" title="Volver a la web de resultados">
-          ← Web
-        </a>
+        <a className="mapa-volver" href="#/" title="Volver a la web de resultados">← Web</a>
         <button type="button" className="boton-texto" onClick={() => setTema(nombreTema === "oscuro" ? "claro" : "oscuro")}>
           {nombreTema === "oscuro" ? "Tema claro" : "Tema oscuro"}
         </button>
         <button type="button" className="boton-texto" onClick={() => setPanelVisible((p) => !p)} title="Tecla H">
           {panelVisible ? "Ocultar panel" : "Mostrar panel"}
         </button>
-        <button type="button" className="boton-texto" onClick={vistaInicial} title="Vuelve a la vista del capítulo">
-          Centrar
-        </button>
+        <button type="button" className="boton-texto" onClick={() => setVista(vistaCapitulo(true))}>Centrar</button>
       </div>
 
       {panelVisible && (
@@ -399,49 +511,43 @@ function Escena({ demo, tema: nombreTema, setTema }: { demo: Demo; tema: Tema["n
             <span>PIDS · Proyecto 3</span>
             <b>Estaciones de recarga en Roma</b>
           </div>
-          <nav ref={navegacion} className="mapa-capitulos" aria-label="Capítulos">
+          <nav className="mapa-capitulos" aria-label="Capítulos">
             {CAPITULOS.map((c, i) => (
               <a key={c.id} href={`#/mapa/${c.id}`} aria-current={i === indice ? "step" : undefined}>
-                <span>{i + 1}</span>
-                {c.corto}
+                <span>{i + 1}</span>{c.corto}
               </a>
             ))}
           </nav>
           <div className="mapa-capitulo" key={capitulo.id}>
-            <div className="mapa-paso">
-              {indice + 1} / {CAPITULOS.length}
-            </div>
+            <div className="mapa-paso">{indice + 1} / {CAPITULOS.length}</div>
             <h1>{capitulo.titulo}</h1>
-            <div className="mapa-cuerpo">{capitulo.cuerpo(contexto)}</div>
-
-            {esLocalizacion && <PanelLocalizacion estado={localizacion} enfocar={enfocar} />}
-            {esValidacion && <>
-              <ControlOperacion datos={operacion} vista={vistaOperacion} cambiar={setVistaOperacion} />
-              <PanelValidacion estado={validacion} enfocar={enfocar} enfocarArea={enfocarArea} />
-            </>}
-            {capitulo.controles.red && <SelectorRadio demo={demo} radio={radio} setRadio={setRadio} />}
-            {capitulo.controles.k && (
+            <div className="mapa-cuerpo">{cuerpo}</div>
+            {capitulo.id === "red" && (
               <div className="mapa-control">
-                <CurvaCobertura barrido={barrido} k={k} alCambiar={setK} />
-                <label className="deslizador">
-                  <span>Estaciones: {k}</span>
-                  <input
-                    type="range"
-                    min={1}
-                    max={barrido.pct_viajes.length}
-                    value={k}
-                    onChange={(e) => setK(Number(e.target.value))}
-                  />
-                </label>
+                <div className="mapa-control-titulo">Criterio de acogida</div>
+                <div className="mapa-segmentado envolver" role="group" aria-label="Criterio de acogida">
+                  {comparacion.disenos.map((d) => (
+                    <button key={d.criterio} type="button" aria-pressed={criterio === d.criterio}
+                      onClick={() => { setCriterio(d.criterio); setSeleccion(null); }}>
+                      {d.criterio.startsWith("r") ? `${d.criterio.slice(1)} m` : "×2,5"}<small>{d.estaciones} est.</small>
+                    </button>
+                  ))}
+                </div>
               </div>
             )}
-            {capitulo.controles.franja && <SelectorFranja demo={demo} franja={franja} setFranja={setFranja} />}
-            {capitulo.controles.tabla && <TablaRedes demo={demo} radio={radio} setRadio={setRadio} />}
-            {capitulo.controles.capas && <SelectorCapas capas={capasLibres} setCapas={setCapasLibres} />}
-
-            {capitulo.cifras(contexto).length > 0 && (
+            {capitulo.id === "jornada" && (
+              <div className="mapa-control">
+                <label className="mapa-control-titulo" htmlFor="mapa-dia">Día de febrero de 2021</label>
+                <select id="mapa-dia" className="mapa-select" value={fecha} onChange={(e) => { setFecha(e.target.value); setSeleccion(null); }}>
+                  {red.dias.map((d) => (
+                    <option key={d.fecha} value={d.fecha}>{fmtFecha(d.fecha)} · {num(d.viajes)} de {num(d.solicitudes)} viajes</option>
+                  ))}
+                </select>
+              </div>
+            )}
+            {cifras.length > 0 && (
               <div className="mapa-cifras">
-                {capitulo.cifras(contexto).map((c) => (
+                {cifras.map((c) => (
                   <div key={c.nombre}>
                     <div className="valor">{c.valor}</div>
                     <div className="nombre">{c.nombre}</div>
@@ -449,384 +555,145 @@ function Escena({ demo, tema: nombreTema, setTema }: { demo: Demo; tema: Tema["n
                 ))}
               </div>
             )}
-            {capitulo.decision && <div className="mapa-decision">{capitulo.decision(contexto)}</div>}
+            {capitulo.id === "red" && (
+              <table className="mapa-tabla">
+                <caption>Redes diseñadas para cada criterio (febrero de 2021)</caption>
+                <thead>
+                  <tr><th scope="col">Criterio</th><th scope="col">Estac.</th><th scope="col">Atendidos</th><th scope="col">Patinetes</th><th scope="col">Anclajes</th></tr>
+                </thead>
+                <tbody>
+                  {comparacion.disenos.map((d) => (
+                    <tr key={d.criterio} aria-selected={d.criterio === criterio} onClick={() => setCriterio(d.criterio)}>
+                      <th scope="row">{d.criterio.startsWith("r") ? `${d.criterio.slice(1)} m` : "×2,5"}</th>
+                      <td>{num(d.estaciones)}</td><td>{num(d.atendidos)}</td><td>{num(d.flota)}</td><td>{num(d.anclajes)}</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            )}
+            {capitulo.id === "jornada" && demandaDia && (
+              <div className="est est-en-mapa"><GraficoHoras demanda={demandaDia} t={t} irA={(h) => setT(h * 3600)} /></div>
+            )}
+            {capitulo.id === "red" && criterio !== "r300" && (
+              <p className="mapa-nota">
+                Las fotos, la dirección y la simulación por horas con baterías son de la red de referencia de 300 m. Vuelve a
+                «300 m» para pulsar sus estaciones.
+              </p>
+            )}
           </div>
           <div className="mapa-navegacion">
-            <button type="button" onClick={() => ir(indice - 1)} disabled={indice === 0}>
-              ← Anterior
-            </button>
+            <button type="button" onClick={() => ir(indice - 1)} disabled={indice === 0}>← Anterior</button>
             <span className="mapa-atajos">← → para avanzar</span>
-            <button type="button" onClick={() => ir(indice + 1)} disabled={indice === CAPITULOS.length - 1}>
-              Siguiente →
-            </button>
+            <button type="button" onClick={() => ir(indice + 1)} disabled={indice === CAPITULOS.length - 1}>Siguiente →</button>
           </div>
         </section>
       )}
 
-      {capitulo.controles.reloj && (
+      {capitulo.id === "jornada" && (
         <div className="mapa-reloj">
-          <button
-            type="button"
-            className="boton-reproducir"
-            onClick={() => setReproduciendo((r) => !r)}
-            aria-label={reproduciendo ? "Pausar" : "Reproducir"}
-            title="Barra espaciadora"
-          >
-            {reproduciendo ? "❚❚" : "▶"}
+          <button type="button" className="boton-reproducir" onClick={() => setJugando((j) => !j)}
+            aria-label={jugando ? "Pausar" : "Reproducir"} title="Barra espaciadora">
+            {jugando ? "❚❚" : "▶"}
           </button>
           <div className="mapa-hora">
-            <b>{capas.demanda === "hora" ? `${String(hora).padStart(2, "0")}:00` : horaReloj(t, demo.manifiesto.hora_reposicion)}</b>
-            <span>
-              {capas.demanda === "hora"
-                ? `${tipoDia === "laborable" ? "laborable" : "fin de semana"} medio, ${hora}–${hora + 1} h`
-                : `jornada del ${demo.dia.fecha.split("-").reverse().slice(0, 2).join("/")}`}
-            </span>
+            <b>{hora(t)}</b>
+            <span>{resumenDia ? fmtFecha(resumenDia.fecha) : ""}</span>
           </div>
-          <input
-            type="range"
-            min={0}
-            max={DIA_S - 60}
-            step={60}
-            value={Math.floor(t)}
-            onChange={(e) => setT(Number(e.target.value))}
-            aria-label="Hora del día"
-          />
+          <input type="range" min={0} max={86340} step={60} value={Math.floor(t)} onChange={(e) => setT(Number(e.target.value))}
+            aria-label="Hora del día" />
           <div className="mapa-velocidad" role="group" aria-label="Velocidad">
             {VELOCIDADES.map((v) => (
-              <button
-                key={v.valor}
-                type="button"
-                aria-pressed={velocidad === v.valor}
-                title={v.detalle}
-                onClick={() => setVelocidad(v.valor)}
-              >
+              <button key={v.valor} type="button" aria-pressed={velocidad === v.valor} title={v.detalle} onClick={() => setVelocidad(v.valor)}>
                 {v.nombre}
               </button>
             ))}
           </div>
-          {capitulo.controles.tipoDia && (
-            <div className="mapa-velocidad" role="group" aria-label="Tipo de día">
-              {(["laborable", "fin_de_semana"] as TipoDia[]).map((d) => (
-                <button key={d} type="button" aria-pressed={tipoDia === d} onClick={() => setTipoDia(d)}>
-                  {d === "laborable" ? "Laborable" : "Fin de semana"}
-                </button>
-              ))}
-            </div>
-          )}
         </div>
       )}
 
-      {capitulo.leyenda && (
-        <Leyenda tipo={capitulo.leyenda} demo={demo} tema={tema} radio={radio} capas={capas} tipoDia={tipoDia} />
-      )}
+      <Leyenda capitulo={capitulo.id} tema={tema} maxDemanda={maxDemanda} maxEnergia={maxEnergia} radio={radioDe(criterio)} />
 
-      {!esEstudio && estacionElegida && (
-        <Ficha
-          demo={demo}
-          red={red}
-          estacion={estacionElegida}
-          hora={capitulo.controles.reloj ? hora : undefined}
-          tipoDia={tipoDia}
-          alCerrar={() => setSeleccion(null)}
-        />
+      {ficha && (
+        <aside className="ficha ficha-estacion" aria-label="Ficha">
+          <button type="button" className="boton-icono ficha-cerrar" onClick={() => setSeleccion(null)} aria-label="Cerrar ficha">×</button>
+          <div className="est est-en-mapa">{ficha}</div>
+        </aside>
       )}
 
       <div className="mapa-atribucion">
-        {demo.base.atribucion.split(" (")[0]} · Helbiz, Roma, febrero 2021 ·{" "}
-        {esValidacion ? (operacion.disponible && vistaOperacion !== "ninguna" ? "Cobertura y flujos operativos T36" : "Validación T26–T30") : esLocalizacion
-          ? "Catálogo T24 y redes T25 del ajuste" : "Red preliminar T36 · ejecución " + demo.manifiesto.run_id}
+        {base.atribucion.split(" (")[0]} · Helbiz, Roma, febrero de 2021 · Red {red.red} · Fotos: Wikimedia Commons
       </div>
     </div>
   );
 }
 
-function SelectorRadio({ demo, radio, setRadio }: { demo: Demo; radio: number; setRadio: (r: number) => void }) {
+// Dos columnas por estación: anclajes (contorno translúcido) y patinetes (relleno).
+function columnas<T>(id: string, data: T[], pos: (s: T) => Punto, anclajes: (s: T) => number, ocupados: (s: T) => number,
+  color: (s: T) => RGBA, colorHueco: RGBA, disparadores: unknown[]): Layer[] {
+  return [
+    new ColumnLayer<T>({
+      id: `${id}-relleno`, data, getPosition: pos, diskResolution: 20, radius: 40, extruded: true,
+      getElevation: (s) => Math.max(ocupados(s), 0.15) * ALTURA_ANCLAJE, getFillColor: color, material: MATERIAL, pickable: true,
+      updateTriggers: { getElevation: disparadores, getFillColor: disparadores },
+    }),
+    new ColumnLayer<T>({
+      id: `${id}-anclajes`, data, getPosition: pos, diskResolution: 20, radius: 62, extruded: true,
+      getElevation: (s) => anclajes(s) * ALTURA_ANCLAJE, getFillColor: colorHueco, material: MATERIAL, pickable: true,
+      parameters: { depthWriteEnabled: false }, updateTriggers: { getFillColor: disparadores },
+    }),
+  ];
+}
+
+function FichaOtra({ s, criterio }: { s: EstacionCriterio; criterio: string }) {
   return (
-    <div className="mapa-control">
-      <div className="mapa-control-titulo">Radio de acceso a pie</div>
-      <div className="mapa-segmentado" role="group" aria-label="Radio de acceso">
-        {demo.manifiesto.networks.map((r) => (
-          <button key={r.radio_m} type="button" aria-pressed={radio === r.radio_m} onClick={() => setRadio(r.radio_m)}>
-            {r.radio_m} m<small>{r.estaciones} est.</small>
-          </button>
-        ))}
-      </div>
+    <div className="est-ficha">
+      <h2>{s.via || s.parada || "Estación"}</h2>
+      <p className="est-direccion">{criterio}</p>
+      <p className="est-coordenadas">{s.lat.toFixed(6)}, {s.lon.toFixed(6)}</p>
+      <dl className="est-datos">
+        <dt>Anclajes</dt><dd>{s.anclajes}</dd>
+        <dt>Al empezar el mes</dt><dd>{s.stock_inicial} patinetes</dd>
+        <dt>Febrero</dt><dd>{num(s.salidas)} salidas y {num(s.llegadas)} llegadas</dd>
+        {s.parada && <><dt>Parada cercana</dt><dd>{s.parada}{s.parada_m != null ? ` · ${num(s.parada_m)} m` : ""}</dd></>}
+      </dl>
     </div>
   );
 }
 
-function SelectorFranja({ demo, franja, setFranja }: { demo: Demo; franja: number; setFranja: (f: number) => void }) {
-  const nombres: Record<string, string> = {
-    madrugada: "Madrugada",
-    punta_manana: "Punta mañana",
-    mediodia: "Mediodía",
-    punta_tarde: "Punta tarde",
-    noche: "Noche",
-  };
-  return (
-    <div className="mapa-control">
-      <div className="mapa-control-titulo">Saldo por franja (patinetes/día en esa franja)</div>
-      <div className="mapa-segmentado envolver" role="group" aria-label="Franja horaria">
-        <button type="button" aria-pressed={franja === -1} onClick={() => setFranja(-1)}>
-          Día completo
-        </button>
-        {demo.saldo.franjas.map((f, i) => (
-          <button key={f} type="button" aria-pressed={franja === i} onClick={() => setFranja(i)}>
-            {nombres[f] ?? f}
-            <small>
-              {demo.saldo.franjas_horas[i][0]}–{demo.saldo.franjas_horas[i][1]} h
-            </small>
-          </button>
-        ))}
-      </div>
-    </div>
-  );
-}
-
-function TablaRedes({ demo, radio, setRadio }: { demo: Demo; radio: number; setRadio: (r: number) => void }) {
-  const redes = demo.manifiesto.networks;
-  return (
-    <div className="mapa-control">
-      <table className="mapa-tabla">
-        <caption>Redes de referencia: cada una atiende el 80 % de los viajes del ajuste</caption>
-        <thead>
-          <tr>
-            <th scope="col">Radio</th>
-            <th scope="col">Estaciones</th>
-            <th scope="col">Patinetes</th>
-            <th scope="col">Anclajes</th>
-            <th scope="col">Rebal./noche</th>
-            <th scope="col">A pie (med.)</th>
-          </tr>
-        </thead>
-        <tbody>
-          {redes.map((r) => (
-            <tr key={r.radio_m} aria-selected={r.radio_m === radio} onClick={() => setRadio(r.radio_m)}>
-              <th scope="row">{r.radio_m} m</th>
-              <td>{num(r.estaciones)}</td>
-              <td>{num(r.flota)}</td>
-              <td>{num(r.anclajes)}</td>
-              <td>{num(r.rebalanceo_noche_media)}</td>
-              <td>{num((r.d_origen_mediana_m + r.d_destino_mediana_m) / 2)} m</td>
-            </tr>
-          ))}
-        </tbody>
-      </table>
-      <p className="mapa-nota">
-        «A pie»: mediana, en línea recta, de la distancia de cada origen y destino a su estación más cercana. Pulsa una fila
-        para ver esa red.
-      </p>
-    </div>
-  );
-}
-
-function SelectorCapas({ capas, setCapas }: { capas: Capas; setCapas: (c: Capas) => void }) {
-  const cambiar = <K extends keyof Capas>(clave: K, valor: Capas[K]) => setCapas({ ...capas, [clave]: valor });
-  return (
-    <div className="mapa-control mapa-capas">
-      <div className="mapa-control-titulo">Capas</div>
-      <label>
-        Estaciones
-        <select value={capas.estaciones} onChange={(e) => cambiar("estaciones", e.target.value as Capas["estaciones"])}>
-          <option value="no">Ocultas</option>
-          <option value="puntos">Puntos</option>
-          <option value="anclajes">Anclajes y stock</option>
-          <option value="ocupacion">Ocupación a esta hora</option>
-          <option value="energia">Energía al día</option>
-        </select>
-      </label>
-      <label>
-        Demanda
-        <select value={capas.demanda} onChange={(e) => cambiar("demanda", e.target.value as Capas["demanda"])}>
-          <option value="no">Oculta</option>
-          <option value="total">Media diaria</option>
-          <option value="hora">Por hora</option>
-          <option value="plana">Plana</option>
-        </select>
-      </label>
-      <label>
-        Viajes del día
-        <select value={capas.viajes} onChange={(e) => cambiar("viajes", e.target.value as Capas["viajes"])}>
-          <option value="no">Ocultos</option>
-          <option value="todos">Todos</option>
-          <option value="atencion">Atendidos / fuera</option>
-        </select>
-      </label>
-      <label className="casilla">
-        <input type="checkbox" checked={capas.saldo} onChange={(e) => cambiar("saldo", e.target.checked)} /> Saldo por zona
-      </label>
-      <label className="casilla">
-        <input type="checkbox" checked={capas.radios} onChange={(e) => cambiar("radios", e.target.checked)} /> Radios de acceso
-      </label>
-      <label className="casilla">
-        <input type="checkbox" checked={capas.flujos} onChange={(e) => cambiar("flujos", e.target.checked)} /> Flujos entre
-        estaciones
-      </label>
-    </div>
-  );
-}
-
-function Degradado({ paradas, desde, hasta, titulo }: { paradas: string[]; desde: string; hasta: string; titulo: string }) {
-  return (
-    <div className="leyenda-degradado">
-      <div className="leyenda-titulo">{titulo}</div>
-      <div className="barra" style={{ background: `linear-gradient(90deg, ${paradas.join(", ")})` }} />
-      <div className="extremos">
-        <span>{desde}</span>
-        <span>{hasta}</span>
-      </div>
-    </div>
-  );
-}
-
-function Leyenda({
-  tipo,
-  demo,
-  tema,
-  radio,
-  capas,
-  tipoDia,
-}: {
-  tipo: NonNullable<(typeof CAPITULOS)[number]["leyenda"]>;
-  demo: Demo;
-  tema: Tema;
-  radio: number;
-  capas: Capas;
-  tipoDia: TipoDia;
+function Leyenda({ capitulo, tema, maxDemanda, maxEnergia, radio }: {
+  capitulo: IdCapitulo; tema: Tema; maxDemanda: number; maxEnergia: number; radio: number;
 }) {
-  const max = maximosDe(demo);
   const muestra = (color: string, forma: "linea" | "punto" | "barra" | "anillo" = "punto") => (
     <i className={`muestra ${forma}`} style={{ color }} />
   );
-  const rampaCss = (paradas: Tema["demanda"], n = 6) =>
-    Array.from({ length: n }, (_, i) => css(rampa(paradas, Math.sqrt(i / (n - 1)))));
+  const degradado = (paradas: Tema["demanda"], titulo: string, hasta: string) => (
+    <div className="leyenda-degradado">
+      <div className="leyenda-titulo">{titulo}</div>
+      <div className="barra" style={{ background: `linear-gradient(90deg, ${paradas.map((c) => css(c)).join(", ")})` }} />
+      <div className="extremos"><span>0</span><span>{hasta}</span></div>
+    </div>
+  );
   return (
     <div className="mapa-leyenda" aria-label="Leyenda">
-      {tipo === "viajes" && (
-        <div className="fila">
-          {muestra(css(tema.demanda[tema.nombre === "oscuro" ? 4 : 3]), "linea")} Viajes de los últimos 20 minutos, de origen
-          a destino (recta ilustrativa)
-        </div>
-      )}
-      {tipo === "demanda" && (
-        <Degradado
-          titulo={capas.demanda === "hora" ? "Orígenes + destinos por hora (celda de 0,1 km²)" : "Orígenes + destinos por día (celda de 0,1 km²)"}
-          paradas={rampaCss(tema.demanda)}
-          desde="0"
-          hasta={num(capas.demanda === "hora" ? max.demandaHora[tipoDia] : max.demandaTotal, 1)}
-        />
-      )}
-      {tipo === "saldo" && (
+      {capitulo === "demanda" && degradado(tema.demanda, "Orígenes y destinos al día (celda de 0,1 km²)", num(maxDemanda, 1))}
+      {capitulo === "red" && (
         <>
-          <Degradado
-            titulo="Saldo orígenes − destinos (patinetes/día)"
-            paradas={[...tema.receptora].reverse().concat(tema.emisora.slice(1)).map((c) => css(c))}
-            desde="−4 recibe"
-            hasta="+4 emite"
-          />
-          <div className="fila">{muestra(css(tema.neutro), "barra")} Menos de 30 extremos en el ajuste: sin clasificar</div>
+          <div className="fila">{muestra(`rgb(${tema.estacion.join(" ")} / 0.35)`, "barra")} Anclajes (1 anclaje = {ALTURA_ANCLAJE} m de altura)</div>
+          <div className="fila">{muestra(css(tema.estacion), "barra")} Patinetes al empezar el mes</div>
+          {radio > 0 && <div className="fila">{muestra(css(tema.estacion), "anillo")} {radio} m alrededor de cada estación</div>}
         </>
       )}
-      {tipo === "radios" && (
+      {capitulo === "jornada" && (
         <>
-          <div className="fila">{muestra(css(tema.estacion))} Estación de la red de referencia</div>
-          <div className="fila">{muestra(css(tema.estacion), "anillo")} Radio de {radio} m alrededor de cada estación</div>
+          <div className="fila">{muestra(css(tema.normal), "barra")} Con patinetes y anclajes libres</div>
+          <div className="fila">{muestra(css(tema.vacia), "barra")} Vacía · {muestra(css(tema.llena), "barra")} Llena</div>
+          <div className="fila">{muestra(css(tema.estacion), "punto")} Patinete en viaje (recta desde su estación)</div>
+          {[SIN_PATINETE, SIN_ANCLAJE, SIN_COBERTURA].map((k) => (
+            <div className="fila" key={k}>{muestra(css(RECHAZO[k].color), "anillo")} {RECHAZO[k].nombre} (últimos 20 min)</div>
+          ))}
         </>
       )}
-      {tipo === "barrido" && (
-        <>
-          <div className="fila">{muestra(css(tema.estacion), "barra")} Estación; altura: extremos/día que aportó al entrar</div>
-          <div className="fila">{muestra(css(tema.monumento), "barra")} La última añadida</div>
-          <div className="fila">{muestra(css(tema.estacion), "anillo")} Radio de {radio} m</div>
-        </>
-      )}
-      {tipo === "anclajes" && (
-        <>
-          <div className="fila">{muestra(`rgb(${tema.estacion.join(" ")} / 0.35)`, "barra")} Anclajes (1 anclaje ≈ 44 m de altura)</div>
-          <div className="fila">{muestra(css(tema.estacion), "barra")} Stock inicial a las {demo.manifiesto.hora_reposicion}:00</div>
-        </>
-      )}
-      {tipo === "ocupacion" && (
-        <>
-          <div className="fila">{muestra(css(tema.normal), "barra")} Con patinetes y con huecos</div>
-          <div className="fila">{muestra(css(tema.vacia), "barra")} Vacía: no se puede salir</div>
-          <div className="fila">{muestra(css(tema.llena), "barra")} Llena: no se puede devolver</div>
-          <div className="fila">{muestra(css(tema.estacion), "linea")} Viaje atendido · {muestra("rgb(137 135 129)", "linea")} fuera de cobertura</div>
-        </>
-      )}
-      {tipo === "energia" && (
-        <Degradado
-          titulo="Energía que llega a la estación (kWh/día)"
-          paradas={tema.energia.map((c) => css(c))}
-          desde="0"
-          hasta={num(max.energia, 2)}
-        />
-      )}
-      {tipo === "flujos" && (
-        <div className="fila">
-          {muestra(css(tema.flujo), "linea")} Viajes entre dos estaciones: más grueso, más viajes; tenue en la salida, intenso en
-          la llegada
-        </div>
-      )}
-      {tipo === "atencion" && (
-        <div className="fila">
-          {muestra(css(tema.estacion), "linea")} Atendido · {muestra("rgb(137 135 129)", "linea")} fuera de cobertura
-        </div>
-      )}
+      {capitulo === "energia" && degradado(tema.energia, "Energía que llega a la estación (kWh/día, en batería)", num(maxEnergia, 2))}
     </div>
   );
 }
-
-function descripcion(
-  info: PickingInfo,
-  demo: Demo,
-  modoDemanda: Capas["demanda"],
-  hora: number,
-  tipoDia: TipoDia,
-  franja: number,
-  tema: Tema,
-) {
-  const o = info.object as unknown;
-  const id = info.layer?.id ?? "";
-  if (!o) return null;
-  let html = "";
-  if (id === "demanda") {
-    const c = o as CeldaDemanda;
-    const v = valorDemanda(c, demo, modoDemanda, hora, tipoDia);
-    html =
-      modoDemanda === "hora"
-        ? `<b>${num(v, 1)}</b> orígenes + destinos de ${hora} a ${hora + 1} h<br><span>${tipoDia === "laborable" ? "laborable" : "fin de semana"} medio</span>`
-        : `<b>${num(v, 1)}</b> orígenes + destinos al día<br><span>${num(c.extremos)} en el ajuste</span>`;
-  } else if (id === "saldo") {
-    const c = o as CeldaSaldo;
-    const v = valorSaldo(c, franja);
-    html = c.incluida
-      ? `<b>${v > 0 ? "+" : ""}${num(v, 2)}</b> patinetes/día ${v > 0 ? "emite" : "recibe"}${franja >= 0 ? " en la franja" : ""}<br><span>${num(c.extremos)} extremos en el ajuste${c.significativa ? " · desequilibrio significativo" : ""}</span>`
-      : `Celda con pocos extremos (${num(c.extremos)}): sin clasificar`;
-  } else if (id === "barrido") {
-    const b = o as { rango: number; ganancia: number };
-    html = `<b>Estación ${b.rango}.ª</b> del barrido<br><span>aportó ${num(b.ganancia, 1)} extremos/día al entrar</span>`;
-  } else if (id.startsWith("estaciones")) {
-    const s = o as Estacion;
-    html = `<b>${s.station_id}</b> · ${num(s.salidas_dia, 1)} salidas y ${num(s.llegadas_dia, 1)} llegadas al día<br><span>${s.anclajes} anclajes · stock ${s.stock_inicial} · ${num(s.energia_kwh_dia * 1000)} Wh/día · pulsa para ver la ficha</span>`;
-  } else if (id === "flujos") {
-    const p = o as { o: Estacion; d: Estacion; viajes: number };
-    html = `<b>${p.o.station_id} → ${p.d.station_id}</b><br><span>${num(p.viajes)} viajes en el ajuste (${num(p.viajes / demo.manifiesto.periodo.dias, 1)} al día)</span>`;
-  } else {
-    return null;
-  }
-  const oscuro = tema.nombre === "oscuro";
-  return {
-    html,
-    style: {
-      background: oscuro ? "rgba(26,26,25,0.94)" : "rgba(255,255,255,0.96)",
-      color: oscuro ? "#f0efec" : "#0b0b0b",
-      font: '12.5px/1.45 system-ui, -apple-system, "Segoe UI", sans-serif',
-      padding: "8px 10px",
-      borderRadius: "8px",
-      boxShadow: "0 4px 18px rgba(0,0,0,0.25)",
-      maxWidth: "280px",
-    },
-  };
-}
-

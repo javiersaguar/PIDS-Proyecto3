@@ -23,7 +23,7 @@ export function T25() {
     <Seccion id="t25" tarea="T25" responsable="Javier Saguar" titulo="Líneas base de localización"
       notebook="movilidad/T25_linea_base_localizacion.ipynb"
       objetivo="Comparar K-medoids y K-means con el mismo catálogo, número de estaciones y radio de acceso."
-      valor="Mide cuántos viajes del ajuste quedan cubiertos en los dos extremos y dónde cambia la red al cambiar de método.">
+      valor="Mide cuántos viajes de febrero quedan cubiertos en los dos extremos y dónde cambia la red al cambiar de método.">
       {t25.datos && t24.datos ? <Barrido datos={t25.datos} catalogo={t24.datos} /> : <Cargando error={t25.error ?? t24.error} />}
     </Seccion>
   );
@@ -62,7 +62,7 @@ function Barrido({ datos, catalogo }: { datos: DatosT25; catalogo: DatosT24 }) {
   const desglose: Data[] = niveles.map(({ campo, nombre, color }) => ({
     type: "bar", orientation: "h", name: nombre,
     y: resultados.map((r) => r.metodo === "kmedoids" ? "K-medoids" : "K-means"),
-    x: resultados.map((r) => 100 * r[campo] / r.viajes_ajuste),
+    x: resultados.map((r) => 100 * r[campo] / r.viajes),
     customdata: resultados.map((r) => r[campo]), marker: { color },
     hovertemplate: "%{customdata} viajes · %{x:.1f} %<extra>%{fullData.name}</extra>",
   }));
@@ -127,8 +127,8 @@ function Barrido({ datos, catalogo }: { datos: DatosT25; catalogo: DatosT24 }) {
       </div>
       <details className="tabla">
         <summary>Cómo se comparan los métodos</summary>
-        <p>Los métodos se ajustan sobre los pesos por celda del 1 al 21 de febrero. K-medoids busca centros dentro del catálogo. K-means calcula centroides y los asigna a candidatos distintos. Las distancias y la cobertura se calculan después con las coordenadas originales de cada viaje.</p>
-        <p>El P90 es la distancia que deja al 90 % de los extremos por debajo e incluye los viajes fuera de radio. La semana reservada del 22 al 28 de febrero se utiliza en T30, con las redes y criterios ya fijados.</p>
+        <p>Los métodos se ajustan sobre los pesos por celda de los 28 días de febrero. K-medoids busca centros dentro del catálogo. K-means calcula centroides y los asigna a candidatos distintos. Las distancias y la cobertura se calculan después con las coordenadas originales de cada viaje.</p>
+        <p>El P90 es la distancia que deja al 90 % de los extremos por debajo e incluye los viajes fuera de radio. T30 reparte después la cobertura de las redes elegidas por días, semanas y franjas.</p>
         <a href="https://github.com/javiersaguar/PIDS-Proyecto3/blob/main/resultados/tablas/movilidad/T25_barrido.csv">Consultar las métricas del barrido</a>
       </details>
     </article>

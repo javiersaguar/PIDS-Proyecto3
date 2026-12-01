@@ -8,7 +8,8 @@ import { DIAPOSITIVAS } from "./diapositivas";
 import type { Datos } from "./tipos";
 
 // Las cifras van dentro de la compilación (las reúne scripts/datos.mjs), así el HTML se abre sin servidor.
-const d = DATOS as Datos;
+const { sol, ...recarga } = DATOS.recarga;
+const d: Datos = { ...DATOS, recarga: { ...recarga, sol: [sol[0], sol[1]] } };
 
 const IMPRIMIR = new URLSearchParams(location.search).has("imprimir");
 const N = DIAPOSITIVAS.length;

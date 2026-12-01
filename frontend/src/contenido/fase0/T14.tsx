@@ -48,7 +48,7 @@ export function T14() {
       responsable="Alejandro Cuevas"
       titulo="Saldo neto orígenes − destinos por celda, franja y día"
       notebook="exploracion/T14_saldo.ipynb"
-      objetivo="Ver dónde se acumulan o se vacían los patinetes y cuándo: el saldo O − D de cada celda H3 de resolución 8 en el periodo, por franja horaria y día a día."
+      objetivo="Ver dónde se acumulan o se vacían los patinetes y cuándo: el saldo O − D de cada celda H3 de resolución 8 en febrero, por franja horaria y día a día."
       valor="Dice si hará falta rebalanceo y de qué orden de magnitud al día, qué zonas piden más anclajes (receptoras) y cuáles más stock inicial (emisoras), y en qué franjas se produce el desequilibrio. También contrasta el saldo con las recolocaciones del operador de T11."
     >
       {i && manana ? (
@@ -109,11 +109,11 @@ function BloqueSaldo() {
   return (
     <Bloque
       titulo="1. Saldo por celda"
-      queMuestra={`Orígenes menos destinos de cada celda en el periodo de ajuste, por día, en las celdas con al menos ${s.min_extremos} extremos.`}
+      queMuestra={`Orígenes menos destinos de cada celda en febrero, por día, en las celdas con al menos ${s.min_extremos} extremos.`}
       porQue="Una celda emisora (más salidas que llegadas) se vacía y pide stock inicial; una receptora se llena y pide anclajes libres."
       comoLeer="Rojo: emisora, pierde patinetes. Azul: receptora, los gana. Gris claro: celdas con muy pocos extremos para que el saldo signifique algo. El saldo relativo divide entre el total de extremos de la celda."
       conclusiones={[
-        "Cuentan 90 de las 111 celdas, con el 99,34 % de los extremos: 42 emisoras, 45 receptoras y 3 equilibradas. En 14 el desequilibrio supera dos desviaciones típicas del caso equilibrado.",
+        "Cuentan 93 de las 112 celdas, con el 99,54 % de los extremos: 38 emisoras, 52 receptoras y 3 equilibradas. En 22 el desequilibrio supera dos desviaciones típicas del caso equilibrado.",
         <>
           La principal emisora (<code>{emisora.h3}</code>, al sureste del Coliseo) pierde{" "}
           <strong>{num(emisora.saldo_dia, 1)} patinetes al día</strong> y la principal receptora (<code>{receptora.h3}</code>,
@@ -186,8 +186,8 @@ function BloqueFranjas() {
       comoLeer="Elige la franja con los botones; la barra oscura es la franja del mapa. La escala de color es la misma en todas las franjas para poder compararlas."
       conclusiones={[
         <>
-          En la punta de mañana el flujo neto desplaza <strong>29,8 patinetes al día, el 32,4 % de sus salidas</strong>.
-          Mediodía y punta de tarde desplazan casi lo mismo (28,3 y 29,1), pero es solo el 9,9 % y el 9,2 % de sus
+          En la punta de mañana el flujo neto desplaza <strong>29,7 patinetes al día, el 31,5 % de sus salidas</strong>.
+          Mediodía y punta de tarde desplazan casi lo mismo (26,6 y 27,4), pero es solo el 8,8 % y el 8,4 % de sus
           salidas.
         </>,
         "El centro recibe patinetes por la mañana y los devuelve por la tarde: el saldo diario esconde esa inversión, así que el simulador debe trabajar por franjas o en continuo.",
@@ -243,11 +243,11 @@ function BloqueAcumulado() {
   return (
     <Bloque
       titulo="3. Persistencia día a día"
-      queMuestra="El saldo acumulado día a día de las 10 celdas con mayor saldo absoluto del periodo de ajuste."
+      queMuestra="El saldo acumulado día a día de las 10 celdas con mayor saldo absoluto de febrero."
       porQue="Si el acumulado crece sin volver a cero, la acumulación es estructural: los patinetes no vuelven solos y hará falta rebalanceo."
       comoLeer="Por encima de cero, la celda ha perdido patinetes desde el 1 de febrero; por debajo, los ha ganado. Pasa el ratón por una línea para ver su celda."
       conclusiones={[
-        `En estas 10 celdas el acumulado tiene el mismo signo que el total en el 81–100 % de los días, y en ocho de ellas el 100 %: crece durante todo el periodo sin volver a cero (hasta ${fecha(ultimo)}).`,
+        `En estas 10 celdas el acumulado tiene el mismo signo que el total en el 75–100 % de los días, y en siete de ellas el 100 %: crece durante todo el mes sin volver a cero (hasta ${fecha(ultimo)}).`,
         <>
           La acumulación es <strong>estructural</strong>: sin traslados, las emisoras se vaciarían y las receptoras se
           llenarían.
@@ -307,7 +307,7 @@ function BloqueRebalanceo({ i }: { i: Record<string, number> }) {
       titulo="4. Cota inferior del rebalanceo diario"
       queMuestra="La suma de los saldos absolutos de todas las celdas cada día, dividida entre 2: el mínimo de patinetes que habría que mover ese día para devolver cada celda a su estado inicial."
       porQue="Da el orden de magnitud de los traslados que tendrá que simular la fase 1. Depende de la resolución, así que se calcula en resolución 8 y 9."
-      comoLeer="Las líneas discontinuas son la parte estructural: el saldo del periodo repartido por día. Pasa el ratón por un día para comparar las dos resoluciones."
+      comoLeer="Las líneas discontinuas son la parte estructural: el saldo del mes repartido por día. Pasa el ratón por un día para comparar las dos resoluciones."
       conclusiones={[
         <>
           En resolución 8, la cota es de{" "}

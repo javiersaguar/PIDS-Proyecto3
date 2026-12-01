@@ -69,7 +69,7 @@ export function PanelLocalizacion({ estado: e, enfocar }: {
   if (e.error) return <p role="alert">{e.error}</p>;
   if (!e.catalogo || !e.datos) return <p role="status">Cargando catálogo y redes…</p>;
 
-  const { resumen, periodo_ajuste: [inicio, fin] } = e.catalogo;
+  const { resumen, periodo: [inicio, fin] } = e.catalogo;
   const comparando = e.pestana === "redes";
   return (
     <>

@@ -98,7 +98,7 @@ class RelajacionOD:
 
 
 def auditar():
-    p = Problema.del_ajuste()
+    p = Problema.del_mes()
     t26, t27 = leer("T26_resultados"), leer("T27_resultados")
     estaciones = pd.concat([leer("T26_redes"), leer("T27_redes")], ignore_index=True)
     posiciones = estaciones.groupby("network_id")["station_id"].agg(list)

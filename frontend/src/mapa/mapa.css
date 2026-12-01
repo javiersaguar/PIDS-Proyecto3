@@ -805,6 +805,60 @@
   color: var(--m-tinta-2);
 }
 
+/* Fichas de la vista de estaciones dentro del mapa: usan las variables del sitio, que aquí
+   se toman del tema del mapa. */
+.mapa3d .est-en-mapa {
+  --texto: var(--m-tinta);
+  --tenue: var(--m-tinta-2);
+  --suave: var(--m-tenue);
+  --acento: var(--m-acento);
+  --fondo: var(--m-superficie-solida);
+  --fondo-suave: var(--m-boton);
+  --linea: var(--m-linea);
+  --linea-fuerte: var(--m-linea-fuerte);
+  padding: 0;
+  color: var(--m-tinta);
+}
+
+.ficha.ficha-estacion {
+  width: 380px;
+  max-height: calc(100% - 160px);
+  padding-top: 10px;
+}
+
+.ficha-estacion .est-en-mapa {
+  margin-top: -28px;
+}
+
+.ficha-cerrar {
+  position: sticky;
+  top: 0;
+  float: right;
+  z-index: 1;
+  background: var(--m-superficie-solida);
+}
+
+.ficha-estacion .est-ficha h2 {
+  margin-top: 0;
+  padding-right: 36px;
+}
+
+.mapa-panel .est-en-mapa {
+  margin-top: 12px;
+}
+
+.mapa-select {
+  width: 100%;
+  margin-top: 4px;
+  padding: 6px 8px;
+  border-radius: 8px;
+  border: 1px solid var(--m-linea-fuerte);
+  background: var(--m-superficie-solida);
+  color: var(--m-tinta);
+  font: inherit;
+  font-size: 13px;
+}
+
 .mapa-atribucion {
   position: absolute;
   right: 14px;

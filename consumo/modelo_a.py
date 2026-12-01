@@ -2,8 +2,8 @@
 
 import numpy as np
 
+from ajustes import viajes_del_mes
 from comun.config import cargar_config, ruta
-from comun.datos import cargar_viajes
 
 
 def energia_wh(distancias_m):
@@ -14,7 +14,7 @@ def energia_wh(distancias_m):
 
 
 def publicar():
-    viajes = cargar_viajes()[["trip_id", "idS", "periodo", "dis_m"]]
+    viajes = viajes_del_mes()[["trip_id", "idS", "periodo", "dis_m"]]
     cfg = cargar_config()["patinete"]
     wh = energia_wh(viajes["dis_m"])
     assert viajes["trip_id"].is_unique

@@ -35,14 +35,6 @@ type Concentracion = {
   tabla: FilaConcentracion[];
   estaciones: { radio_m: number; cuota_pct: number; celdas: number; area_km2: number; area_por_estacion_km2: number; estaciones_orden_magnitud: number }[];
 };
-type Estabilidad = {
-  res: number;
-  celdas_ajuste: number;
-  celdas_reservada: number;
-  celdas_solo_reservada: number;
-  spearman_cuotas: number;
-  pct_extremos_reservada_en_celdas_ajuste: number;
-}[];
 type Aislados = {
   resumen: { celdas_con_extremos: number; celdas_densas: number; celdas_poco_usadas: number; celdas_aisladas: number; extremos_aislados: number }[];
   puntos: { trip_id: number; extremo: string; h3: string; lat: number; lon: number; dist_celda_densa_m: number; elegible: boolean; motivo: string }[];
@@ -53,7 +45,6 @@ const FASE = "fase0";
 
 export function T13() {
   const { datos: c, error } = useDatos<Concentracion>(`${FASE}/t13_concentracion`);
-  const { datos: e } = useDatos<Estabilidad>(`${FASE}/t13_estabilidad`);
   const r8 = c?.tabla.find((t) => t.res === 8);
   const r9 = c?.tabla.find((t) => t.res === 9);
   return (
@@ -64,15 +55,14 @@ export function T13() {
       titulo="Densidad de orígenes y destinos en H3 y concentración de la demanda"
       notebook="exploracion/T13_densidad.ipynb"
       objetivo="Ver dónde empiezan y acaban los viajes en una rejilla hexagonal H3 y cuántas celdas concentran la demanda."
-      valor="Fija la resolución de la rejilla de candidatos a estación y el rango de número de estaciones que se barre en la fase 1. También comprueba que la demanda de la semana reservada cae en las mismas zonas que la del ajuste y busca extremos aislados para la limpieza."
+      valor="Fija la resolución de la rejilla de candidatos a estación y el rango de número de estaciones que se barre en la fase 1. También busca extremos aislados para la limpieza."
     >
-      {r8 && r9 && e ? (
+      {r8 && r9 ? (
         <Cifras
           cifras={[
             { valor: num(r8.celdas_con_demanda), nombre: "celdas de resolución 8", detalle: "531 m de arista; mapas y matrices OD" },
             { valor: num(r9.celdas_con_demanda), nombre: "celdas de resolución 9", detalle: "201 m de arista; candidatos a estación" },
             { valor: `${r8.celdas_50pct} / ${r8.celdas_80pct} / ${r8.celdas_95pct}`, nombre: "celdas con el 50 / 80 / 95 %", detalle: "de los extremos, en resolución 8" },
-            { valor: num(e[0].spearman_cuotas, 2), nombre: "Spearman ajuste–reservada", detalle: "cuotas por celda en resolución 8" },
             { valor: "1", nombre: "extremo aislado", detalle: "y ya no era elegible" },
           ]}
         />
@@ -83,7 +73,6 @@ export function T13() {
       <BloqueConcentracion />
       <BloqueEstaciones />
       <BloqueAislados />
-      <BloqueEstabilidad />
       <BloqueOferta />
     </Seccion>
   );
@@ -105,7 +94,7 @@ function BloqueDensidad() {
       escala: ESCALA_AZUL,
       zmin: 0,
       zmax: variable === "extremos" ? max : max / 2,
-      titulo: `${etiqueta} (1–21/02)`,
+      titulo: `${etiqueta} (febrero)`,
       customdata: d.celdas.map((x) => [x.origenes, x.destinos]),
       plantilla: "%{location}<br>%{customdata[0]} orígenes · %{customdata[1]} destinos<extra></extra>",
     }),
@@ -115,11 +104,11 @@ function BloqueDensidad() {
   return (
     <Bloque
       titulo="1. Densidad de orígenes y destinos"
-      queMuestra={`Cuántos viajes elegibles del periodo de ajuste empiezan y acaban en cada una de las ${d.celdas.length} celdas H3 de resolución ${d.res} con demanda.`}
+      queMuestra={`Cuántos viajes elegibles de febrero empiezan y acaban en cada una de las ${d.celdas.length} celdas H3 de resolución ${d.res} con demanda.`}
       porQue="La arista de la celda tiene que ser del orden del radio de acceso a una estación para que cada celda sea un candidato razonable, y el mapa dice dónde buscar estaciones."
       comoLeer="Cambia entre orígenes, destinos o la suma de los dos. Pasa el ratón por una celda para ver sus cifras y usa la rueda para acercarte."
       conclusiones={[
-        "En el ajuste hay demanda en 111 celdas de resolución 8 (0,74 km² y 531 m de arista media) y en 600 de resolución 9 (0,105 km² y 201 m). La mediana es de 191 extremos por celda en resolución 8 y de 32 en resolución 9.",
+        "En febrero hay demanda en 112 celdas de resolución 8 (0,74 km² y 531 m de arista media) y en 615 de resolución 9 (0,105 km² y 201 m). La mediana es de 259 extremos por celda en resolución 8 y de 44 en resolución 9.",
         `Orígenes y destinos ocupan las mismas celdas. La que más extremos reúne (${num(top.origenes + top.destinos)}) está al sureste del Coliseo; le siguen otras del este y del suroeste y la del centro, entre San Pedro y Termini.`,
         <>
           La <strong>resolución 9</strong> tiene una arista del orden del radio de acceso (200 m): es la rejilla de los
@@ -319,47 +308,3 @@ function BloqueAislados() {
   );
 }
 
-function BloqueEstabilidad() {
-  const { datos: e, error } = useDatos<Estabilidad>(`${FASE}/t13_estabilidad`);
-  if (!e) return <Cargando error={error} />;
-  const trazas: Data[] = [
-    {
-      type: "bar",
-      orientation: "h",
-      y: e.map((x) => `Resolución ${x.res}`),
-      x: e.map((x) => x.spearman_cuotas),
-      text: e.map((x) => num(x.spearman_cuotas, 2)),
-      textposition: "outside",
-      cliponaxis: false,
-      marker: { color: COLOR.serie1 },
-      customdata: e.map((x) => [x.celdas_ajuste, x.celdas_reservada, x.celdas_solo_reservada, num(x.pct_extremos_reservada_en_celdas_ajuste, 2)]),
-      hovertemplate:
-        "%{y}: Spearman %{x:.3f}<br>%{customdata[0]} celdas en el ajuste, %{customdata[1]} en la reservada<br>%{customdata[2]} celdas nuevas; el %{customdata[3]} % de los extremos de la reservada cae en celdas del ajuste<extra></extra>",
-    } as Data,
-  ];
-  return (
-    <Bloque
-      titulo="5. Estabilidad entre periodos"
-      queMuestra="La correlación de Spearman entre la cuota de demanda de cada celda en el ajuste y en la semana reservada, y qué parte de los extremos de la reservada cae en celdas que ya tenían demanda en el ajuste."
-      porQue="Los candidatos se eligen con el ajuste y la red se valida con la semana reservada. Si la demanda cambiara de sitio, la validación no tendría sentido."
-      conclusiones={[
-        `La demanda es estable en el espacio: Spearman de ${num(e[0].spearman_cuotas, 2)} en resolución 8 y ${num(e[1].spearman_cuotas, 2)} en resolución 9.`,
-        `El ${pc(e[0].pct_extremos_reservada_en_celdas_ajuste, 2)} (resolución 8) y el ${pc(e[1].pct_extremos_reservada_en_celdas_ajuste, 2)} (resolución 9) de los extremos de la reservada caen en celdas que ya tenían demanda en el ajuste. Solo aparecen ${e[0].celdas_solo_reservada} y ${e[1].celdas_solo_reservada} celdas nuevas.`,
-        "Los candidatos del ajuste sirven para validar con la semana reservada.",
-      ]}
-      fuente="tablas/exploracion/T13_estabilidad.csv"
-    >
-      <Grafica
-        descripcion="Correlación de Spearman entre las cuotas de demanda por celda del ajuste y de la semana reservada"
-        trazas={trazas}
-        alto={200}
-        capa={{
-          showlegend: false,
-          margin: { t: 8, r: 40 },
-          xaxis: { title: { text: "Spearman entre cuotas por celda" }, range: [0, 1] },
-          yaxis: { autorange: "reversed" },
-        }}
-      />
-    </Bloque>
-  );
-}

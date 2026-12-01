@@ -2,7 +2,7 @@ import type { Data } from "plotly.js-dist-min";
 import { Grafica } from "../../componentes/Grafica";
 import { fecha, FRANJAS, num, pc, TIPO_DIA } from "../../formato";
 import { FiltrosValidacion, pp } from "../../localizacion/PanelValidacion";
-import { enlaceValidacion, PERIODOS, SECTORES, type DatosValidacion, type EstadoValidacion } from "../../localizacion/validacion";
+import { enlaceValidacion, PERIODOS, SECTORES, type DatosValidacion, type EstadoValidacion, type Variacion } from "../../localizacion/validacion";
 import { umbralCobertura } from "./ModelosRed";
 
 const RECTAS = "#3e6e98";
@@ -110,57 +110,58 @@ export function AccesoPeatonal({ estado: e }: { estado: EstadoValidacion }) {
   );
 }
 
-export function TransferenciaTemporal({ estado: e }: { estado: EstadoValidacion }) {
+export function VariacionTemporal({ estado: e }: { estado: EstadoValidacion }) {
   if (!e.datos || !e.red || !e.pie) return null;
   const { datos, red, periodo, sector, pie } = e;
   const redActual = (r: { network_id: string }) => r.network_id === red.network_id;
-  const geometria = datos.geometria.filter(redActual);
-  const a = geometria.find((g) => g.periodo === "ajuste")!;
-  const r = geometria.find((g) => g.periodo === "reservada")!;
-  const delta = r.pct_viajes_cubiertos - a.pct_viajes_cubiertos;
-  const dias = datos.diaria.filter(redActual).sort((x, y) => x.fecha.localeCompare(y.fecha));
-  const diasReserva = dias.filter((d) => d.periodo === "reservada" && d.viajes > 0);
-  const alcanzan = diasReserva.filter((d) => d.viajes_cubiertos * 100 >= datos.objetivo_pct * d.viajes).length;
-  const peor = [...diasReserva].sort((x, y) => x.viajes_cubiertos / x.viajes - y.viajes_cubiertos / y.viajes)[0];
-  const trazas: Data[] = (["ajuste", "reservada"] as const).flatMap((p): Data[] => {
-    const serie = dias.filter((d) => d.periodo === p);
-    const color = p === "ajuste" ? RECTAS : RESERVA;
-    const x = serie.map((d) => d.fecha);
-    return [
-      { type: "bar", name: PERIODOS[p], x, y: serie.map((d) => d.viajes), yaxis: "y2", showlegend: false,
-        marker: { color }, hovertemplate: "%{x|%d/%m} · %{y} viajes<extra>%{fullData.name}</extra>" },
-      { type: "scatter", mode: "lines+markers", name: PERIODOS[p], x, line: { color },
-        y: serie.map((d) => d.viajes ? 100 * d.viajes_cubiertos / d.viajes : null),
-        customdata: serie.map((d) => [d.viajes_cubiertos, d.viajes]), opacity: p === periodo ? 1 : .62,
-        hovertemplate: "%{x|%d/%m} · %{y:.1f} %<br>%{customdata[0]} de %{customdata[1]} viajes<extra>%{fullData.name}</extra>" },
-    ];
-  });
+  const g = datos.geometria.find(redActual)!;
+  const v = datos.variacion.find(redActual)!;
+  const dias = datos.diaria.filter(redActual).filter((d) => d.viajes > 0).sort((x, y) => x.fecha.localeCompare(y.fecha));
+  const semanas = datos.semanas.filter(redActual).sort((x, y) => x.semana - y.semana);
+  const x = dias.map((d) => d.fecha);
+  const trazas: Data[] = [
+    { type: "bar", name: "Viajes del día", x, y: dias.map((d) => d.viajes), yaxis: "y2", showlegend: false,
+      marker: { color: RESERVA }, hovertemplate: "%{x|%d/%m} · %{y} viajes<extra></extra>" },
+    { type: "scatter", mode: "lines+markers", name: "Cobertura del día", x, line: { color: RECTAS },
+      y: dias.map((d) => d.pct_viajes_cubiertos), customdata: dias.map((d) => [d.viajes_cubiertos, d.viajes]),
+      hovertemplate: "%{x|%d/%m} · %{y:.1f} %<br>%{customdata[0]} de %{customdata[1]} viajes<extra></extra>" },
+  ];
   return (
     <>
       <FiltrosValidacion estado={e} />
       <div className="val-hallazgo">
-        <strong>{pc(a.pct_viajes_cubiertos, 2)} → {pc(r.pct_viajes_cubiertos, 2)}</strong>
-        <p>Cobertura geométrica de viajes completos en Roma ({pp(delta)}). La red de {red.k} estaciones y radio de {red.radio_m} m se eligió con las salidas del 1 al 21 de febrero. La evaluación reservada usa las del 22 al 28.</p>
+        <strong>{pc(v.pct_mes, 2)}</strong>
+        <p>Cobertura geométrica de viajes completos en Roma con la red de {red.k} estaciones y radio de {red.radio_m} m, medida con los
+          {" "}{num(g.viajes)} viajes elegibles de febrero. Cada día queda entre el <strong>{pc(v.pct_dia_min, 1)}</strong> y
+          el <strong>{pc(v.pct_dia_max, 1)}</strong> (desviación típica de {num(v.pct_dia_desviacion, 2)} puntos).</p>
       </div>
       <div className="tabla-scroll">
         <table>
-          <thead><tr><th>Periodo</th><th>Viajes elegibles</th><th>Viajes/día</th><th>Ambos extremos</th><th>P90 de acceso</th><th>Margen sobre objetivo</th></tr></thead>
-          <tbody>{geometria.map((g) => <tr key={g.periodo} className={g.periodo === periodo ? "val-fila" : undefined}>
-            <th scope="row">{PERIODOS[g.periodo]}</th><td>{num(g.viajes)}</td><td>{num(g.viajes_dia, 1)}</td>
-            <td>{num(g.viajes_cubiertos)} · {pc(g.pct_viajes_cubiertos, 2)}</td><td>{num(g.d_p90_m, 1)} m</td>
-            <td>{pp(g.pct_viajes_cubiertos - datos.objetivo_pct, 2)}</td>
-          </tr>)}</tbody>
+          <thead><tr><th>Periodo</th><th>Viajes elegibles</th><th>Ambos extremos</th><th>Margen sobre objetivo</th></tr></thead>
+          <tbody>
+            {semanas.map((s) => <tr key={s.semana}>
+              <th scope="row">Semana {s.semana} · {fecha(s.desde)}–{fecha(s.hasta)}</th><td>{num(s.viajes)}</td>
+              <td>{num(s.viajes_cubiertos)} · {pct(s.pct_viajes_cubiertos)}</td>
+              <td>{pp(s.pct_viajes_cubiertos == null ? null : s.pct_viajes_cubiertos - datos.objetivo_pct, 2)}</td>
+            </tr>)}
+            <tr className="val-fila"><th scope="row">{PERIODOS[periodo]}</th><td>{num(g.viajes)}</td>
+              <td>{num(g.viajes_cubiertos)} · {pc(g.pct_viajes_cubiertos, 2)}</td><td>{pp(g.pct_viajes_cubiertos - datos.objetivo_pct, 2)}</td></tr>
+          </tbody>
         </table>
       </div>
       <h3>Cobertura y viajes por día</h3>
-      <p className="loc-nota">La línea punteada marca el {datos.objetivo_pct} %. Cada punto usa los viajes elegibles del día y cada barra muestra su volumen.</p>
-      <Grafica descripcion="Cobertura y número de viajes por día en ajuste y semana reservada" alto={385} trazas={trazas}
+      <p className="loc-nota">La línea punteada marca el objetivo del {datos.objetivo_pct} %. Cada punto usa los viajes elegibles del día y cada barra muestra su volumen.</p>
+      <Grafica descripcion="Cobertura y número de viajes por día de febrero" alto={385} trazas={trazas}
         capa={{ xaxis: { type: "date", tickformat: "%d/%m", nticks: 8, anchor: "y2" },
           yaxis: { domain: [.36, 1], ticksuffix: " %", title: { text: "Cobertura OD" } },
           yaxis2: { domain: [0, .26], rangemode: "tozero", title: { text: "Viajes" } },
           shapes: [umbralCobertura(datos.objetivo_pct)] }} />
-      {peor && <p className="val-texto">En la reserva, <strong>{alcanzan} de {diasReserva.length} días con viajes</strong> alcanzan el {datos.objetivo_pct} %. La menor cobertura se da el {fecha(peor.fecha)} con {pc(100 * peor.viajes_cubiertos / peor.viajes, 2)} en {num(peor.viajes)} viajes.</p>}
-      <DesgloseTemporal datos={datos} id={red.network_id} />
+      <p className="val-texto"><strong>{v.dias_bajo_objetivo} de {dias.length} días</strong> quedan por debajo del {datos.objetivo_pct} %.
+        La menor cobertura se da el {fecha(v.fecha_min)} y la mayor el {fecha(v.fecha_max)}. La correlación entre los viajes del día y su
+        cobertura es de {num(v.correlacion_viajes_cobertura, 2)}: {Math.abs(v.correlacion_viajes_cobertura) < 0.3
+          ? "la red no pierde cobertura los días con más demanda."
+          : v.correlacion_viajes_cobertura < 0 ? "los días con más viajes se cubren algo peor." : "los días con más viajes se cubren algo mejor."}</p>
+      <DesgloseTemporal datos={datos} id={red.network_id} v={v} />
       <div className="val-recuadro">
         <h3>Comprobación a pie en {SECTORES[sector]}</h3>
         <p>{PERIODOS[periodo]} · {num(pie.viajes_comparables)} viajes comparables. La cobertura pasa de <strong>{pct(pie.pct_linea)}</strong> en recta a <strong>{pct(pie.pct_a_pie)}</strong> a pie ({pp(pie.delta_pp)}).</p>
@@ -170,8 +171,10 @@ export function TransferenciaTemporal({ estado: e }: { estado: EstadoValidacion 
         </div>
       </div>
       <details className="tabla">
-        <summary>Cómo se preserva la prueba reservada</summary>
-        <p>La selección de T28 fija estaciones, radios y regla de cobertura con el ajuste. Se verifica la huella de los archivos de estaciones y finalistas antes de usar los resultados de T29. El recuento reutiliza los mismos criterios de elegibilidad y de acceso. Una semana mide transferencia al final de febrero de 2021. La cobertura mide proximidad y acceso, antes de simular disponibilidad de patinetes o plazas.</p>
+        <summary>Qué mide esta prueba</summary>
+        <p>T28 elige estaciones, radio y regla de cobertura con los 28 días de febrero, y T30 reparte esa misma cobertura por días, semanas y franjas.
+          No es una prueba fuera de muestra: dice si el diseño se sostiene a lo largo del mes o depende de unos pocos días. Se verifica la huella del
+          archivo de estaciones antes de usar los resultados de T29. La cobertura mide proximidad y acceso, antes de simular disponibilidad de patinetes o plazas.</p>
         <p>SHA-256 del archivo de estaciones congeladas</p>
         <code className="val-huella">{datos.huella_redes}</code>
       </details>
@@ -179,53 +182,32 @@ export function TransferenciaTemporal({ estado: e }: { estado: EstadoValidacion 
   );
 }
 
-function DesgloseTemporal({ datos, id }: { datos: DatosValidacion; id: string }) {
-  const efectos = datos.efectos.filter((g) => g.network_id === id);
-  const franjas = datos.franjas.filter((g) => g.network_id === id);
-  const totalMezcla = efectos.reduce((suma, g) => suma + g.mezcla_pp, 0);
-  const totalDentro = efectos.reduce((suma, g) => suma + g.dentro_pp, 0);
+function DesgloseTemporal({ datos, id, v }: { datos: DatosValidacion; id: string; v: Variacion }) {
+  const franjas = datos.franjas.filter((g) => g.network_id === id && g.viajes > 0);
   return (
     <>
-      <h3>De dónde sale el cambio semanal</h3>
-      <div className="val-evidencia">
-        <div className="val-recuadro">
-          <h4>Distribución horaria y tipo de día</h4>
-          <p><strong>{pp(totalMezcla, 2)}</strong> por el cambio del peso de las franjas laborables y de fin de semana.</p>
-        </div>
-        <div className="val-recuadro">
-          <h4>Cobertura dentro de las franjas</h4>
-          <p><strong>{pp(totalDentro, 2)}</strong> por la diferencia de cobertura al comparar cada franja con su equivalente.</p>
-        </div>
-      </div>
-      <p className="loc-nota">Descomposición descriptiva. Cada cambio de peso se multiplica por la cobertura media de ambos periodos y cada cambio de cobertura por el peso medio. Los aportes de la última columna suman el cambio global. Las tasas usan los viajes de cada fila.</p>
+      <h3>Cobertura por tipo de día y franja</h3>
+      <p className="loc-nota">Franjas de T12 por laborable y fin de semana. La peor es {v.franja_min.split(" · ").map((t, i) => (i ? FRANJAS[t] : TIPO_DIA[t]) ?? t).join(" · ").toLowerCase()},
+        con un {pc(v.pct_franja_min, 1)}. Las tasas usan los viajes de cada fila.</p>
       <div className="tabla-scroll">
         <table>
-          <thead><tr><th>Tipo de día</th><th>Franja de salida</th><th>Ajuste · cubiertos / total</th><th>Reservada · cubiertos / total</th><th>Cambio en la franja</th><th>Aporte al cambio global</th></tr></thead>
-          <tbody>{efectos.map((g) => {
-            const filas = franjas.filter((f) => f.tipo_dia === g.tipo_dia && f.franja === g.franja);
-            const a = filas.find((f) => f.periodo === "ajuste")!;
-            const r = filas.find((f) => f.periodo === "reservada")!;
-            const tasaA = a.viajes ? 100 * a.viajes_cubiertos / a.viajes : null;
-            const tasaR = r.viajes ? 100 * r.viajes_cubiertos / r.viajes : null;
-            return <tr key={g.tipo_dia + g.franja}>
-              <th scope="row">{TIPO_DIA[g.tipo_dia]}</th><td>{FRANJAS[g.franja]}</td>
-              <td>{num(a.viajes_cubiertos)} / {num(a.viajes)} · {pct(tasaA)}</td>
-              <td>{num(r.viajes_cubiertos)} / {num(r.viajes)} · {pct(tasaR)}</td>
-              <td>{pp(tasaA == null || tasaR == null ? null : tasaR - tasaA)}</td>
-              <td>{pp(g.mezcla_pp + g.dentro_pp, 2)}</td>
-            </tr>;
-          })}</tbody>
+          <thead><tr><th>Tipo de día</th><th>Franja de salida</th><th>Viajes</th><th>Cubiertos</th><th>Cobertura</th><th>Margen sobre objetivo</th></tr></thead>
+          <tbody>{franjas.map((f) => <tr key={f.tipo_dia + f.franja}>
+            <th scope="row">{TIPO_DIA[f.tipo_dia]}</th><td>{FRANJAS[f.franja]}</td>
+            <td>{num(f.viajes)}</td><td>{num(f.viajes_cubiertos)}</td><td>{pct(f.pct_viajes_cubiertos)}</td>
+            <td>{pp(f.pct_viajes_cubiertos == null ? null : f.pct_viajes_cubiertos - datos.objetivo_pct)}</td>
+          </tr>)}</tbody>
         </table>
       </div>
       <details className="tabla">
         <summary>Cobertura y volumen de cada día</summary>
         <div className="tabla-scroll">
           <table>
-            <thead><tr><th>Salida</th><th>Periodo</th><th>Viajes elegibles</th><th>Viajes cubiertos</th><th>Cobertura</th></tr></thead>
+            <thead><tr><th>Salida</th><th>Viajes elegibles</th><th>Viajes cubiertos</th><th>Cobertura</th></tr></thead>
             <tbody>{datos.diaria.filter((d) => d.network_id === id).map((d) => (
-              <tr key={d.fecha}><th scope="row">{fecha(d.fecha)}</th><td>{PERIODOS[d.periodo]}</td>
+              <tr key={d.fecha}><th scope="row">{fecha(d.fecha)}</th>
                 <td>{num(d.viajes)}</td><td>{num(d.viajes_cubiertos)}</td>
-                <td>{pct(d.viajes ? 100 * d.viajes_cubiertos / d.viajes : null)}</td></tr>
+                <td>{pct(d.pct_viajes_cubiertos)}</td></tr>
             ))}</tbody>
           </table>
         </div>

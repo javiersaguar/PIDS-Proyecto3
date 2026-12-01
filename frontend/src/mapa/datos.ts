@@ -41,10 +41,10 @@ export type Cifras = {
   viajes_elegibles: number;
   patinetes_mes: number;
   patinetes_elegibles: number;
-  viajes_ajuste: number;
-  dias_ajuste: number;
-  viajes_dia_ajuste: number;
-  viajes_dia_reservada: number;
+  viajes_periodo: number;
+  dias_periodo: number;
+  viajes_dia: number;
+  aumento_ultima_semana_pct: number;
   viajes_dia_laborable: number;
   viajes_dia_fin_de_semana: number;
   diferencia_perfiles_pc: number;
@@ -187,6 +187,7 @@ export type Red = {
 
 export type BarridoRadio = {
   k_referencia: number;
+  objetivo_pct: number;
   network_id: string;
   h3: string[];
   lon: number[];

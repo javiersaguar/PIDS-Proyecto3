@@ -8,6 +8,8 @@ const REPO = "https://github.com/javiersaguar/PIDS-Proyecto3";
 
 // El mapa 3D (deck.gl) se carga aparte para que el resto de la web no lo descargue.
 const Mapa3D = lazy(() => import("./mapa/Mapa3D"));
+const VistaEstaciones = lazy(() => import("./estaciones/Acogida").then((m) => ({ default: m.SelectorEstaciones })));
+const CompararAcogida = lazy(() => import("./estaciones/Acogida").then((m) => ({ default: m.CompararAcogida })));
 
 export function App() {
   const [pagina, seccion] = useRuta();
@@ -41,7 +43,7 @@ export function App() {
             PIDS · Proyecto 3 <span>· Recarga de patinetes en Roma</span>
           </a>
           <nav className="pestanas" aria-label="Fases del proyecto">
-            <a href="#/" aria-current={!fase ? "page" : undefined}>
+            <a href="#/" aria-current={!fase && pagina !== "estaciones" && pagina !== "comparacion" ? "page" : undefined}>
               Inicio
             </a>
             {FASES.map((f) => (
@@ -49,6 +51,10 @@ export function App() {
                 {f.pestana}
               </a>
             ))}
+            <a href="#/estaciones" aria-current={pagina === "estaciones" ? "page" : undefined}>
+              Estaciones
+            </a>
+            <a href="#/comparacion" aria-current={pagina === "comparacion" ? "page" : undefined}>Comparación</a>
             <a href="#/mapa">Mapa 3D</a>
             <a href="./presentacion/" target="_blank" rel="noopener">
               Presentación
@@ -56,7 +62,17 @@ export function App() {
           </nav>
         </div>
       </header>
-      <main className="contenedor">{fase ? <PaginaFase fase={fase} /> : <Inicio />}</main>
+      <main className="contenedor">
+        {pagina === "estaciones" ? (
+          <Suspense fallback={<p>Cargando estaciones…</p>}>
+            <VistaEstaciones />
+          </Suspense>
+        ) : pagina === "comparacion" ? (
+          <Suspense fallback={<p>Cargando comparación…</p>}>
+            <CompararAcogida />
+          </Suspense>
+        ) : fase ? <PaginaFase fase={fase} /> : <Inicio />}
+      </main>
       <footer className="pie">
         <div className="contenedor">
           <span>Javier Saguar y Alejandro Cuevas · PIDS, Universidad Politécnica de Madrid · 2026</span>

@@ -1,14 +1,15 @@
 import { useState } from "react";
 import { Bloque } from "../../componentes/Bloque";
 import { Cifras } from "../../componentes/Cifras";
-import { Cargando, Segmentado, TablaDesplegable } from "../../componentes/Controles";
+import { Cargando, TablaDesplegable } from "../../componentes/Controles";
 import { Grafica } from "../../componentes/Grafica";
 import { Seccion } from "../../componentes/Seccion";
 import { useDatos } from "../../datos";
 import { fecha, num, pc } from "../../formato";
 import { useRuta } from "../../ruta";
 
-type Periodo = "ajuste" | "reservada";
+// Un solo periodo: los 28 días de febrero.
+type Periodo = "mes";
 type Modelo = "a" | "b";
 type Fisico = {
   periodo: Periodo; viajes: number; distancia_km: number; a_wh_km: number; b_wh_km: number; b_bruto_wh_km: number;
@@ -49,7 +50,6 @@ type Tornado = {
 type Sensibilidad = { tornado: Tornado[]; central: Record<Periodo, string> };
 type Perfiles = { minutos: number[]; perfiles: { periodo: Periodo; station_id: string; a: number[]; b: number[] }[] };
 
-const PERIODOS = [{ valor: "ajuste", texto: "Ajuste" }, { valor: "reservada", texto: "Semana reservada" }] as const;
 const TAREAS = [
   { id: "t40", titulo: "Modelo de referencia", objetivo: "Verificar energía por distancia y total de viajes observados." },
   { id: "t41", titulo: "Modelo físico", objetivo: "Separar rodadura, aerodinámica y desnivel con supuestos trazables." },
@@ -67,7 +67,7 @@ export function Fase2() {
   const [, seccion] = useRuta();
   const actual = TAREAS.find((t) => t.id === seccion) ?? TAREAS[0];
   const { datos, error } = useDatos<Datos>("fase2/consumo");
-  const [periodo, setPeriodo] = useState<Periodo>("ajuste");
+  const periodo: Periodo = "mes";
   const f = datos?.fisico.find((x) => x.periodo === periodo);
   const resumen = datos?.resumen.filter((x) => x.periodo === periodo) ?? [];
   return <>
@@ -77,7 +77,7 @@ export function Fase2() {
       <a href="#/fase2/decisiones">Decisiones</a>
     </nav>
     {f && resumen.length > 0 && <Cifras cifras={[
-      { valor: num(f.viajes), nombre: "Viajes observados", detalle: periodo === "ajuste" ? "1–21 de febrero" : "22–28 de febrero" },
+      { valor: num(f.viajes), nombre: "Viajes observados", detalle: "1–28 de febrero" },
       { valor: num(f.b_wh_km, 2) + " Wh/km", nombre: "Modelo B calibrado" },
       { valor: num(resumen[0].viajes), nombre: "Viajes atendidos", detalle: "Red habitual · T39" },
       { valor: num(resumen.find((r) => r.modelo === "a")!.kwh_dia, 2) + " kWh/día", nombre: "Reposición Modelo A", detalle: "Energía en batería" },
@@ -85,7 +85,6 @@ export function Fase2() {
     <Seccion id={actual.id} tarea={actual.id.toUpperCase()} titulo={actual.titulo} responsable="Javier Saguar"
       objetivo={actual.objetivo} valor="Justifica qué energía se pasa al dimensionado de recarga.">
       {!datos || !f ? <Cargando error={error} /> : <>
-        <Segmentado etiqueta="Periodo de consumo" opciones={[...PERIODOS]} valor={periodo} cambiar={setPeriodo} />
         {actual.id === "t40" && <Referencia datos={datos} fisico={f} />}
         {actual.id === "t41" && <Fisica fila={f} />}
         {actual.id === "t42" && <Alturas fila={datos.desnivel.find((x) => x.periodo === periodo)!} hist={datos.histogramas.find((x) => x.periodo === periodo)!} />}
@@ -103,11 +102,11 @@ export function Fase2() {
         <p>Criterios para pasar de los viajes atendidos al dimensionado eléctrico de las estaciones.</p></header>
       {datos && <TablaDesplegable titulo="Evidencia, periodo y decisión" cabeceras={["Decisión", "Evidencia", "Efecto en el proyecto"]}
         filas={[
-          ["A como referencia de recarga", "Coeficiente del enunciado y pico de red superior en ajuste", "Dimensionar la demanda base con A"],
-          ["B como sensibilidad por estación", num(datos.ranking.find((r) => r.periodo === "ajuste")!.spearman, 3) +
-            " de Spearman en ajuste. La estación con más energía cambia por el desnivel.", "Comprobar las cargas locales con ambos modelos"],
+          ["A como referencia de recarga", "Coeficiente del enunciado y pico de red superior en febrero", "Dimensionar la demanda base con A"],
+          ["B como sensibilidad por estación", num(datos.ranking.find((r) => r.periodo === "mes")!.spearman, 3) +
+            " de Spearman en febrero. La estación con más energía cambia por el desnivel.", "Comprobar las cargas locales con ambos modelos"],
           ["Calibrar solo rodadura y aire", "El desnivel conserva su trabajo físico y ningún viaje queda en 0 Wh (antes " +
-            num(datos.fisico.find((x) => x.periodo === "ajuste")!.cero_calibracion_total) + " en el ajuste)", "B más fiel en subidas y bajadas"],
+            num(datos.fisico.find((x) => x.periodo === "mes")!.cero_calibracion_total) + " en febrero)", "B más fiel en subidas y bajadas"],
           ["Margen de ±20 % en la demanda", "T46: los coeficientes físicos mueven poco la demanda; el coeficiente de referencia la mueve en proporción",
             "Probar el dimensionado de T50–T55 con ese margen"],
           ["Reposición en el destino atendido", "Suma reconciliada de viajes, patinetes y estaciones", "Usar T44_entrada_recarga.parquet en T50"],
@@ -135,7 +134,7 @@ function Referencia({ datos, fisico: f }: { datos: Datos; fisico: Fisico }) {
 function Fisica({ fila: f }: { fila: Fisico }) {
   return <Bloque titulo="Efecto de la física y los supuestos" queMuestra="Intensidad de los viajes con llano T16, desnivel neto y escenarios de sensibilidad."
     porQue="Velocidad y pendiente redistribuyen el consumo entre viajes."
-    comoLeer="Las tres primeras barras son previas a la calibración. Las demás usan la escala central del ajuste, que multiplica solo rodadura y aire. El viento se reduce de 10 m a la altura del conductor."
+    comoLeer="Las tres primeras barras son previas a la calibración. Las demás usan la escala central calibrada con febrero, que multiplica solo rodadura y aire. El viento se reduce de 10 m a la altura del conductor."
     conclusiones={["En llano, " + num(f.llano_t16_wh_km, 2) + " Wh/km con la densidad de T16.",
       "Con densidad horaria, desnivel neto y la electrónica de a bordo, " + num(f.b_bruto_wh_km, 2) + " Wh/km antes de escalar.",
       "Con viento a la altura del conductor, " + num(f.viento_wh_km, 2) + " Wh/km."]}
@@ -166,7 +165,7 @@ function Calibracion({ fila: f, hist: h }: { fila: Fisico; hist: Hist }) {
     <Bloque titulo="Comparación por viaje" queMuestra="Número de viajes por combinación de Wh de los modelos A y B calibrado."
       porQue="La intensidad total igualada puede ocultar diferencias por viaje o estación."
       comoLeer="La diagonal marca la coincidencia. Por encima, B asigna mayor energía que A."
-      conclusiones={["Escala de rodadura y aire del ajuste k = " + num(f.k, 4) + ". En este periodo B da " + num(f.b_wh_km, 2) + " Wh/km.",
+      conclusiones={["Escala de rodadura y aire k = " + num(f.k, 4) + ", calibrada con los viajes de febrero. B da " + num(f.b_wh_km, 2) + " Wh/km, como A.",
         "Diferencia absoluta media de " + num(f.mae_wh, 2) + " Wh por viaje. El P95 es " + num(f.p95_abs_wh, 2) + " Wh.",
         "Ningún viaje queda en 0 Wh: " + num(f.traccion_nula_b) + " bajan sin tracción y solo gastan la electrónica. Escalando toda la energía quedaban " +
         num(f.cero_calibracion_total) + " en cero."]}
@@ -229,7 +228,7 @@ function Baterias({ datos, periodo }: { datos: Datos; periodo: Periodo }) {
   const minimos = modelos.map((m) => t.find((r) => r.modelo === m)!.min_soc_pct);
   return <Bloque titulo="Mínimo diario de batería por patinete" queMuestra="Mediana y P05 del mínimo diario de las unidades simuladas."
     porQue="El mínimo permite medir el margen respecto a la reserva de despacho."
-    comoLeer="Se preserva el estado al pasar de ajuste a reserva. El P05 muestra la cola con menor carga."
+    comoLeer="El estado de cada unidad se arrastra de un día al siguiente durante todo febrero. El P05 muestra la cola con menor carga."
     conclusiones={["Mínimo de " + pc(minimos[0], 2) + " con A y " + pc(minimos[1], 2) + " con B.",
       "Rechazos por batería A/B " + t.map((r) => r.rechazos_bateria).join(" / ") + ". Reserva de " + pc(t[0].reserva_pct, 0) + "."]}
     fuente="T45_soc_diario.csv y control independiente de T35">
@@ -273,7 +272,7 @@ function Tornados({ periodo }: { periodo: Periodo }) {
     <Bloque titulo="Qué hipótesis mueven la demanda de recarga"
       queMuestra="Cambio de la energía diaria de la estación que más recibe al mover un parámetro cada vez."
       porQue="La fase 3 dimensiona una estación concreta: importa si cambia cuál es y cuánta energía pide."
-      comoLeer="Cada barra va del menor al mayor cambio frente al caso central. En cada caso se recalibra la escala para que el ajuste dé 13,5 Wh/km, salvo en el contraste del coeficiente de referencia."
+      comoLeer="Cada barra va del menor al mayor cambio frente al caso central. En cada caso se recalibra la escala para que febrero dé 13,5 Wh/km, salvo en el contraste del coeficiente de referencia."
       conclusiones={["Los parámetros físicos mueven la energía de la estación máxima como mucho un " + pc(maximo("cambio_estacion_max_kwh_dia_pct"), 1) +
         " y el pico de la red un " + pc(maximo("cambio_pico_red_kw_pct"), 1) + ".",
         "La estación con más energía es " + centro.estacion_max + " (" + num(centro.estacion_max_kwh_dia, 3) + " kWh/día)." +
@@ -287,7 +286,7 @@ function Tornados({ periodo }: { periodo: Periodo }) {
     <Bloque titulo="Pico simultáneo de la red" queMuestra="Cambio del pico de potencia de todas las estaciones juntas por parámetro."
       porQue="El pico de la red es la referencia para la potencia de los cargadores y de la conexión."
       comoLeer="Igual que la gráfica anterior. La potencia es la de T44, en el lado de la batería."
-      conclusiones={["Pico central: " + num(centro.pico_red_kw, 2) + " kW en este periodo."]} fuente="T46_tornado.csv">
+      conclusiones={["Pico central: " + num(centro.pico_red_kw, 2) + " kW en febrero."]} fuente="T46_tornado.csv">
       <Grafica descripcion="Cambio del pico simultáneo de la red por parámetro" alto={380} trazas={trazas("cambio_pico_red_kw_pct")} capa={capa} />
     </Bloque>
     <TablaDesplegable titulo="Todos los casos" cabeceras={["Parámetro", "Valor", "Escala k", "kWh/día de la red", "Estación máxima", "kWh/día", "Pico red (kW)", "Spearman"]}

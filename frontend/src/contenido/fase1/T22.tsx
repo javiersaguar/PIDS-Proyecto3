@@ -10,11 +10,10 @@ import { num, pc } from "../../formato";
 import { ESCALA_AZUL } from "../../graficas";
 
 type Nivel = "h3" | "municipio" | "zona_urbanistica";
-type Periodo = "mes" | "ajuste" | "reservada";
 type Tipo = "laborable" | "fin_de_semana";
 type Zona = { etiqueta: string; nombre: string };
 type Segmento = {
-  periodo: Periodo;
+  periodo: "mes";
   tipo_dia: Tipo;
   franja: string;
   horas: string;
@@ -26,7 +25,7 @@ type Segmento = {
 type Datos = {
   franjas: string[];
   segmentos: Segmento[];
-  niveles: Record<Nivel, { zonas: Zona[]; cortes: Record<Periodo, Record<Tipo, Record<string, number[][]>>> }>;
+  niveles: Record<Nivel, { zonas: Zona[]; cortes: { mes: Record<Tipo, Record<string, number[][]>> } }>;
 };
 
 export function T22() {
@@ -43,13 +42,12 @@ export function T22() {
 
 function MatrizTemporal({ datos }: { datos: Datos }) {
   const [nivel, setNivel] = useState<Nivel>("h3");
-  const [periodo, setPeriodo] = useState<Periodo>("ajuste");
   const [tipo, setTipo] = useState<Tipo>("laborable");
   const [franja, setFranja] = useState(datos.franjas.includes("punta_tarde") ? "punta_tarde" : datos.franjas[0]);
-  const resumenes = datos.segmentos.filter((s) => s.periodo === periodo && s.tipo_dia === tipo);
+  const resumenes = datos.segmentos.filter((s) => s.tipo_dia === tipo);
   const resumen = resumenes.find((s) => s.franja === franja);
   const { zonas, cortes } = datos.niveles[nivel];
-  const matriz = cortes[periodo][tipo][franja];
+  const matriz = cortes.mes[tipo][franja];
   if (!resumen || !matriz) return <Cargando error="Este corte temporal no está disponible." />;
   const ejes = zonas.map((zona) => zona.etiqueta);
   const visibles = matriz.flat().reduce((a, b) => a + b, 0);
@@ -62,8 +60,8 @@ function MatrizTemporal({ datos }: { datos: Datos }) {
   } as unknown as Data;
   return (
     <Bloque titulo="Demanda origen–destino por corte temporal"
-      queMuestra="Los 15 municipios o las 20 celdas o zonas con más extremos del ajuste."
-      porQue="La media por día permite comparar periodos con distinto número de laborables y fines de semana."
+      queMuestra="Los 15 municipios o las 20 celdas o zonas con más extremos de febrero."
+      porQue="La media por día permite comparar laborables y fines de semana, que tienen distinto número de días en el mes."
       comoLeer="Las filas son orígenes y las columnas son destinos. Las zonas del mapa de calor mantienen su orden al cambiar de corte."
       conclusiones={[`El gráfico reúne ${num(visibles)} de los ${num(resumen.viajes)} viajes de la franja. La matriz completa está en el CSV.`]}
       fuente="tablas/movilidad/T22_matrices.csv y T22_segmentos.csv">
@@ -71,10 +69,6 @@ function MatrizTemporal({ datos }: { datos: Datos }) {
         <Segmentado etiqueta="División" valor={nivel} cambiar={setNivel} opciones={[
           { valor: "h3", texto: "H3" }, { valor: "municipio", texto: "Municipios" },
           { valor: "zona_urbanistica", texto: "Zonas urbanísticas" },
-        ]} />
-        <Segmentado etiqueta="Periodo" valor={periodo} cambiar={setPeriodo} opciones={[
-          { valor: "ajuste", texto: "Ajuste" }, { valor: "reservada", texto: "Semana reservada" },
-          { valor: "mes", texto: "Mes completo" },
         ]} />
         <Segmentado etiqueta="Tipo de día" valor={tipo} cambiar={setTipo} opciones={[
           { valor: "laborable", texto: "Laborables" }, { valor: "fin_de_semana", texto: "Fin de semana" },

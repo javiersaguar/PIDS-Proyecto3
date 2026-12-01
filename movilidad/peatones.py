@@ -8,14 +8,13 @@ from dataclasses import dataclass
 import numpy as np
 import pandas as pd
 import shapely
-from pyproj import Transformer
 from scipy.sparse import csr_array
 from scipy.sparse.csgraph import dijkstra
 from shapely.strtree import STRtree
 
 from comun.config import ruta
 from comun.datos import cargar_viajes
-from comun.geo import haversine_m
+from comun.geo import RADIO_TIERRA_M, haversine_m
 from redes import RADIOS, cobertura_split, distancias, extremos, leer
 
 OSM = ruta("externos") / "osm"
@@ -29,8 +28,32 @@ VIA_A_PIE = {
     "service", "track", "primary", "secondary", "tertiary",
     "primary_link", "secondary_link", "tertiary_link",
 }
-UTM = Transformer.from_crs("EPSG:4326", "EPSG:32633", always_xy=True)
-WGS = Transformer.from_crs("EPSG:32633", "EPSG:4326", always_xy=True)
+
+
+class _Equirectangular:
+    """Proyección local en metros para cuando pyproj no se puede cargar (por ejemplo, si la
+    política de aplicaciones de Windows bloquea su biblioteca). A escala de Roma el error de
+    escala es menor del 0,4 %; las distancias en línea recta se siguen calculando por círculo
+    máximo."""
+
+    def __init__(self, inversa):
+        self.inversa = inversa
+        self.k = RADIO_TIERRA_M * np.cos(np.radians(41.9))
+
+    def transform(self, x, y):
+        x, y = np.asarray(x, float), np.asarray(y, float)
+        if self.inversa:
+            return np.degrees(x / self.k), np.degrees(y / RADIO_TIERRA_M)
+        return self.k * np.radians(x), RADIO_TIERRA_M * np.radians(y)
+
+
+try:
+    from pyproj import Transformer
+
+    UTM = Transformer.from_crs("EPSG:4326", "EPSG:32633", always_xy=True)
+    WGS = Transformer.from_crs("EPSG:32633", "EPSG:4326", always_xy=True)
+except ImportError:
+    UTM, WGS = _Equirectangular(False), _Equirectangular(True)
 
 
 def proyectar(puntos, transformador=UTM):
@@ -305,11 +328,14 @@ def juntar_extremos(coleccion):
     return np.concatenate([m[lado] for lado in (0, 1) for m in mitades])
 
 
-def evaluar(periodo, redes, estaciones):
-    """Compara ambos métodos sobre la misma población y los mismos emplazamientos."""
+def evaluar(redes, estaciones, periodo="mes"):
+    """Compara ambos métodos sobre la misma población y los mismos emplazamientos.
+
+    Usa los viajes elegibles de todo febrero; `periodo` solo etiqueta las filas.
+    """
     meta = json.loads(META.read_text(encoding="utf-8"))
     barreras = cargar_barreras()
-    viajes = cargar_viajes(periodo=periodo)
+    viajes = cargar_viajes()
     estaciones = estaciones.drop_duplicates("station_id").sort_values("station_id")
     posiciones = estaciones[["lon", "lat"]].to_numpy()
     mapas_ids = {a: i for i, a in enumerate(estaciones["station_id"])}

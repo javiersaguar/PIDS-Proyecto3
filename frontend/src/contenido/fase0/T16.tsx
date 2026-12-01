@@ -14,7 +14,7 @@ type Viaje = { histograma: { bordes_wh: number[]; viajes: number[] }; tabla: Fil
 type FilaPatineteDia = { periodo: string; patinete_dias: number; viajes_media: number; km_media: number; energia_wh_media: number; energia_wh_p50: number; energia_wh_p95: number; energia_wh_max: number; pct_patinete_dias_sobre_50pct_bateria: number; pct_patinete_dias_sobre_80pct_bateria: number };
 type PatineteDia = { histograma: { bordes_wh: number[]; patinete_dias: number[] }; tabla: FilaPatineteDia[]; bateria_wh: number; umbrales_pct: number[] };
 type Patinete = { autonomia_percentiles_dias: Record<string, number>; resumen: { indicador: string; valor: number }[] };
-type Flota = { fecha: string; periodo: string; viajes: number; patinetes_activos: number; km: number; energia_kwh: number; cargas_completas_equivalentes: number }[];
+type Flota = { fecha: string; viajes: number; patinetes_activos: number; km: number; energia_kwh: number; cargas_completas_equivalentes: number }[];
 type Celdas = { res: number; celdas: (Celda & { rango: number; kwh_dia: number })[] };
 type Perfil = {
   horas: { hora: number; llegadas: number; energia_wh_dia: number; pct_energia: number }[];
@@ -31,7 +31,7 @@ export function T16() {
   const { datos: p } = useDatos<Patinete>(`${FASE}/t16_patinete`);
   const i = r ? indicadores(r) : null;
   const ip = p ? indicadores(p.resumen) : null;
-  const ajuste = v?.tabla.find((t) => t.periodo === "ajuste");
+  const mes = v?.tabla[0];
   return (
     <Seccion
       id="t16"
@@ -42,11 +42,11 @@ export function T16() {
       objetivo="Calcular cuánta energía mueve cada viaje, cada patinete, la flota y cada zona de destino con el modelo del enunciado (13,5 Wh por km recorrido) y una batería de 576 Wh."
       valor="Dice cada cuánto hay que recargar un patinete, el orden de magnitud de los kWh diarios por estación y qué parte de la energía llega en horas de sol. Con eso se fija la escala de la fase 3; el modelo físico es de la fase 2."
     >
-      {i && ip && ajuste ? (
+      {i && ip && mes ? (
         <Cifras
           cifras={[
-            { valor: `${num(ajuste.energia_wh_p50, 1)} Wh`, nombre: "por viaje", detalle: `mediana; ${pc(ajuste.pct_bateria_p50)} de la batería` },
-            { valor: `${num(i.flota_kwh_dia_media_ajuste, 1)} kWh`, nombre: "de la flota al día", detalle: `media del ajuste; máx. ${num(i.flota_kwh_dia_max_ajuste, 1)}` },
+            { valor: `${num(mes.energia_wh_p50, 1)} Wh`, nombre: "por viaje", detalle: `mediana; ${pc(mes.pct_bateria_p50)} de la batería` },
+            { valor: `${num(i.flota_kwh_dia_media, 1)} kWh`, nombre: "de la flota al día", detalle: `media de febrero; máx. ${num(i.flota_kwh_dia_max, 1)}` },
             { valor: `${num(ip.dias_autonomia_estimada_p50, 1)} días`, nombre: "de autonomía", detalle: "mediana por patinete con el uso observado" },
             { valor: `${num(i.celda_kwh_dia_max, 2)} kWh`, nombre: "al día en la celda que más recibe", detalle: `mediana de las celdas: ${num(i.celda_kwh_dia_p50, 2)}` },
             { valor: pc(i.pct_energia_llega_16_24h), nombre: "llega de 16 a 24 h", detalle: `${pc(i.pct_energia_llega_10_16h)} con sol (10–16 h)` },
@@ -74,7 +74,7 @@ export function T16() {
 function BloqueViaje() {
   const { datos: v, error } = useDatos<Viaje>(`${FASE}/t16_viaje`);
   if (!v) return <Cargando error={error} />;
-  const a = v.tabla.find((t) => t.periodo === "ajuste")!;
+  const a = v.tabla[0];
   const alto = Math.max(...v.histograma.viajes) * 1.18;
   const trazas: Data[] = [
     trazaEscalon({
@@ -90,7 +90,7 @@ function BloqueViaje() {
   return (
     <Bloque
       titulo="1. Energía por viaje"
-      queMuestra={`La energía de cada viaje elegible del periodo de ajuste con ${num(v.consumo_wh_km, 1)} Wh/km y el porcentaje de la batería de ${v.bateria_wh} Wh que gasta.`}
+      queMuestra={`La energía de cada viaje elegible de febrero con ${num(v.consumo_wh_km, 1)} Wh/km y el porcentaje de la batería de ${v.bateria_wh} Wh que gasta.`}
       porQue="Si un viaje pudiera gastar más que una batería, el sistema tendría que garantizar cargas completas antes de cada salida."
       conclusiones={[
         `El viaje mediano gasta ${num(a.energia_wh_p50, 1)} Wh (${pc(a.pct_bateria_p50)} de la batería); el P95, ${num(a.energia_wh_p95, 1)} Wh (${pc(a.pct_bateria_p95)}), y el máximo, ${num(a.energia_wh_max, 1)} Wh (${pc(a.pct_bateria_max)}).`,
@@ -118,7 +118,7 @@ function BloqueViaje() {
 function BloquePatineteDia() {
   const { datos: d, error } = useDatos<PatineteDia>(`${FASE}/t16_patinete_dia`);
   if (!d) return <Cargando error={error} />;
-  const a = d.tabla.find((t) => t.periodo === "ajuste")!;
+  const a = d.tabla[0];
   const alto = Math.max(...d.histograma.patinete_dias) * 1.18;
   const mitad = (d.bateria_wh * d.umbrales_pct[0]) / 100;
   const trazas: Data[] = [
@@ -135,7 +135,7 @@ function BloquePatineteDia() {
   return (
     <Bloque
       titulo="2. Energía por patinete y día"
-      queMuestra="La energía que gasta cada patinete en cada día en que tiene viajes (un patinete-día), en el periodo de ajuste."
+      queMuestra="La energía que gasta cada patinete en cada día en que tiene viajes (un patinete-día), en febrero."
       porQue="Si un patinete gastara más de una batería en un día, habría que recargarlo dentro del día."
       conclusiones={[
         `Un patinete con viajes hace de media ${num(a.viajes_media, 1)} viajes al día y gasta ${num(a.energia_wh_media, 1)} Wh; el P95 es de ${num(a.energia_wh_p95, 1)} Wh y el máximo de ${num(a.energia_wh_max, 1)} Wh.`,
@@ -179,16 +179,16 @@ function BloqueAutonomia({ ip }: { ip: Record<string, number> }) {
       hovertemplate: "El %{y} % de los patinetes agota la batería en %{x:.1f} días o menos<extra></extra>",
     } as Data,
     ...trazasUmbral(7, 100, "1 semana", "left"),
-    ...trazasUmbral(21, 100, "periodo de ajuste", "right"),
+    ...trazasUmbral(28, 100, "febrero", "right"),
   ];
   return (
     <Bloque
       titulo="3. Autonomía de cada patinete"
       queMuestra="Los días que tardaría cada patinete en gastar una batería completa con la energía media que gasta por día en servicio, como distribución acumulada."
-      porQue="La distribución de la autonomía da la frecuencia de recarga necesaria. Se supone la batería completa utilizable y llena en el primer viaje del periodo."
+      porQue="La distribución de la autonomía da la frecuencia de recarga necesaria. Se supone la batería completa utilizable y llena en el primer viaje del mes."
       comoLeer="Cada punto es un percentil: el eje vertical dice qué parte de los patinetes agota la batería en los días del eje horizontal o menos. El eje horizontal es logarítmico."
       conclusiones={[
-        `En el ajuste, un patinete recorre de media ${num(ip.km_ajuste_media, 1)} km y hace ${num(ip.ciclos_ajuste_media, 2)} ciclos equivalentes; el máximo es de ${num(ip.ciclos_ajuste_max, 3)} ciclos. Solo el ${pc(ip.pct_patinetes_agotan_en_ajuste)} agotaría la batería sin recargar en los 21 días.`,
+        `En febrero, un patinete recorre de media ${num(ip.km_mes_media, 1)} km y hace ${num(ip.ciclos_mes_media, 2)} ciclos equivalentes; el máximo es de ${num(ip.ciclos_mes_max, 3)} ciclos. Solo el ${pc(ip.pct_patinetes_agotan_en_mes)} agotaría la batería sin recargar en los 28 días.`,
         <>
           La autonomía mediana es de {num(ip.dias_autonomia_estimada_p50, 1)} días (P10 {num(ip.dias_autonomia_estimada_p10, 1)}; P90{" "}
           {num(ip.dias_autonomia_estimada_p90)}). <strong>Con el uso observado basta con recargar cada varios días.</strong>
@@ -215,40 +215,28 @@ function BloqueAutonomia({ ip }: { ip: Record<string, number> }) {
 function BloqueFlota({ i }: { i: Record<string, number> }) {
   const { datos: f, error } = useDatos<Flota>(`${FASE}/t16_flota_diaria`);
   if (!f) return <Cargando error={error} />;
-  const barras = (periodo: string, nombre: string, color: string): Data => {
-    const d = f.filter((x) => x.periodo === periodo);
-    return {
+  const x0 = new Date(f[0].fecha).getTime() - 12 * 3600 * 1000;
+  const x1 = new Date(f[f.length - 1].fecha).getTime() + 12 * 3600 * 1000;
+  const trazas: Data[] = [
+    {
       type: "bar",
-      name: nombre,
-      x: d.map((x) => x.fecha),
-      y: d.map((x) => x.energia_kwh),
-      customdata: d.map((x) => [num(x.km), num(x.cargas_completas_equivalentes, 1), x.patinetes_activos, x.viajes]),
-      marker: { color },
+      name: "Energía del día",
+      x: f.map((x) => x.fecha),
+      y: f.map((x) => x.energia_kwh),
+      customdata: f.map((x) => [num(x.km), num(x.cargas_completas_equivalentes, 1), x.patinetes_activos, x.viajes]),
+      marker: { color: rgba(COLOR.serie1, 0.8) },
       hovertemplate:
         "%{x|%A %d/%m}<br>%{y:.1f} kWh · %{customdata[0]} km<br>%{customdata[1]} cargas completas · %{customdata[2]} patinetes · %{customdata[3]} viajes<extra></extra>",
-    } as Data;
-  };
-  const media = (periodo: string, valor: number, primera: boolean): Data => {
-    const d = f.filter((x) => x.periodo === periodo);
-    const x0 = new Date(d[0].fecha).getTime() - 12 * 3600 * 1000;
-    const x1 = new Date(d[d.length - 1].fecha).getTime() + 12 * 3600 * 1000;
-    return {
+    } as Data,
+    {
       type: "scatter",
       mode: "lines",
       x: [x0, x1],
-      y: [valor, valor],
-      name: "Media de cada periodo",
-      legendgroup: "media",
-      showlegend: primera,
+      y: [i.flota_kwh_dia_media, i.flota_kwh_dia_media],
+      name: "Media de febrero",
       line: { color: COLOR.texto, width: 1.5, dash: "dash" },
-      hovertemplate: `Media: ${num(valor, 1)} kWh/día<extra></extra>`,
-    } as Data;
-  };
-  const trazas: Data[] = [
-    barras("ajuste", "Periodo de ajuste", rgba(COLOR.serie1, 0.8)),
-    barras("reservada", "Semana reservada", rgba(COLOR.serie2, 0.8)),
-    media("ajuste", i.flota_kwh_dia_media_ajuste, true),
-    media("reservada", i.flota_kwh_dia_media_reservada, false),
+      hovertemplate: `Media: ${num(i.flota_kwh_dia_media, 1)} kWh/día<extra></extra>`,
+    } as Data,
   ];
   return (
     <Bloque
@@ -258,11 +246,11 @@ function BloqueFlota({ i }: { i: Record<string, number> }) {
       comoLeer="Pasa el ratón por un día para ver los km, las cargas completas equivalentes y los patinetes y viajes de ese día."
       conclusiones={[
         <>
-          En el ajuste, la flota recorre de media {num(i.flota_km_dia_media_ajuste)} km al día y gasta{" "}
-          <strong>{num(i.flota_kwh_dia_media_ajuste, 1)} kWh/día</strong> ({num(i.flota_cargas_dia_media_ajuste, 1)} cargas
-          completas); el máximo es de {num(i.flota_kwh_dia_max_ajuste, 1)} kWh ({num(i.flota_cargas_dia_max_ajuste, 1)} cargas).
+          En febrero, la flota recorre de media {num(i.flota_km_dia_media)} km al día y gasta{" "}
+          <strong>{num(i.flota_kwh_dia_media, 1)} kWh/día</strong> ({num(i.flota_cargas_dia_media, 1)} cargas
+          completas); el máximo es de {num(i.flota_kwh_dia_max, 1)} kWh ({num(i.flota_cargas_dia_max, 1)} cargas).
         </>,
-        `En la semana reservada sube a ${num(i.flota_kwh_dia_media_reservada, 1)} kWh/día, en línea con el crecimiento de la demanda (T12 y T17).`,
+        `La última semana (22–28/02) sube a ${num(i.flota_kwh_dia_media_ultima_semana, 1)} kWh/día, en línea con el crecimiento de la demanda (T12 y T17).`,
       ]}
       fuente="figuras/exploracion/T16_flota_diaria y tablas/exploracion/T16_flota_diaria.csv"
     >
@@ -301,16 +289,16 @@ function BloqueCeldas() {
   return (
     <Bloque
       titulo="5. Energía por celda de destino"
-      queMuestra={`Los kWh por día que llegan a cada celda H3 de resolución ${c.res} en el periodo de ajuste, suponiendo, como el plan, que el patinete se recarga donde se deja.`}
+      queMuestra={`Los kWh por día que llegan a cada celda H3 de resolución ${c.res} en febrero, suponiendo, como el plan, que el patinete se recarga donde se deja.`}
       porQue="Da el orden de magnitud de la energía que tendrá que reponer cada estación. Una estación cubrirá menos área que una celda de resolución 8."
       comoLeer="Pasa el ratón por una celda para ver su puesto en la clasificación y su equivalente en cargas completas de 576 Wh."
       conclusiones={[
         <>
           La celda que más energía recibe llega a <strong>{num(max, 2)} kWh/día</strong> (
-          {num(max / 0.576, 1)} cargas completas); la mediana de las celdas es de 0,13 kWh/día. Una estación estará entre
+          {num(max / 0.576, 1)} cargas completas); la mediana de las celdas es de 0,15 kWh/día. Una estación estará entre
           décimas de kWh y 1 kWh al día.
         </>,
-        "47 de las 111 celdas reúnen el 80 % de la energía.",
+        "47 de las 112 celdas reúnen el 80 % de la energía.",
       ]}
       fuente="figuras/exploracion/T16_energia_celdas y tablas/exploracion/T16_energia_celdas.csv"
     >
@@ -331,7 +319,7 @@ function BloquePerfil() {
       width: 0.85,
       customdata: p.horas.map((h) => [h.hora, h.hora + 1, num(h.pct_energia, 1), num(h.llegadas)]),
       marker: { color: p.horas.map((h) => (h.hora >= h0 && h.hora < h1 ? COLOR.serie3 : COLOR.serie1)) },
-      hovertemplate: "%{customdata[0]}–%{customdata[1]} h<br>%{y:.0f} Wh/día (%{customdata[2]} % de la energía)<br>%{customdata[3]} llegadas en el periodo<extra></extra>",
+      hovertemplate: "%{customdata[0]}–%{customdata[1]} h<br>%{y:.0f} Wh/día (%{customdata[2]} % de la energía)<br>%{customdata[3]} llegadas en febrero<extra></extra>",
     } as Data,
     trazaTexto((h0 + h1) / 2, Math.max(...p.horas.map((h) => h.energia_wh_dia)) * 1.04, `Horas de sol (${h0}–${h1} h): ${pc(p.reparto_pct.pct_energia_llega_10_16h)}`),
   ];
@@ -341,7 +329,7 @@ function BloquePerfil() {
   return (
     <Bloque
       titulo="6. Perfil horario de la energía que llega"
-      queMuestra="La energía que llega a destino en cada hora del día, de media por día del periodo de ajuste."
+      queMuestra="La energía que llega a destino en cada hora del día, de media por día de febrero."
       porQue="Si la recarga empieza al llegar, la energía que llega sin sol tendrá que salir de la batería de la estación: es una primera medida de cuánto tendrá que trabajar."
       comoLeer="Las barras verdes son las horas de sol que usa el notebook (10 a 16 h); las azules, el resto del día."
       conclusiones={[

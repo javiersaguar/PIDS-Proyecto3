@@ -52,7 +52,9 @@ function Contenido({ d }: { d: Flota }) {
   const base = d.curva.filter((f) => f.rebalanceo_max === d.rebalanceo_base);
   const minima = base.find((f) => f.flota === d.flota_minima)!;
   const mejor = base.reduce((a, b) => (b.pct_atendidos_cubiertos > a.pct_atendidos_cubiertos ? b : a));
-  const res = d.comparacion.find((f) => f.periodo === "reservada" && f.flota === d.flota_minima)!;
+  // Peor semana de febrero con la flota mínima (T34 simula cada semana por separado).
+  const res = d.comparacion.filter((f) => f.periodo.startsWith("semana") && f.flota === d.flota_minima)
+    .reduce((a, b) => (b.pct_atendidos_cubiertos < a.pct_atendidos_cubiertos ? b : a));
   return (
     <>
       <Cifras
@@ -60,7 +62,7 @@ function Contenido({ d }: { d: Flota }) {
           { valor: num(d.flota_minima ?? 0), nombre: "patinetes bastan", detalle: `${pc(minima.pct_atendidos_cubiertos)} de los viajes cubiertos` },
           { valor: num(mejor.flota), nombre: "máximo de servicio", detalle: `${pc(mejor.pct_atendidos_cubiertos)}; con más, empeora` },
           { valor: num(minima.viajes_por_patinete_dia, 2), nombre: "viajes por patinete y día", detalle: `con ${num(d.flota_minima ?? 0)} patinetes` },
-          { valor: pc(res.pct_atendidos_cubiertos), nombre: "en la semana reservada", detalle: "misma flota, sin reajustar" },
+          { valor: pc(res.pct_atendidos_cubiertos), nombre: "en la peor semana", detalle: `${res.periodo}, misma flota` },
         ]}
       />
       <BloqueCurva d={d} />
@@ -151,7 +153,7 @@ function BloqueUso({ d }: { d: Flota }) {
       titulo="2. Uso de los patinetes y causas de rechazo"
       queMuestra={`Con ${d.rebalanceo_base} recolocaciones por noche, los viajes por patinete y día o los viajes rechazados por causa según el tamaño de la flota.`}
       porQue="Es el segundo objetivo del enunciado: maximizar el uso. Cada patinete de más baja el uso medio y solo compensa si sube el servicio."
-      comoLeer="Los rechazos se cuentan sobre los viajes cubiertos de las tres semanas de ajuste."
+      comoLeer="Los rechazos se cuentan sobre los viajes cubiertos de los 28 días de febrero."
       conclusiones={[
         `Pasar de ${num(min.flota)} a ${num(max.flota)} patinetes da ${num(max.pct_atendidos_cubiertos - min.pct_atendidos_cubiertos, 1)} puntos de servicio, y el uso baja de ${num(min.viajes_por_patinete_dia, 2)} a ${num(max.viajes_por_patinete_dia, 2)} viajes por patinete y día.`,
         `Con pocos patinetes domina la falta de vehículo; con muchos, la falta de anclaje. Las dos curvas se cruzan cerca del máximo de servicio: flota y anclajes se dimensionan juntos.`,
@@ -181,7 +183,7 @@ function BloqueUso({ d }: { d: Flota }) {
         }}
       />
       <TablaDesplegable
-        titulo="Ver el diseño de T32 y la flota mínima en el ajuste y en la semana reservada"
+        titulo="Ver el diseño de T32 y la flota mínima en febrero y en cada semana"
         cabeceras={["Caso", "Periodo", "Patinetes", "Atendidos", "Sin patinete", "Sin anclaje", "Viajes por patinete y día"]}
         numericas={[2, 3, 4, 5, 6]}
         filas={d.comparacion.map((f) => [f.caso, f.periodo, num(f.flota), pc(f.pct_atendidos_cubiertos), num(f.n_sin_patinete), num(f.n_sin_anclaje), num(f.viajes_por_patinete_dia, 2)])}

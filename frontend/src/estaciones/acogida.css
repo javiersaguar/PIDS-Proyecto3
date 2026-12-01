@@ -1,0 +1,20 @@
+.acogida-selector { margin-top: 1rem; }
+.acogida-selector a { margin-left: auto; align-self: center; }
+.acogida-red { padding: 1.5rem 0 2.5rem; }
+.acogida-mapa {
+  position: relative;
+  min-height: 360px;
+  height: min(60vh, 590px);
+  background: #e9eee9;
+  border: 1px solid var(--linea);
+  border-radius: 8px;
+  overflow: hidden;
+}
+.acogida-tabla { overflow-x: auto; margin: 1.25rem 0; }
+.acogida-tabla table { border-collapse: collapse; width: 100%; }
+.acogida-tabla caption { text-align: left; font-weight: 650; margin-bottom: .5rem; }
+.acogida-tabla :is(td, th) { padding: .65rem; border-bottom: 1px solid var(--linea); text-align: right; white-space: nowrap; }
+.acogida-tabla th:first-child { text-align: left; white-space: normal; }
+.acogida-curvas { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 390px), 1fr)); gap: 1rem; }
+.acogida-curvas > section { min-width: 0; padding: 1rem; border: 1px solid var(--linea); border-radius: 8px; }
+.acogida-curvas h2 { font-size: 1.13rem; }

@@ -1,0 +1,457 @@
+.est {
+  --est-alta: #0ca30c;
+  --est-media: #c98500;
+  --est-baja: #d03b3b;
+  padding: 1.6rem 0 2.5rem;
+}
+
+.est-cabecera p {
+  max-width: 62rem;
+  color: var(--tenue);
+  margin: 0.5rem 0 0;
+}
+
+.est-aviso {
+  margin: 3rem 1rem;
+  color: var(--tenue);
+}
+
+.est-controles {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: end;
+  gap: 0.6rem 1rem;
+  margin-top: 1.2rem;
+  padding: 0.8rem 1rem;
+  background: var(--fondo-suave);
+  border: 1px solid var(--linea);
+  border-radius: 8px;
+}
+
+.est-controles label,
+.est-buscar {
+  display: flex;
+  flex-direction: column;
+  gap: 0.2rem;
+  font-size: 0.8rem;
+  font-weight: 600;
+  color: var(--tenue);
+}
+
+.est select,
+.est button {
+  font: inherit;
+  font-size: 0.85rem;
+  color: var(--texto);
+  background: var(--fondo);
+  border: 1px solid var(--linea-fuerte);
+  border-radius: 6px;
+  padding: 0.32rem 0.55rem;
+}
+
+.est button {
+  cursor: pointer;
+  font-weight: 600;
+}
+
+.est button:hover,
+.est select:hover {
+  border-color: var(--acento);
+}
+
+.est-reloj {
+  display: flex;
+  flex-direction: column;
+  min-width: 7.5rem;
+  line-height: 1.2;
+}
+
+.est-reloj strong {
+  font-size: 1.6rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.est-reloj span {
+  font-size: 0.75rem;
+  color: var(--tenue);
+}
+
+.est-botones {
+  display: flex;
+  gap: 0.3rem;
+}
+
+.est .est-play {
+  min-width: 6.5rem;
+  color: #fff;
+  background: var(--acento);
+  border-color: var(--acento);
+}
+
+.est-barra {
+  flex: 1 1 260px;
+}
+
+.est-barra input {
+  width: 100%;
+  accent-color: var(--acento);
+}
+
+.est-marcas {
+  display: flex;
+  justify-content: space-between;
+  font-size: 0.68rem;
+  color: var(--suave);
+  font-variant-numeric: tabular-nums;
+}
+
+.est-cifras {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 0.6rem;
+  margin: 0.8rem 0 0;
+  font-size: 0.82rem;
+  color: var(--tenue);
+}
+
+.est-cifras strong {
+  display: block;
+  font-size: 1.25rem;
+  color: var(--texto);
+  font-variant-numeric: tabular-nums;
+}
+
+.est-explorador {
+  display: grid;
+  grid-template-columns: minmax(0, 1.85fr) minmax(280px, 1fr);
+  gap: 1.15rem;
+  align-items: start;
+  margin-top: 1rem;
+}
+
+.est-mapa {
+  position: relative;
+  height: clamp(440px, 62vw, 640px);
+  overflow: hidden;
+  border: 1px solid var(--linea);
+  border-radius: 8px;
+  background: #f6f5f1;
+}
+
+.est-zoom {
+  position: absolute;
+  top: 0.6rem;
+  left: 0.6rem;
+  display: flex;
+  gap: 0.3rem;
+}
+
+.est-atribucion {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  padding: 0.1rem 0.4rem;
+  background: rgba(255, 255, 255, 0.94);
+  color: #405362;
+  font-size: 0.68rem;
+}
+
+.est-leyenda {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.3rem 1rem;
+  margin: 0.5rem 0 0;
+  padding: 0;
+  list-style: none;
+  font-size: 0.78rem;
+  color: var(--tenue);
+}
+
+.est-leyenda i {
+  display: inline-block;
+  width: 0.7rem;
+  height: 0.7rem;
+  margin-right: 0.3rem;
+  vertical-align: -0.05rem;
+  border-radius: 50%;
+  border: 1px solid #fff;
+  box-shadow: 0 0 0 1px var(--linea-fuerte);
+}
+
+.est-leyenda .est-leyenda-viaje {
+  width: 0.5rem;
+  height: 0.5rem;
+}
+
+.est-leyenda .est-leyenda-original {
+  background: transparent;
+  border: 1.5px solid #52514e;
+  box-shadow: none;
+}
+
+.est-inspector {
+  padding-left: 1rem;
+  border-left: 1px solid var(--linea);
+  max-height: clamp(520px, 75vw, 760px);
+  overflow-y: auto;
+}
+
+.est-buscar select {
+  width: 100%;
+  font-weight: 400;
+}
+
+.est-nota {
+  color: var(--tenue);
+  font-size: 0.85rem;
+}
+
+.est-ficha {
+  margin-top: 0.9rem;
+  padding-top: 0.85rem;
+  border-top: 1px solid var(--linea);
+}
+
+.est-ficha h2 {
+  font-size: 1.3rem;
+}
+
+.est-ficha h3 {
+  margin-top: 1.1rem;
+  font-size: 0.95rem;
+}
+
+.est-direccion {
+  margin: 0.2rem 0 0;
+  font-weight: 600;
+}
+
+.est-direccion span {
+  font-weight: 400;
+  color: var(--tenue);
+}
+
+.est-coordenadas {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  margin: 0.1rem 0 0.6rem;
+  font-size: 0.82rem;
+  color: var(--tenue);
+  font-variant-numeric: tabular-nums;
+}
+
+.est-coordenadas button {
+  padding: 0.1rem 0.45rem;
+  font-size: 0.75rem;
+}
+
+.est-foto {
+  margin: 0;
+}
+
+.est-foto img {
+  display: block;
+  width: 100%;
+  aspect-ratio: 4 / 3;
+  object-fit: cover;
+  border-radius: 6px;
+  background: var(--fondo-suave);
+}
+
+.est-foto figcaption {
+  margin-top: 0.25rem;
+  font-size: 0.72rem;
+  color: var(--suave);
+  overflow-wrap: anywhere;
+}
+
+.est-enlaces {
+  display: flex;
+  gap: 1rem;
+  margin: 0.4rem 0 0.6rem;
+  font-size: 0.82rem;
+}
+
+.est-datos {
+  display: grid;
+  grid-template-columns: max-content minmax(0, 1fr);
+  gap: 0.25rem 0.8rem;
+  margin: 0;
+  font-size: 0.84rem;
+}
+
+.est-datos dt {
+  color: var(--tenue);
+}
+
+.est-datos dd {
+  margin: 0;
+}
+
+.est-tabla {
+  width: 100%;
+  margin-top: 0.35rem;
+  border-collapse: collapse;
+  font-size: 0.82rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.est-tabla th {
+  text-align: left;
+  font-weight: 600;
+  color: var(--tenue);
+  border-bottom: 1px solid var(--linea-fuerte);
+  padding: 0.2rem 0.3rem;
+}
+
+.est-tabla td {
+  padding: 0.22rem 0.3rem;
+  border-bottom: 1px solid var(--linea);
+  white-space: nowrap;
+}
+
+.est-tabla td:last-child {
+  white-space: normal;
+  color: var(--tenue);
+}
+
+.est-bateria {
+  display: inline-block;
+  width: 3.2rem;
+  height: 0.55rem;
+  margin-right: 0.4rem;
+  vertical-align: 0;
+  background: var(--fondo-suave);
+  border: 1px solid var(--linea-fuerte);
+  border-radius: 3px;
+  overflow: hidden;
+}
+
+.est-bateria span {
+  display: block;
+  height: 100%;
+}
+
+.est-lista {
+  margin: 0.3rem 0 0;
+  padding: 0;
+  list-style: none;
+  font-size: 0.82rem;
+}
+
+.est-lista li {
+  padding: 0.12rem 0;
+}
+
+.est-lista span {
+  display: inline-block;
+  width: 3rem;
+  color: var(--tenue);
+  font-variant-numeric: tabular-nums;
+}
+
+.est-fuentes {
+  margin-top: 1.2rem;
+  font-size: 0.78rem;
+  color: var(--suave);
+  max-width: 62rem;
+}
+
+@media (max-width: 860px) {
+  .est-explorador {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .est-inspector {
+    max-height: none;
+    padding-left: 0;
+    border-left: 0;
+  }
+
+  .est-cifras {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+.est-enlace {
+  border: 0 !important;
+  background: none !important;
+  padding: 0 !important;
+  color: var(--acento) !important;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+
+.est-volver {
+  margin: 0 0 0.4rem;
+}
+
+.est-recorrido {
+  margin: 0.6rem 0;
+  padding-left: 1.2rem;
+  display: grid;
+  gap: 0.5rem;
+  font-size: 0.88rem;
+}
+
+.est-recorrido span {
+  display: block;
+  color: var(--tenue);
+  font-size: 0.8rem;
+}
+
+.est-leyenda-rechazo {
+  background: transparent !important;
+  border: 2px solid;
+  border-radius: 50%;
+}
+
+.est-grafico {
+  margin: 0.9rem 0 0;
+  padding: 0.7rem 1rem 0.5rem;
+  border: 1px solid var(--linea);
+  border-radius: 8px;
+}
+
+.est-grafico figcaption {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.2rem 0.8rem;
+  font-size: 0.82rem;
+  color: var(--tenue);
+}
+
+.est-grafico figcaption strong {
+  color: var(--texto);
+}
+
+.est-grafico svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  max-height: 150px;
+  margin-top: 0.4rem;
+}
+
+.est-grafico svg g {
+  cursor: pointer;
+}
+
+.est-grafico svg text {
+  font-size: 9px;
+  fill: var(--tenue);
+}
+
+.est-grafico-base {
+  stroke: var(--linea-fuerte);
+  stroke-width: 1;
+}
+
+.est-grafico-actual > rect:first-child {
+  fill: var(--fondo-suave) !important;
+}
+
+.est-leyenda-grafico {
+  margin-top: 0.3rem;
+}
