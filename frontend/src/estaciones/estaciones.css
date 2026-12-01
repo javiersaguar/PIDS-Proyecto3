@@ -373,3 +373,85 @@
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 }
+
+.est-enlace {
+  border: 0 !important;
+  background: none !important;
+  padding: 0 !important;
+  color: var(--acento) !important;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+
+.est-volver {
+  margin: 0 0 0.4rem;
+}
+
+.est-recorrido {
+  margin: 0.6rem 0;
+  padding-left: 1.2rem;
+  display: grid;
+  gap: 0.5rem;
+  font-size: 0.88rem;
+}
+
+.est-recorrido span {
+  display: block;
+  color: var(--tenue);
+  font-size: 0.8rem;
+}
+
+.est-leyenda-rechazo {
+  background: transparent !important;
+  border: 2px solid;
+  border-radius: 50%;
+}
+
+.est-grafico {
+  margin: 0.9rem 0 0;
+  padding: 0.7rem 1rem 0.5rem;
+  border: 1px solid var(--linea);
+  border-radius: 8px;
+}
+
+.est-grafico figcaption {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.2rem 0.8rem;
+  font-size: 0.82rem;
+  color: var(--tenue);
+}
+
+.est-grafico figcaption strong {
+  color: var(--texto);
+}
+
+.est-grafico svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  max-height: 150px;
+  margin-top: 0.4rem;
+}
+
+.est-grafico svg g {
+  cursor: pointer;
+}
+
+.est-grafico svg text {
+  font-size: 9px;
+  fill: var(--tenue);
+}
+
+.est-grafico-base {
+  stroke: var(--linea-fuerte);
+  stroke-width: 1;
+}
+
+.est-grafico-actual > rect:first-child {
+  fill: var(--fondo-suave) !important;
+}
+
+.est-leyenda-grafico {
+  margin-top: 0.3rem;
+}

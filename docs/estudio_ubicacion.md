@@ -209,10 +209,16 @@ cada estación enseña sus coordenadas, la dirección del portal más cercano a 
 (OpenStreetMap; 122 de 128), una foto de la calle o de un edificio cercano de Wikimedia
 Commons o de la Wikipedia italiana a menos de 300 m (con autor y licencia; 98 de 128, a una
 mediana de 71 m; es una foto de la zona, no del emplazamiento exacto, y se enlaza Street
-View para verlo), la parada cercana y sus anclajes. Una simulación por
-días y horas reproduce la traza del modelo de consumo A de T45: qué patinetes hay en cada
-estación, con su identificador y su batería, que baja con cada viaje y se recarga en el
-anclaje. Los datos los exporta [`estaciones_web.py`](../movilidad/estaciones_web.py).
+View para verlo), la parada cercana y sus anclajes. La vista reproduce, día a día y hora a
+hora, el diseño (128 estaciones, 978 anclajes y 400 patinetes) frente a las 23 370
+solicitudes reales de febrero, con la traza del modelo de consumo A de T45: qué patinetes hay
+en cada estación, con su identificador y su batería, que baja con cada viaje y se recarga en
+el anclaje. Cada salida es un viaje observado del dataset; al pulsarlo se ve de qué estación
+a qué estación va, los tramos a pie desde el origen y hasta el destino reales, el patinete
+del diseño que lo hace y el de Helbiz que lo hizo en 2021. Las solicitudes que se pierden
+(688 sin patinete, 170 sin anclaje y 3 651 fuera de cobertura en el mes) se marcan en su
+origen, y un gráfico por horas compara las atendidas con las perdidas. Los datos los exporta
+[`estaciones_web.py`](../movilidad/estaciones_web.py).
 
 ## 6. Migración
 
