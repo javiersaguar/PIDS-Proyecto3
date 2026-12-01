@@ -1,9 +1,8 @@
 % Memoria del Proyecto 3 de PIDS. Se compila con `python memoria/compilar.py`
 % (genera las cifras desde resultados/tablas y llama a latexmk). Ver memoria/README.md.
 %
-% Estructura de la plantilla de la asignatura: portada, respuesta a la revisión anterior,
-% reparto del trabajo, resumen, índices, cuerpo, limitaciones y trabajo futuro, referencias y
-% anexos. Todas las cifras salen de generado/cifras.tex; el detalle va a los anexos.
+% Estructura: portada, índices, cuerpo, limitaciones y trabajo futuro, referencias y anexos.
+% Todas las cifras salen de generado/cifras.tex; el detalle va a los anexos.
 \documentclass[11pt,a4paper]{article}
 
 % --- Formato: Calibri 11 (aquí Carlito, con las mismas métricas), interlineado 1,15 y
@@ -39,6 +38,46 @@
 \definecolor{tenue}{HTML}{526576}
 \definecolor{fondo}{HTML}{F2F5F8}
 \newcolumntype{Y}{>{\raggedright\arraybackslash}X}
+
+% Los tres índices comparten cabecera y conservan los vínculos a sus entradas.
+\definecolor{tintaindice}{HTML}{233F54}
+\makeatletter
+\newcommand{\paginaindice}[3]{%
+  \clearpage
+  \pdfbookmark[0]{#1}{indice.#2}%
+  \begingroup
+    \setlength{\parskip}{0pt}%
+    {\color{tintaindice}\LARGE\bfseries #1\par}%
+    \medskip
+    {\color{tintaindice}\hrule height 0.6pt}%
+    \medskip
+    {\footnotesize\color{tenue}\hfill Página\par}%
+    \smallskip
+    #3%
+    \@starttoc{#2}%
+  \endgroup
+}
+\newcommand{\estiloindicegeneral}{%
+  \small
+  \setstretch{1}%
+  \renewcommand*{\l@section}[2]{%
+    \addpenalty\@secpenalty
+    \addvspace{6pt}%
+    \begingroup
+      \bfseries\color{tintaindice}%
+      \@dottedtocline{1}{0em}{2.1em}{##1}{##2}%
+    \endgroup
+  }%
+  \renewcommand*{\l@subsection}{\@dottedtocline{2}{2.1em}{3em}}%
+}
+\newcommand{\estiloindiceilustraciones}{%
+  \renewcommand*{\l@figure}[2]{%
+    \addvspace{3pt}%
+    \@dottedtocline{1}{0em}{2.4em}{##1}{##2}%
+  }%
+  \let\l@table\l@figure
+}
+\makeatother
 
 % --- Cifras: las escribe memoria/generar_cifras.py desde resultados/tablas.
 \newcommand\defcifra[2]{\expandafter\def\csname cifra@#1\endcsname{#2}}
@@ -85,63 +124,14 @@
 \end{titlepage}
 \hypersetup{pageanchor=true}
 \pagenumbering{roman}
+\renewcommand{\thepage}{\romannumeral\value{page}}
 
 % ------------------------------------------------------------------------------------------
-\section*{Respuesta a la revisión anterior}
-\addcontentsline{toc}{section}{Respuesta a la revisión anterior}
-
-\begin{table}[h]
-  \centering\small
-  \caption[Correcciones respecto a la versión anterior]{Trazabilidad de las correcciones respecto a la versión anterior.}\label{tab:revision}
-  \begin{tabularx}{\textwidth}{@{}lYlY@{}}
-    \toprule
-    \# & Comentario recibido & Sección modificada & Cambio realizado \\
-    \midrule
-    -- & No aplica: es la primera versión de la memoria. & -- & -- \\
-    \bottomrule
-  \end{tabularx}
-\end{table}
-
-\section*{Reparto del trabajo}
-\addcontentsline{toc}{section}{Reparto del trabajo}
-
-\begin{table}[h]
-  \centering\small
-  \caption[Reparto del trabajo]{Reparto del trabajo. El detalle de cada tarea está en el repositorio \cite{codigo}. La memoria es de Javier Saguar y la presentación, de Alejandro Cuevas.}\label{tab:reparto}
-  \begin{tabularx}{\textwidth}{@{}lYYYY@{}}
-    \toprule
-    Integrante & Datos y exploración & Movilidad & Consumo & Estación de recarga \\
-    \midrule
-    Javier Saguar (líder) & Entorno reproducible, web, limpieza, recolocaciones, patrones temporales, viento y tarifa & Matrices y flujos, localización y validación de redes, stock y anclajes, cierres, despliegue y criterios de acogida & Modelos de consumo, agregados, estado de carga y sensibilidad & Revisión, integración y mapa 3D \\
-    \addlinespace
-    Alejandro Cuevas & Densidad espacial, saldo por celda, recorridos y radios, energía de referencia y meteorología & Primera matriz origen-destino, asignación y matriz entre estaciones y curva de flota & -- & Demanda, emplazamiento, producción solar, balance, dimensionado, carga solar, previsión, año completo y coste \\
-    \bottomrule
-  \end{tabularx}
-\end{table}
-
-\section*{Resumen}
-\addcontentsline{toc}{section}{Resumen}
-A partir de los \cifra{viajes_elegibles} viajes elegibles de un piloto de patinetes
-compartidos en Roma en febrero de 2021, se propone una red de \cifra{red_estaciones}
-estaciones con radio de acceso de \cifra{red_radio}~m, \cifra{cierre_anc} anclajes y
-\cifra{flota_min} patinetes. La red cubre el \cifra{red_pct}\pc{} de los viajes y, en la
-simulación del mes, atiende el \cifra{cierre_pct_cub}\pc{} de los viajes cubiertos. Reponer
-la energía de los viajes pide \cifra{rec_red_kwh}~kWh en febrero en toda la red, el
-\cifra{rec_red_sin_sol}\pc{} con el sol bajo. Para la estación de Via del Colosseo bastan
-\cifra{rec_t55_modulos} módulo fotovoltaico de 445~W y la batería de \cifra{rec_t55_bat}~kWh
-para servir sin red el \cifra{rec_t55_aut_baja}\pc{} de las horas con demanda, también con un
-40\pc{} menos de sol y en todos los meses del año típico. La batería decide el diseño y la
-mayor parte del coste: la autonomía solar se justifica si evita una acometida eléctrica, no por
-la energía ni por el CO$_2$ que ahorra.
-
-\newpage
-{\setstretch{1}\setlength{\parskip}{0pt}
 \setcounter{tocdepth}{2}
-\tableofcontents
-\small
-\listoffigures
-\listoftables}
-\newpage
+\paginaindice{Índice general}{toc}{\estiloindicegeneral}
+\paginaindice{Índice de figuras}{lof}{\estiloindiceilustraciones}
+\paginaindice{Índice de tablas}{lot}{\estiloindiceilustraciones}
+\clearpage
 \pagenumbering{arabic}
 
 % ------------------------------------------------------------------------------------------
@@ -172,13 +162,11 @@ cada elección con cifras.
         sea autónoma la mayor parte del tiempo.
   \item \textbf{Conclusiones.} Justificar el diseño con indicadores y exponer sus límites.
 \end{itemize}
-Tres principios guían el trabajo. Cada análisis de la exploración responde a una pregunta y
-fija un parámetro de las fases siguientes. Los parámetros se fijan con los 28 días de
-febrero y con criterios decididos antes de ver el resultado, como el objetivo de cobertura,
-que sale de una norma de servicio publicada (apartado~\ref{sec:objetivo}); la variación por
-días y semanas se mide después sobre el diseño fijado. Y todo se regenera desde el CSV
-original con un único script
-(apartado~\ref{sec:reproducibilidad}).
+Cada análisis de la exploración responde a una pregunta y fija un parámetro de las fases
+siguientes. Los parámetros se fijan con los 28 días de febrero y con criterios decididos
+antes de ver el resultado, como el objetivo de cobertura, que sale de una norma de servicio
+publicada (apartado~\ref{sec:objetivo}). La variación por días y semanas se mide después
+sobre el diseño fijado.
 
 % ------------------------------------------------------------------------------------------
 \section{Datos y método}
@@ -215,16 +203,6 @@ responde a un apartado del enunciado: fija con datos los parámetros que usan la
   \caption[Fases del trabajo]{Fases del trabajo, de los viajes originales al diseño de la estación.}
   \label{fig:cadena-datos}
 \end{figure}
-
-\subsection{Reproducibilidad}\label{sec:reproducibilidad}
-El código está en el repositorio del proyecto \cite{codigo}, que separa los datos originales,
-que no se modifican, de los derivados; el anexo~\ref{anx:codigo} indica qué programa produce
-cada apartado. Desde la raíz, \verb|python ejecutar_todo.py| regenera el análisis completo y
-\verb|python memoria/compilar.py| construye este documento. Las cifras del texto se toman
-automáticamente de las tablas de resultados, y las respuestas de los servicios externos se
-guardan para poder reproducirlo sin conexión. El análisis usa pandas \cite{pandas}, SciPy
-\cite{scipy}, Matplotlib \cite{matplotlib} y H3 \cite{h3}; los resultados pueden consultarse
-también en una web \cite{web}.
 
 \subsection{Limpieza}
 No hay nulos, duplicados, solapes del mismo patinete ni extremos fuera de Roma, y la
