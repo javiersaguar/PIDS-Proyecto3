@@ -52,18 +52,16 @@ márgenes de 2 cm (la plantilla de la asignatura usa 2,5 cm; se cambia en la lí
 Estructura, la de la plantilla de la asignatura con los apartados del cuerpo que pide el
 [plan](../docs/PLAN.md#9-memoria-y-entrega):
 
-- Portada, respuesta a la revisión anterior, reparto del trabajo, estado de la versión,
-  índice, índice de figuras e índice de tablas (no cuentan para el límite de páginas).
-- Cuerpo: introducción (contexto y objetivos), datos y método (datos, fases, reproducibilidad,
-  limpieza y supuestos), exploración orientada a decisiones, movilidad, consumo, estación de
-  recarga, conclusiones y limitaciones y trabajo futuro.
-- Referencias y anexos: A, tablas extensas; B, figuras adicionales de la exploración; C,
-  fragmentos de código (solo si son imprescindibles).
+- Portada, respuesta a la revisión anterior, reparto del trabajo, resumen, índice, índice de
+  figuras e índice de tablas.
+- Cuerpo: introducción, datos y método, exploración orientada a decisiones, movilidad, consumo,
+  estación de recarga, conclusiones y limitaciones y trabajo futuro.
+- Referencias y anexos: A, tablas; B, programas que producen cada resultado; C, figuras
+  adicionales.
 
-Los apartados sin resultados todavía llevan `\pendiente{...}` (texto gris) con lo que
-contendrán y las tareas de [TAREAS.md](../docs/TAREAS.md) que los cubren; al rellenarlos se
-quita esa línea. El cuerpo se queda con las cifras y figuras que justifican cada decisión; el
-detalle va a los anexos, que la plantilla avisa que pueden no leerse.
+El texto no usa los identificadores de tarea ni las rutas de los notebooks: esa
+correspondencia está en el anexo B. El cuerpo se queda con las cifras y figuras que justifican
+cada decisión; el detalle va a los anexos.
 
 ## Material de la fase 0 para la memoria
 

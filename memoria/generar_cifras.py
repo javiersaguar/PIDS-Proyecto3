@@ -783,6 +783,14 @@ def cifras() -> dict[str, str]:
     t59 = leer("estacion_recarga/T59_opciones.csv").set_index("opcion")
     t60 = leer("estacion_recarga/T60_anual.csv").set_index("caso")
     sin_bat = d55[d55["bateria"].astype(str).eq("0") & d55["produccion"].eq("referencia")]
+    t51e = leer("estacion_recarga/T51_emplazamientos.csv")
+    c["rec_t51_otras_sombra"] = num(t51e.loc[t51e["papel"].ne("elegida"), "sombra_base_pct"].min())
+    c["rec_t53_pvwatts_bajo"] = num(100 * (1 - contraste.at["pvwatts_tmy", "feb_kwh_kwp"]
+                                           / contraste.at["pvgis_largo_plazo", "feb_kwh_kwp"]))
+    p59 = leer("estacion_recarga/T59_partidas.csv")
+    inv59 = p59[p59["tipo"].eq("inversion")]
+    c["rec_t59_bateria_pct"] = num(100 * inv59.loc[inv59["partida"].str.contains("atería"), "eur"].sum() / inv59["eur"].sum())
+    c["rec_t58_meses_baja"] = num(r58.at[("plana", "baja", "diseno"), "meses_no_autonomos"])
     c |= {
         "rec_t54_sinbat_aut": num(t54.at["solar_sin_bateria", "autonomia_horas_pct"]),
         "rec_t54_sinbat_red": num(t54.at["solar_sin_bateria", "red_kwh"], 2),
@@ -845,8 +853,7 @@ def tabla_embudo() -> str:
     filas = [r"Viajes del fichero original & & " + num(t["quedan"].iloc[0]) + r" \\",
              r"Nulos, duplicados, incoherencias, fuera de zona y solapes & 0 & " + num(t["quedan"].iloc[0]) + r" \\"]
     for _, f in t[t["regla"].isin(REGLAS)].iterrows():
-        filas.append(f"{REGLAS[f['regla']]} (\\texttt{{{f['regla'].replace('_', chr(92) + '_')}}}) & "
-                     f"{num(f['excluidos'])} & {num(f['quedan'])} \\\\")
+        filas.append(f"{REGLAS[f['regla']]} & {num(f['excluidos'])} & {num(f['quedan'])} \\\\")
     return "\n".join(filas) + FIN_TABLA
 
 
