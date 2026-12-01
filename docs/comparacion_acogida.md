@@ -155,3 +155,20 @@ las 23 370 solicitudes y se comprueba la conservación de la flota.
 
 [Tablas](../resultados/tablas/movilidad/) ·
 [Script](../movilidad/dimensionado_acogida.py)
+
+## T90. Consumo y recarga
+
+Se unen por identificador las asignaciones atendidas con los dos modelos
+energéticos de T43. T44 agrega la reposición al destino y conserva la energía
+en los perfiles horarios. T45 vuelve a simular las parejas y baterías
+individuales con reserva del 20 %. T50 usa el modelo de sesiones y cola
+existente, con carga ideal, y un cargador por anclaje, la mitad o un cuarto.
+La candidata de recarga se selecciona con el ranking de energía, pico y
+energía fuera de horas solares. La demanda en AC incluye el rendimiento
+del cargador. La estación candidata requiere la evaluación física de T51.
+
+La alternativa relativa atiende un volumen parecido a 300 m, pero acepta
+viajes observados más largos y eleva la demanda de 18,58 a 21,83 kWh/día
+en batería. Su batería mínima simulada con el Modelo A queda en 20,02 %,
+muy cerca de la reserva. Se conservan perfiles y trazas con sufijo para
+cada alternativa. [Comparación consolidada](../resultados/tablas/movilidad/T90_comparacion.csv)
