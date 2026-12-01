@@ -737,6 +737,41 @@ def cifras() -> dict[str, str]:
             red = leer(f"movilidad/T88_red_{criterio}.csv").iloc[0]
             c[f"acogida_recta_{criterio}"] = num(red["p90_recta_m"])
             c[f"acogida_soc_{criterio}"] = num(disenos.at[criterio, "min_soc_pct_a"], 2)
+    t50 = fila(leer("estacion_recarga/T50_resumen.csv"), periodo="mes", modelo="a", caso="cargadores_100")
+    candidata = fila(leer("estacion_recarga/T50_candidatas.csv"), papel="elegida")
+    t51 = leer("estacion_recarga/T51_ficha.csv").iloc[0]
+    t52 = fila(leer("estacion_recarga/T52_resumen.csv"), station_id=t51.station_id, network_id=t51.network_id)
+    contraste = leer("estacion_recarga/T53_contraste.csv").set_index("serie")
+    c |= {
+        "rec_red_kwh": num(t50["servida_kwh"], 2),
+        "rec_red_pico": num(t50["pico_red_kw"], 2),
+        "rec_red_sin_sol": num(t50["fuera_sol_pct"], 1),
+        "rec_candidata_t50": candidata.station_id,
+        "rec_estacion": t51.station_id,
+        "rec_direccion": t51.direccion,
+        "rec_lat": num(t51.lat, 5),
+        "rec_lon": num(t51.lon, 5),
+        "rec_anclajes": num(t51.anclajes),
+        "rec_patinete_inicio": num(t51.patinetes_inicio),
+        "rec_patinete_diseno": num(t51.patinetes_diseno),
+        "rec_demanda": num(t51.pedida_kwh, 2),
+        "rec_pico_w": num(t51.pico_w),
+        "rec_sombra": num(t51.sombra_base_pct, 2),
+        "rec_sombra_alta": num(t51.sombra_planta_4m_pct, 2),
+        "rec_eje": num(t51.eje_grados),
+        "rec_cubierta_m2": num(t51.marquesina_m2),
+        "rec_modulos": num(t52.modulos_marquesina_minima),
+        "rec_modulo_w": num(t52.modulo_w),
+        "rec_kwp": num(t52.kwp_marquesina_minima, 2),
+        "rec_tilt": num(t52.inclinacion),
+        "rec_feb_ac": num(t52.feb_ac_kwh_kwp, 1),
+        "rec_feb_dc": num(t52.feb_dc_kwh_kwp, 1),
+        "rec_anual": num(t52.anual_ac_kwh_kwp),
+        "rec_horas": num(len(leer("estacion_recarga/T52_produccion_hora.csv"))),
+        "rec_pvgis_2021": num(contraste.at["pvgis_2021", "feb_kwh_kwp"], 1),
+        "rec_pvgis_media": num(contraste.at["pvgis_largo_plazo", "feb_kwh_kwp"], 1),
+        "rec_pvlib_pct": num(contraste.at["pvlib_clima_pvwatts", "feb_vs_pvwatts_pct"], 1),
+    }
     return c
 
 

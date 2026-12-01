@@ -1,6 +1,6 @@
 """Regenera todas las tablas, figuras y datos de la web desde el CSV original y los datos externos guardados.
 
-Uso: python ejecutar_todo.py [--desde PASO]
+Uso: python ejecutar_todo.py [--desde PASO] [--hasta PASO]
 
 Los pasos se ejecutan en orden. Los notebooks se ejecutan de principio a fin y se guardan
 con sus salidas; los scripts se lanzan con el mismo Python. Los que todavía no existen se
@@ -8,6 +8,7 @@ indican como pendientes.
 """
 
 import argparse
+from importlib.util import find_spec
 import subprocess
 import sys
 import time
@@ -72,6 +73,42 @@ PASOS = [
 ]
 
 
+NOTEBOOKS_RECARGA = (
+    "estacion_recarga/T51_emplazamientos.ipynb",
+    "estacion_recarga/T52_produccion_pvwatts.ipynb",
+    "estacion_recarga/T53_contraste_solar.ipynb",
+)
+
+
+def fuentes_recarga_ausentes(notebooks: set[str]) -> list[str]:
+    """Comprueba las entradas locales de los notebooks seleccionados."""
+    import csv
+
+    import yaml
+
+    from comun.config import carpeta_tablas, ruta
+
+    tablas = carpeta_tablas("estacion_recarga")
+    externos = ruta("externos")
+    archivos = []
+    if NOTEBOOKS_RECARGA[0] in notebooks:
+        with (tablas / "T50_candidatas.csv").open(encoding="utf-8", newline="") as archivo:
+            candidatas = [f["station_id"] for f in csv.DictReader(archivo)]
+        archivos += [externos / "osm/estacion_recarga" / f"osm_emplazamiento_{e}.json.gz" for e in candidatas]
+    contraste = NOTEBOOKS_RECARGA[2] in notebooks
+    if contraste:
+        with (tablas / "T51_ficha.csv").open(encoding="utf-8", newline="") as archivo:
+            sid = next(csv.DictReader(archivo))["station_id"]
+        cfg = yaml.safe_load((RAIZ / "estacion_recarga/config.yaml").read_text(encoding="utf-8"))["solar"]
+        kw = cfg["pvwatts"]["capacidad_kw"]
+        archivos += [externos / "pvgis" / f"pvgis_{serie}_{sid}.json.gz" for serie in ("optimo", "2021", "tmy")]
+        archivos.append(externos / "pvwatts" / f"pvwatts_v8_{sid}_{kw:g}kw.json.gz")
+    ausentes = [ruta_archivo.relative_to(RAIZ).as_posix() for ruta_archivo in archivos if not ruta_archivo.is_file()]
+    if contraste and find_spec("pvlib") is None:
+        ausentes.append("paquete pvlib")
+    return ausentes
+
+
 def ejecutar_notebook(ruta: Path) -> int:
     """Ejecuta el notebook con el Python de este entorno y lo guarda con las salidas."""
     import nbformat
@@ -106,16 +143,37 @@ def ejecutar_notebook(ruta: Path) -> int:
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     parser.add_argument("--desde", help="empezar en este paso, por ejemplo exploracion/T13_densidad.ipynb")
+    parser.add_argument("--hasta", help="último paso que se ejecuta (incluido)")
     args = parser.parse_args()
+    for nombre in (args.desde, args.hasta):
+        if nombre and nombre not in PASOS:
+            parser.error(f"paso desconocido: {nombre}")
 
     if sys.platform == "win32":
         import asyncio
 
         asyncio.set_event_loop_policy(asyncio.WindowsSelectorEventLoopPolicy())
 
-    pasos = PASOS[PASOS.index(args.desde):] if args.desde else PASOS
+    primero = PASOS.index(args.desde) if args.desde else 0
+    ultimo = PASOS.index(args.hasta) if args.hasta else len(PASOS) - 1
+    if ultimo < primero:
+        parser.error("--hasta precede a --desde")
+    pasos = PASOS[primero:ultimo + 1]
+    notebooks = set(pasos).intersection(NOTEBOOKS_RECARGA)
     inicio_total = time.perf_counter()
+    fuentes_ausentes = None
     for paso in pasos:
+        if paso in NOTEBOOKS_RECARGA:
+            if fuentes_ausentes is None:
+                fuentes_ausentes = fuentes_recarga_ausentes(notebooks)
+                if fuentes_ausentes:
+                    print("[recarga] Faltan entradas locales: " + ", ".join(fuentes_ausentes))
+                    print("[recarga] Preparación de fuentes: estacion_recarga/README.md")
+                    if args.desde in NOTEBOOKS_RECARGA:
+                        return 1
+                    print("[recarga] Se conservan las salidas archivadas de T51–T53")
+            if fuentes_ausentes:
+                continue
         ruta = RAIZ / paso
         if not ruta.exists():
             print(f"[pendiente] {paso}")
@@ -125,7 +183,10 @@ def main() -> int:
         if ruta.suffix == ".ipynb":
             codigo = ejecutar_notebook(ruta)
         else:
-            codigo = subprocess.run([sys.executable, paso], cwd=RAIZ).returncode
+            orden = [sys.executable, paso]
+            if paso == "estacion_recarga/test_solar.py" and NOTEBOOKS_RECARGA[2] in notebooks and fuentes_ausentes == []:
+                orden.append("--con-fuentes")
+            codigo = subprocess.run(orden, cwd=RAIZ).returncode
         if codigo != 0:
             print(f"[error] {paso} terminó con código {codigo}")
             return codigo

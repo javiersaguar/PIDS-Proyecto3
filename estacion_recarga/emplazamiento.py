@@ -19,7 +19,7 @@ Uso: `python estacion_recarga/emplazamiento.py descargar`.
 import gzip
 import hashlib
 import json
-import sys
+import argparse
 import time
 from datetime import date
 from urllib.error import HTTPError, URLError
@@ -29,38 +29,21 @@ from urllib.request import Request, urlopen
 import numpy as np
 import pandas as pd
 from pyproj import Transformer
+from pyproj.enums import TransformDirection
 from shapely import affinity
 from shapely.geometry import LineString, Point, Polygon, box
 from shapely.ops import unary_union
 
 from comun.config import carpeta_tablas, ruta
-from demanda import TABLAS, altura_solar, cargar_ajustes
+from demanda import TABLAS, cargar_ajustes
+from fuentes import leer_respuesta
 
 OSM = ruta("externos") / "osm" / "estacion_recarga"
-OVERPASS = "https://overpass-api.de/api/interpreter"
+API_MAPA = "https://api.openstreetmap.org/api/0.6/map.json"
 AGENTE = "academic-research-script/1.0 (urllib)"
 TABLAS_MOV = carpeta_tablas("movilidad")
+RED_REFERENCIA = "milp_r300_s375_h11_final"
 A_UTM = Transformer.from_crs("EPSG:4326", "EPSG:32633", always_xy=True)
-
-# Una consulta por candidata. Radio grande para los edificios (sombra a contraluz bajo en
-# febrero) y pequeño para el suelo.
-CONSULTA = """[out:json][timeout:180];
-(
-  way["building"](around:{r_sombra},{lat},{lon});
-  relation["building"](around:{r_sombra},{lat},{lon});
-  node["natural"="tree"](around:{r_suelo},{lat},{lon});
-  way["natural"="tree_row"](around:{r_suelo},{lat},{lon});
-  way["highway"](around:{r_suelo},{lat},{lon});
-  way["area:highway"](around:{r_suelo},{lat},{lon});
-  way["place"="square"](around:{r_suelo},{lat},{lon});
-  nwr["heritage"](around:{r_suelo},{lat},{lon});
-  nwr["historic"](around:{r_suelo},{lat},{lon});
-  way["barrier"="city_wall"](around:{r_sombra},{lat},{lon});
-)->.capas;
-is_in({lat},{lon})->.dentro;
-(.capas; area.dentro["heritage"]; area.dentro["boundary"="protected_area"];);
-out geom tags qt;"""
-
 
 def ajustes():
     return cargar_ajustes()["emplazamiento"]
@@ -81,48 +64,84 @@ def fichero(station_id):
     return OSM / f"osm_emplazamiento_{station_id}.json.gz"
 
 
-def pedir(datos, intentos=4):
-    """POST a Overpass con reintentos (responde 429, 502 o 504 cuando está cargado)."""
-    for intento in range(intentos):
+def pedir(url):
+    """Descarga una pequeña ventana de la API de OpenStreetMap."""
+    for intento in range(3):
         try:
-            req = Request(OVERPASS, data=urlencode(datos).encode(), headers={"User-Agent": AGENTE})
-            with urlopen(req, timeout=300) as r:
+            req = Request(url, headers={"User-Agent": AGENTE})
+            with urlopen(req, timeout=30) as r:
                 return r.read()
-        except (HTTPError, URLError) as e:
-            if getattr(e, "code", 504) not in (429, 502, 503, 504) or intento == intentos - 1:
+        except (HTTPError, URLError, TimeoutError) as e:
+            if getattr(e, "code", 504) not in (429, 502, 503, 504) or intento == 2:
                 raise
-            time.sleep(30 * (intento + 1))
+            time.sleep(3 * (intento + 1))
+
+
+def url_mapa(lon, lat, radio):
+    x, y = A_UTM.transform(lon, lat)
+    xs = [x - radio, x - radio, x + radio, x + radio]
+    ys = [y - radio, y + radio, y - radio, y + radio]
+    lons, lats = A_UTM.transform(xs, ys, direction=TransformDirection.INVERSE)
+    limites = (min(lons), min(lats), max(lons), max(lats))
+    return API_MAPA + "?" + urlencode({"bbox": ",".join(f"{n:.7f}" for n in limites)})
 
 
 def descargar(forzar=False):
-    """Descarga las capas de OSM de cada candidata y escribe su ficha de procedencia."""
+    """Archiva las respuestas originales de OSM y registra su procedencia."""
     a = ajustes()
     OSM.mkdir(parents=True, exist_ok=True)
+    ficha = OSM / "osm_emplazamientos.meta.json"
+    archivadas = json.loads(ficha.read_text(encoding="utf-8"))["capas"] if ficha.exists() else {}
     capas = {}
-    for _, c in candidatas().iterrows():
+    for c in candidatas().itertuples(index=False):
         destino = fichero(c.station_id)
-        consulta = CONSULTA.format(r_sombra=a["radio_sombra_m"], r_suelo=a["radio_suelo_m"], lat=f"{c.lat:.7f}",
-                                   lon=f"{c.lon:.7f}")
-        if forzar or not destino.exists():
-            destino.write_bytes(gzip.compress(pedir({"data": consulta}), mtime=0))
-            time.sleep(5)
-        crudo = gzip.decompress(destino.read_bytes())
+        if destino.exists() and not forzar:
+            original = archivadas[c.station_id]
+            leer_respuesta(destino, original["sha256"])
+            capas[c.station_id] = original
+            continue
+        url = url_mapa(c.lon, c.lat, max(a["radio_sombra_m"], a["radio_suelo_m"]))
+        crudo = pedir(url)
         js = json.loads(crudo)
-        capas[c.station_id] = {"fichero": destino.name, "consulta": consulta,
-                               "osm_base": js["osm3s"]["timestamp_osm_base"], "elementos": len(js["elements"]),
-                               "sha256": hashlib.sha256(crudo).hexdigest()}
-        print(c.station_id, capas[c.station_id]["elementos"], "elementos")
-    meta = {"fuente": "OpenStreetMap, servida por la Overpass API", "url": OVERPASS,
-            "licencia": "Open Database License (ODbL) 1.0", "atribucion": "© OpenStreetMap contributors",
-            "fecha_descarga": date.today().isoformat(),
+        capas[c.station_id] = {
+            "fichero": destino.name, "formato": "osm_api_map", "url": url,
+            "fecha_descarga": date.today().isoformat(), "elementos": len(js["elements"]),
+            "sha256": hashlib.sha256(crudo).hexdigest(),
+        }
+        destino.write_bytes(gzip.compress(crudo, mtime=0))
+        ficha.write_text(json.dumps({
+            "fuente": "OpenStreetMap", "licencia": "Open Database License (ODbL) 1.0",
+            "atribucion": "© OpenStreetMap contributors",
             "uso": "Acceso, superficie libre y sombra de las candidatas a estación de recarga (T51).",
-            "capas": capas}
-    (OSM / "osm_emplazamientos.meta.json").write_text(json.dumps(meta, ensure_ascii=False, indent=1) + "\n",
-                                                      encoding="utf-8")
+            "capas": {**archivadas, **capas},
+        }, ensure_ascii=False, indent=1) + "\n", encoding="utf-8", newline="\n")
+        print(c.station_id, capas[c.station_id]["elementos"], "elementos")
+
+
+def con_geometria(elementos_mapa):
+    """Enlaza los nodos y vías de /api/0.6/map con su geometría WGS84."""
+    nodos = {e["id"]: {"lon": e["lon"], "lat": e["lat"]} for e in elementos_mapa if e["type"] == "node"}
+    vias = {}
+    for e in elementos_mapa:
+        if e["type"] == "way" and all(n in nodos for n in e["nodes"]):
+            vias[e["id"]] = [nodos[n] for n in e["nodes"]]
+    for e in elementos_mapa:
+        if not e.get("tags"):
+            continue
+        if e["type"] == "way":
+            yield {**e, "geometry": vias.get(e["id"])}
+        elif e["type"] == "relation":
+            yield {**e, "members": [{**m, "geometry": vias.get(m["ref"])} if m["type"] == "way" else m
+                                    for m in e["members"]]}
+        else:
+            yield e
 
 
 def elementos(station_id):
-    return json.loads(gzip.decompress(fichero(station_id).read_bytes()))["elements"]
+    ficha = json.loads((OSM / "osm_emplazamientos.meta.json").read_text(encoding="utf-8"))
+    capa = ficha["capas"][station_id]
+    datos = leer_respuesta(fichero(station_id), capa["sha256"])["elements"]
+    return con_geometria(datos) if capa.get("formato") == "osm_api_map" else datos
 
 
 # --- Sol ---------------------------------------------------------------------------------
@@ -207,30 +226,31 @@ def geometrias(station_id, lon, lat, altura_planta=None):
     a = ajustes()
     hp = altura_planta or a["altura_planta_m"]
     origen = A_UTM.transform(lon, lat)
+    centro = Point(0, 0)
     edificios, calles, peatonal, areas, arboles, patrimonio = [], [], [], [], [], []
     plantas = []
     for e in elementos(station_id):
         g = e.get("tags", {})
         if "building" in g and e["type"] in ("way", "relation"):
             p = _poligono(e, origen)
-            if p is not None and not p.is_empty:
+            if p is not None and not p.is_empty and p.distance(centro) <= a["radio_sombra_m"]:
                 edificios.append({"geom": p, "nombre": g.get("name"), "height": _num(g.get("height")),
                                   "plantas": _num(g.get("building:levels"))})
                 if edificios[-1]["plantas"]:
                     plantas.append(edificios[-1]["plantas"])
         elif g.get("barrier") == "city_wall":
             linea = _linea(e, origen)
-            if linea is not None:
+            if linea is not None and linea.distance(centro) <= a["radio_sombra_m"]:
                 edificios.append({"geom": linea.buffer(2), "nombre": g.get("name", "muralla"),
                                   "height": _num(g.get("height")), "plantas": None})
         if g.get("highway") in a["carril_m"]:
             linea = _linea(e, origen)
-            if linea is not None:
+            if linea is not None and linea.distance(centro) <= a["radio_suelo_m"]:
                 ancho = _num(g.get("width")) or (_num(g.get("lanes")) or a["carriles_defecto"]) * a["carril_m"][g["highway"]]
                 calles.append({"geom": linea, "highway": g["highway"], "ancho_m": ancho, "nombre": g.get("name")})
         elif g.get("highway") in ("footway", "pedestrian", "path", "living_street", "cycleway", "steps"):
             linea = _linea(e, origen)
-            if linea is not None:
+            if linea is not None and linea.distance(centro) <= a["radio_suelo_m"]:
                 peatonal.append({"geom": linea, "highway": g["highway"]})
         if "area:highway" in g or g.get("place") == "square" or (g.get("highway") == "pedestrian" and g.get("area") == "yes"):
             p = _poligono(e, origen)
@@ -252,6 +272,7 @@ def geometrias(station_id, lon, lat, altura_planta=None):
             if geom is not None:
                 patrimonio.append({"geom": geom, "nombre": g.get("name"), "tipo": g.get("historic") or g.get("boundary"),
                                    "heritage": g.get("heritage")})
+    arboles = [p for p in arboles if p.distance(centro) <= a["radio_suelo_m"]]
     mediana = float(np.median(plantas)) if plantas else 4.0
     for b in edificios:
         conocida = a["alturas_conocidas_m"].get(b["nombre"])
@@ -310,7 +331,7 @@ def suelo_libre(capas):
                           + [c["geom"].buffer(c["ancho_m"] / 2, cap_style="flat") for c in capas["calles"]])
     libre = circulo.difference(ocupado)
     partes = list(getattr(libre, "geoms", [libre]))
-    return libre, min(partes, key=lambda p: p.distance(Point(0, 0)))
+    return libre, min(partes, key=lambda p: p.distance(Point(0, 0)), default=Polygon())
 
 
 def mayor_rectangulo(poligono, fondo, res=0.25, paso_grados=5):
@@ -320,15 +341,20 @@ def mayor_rectangulo(poligono, fondo, res=0.25, paso_grados=5):
     """
     import shapely
     mejor = (0.0, None, None)
-    k = int(round(fondo / res))
+    if poligono.is_empty:
+        return mejor
+    k = int(np.ceil(fondo / res))
     for th in range(0, 180, paso_grados):
         rot = affinity.rotate(poligono, -th, origin=(0, 0))
         x0, y0, x1, y1 = rot.bounds
         xs, ys = np.arange(x0, x1, res) + res / 2, np.arange(y0, y1, res) + res / 2
-        if len(xs) < 2 or len(ys) < k:
+        if len(xs) == 0 or len(ys) < k:
             continue
         X, Y = np.meshgrid(xs, ys)
-        m = shapely.contains_xy(rot, X, Y)
+        # Una banda de celdas completas contenidas conserva también aristas e interiores.
+        # Comprobar solo centros aceptaría estrechamientos y obstáculos entre centros.
+        shapely.prepare(rot)
+        m = shapely.covers(rot, shapely.box(X - res / 2, Y - res / 2, X + res / 2, Y + res / 2))
         # Columnas libres en todas las filas de cada banda de k filas.
         c = np.cumsum(np.vstack([np.zeros((1, m.shape[1]), int), (~m).astype(int)]), axis=0)
         bandas = (c[k:] - c[:-k]) == 0
@@ -340,7 +366,8 @@ def mayor_rectangulo(poligono, fondo, res=0.25, paso_grados=5):
             j = np.argmax(fin - ini)
             largo = (fin[j] - ini[j]) * res
             if largo > mejor[0]:
-                r = box(xs[ini[j]] - res / 2, ys[i] - res / 2, xs[fin[j] - 1] + res / 2, ys[i + k - 1] + res / 2)
+                y0 = ys[i] - res / 2
+                r = box(xs[ini[j]] - res / 2, y0, xs[fin[j] - 1] + res / 2, y0 + fondo)
                 mejor = (largo, (90 - th) % 180, affinity.rotate(r, th, origin=(0, 0)))
     return mejor
 
@@ -377,15 +404,22 @@ def medir(c):
         sombras[nombre] = perdida_sombra(horizonte(obstaculos, punto, hc), alt, az, peso)
     # Robustez: el punto más soleado del suelo libre (rejilla de 3 m), esté donde esté.
     import shapely
-    x0, y0, x1, y1 = zona.bounds
-    X, Y = np.meshgrid(np.arange(x0, x1, 3.0), np.arange(y0, y1, 3.0))
-    dentro = shapely.contains_xy(zona, X, Y)
-    puntos = list(zip(X[dentro], Y[dentro]))
+    puntos = []
+    if not zona.is_empty:
+        x0, y0, x1, y1 = zona.bounds
+        X, Y = np.meshgrid(np.arange(x0, x1, 3.0), np.arange(y0, y1, 3.0))
+        dentro = shapely.contains_xy(zona, X, Y)
+        puntos = list(zip(X[dentro], Y[dentro]))
     por_punto = [perdida_sombra(horizonte(obst(capas), p, hc), alt, az, peso) for p in puntos]
     k = int(np.argmin(por_punto)) if puntos else None
     sombras["mejor_punto"] = por_punto[k] if puntos else np.nan
     cerca = [p for p in capas["patrimonio"] if p["geom"].distance(Point(0, 0)) <= a["radio_suelo_m"]]
     necesario = c.anclajes * a["paso_anclaje_m"]
+    techo = None
+    if rect is not None and largo >= necesario:
+        candidato = marquesina(centro, eje, necesario, a["fondo_marquesina_m"])
+        if zona.buffer(1e-8).covers(candidato):
+            techo = candidato
     fila = {
         "station_id": c.station_id,
         "en_area_peatonal": any(p.buffer(0.5).contains(Point(0, 0)) for p in capas["areas"]),
@@ -397,7 +431,7 @@ def medir(c):
         "parada_salidas_dia": c.parada_cercana_salidas, "parada_m": c.parada_cercana_m,
         "libre_m2": zona.area, "libre_total_m2": libre.area,
         "rectangulo_largo_m": largo, "rectangulo_eje_grados": eje,
-        "marquesina_necesaria_m": necesario, "cabe_marquesina": largo >= necesario,
+        "marquesina_necesaria_m": necesario, "cabe_marquesina": techo is not None,
         "edificios": len(capas["edificios"]),
         "edificios_por_plantas_pct": 100 * np.mean([b["origen_altura"] == "plantas" for b in capas["edificios"]]),
         "mediana_plantas": capas["mediana_plantas"], "arboles": len(capas["arboles"]),
@@ -407,7 +441,6 @@ def medir(c):
                                             for p in cerca})),
         "patrimonio_m": min((p["geom"].distance(Point(0, 0)) for p in cerca), default=np.nan),
     }
-    techo = marquesina(centro, eje, necesario, a["fondo_marquesina_m"]) if rect is not None else None
     return fila, {"capas": capas, "zona": zona, "libre": libre, "rect": rect, "centro": centro, "marquesina": techo,
                   "horizonte": horizonte(obst(capas), centro, hc), "sol": (alt, az, peso)}
 
@@ -416,8 +449,10 @@ def comparar():
     """Tabla de T51 y geometrías para las figuras, una fila por candidata."""
     c = candidatas()
     t32 = pd.read_csv(TABLAS_MOV / "T32_estaciones.csv", dtype={"station_id": str})
-    t32 = t32[t32["network_id"].eq("milp_r300_s375_h11_final")][["station_id", "stock_inicial", "stock_diseno"]]
+    t32 = t32[t32["network_id"].eq(RED_REFERENCIA)][["station_id", "network_id", "stock_inicial", "stock_diseno"]]
     c = c.merge(t32, on="station_id", how="left", validate="1:1")
+    if c["network_id"].isna().any():
+        raise ValueError(f"Hay candidatas T50 sin inventario para la red {RED_REFERENCIA}")
     filas, geo = [], {}
     for _, fila in c.iterrows():
         f, g = medir(fila)
@@ -427,7 +462,8 @@ def comparar():
 
 
 if __name__ == "__main__":
-    if sys.argv[1:] == ["descargar"]:
-        descargar()
-    else:
-        print(__doc__)
+    parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
+    parser.add_argument("orden", choices=["descargar"])
+    parser.add_argument("--actualizar", action="store_true", help="renueva las respuestas de OSM")
+    args = parser.parse_args()
+    descargar(forzar=args.actualizar)

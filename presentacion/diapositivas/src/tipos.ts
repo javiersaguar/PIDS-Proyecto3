@@ -17,6 +17,10 @@ export type Datos = {
     elegida: { id: string; kwh: number; fuera_sol_pct: number; puesto_b: number };
     alternativa: { id: string; kwh: number; fuera_sol_pct: number; puesto_b: number };
   };
+  emplazamiento: {
+    id: string; direccion: string; sombra: number; demanda: number; anclajes: number;
+    modulos: number; kwp: number; febrero_kwh_kwp: number;
+  };
   embudo: {
     brutos: number;
     elegibles: number;

@@ -14,7 +14,8 @@ const MESES = Array.from({ length: 12 }, (_, i) => i + 1);
 
 type T52Datos = {
   resumen: {
-    station_id: string; inclinacion: number; acimut: number; base_meteorologica: string; distancia_celda_m: number; modulo: string;
+    station_id: string; network_id: string; inclinacion: number; acimut: number; base_meteorologica: string; distancia_celda_m: number; modulo: string;
+    eje_marquesina_grados: number; altura_sol_filas_grados: number;
     modulo_w: number; m2_por_kwp: number; feb_ac_kwh_kwp: number; feb_dc_kwh_kwp: number; anual_ac_kwh_kwp: number;
     feb_dia_medio_kwh_kwp: number; feb_dia_min_kwh_kwp: number; feb_dia_max_kwh_kwp: number; feb_ac_kwh_modulo: number;
     demanda_feb_kwh: number; modulos_marquesina_minima: number; disposicion: string; kwp_marquesina_minima: number; desfase_feb_min: number;
@@ -33,11 +34,11 @@ export function T52({ tarea }: { tarea: Tarea }) {
     {r && <Cifras cifras={[
       { valor: num(r.feb_ac_kwh_kwp, 1) + " kWh", nombre: "Febrero por kWp", detalle: "AC, año típico de PVWatts · " + num(r.feb_dc_kwh_kwp, 1) + " kWh DC" },
       { valor: num(r.anual_ac_kwh_kwp, 0) + " kWh", nombre: "Año por kWp", detalle: "Sur, " + r.inclinacion + "° de inclinación" },
-      { valor: String(r.modulos_marquesina_minima), nombre: "Módulos en la marquesina", detalle: num(r.kwp_marquesina_minima, 2) + " kWp de " + r.modulo_w + " W" },
+      { valor: String(r.modulos_marquesina_minima), nombre: "Módulos en la disposición preliminar", detalle: num(r.kwp_marquesina_minima, 2) + " kWp de " + r.modulo_w + " W" },
       { valor: num(r.desfase_feb_min, 1) + " min", nombre: "Desfase con el mediodía", detalle: "672 horas de febrero en hora de Roma" },
     ]} />}
     <Seccion id={tarea.id} tarea={tarea.id.toUpperCase()} titulo={tarea.titulo} responsable="Alejandro Cuevas" objetivo={tarea.objetivo}
-      valor="Es la oferta de energía del balance de T54 y fija el techo de paneles que cabe en la marquesina.">
+      valor="Producción de referencia para T54, sin corrección horaria por edificios. La disposición de módulos se debe comprobar en obra.">
       {!datos || !r ? <Cargando error={error} /> : <>
         <Bloque titulo="Día medio de febrero: un módulo frente a la estación"
           queMuestra="Energía de un módulo de 445 W en cada hora del día medio de febrero (PVWatts) y energía que pide la estación elegida (T50)."
@@ -66,7 +67,7 @@ export function T52({ tarea }: { tarea: Tarea }) {
           ["Pérdidas · DC/AC · inversor", num(datos.pvwatts.perdidas_pct, 2) + " % · " + num(datos.pvwatts.dc_ac_ratio, 1) + " · " + datos.pvwatts.inv_eff_pct + " %", "Valores por defecto del manual de PVWatts (Dobos, 2014)"],
           ["Tipo de módulo y montaje", "Premium (" + datos.pvwatts.module_type + "), bastidor abierto (" + datos.pvwatts.array_type + ")", "Coeficiente de −0,29 %/°C; marquesina ventilada"],
           ["Base meteorológica", r.base_meteorologica + " · celda a " + num(r.distancia_celda_m, 0) + " m", "Respuesta de PVWatts v8"],
-          ["Marquesina mínima", r.modulos_marquesina_minima + " módulos en " + r.disposicion + " · " + num(r.kwp_marquesina_minima, 2) + " kWp", "Marquesina de T51"],
+          ["Marquesina mínima", r.modulos_marquesina_minima + " módulos en " + r.disposicion + " · " + num(r.kwp_marquesina_minima, 2) + " kWp", "Eje de " + r.eje_marquesina_grados + "° y separación entre filas para sol a " + r.altura_sol_filas_grados + "°"],
         ]} />
         <TablaDesplegable titulo="Alineación con el mediodía solar por mes" numericas={[1, 2, 3, 4]}
           cabeceras={["Mes", "Horas", "Centro de la producción (h)", "Mediodía solar (h)", "Desfase (min)"]}
@@ -101,15 +102,15 @@ export function T53({ tarea }: { tarea: Tarea }) {
       { valor: pc(c.pvlib_clima_pvwatts.feb_vs_pvwatts_pct, 1), nombre: "pvlib frente a PVWatts", detalle: "Mismo clima: el modelo coincide" },
     ]} />}
     <Seccion id={tarea.id} tarea={tarea.id.toUpperCase()} titulo={tarea.titulo} responsable="Alejandro Cuevas" objetivo={tarea.objetivo}
-      valor="Dice si diseñar con PVWatts es optimista o conservador y qué parte de la diferencia es clima y qué parte modelo.">
+      valor="Compara fuentes meteorológicas y modelos para definir sensibilidades de generación.">
       {!listo ? <Cargando error={error} /> : <>
         <Bloque titulo="Producción de cada mes según la fuente" queMuestra="kWh AC por kWp de cada mes con la misma instalación en cinco series y la media de PVGIS de 2005–2023 con su desviación entre años."
-          porQue="Si PVWatts quedara por encima de las demás, el diseño se quedaría corto."
+          porQue="La producción mensual varía con la fuente, el año y el modelo."
           comoLeer="Las líneas de puntos son pvlib con el clima de la línea continua del mismo color."
           conclusiones={[
-            "pvlib con el clima de PVWatts se separa un " + pc(c.pvlib_clima_pvwatts.feb_vs_pvwatts_pct, 1) + " en febrero: la diferencia con PVGIS es de clima, no de modelo.",
-            "PVWatts queda un " + pc(100 * (1 - c.pvwatts_tmy.feb_kwh_kwp / c.pvgis_largo_plazo.feb_kwh_kwp), 0) + " por debajo de la media de PVGIS en febrero y febrero de 2021 fue más soleado (" +
-              pc(c.pvgis_2021.feb_vs_pvwatts_pct, 0) + " sobre PVWatts): diseñar con PVWatts es conservador.",
+            "pvlib con el clima de PVWatts se separa un " + pc(c.pvlib_clima_pvwatts.feb_vs_pvwatts_pct, 1) + " en febrero. La proximidad en este ensayo ayuda a interpretar el cambio de fuente meteorológica.",
+            "PVWatts queda un " + pc(100 * (1 - c.pvwatts_tmy.feb_kwh_kwp / c.pvgis_largo_plazo.feb_kwh_kwp), 0) + " por debajo de la media de PVGIS en febrero. PVGIS estima más producción en febrero de 2021 (" +
+              pc(c.pvgis_2021.feb_vs_pvwatts_pct, 0) + " sobre PVWatts). El rango compara series y no estima la producción mínima.",
           ]} fuente="T53_mensual.csv">
           <Grafica descripcion="Producción mensual por fuente" alto={360} trazas={[
             ...Object.entries(ESTILO).map(([k, e]): Data => ({ type: "scatter", mode: "lines+markers", name: c[k]?.nombre ?? k, x: MESES,
