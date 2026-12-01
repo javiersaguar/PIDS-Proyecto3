@@ -1,0 +1,2 @@
+station_id,direccion,lat,lon,acimut,modulos,kwp,superficie_modulos_m2,marquesina_m2,bateria_nominal_kwh,bateria_util_kwh,potencia_kw,pct_horas_autonomas,importacion_kwh,factible,clima,regla
+8b1e8052a6b4fff,"Via del Colosseo, 10",41.892467550,12.490048000,190,1,0.445000000,1.998108000,26.000000000,4.000000000,4.000000000,4.000000000,100.000000000,0.000000000,True,referencia,objetivo_95

@@ -233,21 +233,25 @@ def _param_como_t52(acimut):
             "radius": pw["radio"], "timeframe": pw["timeframe"]}
 
 
-def nombre_pvwatts_acimut(acimut):
+def nombre_pvwatts_acimut(acimut, capacidad_kw=None):
     sid, _, _ = estacion()
-    return f"pvwatts_v8_{sid}_1kw_az{int(round(acimut))}"
+    kw = ajustes()["pvwatts"]["capacidad_kw"] if capacidad_kw is None else float(capacidad_kw)
+    etiqueta = "1kw" if abs(kw - 1) < 1e-9 else f"{kw:g}kw".replace(".", "p")
+    return f"pvwatts_v8_{sid}_{etiqueta}_az{int(round(acimut))}"
 
 
-def descargar_pvwatts_acimut(acimut, forzar=False):
-    """Pide 1 kWp con otro acimut. No sustituye el archivo de T52 (acimut 180).
+def descargar_pvwatts_acimut(acimut, forzar=False, capacidad_kw=None):
+    """Pide la misma consulta que T52 con otro acimut. No sustituye el archivo de 180°.
 
     La clave sale de NREL_API_KEY y, si no está, de la clave pública DEMO_KEY.
     """
-    carpeta, nombre = EXTERNOS / "pvwatts", nombre_pvwatts_acimut(acimut)
+    carpeta, nombre = EXTERNOS / "pvwatts", nombre_pvwatts_acimut(acimut, capacidad_kw)
     if not forzar and (carpeta / f"{nombre}.json.gz").exists():
         return nombre
     clave = os.environ.get("NREL_API_KEY") or "DEMO_KEY"
     param = _param_como_t52(acimut)
+    if capacidad_kw is not None:
+        param["system_capacity"] = float(capacidad_kw)
     url = ajustes()["pvwatts"]["url"]
     try:
         js = json.loads(_pedir(url + "?" + urlencode({"api_key": clave, **param})))
@@ -274,9 +278,12 @@ def descargar_pvwatts_acimut(acimut, forzar=False):
     return nombre
 
 
-def serie_acimut(acimut):
-    """Horas de febrero (W por kWp) de una consulta de acimut ya archivada, en hora de Roma."""
-    js = _leer(EXTERNOS / "pvwatts", nombre_pvwatts_acimut(acimut))
+def serie_acimut(acimut, capacidad_kw=None):
+    """Horas de febrero de una consulta de acimut ya archivada, en hora de Roma.
+
+    Con 1 kWp la columna `ac` está en W por kWp. Con otra capacidad está en W del sistema.
+    """
+    js = _leer(EXTERNOS / "pvwatts", nombre_pvwatts_acimut(acimut, capacidad_kw))
     tz = float(js["station_info"]["tz"])
     h = js["outputs"]
     inicio = pd.Timestamp("2021-01-01") - pd.Timedelta(hours=tz)

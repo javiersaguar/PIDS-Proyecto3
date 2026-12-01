@@ -1083,9 +1083,31 @@ ningún día pierde autonomía. Al cierre quedan \cifra{rec_t54_final}~kWh en la
 \end{figure}
 
 \subsection{Diseños y criterio de autonomía}
-\pendiente{Barrido de número de paneles por batería (4, 8 o 12~kWh), tabla de diseños y
-criterio de autonomía para elegir uno (T55); carga inteligente frente a carga inmediata
-(T56).}
+El barrido recorre de cero a \cifra{rec_disp_modulos} módulos, las baterías de 0, 4, 8
+y 12~kWh y la producción de referencia junto con un 40\pc{} menos. La regla, fijada
+antes del resultado, toma entre los diseños que caben en la marquesina el de menos
+módulos y, a igualdad, el de menos batería. Primero busca el 95\pc{} de horas activas
+autónomas y, si no hay, el 90\pc{}.
+
+Sale un módulo de \cifra{rec_t55_kwp}~kWp y \cifra{rec_t55_bat}~kWh
+(\cifra{rec_t55_kw}~kW), con \cifra{rec_t55_m2}~m$^2$ de módulo dentro de los
+\cifra{rec_cubierta_m2}~m$^2$ de la marquesina. Cubre el \cifra{rec_t55_autonomia}\pc{}
+de las horas con demanda y no importa nada. Sin batería, los ocho módulos se quedan
+en el \cifra{rec_t55_sin_bat}\pc{}: la noche no se cubre, así que 0~kWh no cumple
+ninguno de los dos objetivos. Pasar del 90\pc{} al 95\pc{} no añade módulos ni
+capacidad. Con la producción un 40\pc{} menor, el mismo diseño sigue en el
+\cifra{rec_t55_autonomia}\pc{}. Ningún diseño del barrido supera la marquesina
+(figura~\ref{fig:t55}). Pedir PVWatts los \cifra{rec_t55_kwp}~kWp da un
+\cifra{rec_t55_escala}\pc{} más en febrero que escalar la serie de 1~kWp.
+
+\begin{figure}[!htb]
+  \centering
+  \includegraphics[width=\textwidth]{T55_autonomia}
+  \caption{Horas activas autónomas según módulos y batería, con la producción de
+  referencia y un 40\pc{} menor.}\label{fig:t55}
+\end{figure}
+
+\pendiente{Carga en horas de sol frente a carga inmediata, con reserva de patinetes listos (T56).}
 
 % ------------------------------------------------------------------------------------------
 \section{Conclusiones}

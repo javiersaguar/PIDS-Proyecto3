@@ -98,6 +98,16 @@ Salidas: `T54_balance_hora.csv` y `T54_resumen.csv`. Las [pruebas](test_balance.
 cubren una hora sin sol, una con excedente, la batería llena, la descarga limitada por
 potencia y el cierre del mes.
 
+## T55 · Diseños
+
+[T55](T55_disenos.ipynb) barre de 0 a 8 módulos, las baterías de 0, 4, 8 y 12 kWh y la
+producción de referencia junto con un 40 % menos. La regla elige el de menos módulos y,
+a igualdad, el de menos batería, entre los que caben y llegan al 95 % de horas activas
+autónomas. Sale 1 módulo (0,445 kWp) y 4 kWh: el 100 % de las horas, también con poca
+producción. Sin batería no se llega al 90 %. Todos los diseños caben en los 26 m².
+PVWatts a 0,445 kWp da un 0,66 % más que escalar la serie de 1 kWp. Las
+[pruebas](test_disenos.py) comprueban la red sin solar, el tope sin batería y la elección.
+
 Las [pruebas](test_solar.py) comprueban el paso a medias horarias, las 672 horas de febrero,
 el mediodía solar, que no se guarda ninguna clave y el modelo de pvlib en condiciones estándar.
 

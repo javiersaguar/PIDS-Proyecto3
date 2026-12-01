@@ -1,0 +1,36 @@
+{
+ "fuente": "PVWatts V8 API, National Laboratory of the Rockies (antes NREL)",
+ "url": "https://developer.nlr.gov/api/pvwatts/v8.json",
+ "documentacion": "https://developer.nlr.gov/docs/solar/pvwatts/v8/",
+ "parametros": {
+  "lat": 41.8925,
+  "lon": 12.49,
+  "system_capacity": 0.445,
+  "module_type": 1,
+  "losses": 14.08,
+  "array_type": 0,
+  "tilt": 37.0,
+  "azimuth": 190.0,
+  "dc_ac_ratio": 1.2,
+  "inv_eff": 96,
+  "dataset": "nsrdb",
+  "radius": 0,
+  "timeframe": "hourly"
+ },
+ "base_meteorologica": "NSRDB PSM V4 Meteosat Prime Meridian tmy-2022 1.0.0",
+ "estacion_meteorologica": {
+  "lat": 41.88999938964844,
+  "lon": 12.5,
+  "elev": 49.0,
+  "tz": 1.0,
+  "distance": 870
+ },
+ "unidades": "ac y dc en W medios de cada hora (Wh); poa, dn y df en W/m2; tamb y tcell en °C",
+ "convencion_horaria": "8760 valores en hora estándar local (tz de station_info) desde el 1 de enero a las 0 h",
+ "licencia": "Servicio público del Gobierno de EE. UU.; la documentación de la API no indica licencia",
+ "uso": "Disposición de módulos paralela a la marquesina (T54–T55). No sustituye la serie de T52.",
+ "clave": "DEMO_KEY",
+ "fichero": "pvwatts_v8_8b1e8052a6b4fff_0p445kw_az190.json.gz",
+ "sha256": "47d1c6d08185b60eabacaa7c55211bb8c08537eddf340f86c52f4f6fe5d0734e",
+ "fecha_descarga_utc": "2026-12-01T14:28:02+00:00"
+}

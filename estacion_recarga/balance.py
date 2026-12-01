@@ -266,6 +266,33 @@ def elegir(tabla):
     return elegido, regla, pd.DataFrame(pasos)
 
 
+def comprobar_escala(kwp):
+    """Vuelve a pedir PVWatts con los kWp del diseño y lo compara con escalar la serie de 1 kWp."""
+    import solar
+
+    acimut = float(cargar_ajustes()["disposicion"]["acimut_grados"])
+    solar.descargar_pvwatts_acimut(acimut, capacidad_kw=float(kwp))
+    directa = float(solar.serie_acimut(acimut, kwp)["ac"].sum()) / 1000
+    escalada = float(solar.serie_acimut(acimut)["ac"].sum()) / 1000 * float(kwp)
+    return {"acimut": acimut, "kwp": float(kwp), "febrero_kwh": directa,
+            "febrero_escalado_kwh": escalada,
+            "diferencia_pct": 100 * (directa - escalada) / escalada}
+
+
+def escribir_barrido():
+    tabla = barrido()
+    elegido, regla, pasos = elegir(tabla)
+    ficha = ficha_diseno(elegido)
+    ficha["regla"] = regla
+    escala = comprobar_escala(ficha["kwp"])
+    from demanda import guardar
+    guardar(tabla, "T55_barrido.csv")
+    guardar(pasos, "T55_objetivos.csv")
+    guardar(pd.DataFrame([ficha]), "T55_ficha.csv")
+    guardar(pd.DataFrame([escala]), "T55_escala.csv")
+    return tabla, ficha, pasos, escala
+
+
 def ficha_diseno(fila):
     f = ficha_estacion()
     s = cargar_ajustes()

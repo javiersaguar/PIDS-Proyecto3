@@ -791,6 +791,19 @@ def cifras() -> dict[str, str]:
         "rec_t54_activas": num(t54.horas_activas),
         "rec_t54_final": num(t54.b_final_kwh, 2),
     }
+    t55 = leer("estacion_recarga/T55_ficha.csv").iloc[0]
+    escala = leer("estacion_recarga/T55_escala.csv").iloc[0]
+    barrido = leer("estacion_recarga/T55_barrido.csv")
+    sin_bat = barrido[(barrido.bateria_nominal_kwh == 0) & (barrido.clima == "referencia")]
+    c |= {
+        "rec_t55_kwp": num(t55.kwp, 3),
+        "rec_t55_bat": num(t55.bateria_nominal_kwh, 0),
+        "rec_t55_kw": num(t55.potencia_kw, 0),
+        "rec_t55_m2": num(t55.superficie_modulos_m2, 2),
+        "rec_t55_autonomia": num(t55.pct_horas_autonomas, 0),
+        "rec_t55_sin_bat": num(sin_bat.pct_horas_autonomas.max(), 0),
+        "rec_t55_escala": num(escala.diferencia_pct, 2),
+    }
     return c
 
 
