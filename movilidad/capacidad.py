@@ -34,18 +34,20 @@ def guardar(df, nombre):
 class Base:
     """Red elegida con su stock y anclajes de T32 y la demanda de febrero."""
 
-    def __init__(self):
+    def __init__(self, tabla=None, radio=None, preparar_demanda=Demanda.de_viajes):
         cfg = cargar_config()
         self.cfg = cfg
         self.limite = cfg["movilidad"]["rebalanceo_base_patinetes_dia"]
-        tabla = leer("T32_estaciones").sort_values("station_id")
-        finalistas = leer("T28_finalistas")
-        elegida = finalistas.loc[finalistas["rol"].eq("recomendada")].iloc[0]
-        self.red = Red.de_tabla(tabla, elegida["radio_m"])
+        if tabla is None:
+            tabla = leer("T32_estaciones").sort_values("station_id")
+            finalistas = leer("T28_finalistas")
+            radio = finalistas.loc[finalistas["rol"].eq("recomendada"), "radio_m"].item()
+        self.red = Red.de_tabla(tabla, radio)
         self.stock = tabla["stock_inicial"].to_numpy()
         self.anclajes = tabla["anclajes"].to_numpy()
         self.viajes = {"mes": cargar_viajes()}
-        self.demandas = {p: Demanda.de_viajes(v, self.red) for p, v in self.viajes.items()}
+        self.preparar_demanda = preparar_demanda
+        self.demandas = {p: preparar_demanda(v, self.red) for p, v in self.viajes.items()}
 
     def simular(self, periodo, anclajes, demanda=None):
         assert anclajes.sum() >= self.stock.sum() and (anclajes >= self.stock).all()
@@ -71,6 +73,7 @@ def por_uso(base):
     reciben = np.lexsort((np.arange(len(uso)), -uso))[:TRASLADOS]
     libres = np.flatnonzero(puede_ceder(base, base.anclajes) & ~np.isin(np.arange(len(uso)), reciben))
     ceden = libres[np.lexsort((libres, e["pct_tiempo_llena"].to_numpy()[libres]))][:TRASLADOS]
+    reciben = reciben[:len(ceden)]
     anclajes = base.anclajes.copy()
     anclajes[ceden] -= 1
     anclajes[reciben] += 1
@@ -90,6 +93,8 @@ def por_beneficio(base):
         rechazos = rechazos_por_estacion(dem, actual, base.red.n)
         # Cede la estación con hueco que menos tiempo pasa llena; recibe una de las que más rechazan.
         libres = np.flatnonzero(puede_ceder(base, anclajes) & (rechazos == 0))
+        if not len(libres):
+            break
         cede = libres[np.lexsort((libres, llena[libres]))[0]]
         candidatas = np.flatnonzero(rechazos > 0)
         candidatas = candidatas[np.lexsort((candidatas, -rechazos[candidatas]))][:CANDIDATOS]
@@ -111,7 +116,7 @@ def por_beneficio(base):
     return anclajes, pasos
 
 
-def anclajes_t80(base):
+def anclajes_t80(base, publicar=guardar):
     actual = base.anclajes
     uso, pasos_uso = por_uso(base)
     beneficio, pasos_beneficio = por_beneficio(base)
@@ -140,7 +145,7 @@ def anclajes_t80(base):
                                             "anclajes": a, "cambio": a - actual}))
     traslados = pd.concat([pd.DataFrame(pasos_uso).assign(estrategia="uso"),
                            pd.DataFrame(pasos_beneficio).assign(estrategia="beneficio")], ignore_index=True)
-    return (guardar(pd.DataFrame(filas), "T80_anclajes"), guardar(traslados, "T80_traslados"),
+    return (publicar(pd.DataFrame(filas), "T80_anclajes"), publicar(traslados, "T80_traslados"),
             pd.concat(estaciones, ignore_index=True))
 
 
@@ -151,7 +156,7 @@ def semanas(base):
     return [(k + 1, v.loc[dia.between(7 * k + 1, 7 * k + 7)].reset_index(drop=True)) for k in range(4)]
 
 
-def despliegue_t81(base):
+def despliegue_t81(base, publicar=guardar):
     """Primera etapa ajustada al stock y ampliaciones semanales con el mismo total que T32."""
     # Cada estación empieza con los módulos justos para su stock inicial más un hueco libre.
     inicial = MODULO * np.ceil(np.maximum(base.stock + 1, MINIMO_ANCLAJES) / MODULO).astype(int)
@@ -160,7 +165,7 @@ def despliegue_t81(base):
     filas, ampliaciones = [], []
     lista = semanas(base)
     for semana, v in lista:
-        dem = Demanda.de_viajes(v, base.red)
+        dem = base.preparar_demanda(v, base.red)
         r = base.simular("mes", anclajes, dem)
         completo = base.simular("mes", base.anclajes, dem)
         rechazos = rechazos_por_estacion(dem, r, base.red.n)
@@ -195,8 +200,8 @@ def despliegue_t81(base):
     t.attrs["presupuesto"] = presupuesto
     estaciones = pd.DataFrame({"station_id": base.red.ids, "stock_inicial": base.stock, "etapa_1": inicial,
                                "final": anclajes, "completo": base.anclajes})
-    guardar(estaciones, "T81_estaciones")
-    return guardar(t, "T81_etapas"), guardar(pd.DataFrame(ampliaciones), "T81_ampliaciones"), estaciones
+    publicar(estaciones, "T81_estaciones")
+    return publicar(t, "T81_etapas"), publicar(pd.DataFrame(ampliaciones), "T81_ampliaciones"), estaciones
 
 
 def publicar():

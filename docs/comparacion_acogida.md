@@ -131,3 +131,27 @@ se interpretan conjuntamente.
 [Red de 400 m](../resultados/tablas/movilidad/T88_red_r400.csv) ·
 [Red de 500 m](../resultados/tablas/movilidad/T88_red_r500.csv) ·
 [Red relativa](../resultados/tablas/movilidad/T88_red_x25.csv)
+
+## T89. Capacidad y operación
+
+Se ensayan los cuantiles de T32, se reduce la flota hasta el primer
+incumplimiento del 95 % de servicio sobre viajes cubiertos y se repite
+la reducción tras hasta seis traslados marginales de recursos.
+La asignación respeta las parejas válidas de cada viaje. Cada salida
+reserva plaza en destino y el rebalanceo de referencia permite
+hasta 100 traslados a las 04:00.
+
+| Criterio | Patinetes | Anclajes | Atendidos | Fuera de cobertura | Sin patinete | Sin anclaje |
+|---|---:|---:|---:|---:|---:|---:|
+| 400 m | 271 | 674 | 18 669 | 3 731 | 821 | 149 |
+| 500 m | 220 | 490 | 18 721 | 3 664 | 739 | 246 |
+| 2,5 veces | 60 | 153 | 18 701 | 3 689 | 980 | 0 |
+
+Las salidas incluyen la matriz OD, el resultado por viaje, el stock y
+ocupación por estación, el rebalanceo por noche y la sensibilidad
+a su capacidad. Se repiten los traslados de anclajes de T80 y el
+despliegue de T81 para las tres redes. Los recuentos se concilian con
+las 23 370 solicitudes y se comprueba la conservación de la flota.
+
+[Tablas](../resultados/tablas/movilidad/) ·
+[Script](../movilidad/dimensionado_acogida.py)

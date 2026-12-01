@@ -1,0 +1,4 @@
+periodo,estrategia,anclajes_movidos,atendidos,sin_anclaje,sin_patinete,pct_atendidos_cubiertos,recuperados,por_anclaje,perdida_en_las_que_ceden
+mes,actual,0,18669,149,821,95.060848312,0,,0
+mes,uso,10,18670,151,818,95.065940221,1,0.100000000,24
+mes,beneficio,6,18687,129,823,95.152502673,18,3.000000000,4
