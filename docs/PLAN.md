@@ -231,6 +231,27 @@ Las doce mejoras forman parte de la entrega del equipo. Los rangos son horas-per
 | **11. Convertir el mapa 3D en una comparación reproducible (T70–T75)** | Series de inventario, cierres, anclajes y balance exportados | **6–10 h** | Mostrar la misma hora y demanda en operación normal, cierre y red mejorada durante el mismo cierre. Incluir cifras conciliadas con la memoria, modo local sin conexión y respaldo grabado. Permite demostrar qué cambio recupera servicio y dónde se desplaza la recarga. |
 | **12. Simular un despliegue por etapas (T81)** | Red seleccionada, simulador y capacidades modulares | **8–14 h** | Comparar despliegue completo desde el inicio con una primera red y una ampliación modular activada por saturación. Entregar servicio de cada etapa, módulos necesarios y viajes recuperados por módulo. Permite recomendar dónde arrancar y cuándo ampliar. |
 
+### Comparación de criterios de acogida y del número de estaciones (T87–T93)
+
+Se añade tras la revisión del 01/12. Todo lo hecho con la red de 300 m (red, ubicación
+accesible, dimensionado, consumo, demanda de recarga, web y memoria) se repite con tres
+criterios más, para comparar cuántos viajes acoge cada uno y lo que cuesta en estaciones,
+patinetes y anclajes. Un viaje se acoge si hay estación a menos de **400 m** de su origen y
+de su destino, a menos de **500 m**, o si el recorrido por estaciones (a pie, en patinete y
+a pie) mide menos de **2,5 veces** la distancia del viaje observado. El criterio de 300 m
+queda como referencia y sus resultados no se tocan.
+
+- **Mismo protocolo.** Febrero completo, el mismo objetivo de cobertura (o la misma regla para
+  fijarlo), la misma medida a pie de T29 y las mismas políticas de inventario, rebalanceo y
+  carga. Cada criterio guarda sus tablas, figuras y datos de la web con su propio sufijo.
+- **Número de estaciones.** Para cada criterio se barre el número de estaciones (de 60 a 200,
+  cada 10, más la red elegida) y se miden viajes cubiertos y atendidos, flota, anclajes y kWh
+  al día. La web deja elegir criterio y número de estaciones y ver cómo cambian.
+- **Esfuerzo estimado.** 24–40 h-persona: la mayor parte es parametrizar el radio y la regla de
+  acogida en `ubicacion.py`, `inventario.py` y la exportación de la web, y volver a ejecutar.
+- **Entregable.** Tabla de los cuatro criterios, curvas frente al número de estaciones, vista web
+  con los selectores y un apartado de la memoria con el criterio recomendado.
+
 ### Resultado preliminar y comparaciones
 
 En una comprobación exploratoria con la red T36 de 162 estaciones y radio de 300 m se hicieron cinco sustituciones entre los 508 emplazamientos distintos del barrido exportado. Se eligió cada cambio con los viajes del 1 al 21 de febrero, buscando más viajes con al menos dos estaciones accesibles en cada extremo por distancia geométrica y conservando la cobertura OD ordinaria del ajuste. En la semana del 22 al 28 subieron de **704 a 929** los viajes con esa redundancia, y de **4 982 a 4 993** los viajes con ambos extremos cubiertos. Regenerar la comparación con el código del proyecto y verificar cuánto se conserva al introducir distancias a pie, inventario y reservas. [Candidatos y red preliminar de T36](../frontend/public/demo/networks/barrido.json)
