@@ -178,7 +178,7 @@ atendidos, los patinetes y los anclajes. Los resultados de cada criterio se guar
 
 | ID | Tarea | Tipo | Responsable | Estado | Entrega |
 |---|---|---|---|---|---|
-| T87 | Fijar los tres criterios (400 m, 500 m y 2,5 veces el trayecto) en `config.yaml` como escenarios, con una fuente publicada para cada umbral o la justificación de usarlo solo como comparación, y la misma medida a pie (`factor_rodeo`) que T29 | E | Javier | pendiente | |
+| T87 | Fijar los tres criterios (400 m, 500 m y 2,5 veces el trayecto) como escenarios en `movilidad/criterios.yaml` (el `config.yaml` raíz solo se toca de acuerdo con Alejandro), con una fuente publicada para cada umbral o la justificación de usarlo solo como comparación, y la misma medida a pie (`factor_rodeo`) que T29 | E | Javier | pendiente | |
 | T88 | Repetir la red por criterio (T24–T30, T83 y T86): candidatos, cobertura, separación mínima, número de estaciones para el objetivo, ubicación exacta y ajuste a sitios accesibles | E | Javier | pendiente | |
 | T89 | Repetir el dimensionado por criterio (T31–T39 y T80–T81): viajes atendidos y perdidos por motivo, flota, anclajes, stock inicial y rebalanceo | E | Javier | pendiente | |
 | T90 | Repetir consumo y recarga por criterio (T44, T45 y T50): energía y pico por estación, batería mínima y estación elegida | E | Javier | pendiente | |
