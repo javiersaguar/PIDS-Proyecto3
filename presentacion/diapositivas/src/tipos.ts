@@ -21,6 +21,12 @@ export type Datos = {
     id: string; direccion: string; sombra: number; demanda: number; anclajes: number;
     modulos: number; kwp: number; febrero_kwh_kwp: number;
   };
+  diseno: {
+    modulos: number; kwp: number; m2: number; bateria: number; bateria_util: number; bateria_kw: number; autonomia_baja: number;
+    red_baja: number; vertido: number; sin_bateria_max: number; util_95: number; util_dic: number; meses_no_autonomos: number;
+    rechazos_inm: number; rechazos_res: number; aut_inm: number; aut_res: number; inversion: number; anual: number; red_anual: number;
+    co2: number; eur_kg: number; estres_kwh: number; estres_dia: string;
+  };
   embudo: {
     brutos: number;
     elegibles: number;

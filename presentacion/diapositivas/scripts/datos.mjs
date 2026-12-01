@@ -48,6 +48,11 @@ const consumo = json("fase2/consumo.json");
 const t50 = json("fase3/t50_demanda.json");
 const t51 = json("fase3/t51_emplazamientos.json").ficha;
 const t52 = json("fase3/t52_produccion.json").resumen;
+const t55 = json("fase3/t55_disenos.json");
+const t56 = json("fase3/t56_carga_solar.json").politicas;
+const t58 = json("fase3/t58_anual.json");
+const t59 = json("fase3/t59_coste.json");
+const t60 = json("fase3/t60_estres.json");
 if (t51.station_id !== t52.station_id || t51.network_id !== t52.network_id) {
   throw new Error("T51 y T52 deben usar el mismo emplazamiento y la misma red");
 }
@@ -104,6 +109,22 @@ const datos = {
     id: t51.station_id, direccion: t51.direccion, sombra: t51.sombra_base_pct, demanda: t51.pedida_kwh,
     anclajes: t51.anclajes, modulos: t52.modulos_marquesina_minima, kwp: t52.kwp_marquesina_minima,
     febrero_kwh_kwp: t52.feb_ac_kwh_kwp,
+  },
+  diseno: {
+    modulos: t55.ficha.modulos, kwp: t55.ficha.kwp, m2: t55.ficha.m2_modulos, bateria: t55.ficha.bateria_nominal_kwh,
+    bateria_util: t55.ficha.bateria_util_kwh, bateria_kw: t55.ficha.bateria_kw, autonomia_baja: t55.ficha.autonomia_baja_pct,
+    red_baja: t55.ficha.red_baja_kwh, vertido: t55.ficha.vertido_ref_kwh,
+    sin_bateria_max: Math.max(...t55.disenos.filter((f) => String(f.bateria) === "0" && f.produccion === "referencia").map((f) => f.autonomia_horas_pct)),
+    util_95: busca(t55.capacidad_minima, { produccion: "baja", modulos: 1, objetivo_pct: 95 }).util_min_kwh,
+    util_dic: Math.max(...t58.capacidad_minima.flatMap((f) => t58.meses.map((m) => f[m]))),
+    meses_no_autonomos: busca(t58.resumen, { escenario: "plana", produccion: "baja", bateria: "diseno" }).meses_no_autonomos,
+    rechazos_inm: busca(t56, { caso: "inmediata" }).rechazos_bateria, rechazos_res: busca(t56, { caso: "sol_reserva" }).rechazos_bateria,
+    aut_inm: busca(t56, { caso: "inmediata" }).sin_bateria_autonomia_pct, aut_res: busca(t56, { caso: "sol_reserva" }).sin_bateria_autonomia_pct,
+    inversion: busca(t59.opciones, { opcion: "diseno" }).inversion_eur, anual: busca(t59.opciones, { opcion: "diseno" }).coste_total_eur_anio,
+    red_anual: busca(t59.opciones, { opcion: "red" }).coste_total_eur_anio,
+    co2: busca(t59.opciones, { opcion: "diseno" })[`co2_evitado_kg_anio_${t59.factor_co2}`],
+    eur_kg: busca(t59.opciones, { opcion: "diseno" }).eur_por_kg_co2_evitado,
+    estres_kwh: busca(t60.anual, { caso: "ambos" }).sin_servir_kwh, estres_dia: (([, m, dd]) => `${Number(dd)} de ${["enero", "febrero", "marzo", "abril", "mayo", "junio", "julio", "agosto", "septiembre", "octubre", "noviembre", "diciembre"][Number(m) - 1]}`)(busca(t60.anual, { caso: "ambos" }).peor_dia.split("-")),
   },
   embudo: {
     brutos: embudo[0].quedan,
