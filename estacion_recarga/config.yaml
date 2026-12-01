@@ -154,3 +154,36 @@ balance:
 # menor pico. La carga inmediata es la referencia.
 carga:
   deterioro_viajes_pct: 1
+
+# T57. La última semana de febrero sirve para medir el error. No entra en el diseño
+# de T55. Dos previsiones, las dos solo con días ya vistos: la misma hora de ayer
+# y la media de esa hora en los días anteriores.
+prevision:
+  dias_prueba: 7
+
+# T58. El año es el típico de PVWatts a 190°. La demanda horaria de febrero se
+# repite hasta cubrir esas horas. Febrero de 2021 tiene toque de queda de 22 a 5 h
+# (DPCM 14/01/2021) y no representa un mes sin restricciones: el año así construido
+# es una sensibilidad, no una previsión de la demanda.
+anual:
+  repetir_febrero: true
+
+# T59. Inversión y operación por separado. Ninguna cifra es la ficha de BeePlanet
+# ni un presupuesto de esta marquesina.
+# Fotovoltaica: ETIP PV, «Low-cost PV», euros de enero de 2024 sin IVA, residencial
+# (el orden publicado es el de un sistema de unos 5 kWp; esta cubierta tiene 0,445).
+# https://etip-pv.eu/publications/etip-pv-publications/download/low-cost-pv-the-key-for-sustainable-future-energy
+# Batería: McKinsey, 5/11/2024, precio al consumidor en Europa a principios de 2024,
+# de 400 a más de 1200 €/kWh. El extremo alto del cálculo usa 1200.
+# Electricidad: Eurostat nrg_pc_204, Italia, banda 2500–4999 kWh, 2.º semestre de 2024,
+# impuestos incluidos, 0,3111 €/kWh. DOI 10.2908/nrg_pc_204.
+# CO2: ISPRA, factor de consumo eléctrico de 2024, 192,6 g CO2/kWh (no CO2eq),
+# con pérdidas de red e importación. DOI 10.83023/it-ef-electric.
+# Operación de la cubierta: ETIP PV, 10 €/kWp y año en tejado.
+coste:
+  pv_eur_por_wp: 1.62
+  bateria_eur_por_kwh_min: 400
+  bateria_eur_por_kwh_max: 1200
+  electricidad_eur_por_kwh: 0.3111
+  co2_g_por_kwh: 192.6
+  opex_eur_por_kwp_ano: 10
