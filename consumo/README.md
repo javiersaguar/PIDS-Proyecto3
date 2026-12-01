@@ -20,7 +20,7 @@ nominal y marca los viajes que exceden una carga. Es la entrada de T35 y T39.
 ## T41–T45 y reproducción
 
 - [T41–T43](T41_T43_modelo_b.ipynb) verifica T40, calcula la física por viaje,
-  incorpora el archivo GLO-30 y calibra un único factor con el ajuste.
+  incorpora el archivo GLO-30 y calibra un único factor con los viajes de febrero.
 - [T44–T45](T44_T45_agregados.ipynb) concilia observaciones y asignaciones,
   publica energía y potencia de reposición por estación y simula el estado
   de carga. Los perfiles de 15 y 60 minutos se guardan como CSV comprimidos.

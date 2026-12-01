@@ -1,19 +1,17 @@
-import { useState } from "react";
 import type { Data, Layout } from "plotly.js-dist-min";
 import { Bloque } from "../../componentes/Bloque";
 import { Cifras } from "../../componentes/Cifras";
-import { Cargando, Segmentado, TablaDesplegable } from "../../componentes/Controles";
+import { Cargando, TablaDesplegable } from "../../componentes/Controles";
 import { Grafica } from "../../componentes/Grafica";
 import { Seccion } from "../../componentes/Seccion";
 import { useDatos } from "../../datos";
 import { num, pc } from "../../formato";
 
 type Punto = [number, number];
-type Periodo = "mes" | "ajuste" | "reservada";
 type Par = { origen: string; destino: string; ida: number; vuelta: number; viajes: number; saldo: number };
 type Indicadores = { interzonales: number; pct_top10_interzonales: number; asimetria: number; asimetria_azar: number };
 type Datos = {
-  periodos: Record<Periodo, { pares: Par[]; resumen: Indicadores }>;
+  periodos: { mes: { pares: Par[]; resumen: Indicadores } };
   centros: Record<string, Punto>;
   referencias: Record<string, Punto>;
   limites: [number, number, number, number];
@@ -34,8 +32,7 @@ export function T23() {
 }
 
 function MapaFlujos({ datos }: { datos: Datos }) {
-  const [periodo, setPeriodo] = useState<Periodo>("ajuste");
-  const { pares, resumen } = datos.periodos[periodo];
+  const { pares, resumen } = datos.periodos.mes;
   const bordes: Data = {
     type: "scatter", mode: "lines",
     x: datos.bordes.flatMap((linea) => [...linea.map(([x]) => x), null]),
@@ -77,16 +74,10 @@ function MapaFlujos({ datos }: { datos: Datos }) {
   return (
     <Bloque titulo="Pares con mayor volumen entre celdas"
       queMuestra="Hasta doce líneas entre centros de celda, sobre los límites municipales de Istat."
-      porQue="Las líneas permiten ubicar las conexiones principales con el mismo encuadre entre periodos."
+      porQue="Las líneas permiten ubicar las conexiones principales de febrero sobre el mapa."
       comoLeer="El grosor suma los dos sentidos. La flecha señala el predominante. Son conexiones agregadas en línea recta."
       conclusiones={[`El desequilibrio agregado es el ${pc(100 * resumen.asimetria)} de los viajes entre celdas frente al ${pc(100 * resumen.asimetria_azar)} esperado con sentidos equiprobables.`]}
       fuente="tablas/movilidad/T23_indicadores.csv y T23_pares_principales.csv · Istat (CC BY 4.0)">
-      <div className="controles">
-        <Segmentado etiqueta="Periodo del mapa" valor={periodo} cambiar={setPeriodo} opciones={[
-          { valor: "ajuste", texto: "Ajuste" }, { valor: "reservada", texto: "Semana reservada" },
-          { valor: "mes", texto: "Mes completo" },
-        ]} />
-      </div>
       <Cifras cifras={[
         { valor: num(resumen.interzonales), nombre: "viajes entre celdas" },
         { valor: pc(resumen.pct_top10_interzonales), nombre: "en los diez pares principales" },

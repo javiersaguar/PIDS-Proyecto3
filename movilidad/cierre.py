@@ -1,7 +1,9 @@
 """Experimentos reproducibles del cierre de movilidad (T33 y T35–T39)."""
 
+import re
 from dataclasses import dataclass
 from math import ceil
+from types import SimpleNamespace
 
 import h3
 import numpy as np
@@ -14,7 +16,15 @@ from comun.datos import cargar_viajes
 from comun.web import exportar
 from inventario import (DIA_S, HORA_CORTE, Demanda, Red, dias, dimensionar, referencia,
                         repartir, repartir_flota, simular)
-from redes import OBJETIVO_PCT, CoberturaOD, Problema, guardar, leer
+from redes import OBJETIVO_PCT, Problema, extremos, guardar, leer
+from ubicacion import alcance, catalogo_fino, catalogo_t24, conflictos
+
+
+def candidatos_de(red_id, viajes):
+    """Catálogo del que salen las estaciones de la red: el H3 fino del estudio de ubicación
+    (`_h11` en el identificador) o, si no, el de T24."""
+    res = re.search(r"_h(\d+)", red_id)
+    return catalogo_fino(viajes, int(res.group(1))) if res else catalogo_t24()
 
 
 @dataclass
@@ -36,7 +46,7 @@ def resumen(filas, nombre):
 
 
 def rebalanceo(esc, limites):
-    # P(stock mínimo de la trayectoria diaria > stock actual), estimada en ajuste.
+    # P(stock mínimo de la trayectoria diaria > stock actual), estimada con los días del mes.
     perfiles = esc.referencia["necesidad"]
     valores = np.arange(esc.stock.max() + 1)
     prioridad = (perfiles[:, :, None] > valores).mean(axis=1)
@@ -83,7 +93,7 @@ def bateria(esc, energia, limite, cfg):
 
 
 def exposicion(dem):
-    """Cinco casos elegidos por exposición de viajes, en la punta del ajuste."""
+    """Cinco casos elegidos por exposición de viajes, en la punta de tarde con más viajes del mes."""
     horas = cargar_config()["exploracion"]["franjas_horarias"]["punta_tarde"]
     local = dem.t_o % DIA_S
     punta = (local >= horas[0] * 3600) & (local < horas[1] * 3600) & dem.cubierto
@@ -110,13 +120,13 @@ def agrupar_zonas(viajes, archivo):
 def zonas(viajes, escenarios):
     archivo = ruta("viajes_limpios").with_name("T21_viajes_zonificados.parquet")
     zona = {p: agrupar_zonas(v, archivo) for p, v in viajes.items()}
-    a = escenarios["habitual"].demandas["ajuste"]
-    origen = pd.DataFrame({"zona": zona["ajuste"], "cubierto": a.cubierto})
+    a = escenarios["habitual"].demandas["mes"]
+    origen = pd.DataFrame({"zona": zona["mes"], "cubierto": a.cubierto})
     t = origen.groupby("zona")["cubierto"].agg(viajes="size", tasa="mean").reset_index()
     # 100 salidas limitan a 5 pp el error estándar binomial máximo de la tasa descriptiva.
     t = t.loc[t["viajes"].ge(100) & t["zona"].ne("SIN_ASIGNAR")].sort_values(["tasa", "zona"])
     cuartil = t.head(ceil(len(t) / 4))
-    pesos = zona["ajuste"].map(1 / cuartil.set_index("zona")["viajes"]).fillna(0).to_numpy()
+    pesos = zona["mes"].map(1 / cuartil.set_index("zona")["viajes"]).fillna(0).to_numpy()
     return zona, cuartil["zona"].tolist(), pesos
 
 
@@ -131,9 +141,7 @@ def comparar_cierres(escenarios, normales, caso, limite):
     base = escenarios["habitual"]
     filas = []
     for periodo in base.demandas:
-        # El mismo día de la semana, tres semanas después, ya dentro de la reserva.
-        salto = 0 if periodo == "ajuste" else 21 * DIA_S
-        a, b = ini + salto, fin + salto
+        a, b = ini, fin
         controles = {red: escenarios[red].simular(periodo, limite, observacion=(a, b)).estaciones
                      .set_index("station_id")["pct_llena_ventana"] for red in ("habitual", "redundante")}
         for lugar, expuestas in criticas:
@@ -157,7 +165,7 @@ def comparar_cierres(escenarios, normales, caso, limite):
                 saturacion = simulacion.estaciones.set_index("station_id")["pct_llena_ventana"]
                 filas.append({"periodo": periodo, "red": red, "station_id": station_id,
                               "inicio": pd.to_datetime(a, unit="s").isoformat(), "fin": pd.to_datetime(b, unit="s").isoformat(),
-                              "exposicion_ajuste": expuestas, "solicitudes": int(dentro.sum()),
+                              "exposicion": expuestas, "solicitudes": int(dentro.sum()),
                               "atendidos_normal": int((s & dentro).sum()), "atendidos_cierre": int((c & dentro).sum()),
                               "perdidos": int((s & ~c & dentro).sum()), "recuperados": int((~s & c & dentro).sum()),
                               "sin_cobertura": int((dentro & con["resultado"].eq("sin_cobertura")).sum()),
@@ -232,7 +240,8 @@ def publicar():
     parametros = cfg["movilidad"]
     limite = parametros["rebalanceo_base_patinetes_dia"]
     limites = parametros["rebalanceo_sensibilidad_patinetes_dia"]
-    viajes = {p: cargar_viajes(periodo=p) for p in cfg["datos"]["periodos"]}
+    # Un solo periodo, febrero completo: el diseño no reserva ninguna semana.
+    viajes = {"mes": cargar_viajes()}
     t40 = pd.read_csv(ruta("tablas") / "consumo" / "T40_energia_viaje.csv").set_index("trip_id")
     energia = {p: t40.loc[v["trip_id"], "energia_wh"].to_numpy() for p, v in viajes.items()}
     finalistas, sitios = leer("T28_finalistas"), leer("T28_estaciones")
@@ -244,7 +253,7 @@ def publicar():
     def crear(pos, radio, *, habitual=False):
         red = Red.de_tabla(pos.sort_values("station_id"), radio)
         demandas = {p: Demanda.de_viajes(v, red) for p, v in viajes.items()}
-        ref = referencia(demandas["ajuste"], red.n)
+        ref = referencia(demandas["mes"], red.n)
         if habitual:
             stock, cap = tabla["stock_inicial"].to_numpy(), tabla["anclajes"].to_numpy()
         else:
@@ -261,20 +270,25 @@ def publicar():
     soc = bateria(base, energia, limite, cfg["patinete"])
     print("T33 y T35 calculadas", flush=True)
     zona, prioritarias, pesos = zonas(viajes, escenarios)
-    caso = exposicion(base.demandas["ajuste"])
-    problema = Problema.del_ajuste()
-    assert np.array_equal(problema.viajes["trip_id"], viajes["ajuste"]["trip_id"])
-    modelo = CoberturaOD(problema, base.red.radio)
+    caso = exposicion(base.demandas["mes"])
+    # Las variantes intercambian sitios del mismo catálogo que la red y respetan su separación.
+    candidatos = candidatos_de(designada["network_id"], viajes["mes"])
+    problema = Problema(candidatos, viajes["mes"], None)
+    acceso = alcance(extremos(viajes["mes"]), candidatos, base.red.radio)
+    n = len(viajes["mes"])
+    modelo = SimpleNamespace(O=acceso[:n].tocsr(), D=acceso[n:].tocsr(), n=len(candidatos))
+    conflicto = conflictos(candidatos, int(designada["separacion_m"]))
     indices = problema.indices(base.red.ids)
     protegidas = problema.indices([base.red.ids[s] for s, _ in caso[2]])
     cambios = []
     for nombre in ("equidad", "redundante"):
         if nombre == "equidad":
-            nuevos, pasos = intercambiar(modelo, indices, pesos, 1, 5)
+            nuevos, pasos = intercambiar(modelo, indices, pesos, 1, 5, conflicto=conflicto)
         else:
             # Sitios que maximizan la cobertura que queda al cerrar cada estación crítica por
             # separado, sin retirarlas y sin bajar del objetivo de cobertura. Se para al no mejorar.
-            nuevos, pasos = blindar(modelo, indices, list(protegidas), 30, ceil(len(pesos) * OBJETIVO_PCT / 100))
+            nuevos, pasos = blindar(modelo, indices, list(protegidas), 30, ceil(len(pesos) * OBJETIVO_PCT / 100),
+                                    conflicto=conflicto)
         posiciones = problema.estaciones(nuevos, nombre)
         guardar(posiciones, "T37_equidad" if nombre == "equidad" else "T38_redundante")
         escenarios[nombre] = crear(posiciones, base.red.radio)

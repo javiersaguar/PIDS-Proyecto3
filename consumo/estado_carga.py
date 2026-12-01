@@ -5,11 +5,10 @@ import sys
 import numpy as np
 import pandas as pd
 
-from ajustes import cargar_ajustes
+from ajustes import cargar_ajustes, periodos, viajes_del_mes
 from analisis_fisico import guardar
 from agregados import TABLAS_MOV
 from comun.config import RAIZ, cargar_config
-from comun.datos import cargar_viajes
 
 # El simulador de movilidad resuelve sus módulos locales desde esta carpeta.
 sys.path.append(str(RAIZ / "movilidad"))
@@ -49,10 +48,9 @@ def publicar_soc(viajes):
     referencia = pd.read_csv(TABLAS_MOV / "T35_carga.csv").query("caso == @p['reserva_t35']").set_index("periodo")
     reserva, = referencia["reserva_pct"].unique()
     assert referencia["recarga_en_anclaje"].all() and referencia["factor_consumo"].eq(1).all()
-    v = cargar_viajes()
+    v = viajes_del_mes()
     energia = viajes.set_index("trip_id").loc[v["trip_id"]]
-    periodos = cfg["datos"]["periodos"]
-    calendario = [(dia, per) for per, (a, b) in periodos.items() for dia in pd.date_range(a, b)]
+    calendario = [(dia, per) for per, (a, b) in periodos().items() for dia in pd.date_range(a, b)]
     fechas, claves_dia = zip(*calendario)
     filas, trazas, por_dia, controles = [], [], [], []
     dem = Demanda.de_viajes(v, red)
@@ -65,7 +63,7 @@ def publicar_soc(viajes):
         por_dia.append(diaria.assign(modelo=modelo))
         at = res.viajes["resultado"].eq("atendido")
         np.testing.assert_allclose(res.resumen["traccion_kwh"] * 1000, wh[at].sum(), atol=1e-7)
-        for periodo in periodos:
+        for periodo in periodos():
             m = v["periodo"].eq(periodo)
             valores = diaria.loc[diaria["periodo"].eq(periodo)].groupby("unidad")["min_pct"].min()
             n_bateria = int((m & res.viajes["resultado"].eq("sin_bateria")).sum())
@@ -74,7 +72,7 @@ def publicar_soc(viajes):
                           "unidades_bajo_reserva": int((valores < reserva - 1e-8).sum()),
                           "min_soc_pct": valores.min(), "mediana_min_unidad_pct": valores.median(),
                           "traccion_kwh": wh[m & at].sum() / 1000})
-            # El control por periodo reproduce los reinicios independientes de T35.
+            # El control vuelve a simular el periodo solo y reproduce los resultados de T35.
             solo = simular(Demanda.de_viajes(v.loc[m], red), red, stock, anclajes, limite,
                            carga=Carga(wh[m], cap, h, reserva))
             controles.append({"modelo": modelo, "periodo": periodo, "atendidos": solo.resumen["n_atendido"],

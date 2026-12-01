@@ -41,7 +41,7 @@ export function T20() {
       {i ? (
         <Cifras
           cifras={[
-            { valor: num(i.viajes), nombre: "viajes elegibles del ajuste", detalle: `de ${i.celdas_origen} celdas de origen a ${i.celdas_destino} de destino` },
+            { valor: num(i.viajes), nombre: "viajes elegibles de febrero", detalle: `de ${i.celdas_origen} celdas de origen a ${i.celdas_destino} de destino` },
             { valor: num(i.pares_con_viajes), nombre: "pares con viajes", detalle: `de ${num(i.pares_posibles)} posibles` },
             { valor: pc(i.pct_viajes_intrazonales), nombre: "viajes intrazonales", detalle: "empiezan y acaban en la misma celda" },
             { valor: pc(i.pct_viajes_top20_pares), nombre: "en los 20 pares principales", detalle: "no hay pocos corredores dominantes" },
@@ -86,7 +86,7 @@ function BloqueMatriz() {
   return (
     <Bloque
       titulo="1. Matriz entre las 30 celdas con más extremos"
-      queMuestra="Los viajes entre las 30 celdas de resolución 8 con más orígenes más destinos del periodo de ajuste, con el mismo orden en filas (origen) y columnas (destino)."
+      queMuestra="Los viajes entre las 30 celdas de resolución 8 con más orígenes más destinos de febrero, con el mismo orden en filas (origen) y columnas (destino)."
       porQue="Muestra de un vistazo si los viajes se quedan en la diagonal (viajes cortos dentro de la zona) o conectan zonas alejadas."
       comoLeer="Las celdas están numeradas por su total de extremos (n.º 1 la que más). Quita la diagonal para ver mejor los viajes entre celdas distintas."
       conclusiones={[
@@ -177,7 +177,7 @@ function BloquePares({ i }: { i: Record<string, number> }) {
           margin: { t: 8 },
           barmode: "overlay",
           bargap: 0.25,
-          xaxis: { title: { text: "Viajes en el periodo de ajuste" }, rangemode: "tozero" },
+          xaxis: { title: { text: "Viajes en febrero" }, rangemode: "tozero" },
           yaxis: { autorange: "reversed", type: "category", categoryorder: "array", categoryarray: pares.map(etiqueta), tickfont: { size: 11 } },
         }}
       />
@@ -237,7 +237,7 @@ function BloqueAsimetria({ i }: { i: Record<string, number> }) {
           bargap: 0.3,
           bargroupgap: 0.05,
           margin: { t: 8 },
-          xaxis: { title: { text: "Viajes en el periodo de ajuste" }, rangemode: "tozero" },
+          xaxis: { title: { text: "Viajes en febrero" }, rangemode: "tozero" },
           yaxis: { autorange: "reversed", type: "category" },
         }}
       />

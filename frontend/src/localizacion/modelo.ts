@@ -33,13 +33,13 @@ export type DatosT24 = {
     desplazados: number;
     candidatos_con_avisos: number;
     resolucion: number;
-    viajes_ajuste: number;
-    extremos_ajuste: number;
+    viajes: number;
+    extremos: number;
     proximos_rio: number;
     proximos_via: number;
     solape_m: number;
   };
-  periodo_ajuste: [string, string];
+  periodo: [string, string];
   umbrales: { rio_m: number; via_m: number };
 };
 
@@ -55,7 +55,7 @@ export type ResultadoRed = {
   metodo: Metodo;
   radio_m: number;
   k: number;
-  viajes_ajuste: number;
+  viajes: number;
   viajes_cubiertos: number;
   viajes_un_extremo: number;
   viajes_sin_cobertura: number;

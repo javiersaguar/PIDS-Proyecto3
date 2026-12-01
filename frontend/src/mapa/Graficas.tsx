@@ -60,7 +60,7 @@ export function CurvaCobertura({
         ))}
         <line className="referencia" x1={sx(kRef)} x2={sx(kRef)} y1={sy(100)} y2={sy(0)} />
         <text className="eje" x={sx(kRef) + 4} y={sy(100) + 8}>
-          80 % · {kRef}
+          {barrido.objetivo_pct} % · {kRef}
         </text>
         <path className="serie-1 trazo" d={camino} />
         <circle className="serie-1 punto" cx={sx(k)} cy={sy(barrido.pct_viajes[k - 1])} r={4.5} />

@@ -17,9 +17,7 @@ normal = basicas & ~lento & ~largo
 paradas = basicas & (dis >= 1000) & ((lento & ~largo) | (largo & ~lento & (tt <= 9000)))
 zona = b.lonO.between(12.2, 12.8) & b.latO.between(41.7, 42.1) & b.lonD.between(12.2, 12.8) & b.latD.between(41.7, 42.1)
 eleg = (normal | paradas) & zona
-per = np.where(b.tsO.dt.date <= pd.Timestamp("2021-02-21").date(), "ajuste", "reservada")
-print("elegibles", eleg.sum(), "ajuste", (eleg & (per == "ajuste")).sum(), "reservada", (eleg & (per == "reservada")).sum(),
-      "con paradas", (paradas & ~normal & zona).sum())
+print("elegibles", eleg.sum(), "con paradas", (paradas & ~normal & zona).sum())
 
 v = pd.read_parquet(R + "datos/procesados/viajes_limpios.parquet")
 v = v.sort_values("trip_id")
@@ -27,20 +25,19 @@ mio = pd.Series(eleg.to_numpy(), index=b.index)
 print("coincide elegibilidad con el parquet:", (v.elegible.to_numpy() == mio.to_numpy()).mean(),
       "discrepancias", int((v.elegible.to_numpy() != mio.to_numpy()).sum()))
 
-# T12: medias diarias y aumento
+# T12: medias diarias por semana y aumento de la última semana frente a las tres anteriores
 e = b[eleg].copy()
 e["dia"] = e.tsO.dt.date
-e["per"] = per[eleg]
-diario = e.groupby(["per", "dia"]).size()
-ma, mr = diario["ajuste"].mean(), diario["reservada"].mean()
-print(f"media ajuste {ma:.3f} reservada {mr:.3f} aumento {100 * (mr / ma - 1):.3f} %")
+diario = e.groupby("dia").size()
+semana = ((pd.to_datetime(diario.index) - pd.Timestamp("2021-02-01")).days // 7 + 1).to_numpy()
+por_semana = diario.groupby(semana).mean()
+print(f"media diaria {diario.mean():.3f}; por semana", por_semana.round(3).tolist(),
+      f"aumento de la última semana {100 * (por_semana.iloc[-1] / diario[semana < 4].mean() - 1):.3f} %")
 print("dia minimo", diario.idxmin(), diario.min())
 
-# T12: simultáneos por minuto (ajuste y reservada)
-for p in ("ajuste", "reservada"):
-    s = e[e.per == p]
-    ev = pd.concat([pd.Series(1, s.tsO), pd.Series(-1, s.tsD)]).sort_index()
-    print("simultaneos max", p, ev.groupby(level=0).sum().cumsum().max())
+# T12: simultáneos por minuto (mes completo)
+ev = pd.concat([pd.Series(1, e.tsO), pd.Series(-1, e.tsD)]).sort_index()
+print("simultaneos max", ev.groupby(level=0).sum().cumsum().max())
 
 # T11: recolocaciones con salto > 200 m entre viajes consecutivos (todos los viajes)
 t = b.sort_values(["idS", "tsO"])

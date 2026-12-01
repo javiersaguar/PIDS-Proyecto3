@@ -3,7 +3,7 @@
 import numpy as np
 import pandas as pd
 
-from ajustes import cargar_ajustes
+from ajustes import PERIODO, cargar_ajustes, periodos
 from analisis_fisico import PROCESADOS, guardar
 from comun.config import cargar_config, carpeta_tablas
 
@@ -54,10 +54,10 @@ def llegadas_con_energia(v, redes, red_habitual):
     if l[["idS", "estacion_destino", *ENERGIA]].isna().any().any() or l["estacion_destino"].eq("").any():
         raise ValueError("Las llegadas de T39 no concuerdan con los viajes elegibles y el Modelo A.")
     np.testing.assert_allclose(l["energia_wh"], l["energia_wh_a"], rtol=1e-12, atol=1e-8)
-    # T31 comprueba el enlace por viaje y la devolución del ajuste de la red habitual.
+    # T31 comprueba el enlace por viaje y la devolución de la red habitual en el mes.
     t31 = pd.read_parquet(PROCESADOS / "T31_asignacion.parquet", columns=["trip_id", "resultado", "estacion_destino"])
     t31 = t31.loc[t31["resultado"].eq("atendido")].set_index("trip_id")["estacion_destino"].sort_index()
-    control = l.loc[l["red"].eq(red_habitual) & l["periodo"].eq("ajuste")].set_index("trip_id")["estacion_destino"].sort_index()
+    control = l.loc[l["red"].eq(red_habitual) & l["periodo"].eq(PERIODO)].set_index("trip_id")["estacion_destino"].sort_index()
     if not t31.equals(control):
         raise ValueError("La asignación atendida de T31 y T39 no coincide. Regenera movilidad.")
     entrada = l[["trip_id", "idS", "red", "periodo", "tsD", "estacion_destino", *ENERGIA]]
@@ -139,7 +139,7 @@ def publicar_agregados():
     for (red, periodo), g in l.groupby(["red", "periodo"]):
         ids = pd.Index(estaciones.loc[estaciones["red"].eq(red) & estaciones["periodo"].eq(periodo), "station_id"]).sort_values()
         assert ids.is_unique
-        fechas = cfg["datos"]["periodos"][periodo]
+        fechas = periodos()[periodo]
         n_dias = (pd.Timestamp(fechas[1]) - pd.Timestamp(fechas[0])).days + 1
         for modelo, r, a15, a60, m, pico, n in perfiles(g, ids, fechas, paso, pot):
             claves = {"red": red, "periodo": periodo, "modelo": modelo}

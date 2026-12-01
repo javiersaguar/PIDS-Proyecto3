@@ -14,7 +14,7 @@ type Dia = {
   fecha: string;
   dia_semana: string;
   tipo_dia: string;
-  periodo: string;
+  semana: number;
   viajes: number;
   horas_lluvia: number;
   lluvia_mm: number;
@@ -24,15 +24,27 @@ type Dia = {
   pct_mediana_tipo_dia: number;
   anomalo: boolean;
 };
-type Serie = { dias: Dia[]; tendencia_ajuste: { ordenada: number; pendiente: number } };
+type Serie = { dias: Dia[]; tendencia: { ordenada: number; pendiente: number } };
 type Correlacion = { variable: string; grupo: string; n: number; spearman_rho: number; p_valor: number }[];
 type Lluvia = {
   horas: { fecha: string; hora: number; tipo_dia: string; precipitacion_mm: number; viajes: number; horas_referencia: number; viajes_esperados: number; cociente: number }[];
   resumen: { grupo: string; horas_lluvia: number; viajes: number; viajes_esperados: number; cociente_agregado: number }[];
 };
 type Tendencia = {
-  modelos: { modelo: string; periodo: string; n: number; pendiente_viajes_dia_por_dia: number; pendiente_ee: number; pendiente_pct_media_por_semana: number; r2: number }[];
-  semana: { dia_semana: string; viajes_media_ajuste: number; viajes_reservada: number; cociente_reservada_ajuste: number }[];
+  modelos: { modelo: string; n: number; pendiente_viajes_dia_por_dia: number; pendiente_ee: number; pendiente_pct_media_por_semana: number; r2: number }[];
+  semanas: {
+    semana: number;
+    desde: string;
+    hasta: string;
+    viajes_dia_media: number;
+    lluvia_mm: number;
+    dias_lluvia_mayor_1mm: number;
+    temp_media_c: number;
+    viento_max_medio_kmh: number;
+    viajes_dia_laborable: number;
+    viajes_dia_fin_de_semana: number;
+    pct_sobre_media_mes: number;
+  }[];
 };
 type Indicadores = { indicador: string; valor: number | string }[];
 type Viento = {
@@ -57,14 +69,14 @@ type Viento = {
 
 const FASE = "fase0";
 const COLOR_DIA: Record<string, string> = { laborable: COLOR.serie1, fin_de_semana: COLOR.serie2 };
-const MEDIO_DIA = 12 * 3600 * 1000;
-const RESERVADA = { x0: new Date("2021-02-22").getTime() - MEDIO_DIA, x1: new Date("2021-02-28").getTime() + MEDIO_DIA };
 
 export function T17() {
   const { datos: r, error } = useDatos<Indicadores>(`${FASE}/t17_resumen`);
   const { datos: c } = useDatos<Correlacion>(`${FASE}/t17_correlaciones`);
   const { datos: l } = useDatos<Lluvia>(`${FASE}/t17_lluvia_horaria`);
+  const { datos: t } = useDatos<Tendencia>(`${FASE}/t17_tendencia`);
   const i = r ? indicadores(r) : null;
+  const ultima = t?.semanas[t.semanas.length - 1];
   const rho = c?.find((x) => x.variable === "precipitacion_mm" && x.grupo === "todos");
   const todas = l?.resumen.find((x) => x.grupo === "todos");
   return (
@@ -75,16 +87,16 @@ export function T17() {
       titulo="Meteorología frente a demanda y días anómalos"
       notebook="exploracion/T17_meteorologia.ipynb"
       objetivo="Ver si la lluvia, la temperatura y el viento explican los días con pocos viajes y el crecimiento de la demanda a lo largo del mes."
-      valor="Decide si se excluye algún día del análisis y si la semana reservada es comparable con el periodo de ajuste. Si la demanda crece por algo que no es el tiempo, la validación temporal es más exigente."
+      valor="Decide si se excluye algún día del análisis y si el tiempo explica el crecimiento de la demanda a lo largo del mes. Si la demanda crece por algo que no es el tiempo, el diseño tiene que contar con ese crecimiento."
     >
-      {i && rho && todas ? (
+      {i && rho && todas && ultima ? (
         <Cifras
           cifras={[
-            { valor: `${num(i.lluvia_total_ajuste_mm, 1)} mm`, nombre: "de lluvia en el ajuste", detalle: `${num(i.lluvia_total_reservada_mm)} mm en la semana reservada` },
+            { valor: `${num(i.lluvia_total_mm, 1)} mm`, nombre: "de lluvia en febrero", detalle: `${i.dias_con_lluvia_mayor_1mm} días de más de 1 mm, todos en las dos primeras semanas` },
             { valor: num(rho.spearman_rho, 2), nombre: "Spearman viajes–lluvia", detalle: `diaria, n = ${rho.n}` },
             { valor: pc(100 * todas.cociente_agregado, 0), nombre: "de los viajes esperados", detalle: `en las ${todas.horas_lluvia} horas con lluvia` },
             { valor: "07/02", nombre: "único día anómalo", detalle: "domingo con 24,6 mm de lluvia" },
-            { valor: `+${pc(100 * (i.viajes_dia_media_reservada / i.viajes_dia_media_ajuste - 1))}`, nombre: "viajes en la reservada", detalle: "por día, frente al ajuste" },
+            { valor: `+${pc(ultima.pct_sobre_media_mes)}`, nombre: "viajes en la última semana", detalle: "por día, frente a la media del mes" },
           ]}
         />
       ) : (
@@ -110,7 +122,6 @@ function BloqueSerie() {
   const { datos: s, error } = useDatos<Serie>(`${FASE}/t17_serie`);
   if (!s) return <Cargando error={error} />;
   const d = s.dias;
-  const ajuste = d.filter((x) => x.periodo === "ajuste");
   const puntos = (tipo: string): Data => {
     const f = d.filter((x) => x.tipo_dia === tipo);
     return {
@@ -124,7 +135,7 @@ function BloqueSerie() {
       hovertemplate: `%{x|%A %d/%m}: %{y} viajes<br>%{customdata[0]} mm en %{customdata[1]} h · %{customdata[2]:.1f} °C<extra></extra>`,
     } as Data;
   };
-  const t = s.tendencia_ajuste;
+  const t = s.tendencia;
   const anomalo = d.find((x) => x.anomalo)!;
   const trazas: Data[] = [
     {
@@ -139,9 +150,9 @@ function BloqueSerie() {
     {
       type: "scatter",
       mode: "lines",
-      name: "Tendencia del ajuste",
-      x: [ajuste[0].fecha, ajuste[ajuste.length - 1].fecha],
-      y: [t.ordenada, t.ordenada + t.pendiente * (ajuste.length - 1)],
+      name: "Tendencia del mes",
+      x: [d[0].fecha, d[d.length - 1].fecha],
+      y: [t.ordenada, t.ordenada + t.pendiente * (d.length - 1)],
       line: { color: COLOR.texto, width: 1.3, dash: "dash" },
       hoverinfo: "skip",
     } as Data,
@@ -158,30 +169,26 @@ function BloqueSerie() {
       hovertemplate: "%{x|%d/%m}: %{y:.1f} mm<extra></extra>",
     } as Data,
   ];
-  const formas: Partial<Shape>[] = [
-    { type: "rect", xref: "x", yref: "paper", x0: RESERVADA.x0, x1: RESERVADA.x1, y0: 0, y1: 1, fillcolor: COLOR.zonaExcluida, line: { width: 0 }, layer: "below" },
-  ];
   const lluviosos = d.filter((x) => x.lluvia_mm > 5 && !x.anomalo).map((x) => fecha(x.fecha));
   return (
     <Bloque
       titulo="1. Viajes diarios y lluvia"
-      queMuestra="Los viajes de cada día del mes, separados en laborables y fines de semana, con la tendencia del periodo de ajuste y, debajo, la lluvia diaria."
+      queMuestra="Los viajes de cada día del mes, separados en laborables y fines de semana, con la tendencia lineal del mes y, debajo, la lluvia diaria."
       porQue="Si los días con pocos viajes coinciden con la lluvia, son días reales de baja demanda y no errores; si el crecimiento no sigue al tiempo, hay otra causa."
-      comoLeer="Las dos gráficas comparten el eje de fechas. La zona sombreada es la semana reservada (22–28/02)."
+      comoLeer="Las dos gráficas comparten el eje de fechas. La línea discontinua es la recta de mínimos cuadrados de los 28 días."
       conclusiones={[
-        "La lluvia se concentra en la primera mitad del mes: 75,7 mm en el ajuste, con 6 días de más de 1 mm, y ninguna en la semana reservada.",
-        `El día con menos viajes, el domingo ${fecha(anomalo.fecha)}, es el de más lluvia (${num(anomalo.lluvia_mm, 1)} mm). Los otros días con más de 5 mm (${lluviosos.join(", ")}) también quedan por debajo de la tendencia.`,
+        "La lluvia se concentra en las dos primeras semanas: 75,5 de los 75,7 mm del mes, con los 6 días de más de 1 mm. Las dos últimas semanas son secas.",
+        `El día con menos viajes, el domingo ${fecha(anomalo.fecha)}, es el de más lluvia (${num(anomalo.lluvia_mm, 1)} mm). Los otros días con más de 5 mm (${lluviosos.join(", ")}) también quedan por debajo de la tendencia del mes.`,
       ]}
       fuente="figuras/exploracion/T17_viajes_lluvia y tablas/exploracion/T17_serie_diaria.csv"
     >
       <Grafica
-        descripcion="Viajes diarios por tipo de día con la tendencia del ajuste y la lluvia diaria debajo"
+        descripcion="Viajes diarios por tipo de día con la tendencia del mes y la lluvia diaria debajo"
         trazas={trazas}
         alto={430}
         capa={{
           hovermode: "closest",
           margin: { t: 8 },
-          shapes: formas as Shape[],
           xaxis: { type: "date", anchor: "y2", tickformat: "%d/%m", dtick: 7 * 24 * 3600 * 1000, tick0: "2021-02-01", range: ["2021-01-31 12:00", "2021-02-28 12:00"] },
           yaxis: { domain: [0.36, 1], title: { text: "Viajes al día" }, rangemode: "tozero" },
           yaxis2: { domain: [0, 0.26], title: { text: "Lluvia (mm)" }, rangemode: "tozero" },
@@ -329,14 +336,13 @@ function BloqueAnomalos() {
   const a = d.find((x) => x.anomalo)!;
   const formas: Partial<Shape>[] = [
     { type: "line", xref: "paper", yref: "y", x0: 0, x1: 1, y0: 70, y1: 70, line: { color: COLOR.texto, width: 1.3, dash: "dash" } },
-    { type: "rect", xref: "x", yref: "paper", x0: RESERVADA.x0, x1: RESERVADA.x1, y0: 0, y1: 1, fillcolor: COLOR.zonaExcluida, line: { width: 0 }, layer: "below" },
   ];
   return (
     <Bloque
       titulo="4. Días anómalos"
       queMuestra="Los viajes de cada día como porcentaje de la mediana de su tipo de día (laborable o fin de semana), con el umbral del 70 %."
       porQue="Decide si algún día se quita del análisis o se trata aparte en el simulador."
-      comoLeer="La línea discontinua es el umbral del 70 %; la barra oscura, el único día por debajo. La zona sombreada es la semana reservada."
+      comoLeer="La línea discontinua es el umbral del 70 %; la barra oscura, el único día por debajo."
       conclusiones={[
         <>
           Solo el <strong>{fecha(a.fecha)}</strong> está por debajo del 70 %: {a.viajes} viajes, el {pc(a.pct_mediana_tipo_dia)} de la
@@ -362,57 +368,62 @@ function BloqueAnomalos() {
   );
 }
 
+
 function BloqueSemana() {
   const { datos: t, error } = useDatos<Tendencia>(`${FASE}/t17_tendencia`);
   if (!t) return <Cargando error={error} />;
-  const dias = t.semana.filter((x) => x.dia_semana !== "semana");
-  const media = t.semana.find((x) => x.dia_semana === "semana")!;
-  const nombre = (d: string) => d[0].toUpperCase() + d.slice(1);
+  const sem = t.semanas;
+  const etiqueta = (x: Tendencia["semanas"][number]) => `Semana ${x.semana} (${fecha(x.desde)}–${fecha(x.hasta)})`;
+  const barras = (tipo: "laborable" | "fin_de_semana"): Data =>
+    ({
+      type: "bar",
+      name: TIPO_DIA[tipo],
+      x: sem.map(etiqueta),
+      y: sem.map((x) => (tipo === "laborable" ? x.viajes_dia_laborable : x.viajes_dia_fin_de_semana)),
+      customdata: sem.map((x) => [num(x.lluvia_mm, 1), num(x.temp_media_c, 1), num(x.viento_max_medio_kmh, 1)]),
+      marker: { color: COLOR_DIA[tipo] },
+      hovertemplate: `%{x}<br>${TIPO_DIA[tipo]}: %{y:.0f} viajes al día<br>%{customdata[0]} mm · %{customdata[1]} °C · viento máx. medio %{customdata[2]} km/h<extra></extra>`,
+    }) as Data;
   const trazas: Data[] = [
+    barras("laborable"),
+    barras("fin_de_semana"),
     {
-      type: "bar",
-      name: "Media del ajuste (3 semanas)",
-      x: dias.map((x) => nombre(x.dia_semana)),
-      y: dias.map((x) => x.viajes_media_ajuste),
-      marker: { color: COLOR.serie1 },
-      hovertemplate: "%{x}: %{y:.0f} viajes de media en el ajuste<extra></extra>",
-    } as Data,
-    {
-      type: "bar",
-      name: "Semana reservada",
-      x: dias.map((x) => nombre(x.dia_semana)),
-      y: dias.map((x) => x.viajes_reservada),
-      text: dias.map((x) => `×${num(x.cociente_reservada_ajuste, 2)}`),
-      textposition: "outside",
+      type: "scatter",
+      mode: "markers+text",
+      name: "Media de la semana",
+      x: sem.map(etiqueta),
+      y: sem.map((x) => x.viajes_dia_media),
+      text: sem.map((x) => `${x.pct_sobre_media_mes > 0 ? "+" : ""}${pc(x.pct_sobre_media_mes)}`),
+      textposition: "top center",
       cliponaxis: false,
-      marker: { color: COLOR.serie2 },
-      hovertemplate: "%{x}: %{y} viajes en la reservada (%{text} respecto al ajuste)<extra></extra>",
+      marker: { size: 10, color: COLOR.texto, line: { color: "#fff", width: 2 } },
+      hovertemplate: "%{x}: %{y:.0f} viajes al día (%{text} frente a la media del mes)<extra></extra>",
     } as Data,
   ];
   const m = t.modelos;
-  const cocientes = dias.map((x) => x.cociente_reservada_ajuste);
+  const [s1, s2, s3, s4] = sem;
   return (
     <Bloque
-      titulo="5. Tendencia y semana reservada"
-      queMuestra="Los viajes de cada día de la semana en la semana reservada frente a su media en las tres semanas del ajuste. La tabla tiene la pendiente de los viajes diarios con y sin tener en cuenta el tiempo."
-      porQue="Si el tiempo explicara el crecimiento, la semana reservada sería comparable con el ajuste una vez descontado. Si no, la validación con la reservada es más exigente."
-      comoLeer="La etiqueta de cada barra naranja es el cociente entre la semana reservada y la media del ajuste."
+      titulo="5. Tendencia del mes y semanas"
+      queMuestra="Los viajes al día de cada semana de febrero, en laborables y fines de semana, con la lluvia, la temperatura y el viento de la semana. La tabla tiene la pendiente de los viajes diarios con y sin tener en cuenta el tiempo."
+      porQue="Si el tiempo explicara el crecimiento, bastaría con descontarlo. Si no, la demanda de finales de mes es más alta por otra causa y el diseño tiene que incluirla, como hace al usar el mes completo."
+      comoLeer="Las barras son la media de viajes al día de cada tipo de día; el punto, la media de la semana, con su diferencia frente a la media del mes. Pasa el ratón para ver el tiempo de la semana."
       conclusiones={[
-        `En el ajuste los viajes crecen ${num(m[0].pendiente_viajes_dia_por_dia, 1)} al día por cada día (error típico ${num(m[0].pendiente_ee, 1)}), un ${pc(m[0].pendiente_pct_media_por_semana)} de la media por semana.`,
         <>
-          En el mes, la pendiente es de {num(m[2].pendiente_viajes_dia_por_dia, 1)} viajes/día cada día (e. t. {num(m[2].pendiente_ee, 1)}); al
-          añadir lluvia y temperatura baja a {num(m[3].pendiente_viajes_dia_por_dia, 1)} (e. t. {num(m[3].pendiente_ee, 1)}).{" "}
+          En el mes los viajes crecen {num(m[0].pendiente_viajes_dia_por_dia, 1)} al día por cada día (error típico {num(m[0].pendiente_ee, 1)}), un{" "}
+          {pc(m[0].pendiente_pct_media_por_semana)} de la media por semana. Descontando el fin de semana, {num(m[1].pendiente_viajes_dia_por_dia, 1)} (e. t.{" "}
+          {num(m[1].pendiente_ee, 1)}); al añadir lluvia y temperatura baja a {num(m[2].pendiente_viajes_dia_por_dia, 1)} (e. t. {num(m[2].pendiente_ee, 1)}).{" "}
           <strong>El tiempo explica parte del crecimiento, no todo.</strong>
         </>,
-        `Todos los días de la semana tienen más viajes en la reservada (cociente de ${num(Math.min(...cocientes), 2)} a ${num(Math.max(...cocientes), 2)}; ${num(media.cociente_reservada_ajuste, 3)} de media). La semana reservada fue además seca, más cálida (10,9 °C frente a 9,3 °C) y con menos viento: es más exigente que el ajuste.`,
-        "No hemos podido leer el texto oficial de las restricciones por COVID en Lacio en febrero de 2021, así que no se afirma nada sobre ellas.",
+        `Las dos primeras semanas, con lluvia y viento, quedan un ${pc(-s1.pct_sobre_media_mes)} y un ${pc(-s2.pct_sobre_media_mes)} por debajo de la media del mes (${num(s1.viajes_dia_media)} y ${num(s2.viajes_dia_media)} viajes/día). La tercera, seca pero fría (${num(s3.temp_media_c, 1)} °C), sube a ${num(s3.viajes_dia_media)} y la cuarta, seca y más cálida (${num(s4.temp_media_c, 1)} °C), a ${num(s4.viajes_dia_media)}, un ${pc(s4.pct_sobre_media_mes)} sobre la media. Por eso el diseño usa el mes completo y no deja fuera la demanda más alta de final de mes.`,
+        "Todo el mes estuvo bajo el toque de queda nacional de 22 a 5 h (DPCM de 14/01/2021, art. 1.3), igual en todas las semanas (T12, apartado 5).",
       ]}
-      fuente="tablas/exploracion/T17_tendencia.csv y T17_cociente_semana.csv"
+      fuente="tablas/exploracion/T17_tendencia.csv y T17_semanas.csv"
     >
       <Grafica
-        descripcion="Barras con los viajes por día de la semana en el ajuste y en la semana reservada"
+        descripcion="Barras con los viajes al día de cada semana de febrero en laborables y fines de semana"
         trazas={trazas}
-        alto={330}
+        alto={340}
         capa={{
           barmode: "group",
           bargap: 0.25,
@@ -424,11 +435,10 @@ function BloqueSemana() {
       />
       <TablaDesplegable
         titulo="Ver los modelos de tendencia"
-        cabeceras={["Modelo", "Periodo", "Días", "Pendiente (viajes/día por día)", "Error típico", "% de la media por semana", "R²"]}
-        numericas={[2, 3, 4, 5, 6]}
+        cabeceras={["Modelo", "Días", "Pendiente (viajes/día por día)", "Error típico", "% de la media por semana", "R²"]}
+        numericas={[1, 2, 3, 4, 5]}
         filas={m.map((x) => [
-          x.modelo.replaceAll("_", " ").replaceAll(" + ", " + "),
-          x.periodo,
+          x.modelo.replaceAll("_", " "),
           x.n,
           num(x.pendiente_viajes_dia_por_dia, 2),
           num(x.pendiente_ee, 2),

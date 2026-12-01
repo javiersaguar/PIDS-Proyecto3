@@ -3,8 +3,8 @@ export type Datos = {
   consumo: { a_wh_km: number; a_kwh_dia: number; b_kwh_dia: number; cambia_estacion: boolean };
   recarga: {
     horas: number[];
-    ajuste: number[];
-    reservada: number[];
+    mes: number[];
+    estaciones: number;
     sol: [number, number];
     altura_sol: number;
     eta: number;
@@ -14,20 +14,21 @@ export type Datos = {
     simultaneas: number;
     espera_c25: number;
     espera_c25_min: number;
-    elegida: { id: string; kwh: number; fuera_sol_pct: number; puesto_reserva: number };
-    alternativa: { id: string; kwh: number; fuera_sol_pct: number; puesto_reserva: number };
+    elegida: { id: string; kwh: number; fuera_sol_pct: number; puesto_b: number };
+    alternativa: { id: string; kwh: number; fuera_sol_pct: number; puesto_b: number };
   };
   embudo: {
     brutos: number;
     elegibles: number;
     pasos: { regla: string; descripcion: string; excluidos: number; quedan: number }[];
-    periodos: { periodo: string; elegibles: number }[];
+    semanas: { semana: number; elegibles: number }[];
   };
   perfil: { horas: number[]; laborable: number[]; fin_de_semana: number[] };
   od: { viajes: number; pares: number; pct_intrazonal: number; pct_top20: number; asimetria: number; asimetria_azar: number };
   pareto: { id: string; metodo: string; radio: number; k: number; pct: number }[];
   finalistas: { id: string; rol: string; radio: number; k: number; pct: number; p90: number }[];
-  red: { id: string; radio: number; k: number; pct: number; p90: number };
+  red: { id: string; radio: number; k: number; pct: number; p90: number; extremos: number };
+  objetivo: number;
   estaciones: { id: string; lon: number; lat: number; anclajes: number; stock: number; salidas: number }[];
   lineas: { o: string; d: string; n: number }[];
   asignacion: {
@@ -38,7 +39,7 @@ export type Datos = {
     spearman: number;
     acceso_medio: number;
   };
-  inventario: { flota: number; anclajes: number; pct: number; cuantil: number; rebalanceo: number; sin_desvio: number; reservada: number };
+  inventario: { flota: number; anclajes: number; pct: number; cuantil: number; rebalanceo: number; sin_desvio: number; peor_semana: { semana: number; pct: number } };
   flota: {
     objetivo: number;
     minima: number;
@@ -46,16 +47,20 @@ export type Datos = {
     anclajes: number;
     rebalanceo: number;
     curvas: { rebalanceo: number; puntos: { flota: number; pct: number; uso: number }[] }[];
-    reservada: { flota: number; pct: number }[];
+    semanas: { flota: number; semana: number; pct: number }[];
   };
   cierre: {
     limite: number;
     reb_pct: number;
     sin_reb_pct: number;
+    marginal_viajes: number;
+    marginal_km: number;
     doble_rechazos: number;
     sin_recarga_pct: number;
     sin_recarga_dias: number;
     equidad_pp: number;
+    cambios_equidad: number;
+    cambios_redundante: number;
     perdida_elegida: number;
     perdida_redundante: number;
     kwh_dia: number;

@@ -16,15 +16,18 @@ type Dia = {
   patinetes_activos: number;
   dia_semana: string;
   tipo_dia: TipoDia;
-  periodo: string;
+  semana: number;
   media_movil: number | null;
 };
 type Serie = {
   dias: Dia[];
-  corte_reservada: string;
-  viajes_dia_media_ajuste: number;
-  viajes_dia_media_reservada: number;
-  tendencia_ajuste_viajes_por_dia: number;
+  viajes_dia_media: number;
+  viajes_dia_semana_1: number;
+  viajes_dia_semana_2: number;
+  viajes_dia_semana_3: number;
+  viajes_dia_semana_4: number;
+  tendencia_viajes_por_dia: number;
+  aumento_ultima_semana_pct: number;
   dia_minimo: string;
   viajes_dia_minimo: number;
 };
@@ -41,23 +44,22 @@ type Perfil = {
     laborable_cuota_pc: number;
     fin_de_semana_cuota_pc: number;
   }[];
-  viajes_dia_laborable_ajuste: number;
-  viajes_dia_fin_de_semana_ajuste: number;
+  viajes_dia_laborable: number;
+  viajes_dia_fin_de_semana: number;
   hora_punta_laborable: number;
   hora_punta_fin_de_semana: number;
   diferencia_perfiles_laborable_finde_pc: number;
 };
 type Calor = { dias: string[]; horas: number[]; valores: number[][]; dias_por_semana: number[] };
 type Simultaneos = {
-  dias: { fecha: string; maximo: number; media: number; hora_maximo: string; periodo: string; tipo_dia: TipoDia; patinetes_activos: number }[];
+  dias: { fecha: string; maximo: number; media: number; hora_maximo: string; semana: number; tipo_dia: TipoDia; patinetes_activos: number }[];
   minutos_por_dia: Record<string, number[]>;
-  simultaneos_max_ajuste: number;
-  simultaneos_max_ajuste_dia: string;
-  simultaneos_max_ajuste_hora: string;
-  simultaneos_max_reservada: number;
-  simultaneos_p99_minutos_ajuste: number;
-  patinetes_activos_dia_media_ajuste: number;
-  patinetes_activos_dia_max_ajuste: number;
+  simultaneos_max: number;
+  simultaneos_max_dia: string;
+  simultaneos_max_hora: string;
+  simultaneos_p99_minutos: number;
+  patinetes_activos_dia_media: number;
+  patinetes_activos_dia_max: number;
   patinetes_mes: number;
 };
 type TipoDia = "laborable" | "fin_de_semana";
@@ -68,43 +70,6 @@ const TIPOS: { tipo: TipoDia; nombre: string; color: string }[] = [
   { tipo: "fin_de_semana", nombre: "Fin de semana", color: COLOR.serie2 },
 ];
 const EJE_FECHAS = { type: "date" as const, tickformat: "%d/%m", dtick: 7 * 24 * 3600 * 1000, tick0: "2021-02-01" };
-
-// Sombrea la semana reservada (22–28/02) en las gráficas por día. Las barras van centradas en
-// cada fecha, así que la zona empieza medio día antes del corte y acaba medio día después del 28.
-function zonaReservada(corte: string) {
-  const desde = new Date(`${corte}T00:00:00Z`);
-  desde.setUTCHours(-12);
-  const inicio = desde.toISOString().slice(0, 19);
-  return {
-    shapes: [
-      {
-        type: "rect" as const,
-        xref: "x" as const,
-        yref: "paper" as const,
-        x0: inicio,
-        x1: "2021-02-28T12:00:00",
-        y0: 0,
-        y1: 1,
-        fillcolor: COLOR.franja,
-        line: { width: 0 },
-        layer: "below" as const,
-      },
-    ],
-    annotations: [
-      {
-        x: inicio,
-        xref: "x" as const,
-        yref: "paper" as const,
-        y: 1,
-        xanchor: "left" as const,
-        yanchor: "bottom" as const,
-        text: "Semana reservada",
-        showarrow: false,
-        font: { size: 11, color: COLOR.tenue },
-      },
-    ],
-  };
-}
 
 export function T12() {
   const serie = useDatos<Serie>(`${FASE}/t12_serie_diaria`);
@@ -121,16 +86,16 @@ export function T12() {
       titulo="Patrones temporales y viajes simultáneos"
       notebook="exploracion/T12_temporal.ipynb"
       objetivo="Describir cuándo se viaja (por día, por hora y por tipo de día) y cuántos patinetes están en uso a la vez."
-      valor="Fija las franjas horarias y los tipos de día de las matrices OD y del simulador, dice si la semana reservada es comparable con el periodo de ajuste y da una cota inferior de la flota."
+      valor="Fija las franjas horarias y los tipos de día de las matrices OD y del simulador, mide cuánto crece la demanda durante el mes y da una cota inferior de la flota."
     >
       {s && p && m ? (
         <Cifras
           cifras={[
-            { valor: num(s.viajes_dia_media_ajuste, 1), nombre: "viajes al día en el ajuste", detalle: "1–21/02" },
+            { valor: num(s.viajes_dia_media, 1), nombre: "viajes al día", detalle: "media de febrero" },
             {
-              valor: num(s.viajes_dia_media_reservada, 1),
-              nombre: "viajes al día en la reservada",
-              detalle: `${pc((100 * s.viajes_dia_media_reservada) / s.viajes_dia_media_ajuste - 100, 0)} más`,
+              valor: `+${pc(s.aumento_ultima_semana_pct)}`,
+              nombre: "en la última semana",
+              detalle: `${num(s.viajes_dia_semana_4, 1)} viajes al día frente a las tres primeras`,
             },
             {
               valor: pc(p.diferencia_perfiles_laborable_finde_pc),
@@ -138,12 +103,12 @@ export function T12() {
               detalle: "entre laborable y fin de semana",
             },
             {
-              valor: num(m.simultaneos_max_ajuste),
+              valor: num(m.simultaneos_max),
               nombre: "viajes a la vez como máximo",
-              detalle: `${fecha(m.simultaneos_max_ajuste_dia)} a las ${m.simultaneos_max_ajuste_hora}`,
+              detalle: `${fecha(m.simultaneos_max_dia)} a las ${m.simultaneos_max_hora}`,
             },
             {
-              valor: num(m.patinetes_activos_dia_media_ajuste, 1),
+              valor: num(m.patinetes_activos_dia_media, 1),
               nombre: "patinetes usados al día",
               detalle: `de ${num(m.patinetes_mes)} en el mes`,
             },
@@ -190,16 +155,17 @@ function BloqueSerie({ s }: { s: Serie }) {
   return (
     <Bloque
       titulo="1. Viajes por día"
-      queMuestra="Viajes elegibles de cada día de febrero, separando laborables y fines de semana, con la media móvil de siete días. La zona sombreada es la semana reservada para validar."
-      porQue="Si la demanda crece durante el mes, la semana reservada no es una muestra cualquiera y validar la red con ella es más exigente. Los días anómalos se explican con la meteorología (T17) antes de decidir si se quitan."
+      queMuestra="Viajes elegibles de cada día de febrero, separando laborables y fines de semana, con la media móvil de siete días."
+      porQue="Si la demanda crece durante el mes, una red dimensionada solo con las primeras semanas se quedaría corta al final. Los días anómalos se explican con la meteorología (T17) antes de decidir si se quitan."
       conclusiones={[
         <>
-          En el ajuste hay {num(s.viajes_dia_media_ajuste, 1)} viajes al día de media y en la semana reservada{" "}
-          {num(s.viajes_dia_media_reservada, 1)} (
-          <strong>+{num((100 * s.viajes_dia_media_reservada) / s.viajes_dia_media_ajuste - 100, 0)} %</strong>). La
-          tendencia del ajuste es de +{num(s.tendencia_ajuste_viajes_por_dia, 1)} viajes al día por cada día.
+          En febrero hay {num(s.viajes_dia_media, 1)} viajes al día de media, y la demanda crece durante el mes:{" "}
+          {num(s.viajes_dia_semana_1, 1)} y {num(s.viajes_dia_semana_2, 1)} viajes al día en las dos primeras semanas,{" "}
+          {num(s.viajes_dia_semana_3, 1)} y {num(s.viajes_dia_semana_4, 1)} en las dos últimas. La tendencia es de +
+          {num(s.tendencia_viajes_por_dia, 1)} viajes al día por cada día, y la última semana (22–28/02) tiene un{" "}
+          <strong>{pc(s.aumento_ultima_semana_pct)}</strong> más que las tres primeras.
         </>,
-        "La semana reservada es más exigente que el periodo de ajuste: la red se validará con más demanda de la que se usó para diseñarla, y hay que decirlo en la memoria.",
+        "Por eso la red se diseña con el mes completo: sin la última semana, el dimensionado se haría con menos demanda de la que hay al final del mes.",
         `El día con menos viajes es el ${dmin.dia_semana} ${fecha(dmin.fecha)} (${num(s.viajes_dia_minimo)}), la mitad que el sábado anterior. Pendiente de cruzarlo con la lluvia en T17.`,
       ]}
       fuente="tablas/exploracion/T12_viajes_diarios.csv"
@@ -208,7 +174,6 @@ function BloqueSerie({ s }: { s: Serie }) {
         descripcion="Barras de viajes por día de febrero de 2021 con la media móvil de siete días"
         trazas={trazas}
         capa={{
-          ...zonaReservada(s.corte_reservada),
           bargap: 0.25,
           margin: { t: 30 },
           legend: { y: 1.1 },
@@ -269,11 +234,11 @@ function BloquePerfil({ p }: { p: Perfil }) {
   return (
     <Bloque
       titulo="2. Perfil horario por tipo de día y franjas"
-      queMuestra="Viajes que salen en cada hora en un laborable medio y en un fin de semana medio del periodo de ajuste, sobre las cinco franjas horarias de config.yaml."
+      queMuestra="Viajes que salen en cada hora en un laborable medio y en un fin de semana medio de febrero, sobre las cinco franjas horarias de config.yaml."
       porQue="Las matrices OD y el simulador trabajan por franja y tipo de día. Si los dos tipos de día tuvieran la misma forma bastaría con una matriz; si no, hay que separarlos. Las franjas deben agrupar horas con un comportamiento parecido."
       comoLeer="En cuota se compara la forma de los dos perfiles: qué parte de los viajes del día sale en cada hora."
       conclusiones={[
-        `Laborables y fines de semana tienen el mismo volumen diario (${num(p.viajes_dia_laborable_ajuste, 1)} frente a ${num(p.viajes_dia_fin_de_semana_ajuste, 1)} viajes) pero distinta forma: los perfiles difieren en un ${pc(p.diferencia_perfiles_laborable_finde_pc)} de los viajes.`,
+        `Laborables y fines de semana tienen el mismo volumen diario (${num(p.viajes_dia_laborable, 1)} frente a ${num(p.viajes_dia_fin_de_semana, 1)} viajes) pero distinta forma: los perfiles difieren en un ${pc(p.diferencia_perfiles_laborable_finde_pc)} de los viajes.`,
         `El laborable tiene una punta de mañana de 7 a 10 h (${pc(fila("punta_manana").laborable_cuota_pc)} de sus viajes frente al ${pc(fila("punta_manana").fin_de_semana_cuota_pc)} en fin de semana) y su máximo a las ${p.hora_punta_laborable} h. El fin de semana empieza tarde y concentra más en la punta de tarde (${pc(fila("punta_tarde").fin_de_semana_cuota_pc)} frente a ${pc(fila("punta_tarde").laborable_cuota_pc)}), con el máximo a las ${p.hora_punta_fin_de_semana} h.`,
         <>
           Las franjas provisionales caen donde cambia el perfil, así que <strong>se fijan como definitivas</strong>. Las
@@ -346,14 +311,14 @@ function BloqueCalor() {
   return (
     <Bloque
       titulo="3. Día de la semana × hora"
-      queMuestra="Viajes medios en cada hora de cada día de la semana del periodo de ajuste. Cuanto más oscura la celda, más viajes."
+      queMuestra="Viajes medios en cada hora de cada día de la semana de febrero. Cuanto más oscura la celda, más viajes."
       porQue="Comprueba si basta con dos tipos de día o si algún día (por ejemplo el viernes por la noche) se comporta distinto y merecería su propio escenario en el simulador."
-      comoLeer={`Cada día de la semana aparece solo ${c.dias_por_semana[0]} veces en el ajuste, así que un día con lluvia pesa mucho en su fila.`}
+      comoLeer={`Cada día de la semana aparece solo ${c.dias_por_semana[0]} veces en el mes, así que un día con lluvia pesa mucho en su fila.`}
       conclusiones={[
         "De lunes a viernes el patrón se repite: punta de mañana entre las 8 y las 10 h (máximo de 9 a 10 h), un bajón a media mañana y punta de tarde entre las 17 y las 20 h.",
-        `El sábado no tiene punta de mañana y tiene la tarde más fuerte del periodo (${num(c.valores[5][16])} viajes de 16 a 17 h). Viernes y sábado son los días con más viajes (unos ${num(Math.round((totales[4] + totales[5]) / 10) * 5)}) y el ${masFlojo} el que menos (${num(Math.min(...totales))}).`,
+        `El sábado no tiene punta de mañana y tiene la tarde más fuerte del mes (${num(c.valores[5][16])} viajes de 16 a 17 h). Viernes y sábado son los días con más viajes (${num(totales[4])} y ${num(totales[5])} de media) y el ${masFlojo} el que menos (${num(Math.min(...totales))}).`,
         <>
-          Con tres repeticiones por día no hay base para más tipos de día: se mantienen <strong>laborable y fin de semana</strong>.
+          Con cuatro repeticiones por día no hay base para más tipos de día: se mantienen <strong>laborable y fin de semana</strong>.
         </>,
       ]}
       fuente="tablas/exploracion/T12_calor_dia_hora.csv"
@@ -373,7 +338,7 @@ function BloqueCalor() {
 }
 
 function BloqueSimultaneos({ m }: { m: Simultaneos }) {
-  const [dia, setDia] = useState(m.simultaneos_max_ajuste_dia);
+  const [dia, setDia] = useState(m.simultaneos_max_dia);
   const info = m.dias.find((d) => d.fecha === dia)!;
   const minutos = m.minutos_por_dia[dia];
   const horas = minutos.map((_, i) => i / 60);
@@ -431,13 +396,12 @@ function BloqueSimultaneos({ m }: { m: Simultaneos }) {
       comoLeer="Haz clic en una barra o elige un día en la lista para ver su curva."
       conclusiones={[
         <>
-          Como mucho hay <strong>{m.simultaneos_max_ajuste} viajes en curso a la vez</strong> en el ajuste (
-          {fecha(m.simultaneos_max_ajuste_dia)} a las {m.simultaneos_max_ajuste_hora}) y {m.simultaneos_max_reservada} en la
-          semana reservada. En el 99 % de los minutos hay {num(m.simultaneos_p99_minutos_ajuste)} o menos.
+          Como mucho hay <strong>{m.simultaneos_max} viajes en curso a la vez</strong> ({fecha(m.simultaneos_max_dia)} a
+          las {m.simultaneos_max_hora}). En el 99 % de los minutos hay {num(m.simultaneos_p99_minutos)} o menos.
         </>,
-        `Cada día se usan de media ${num(m.patinetes_activos_dia_media_ajuste, 1)} patinetes distintos (máximo ${num(m.patinetes_activos_dia_max_ajuste)}) de los ${num(m.patinetes_mes)} que aparecen en viajes elegibles.`,
+        `Cada día se usan de media ${num(m.patinetes_activos_dia_media, 1)} patinetes distintos (máximo ${num(m.patinetes_activos_dia_max)}) de los ${num(m.patinetes_mes)} que aparecen en viajes elegibles.`,
         <>
-          La cota inferior de {m.simultaneos_max_ajuste} está muy lejos de la flota observada:{" "}
+          La cota inferior de {m.simultaneos_max} está muy lejos de la flota observada:{" "}
           <strong>el tamaño de flota no lo decide el uso simultáneo sino tener patinetes en cada estación cuando se piden</strong>. La
           simulación de inventario por estación de la fase 1 es la que manda.
         </>,
@@ -450,7 +414,6 @@ function BloqueSimultaneos({ m }: { m: Simultaneos }) {
         alto={230}
         alClic={elegir}
         capa={{
-          ...zonaReservada("2021-02-22"),
           barmode: "overlay",
           bargap: 0.25,
           margin: { t: 30 },
@@ -466,7 +429,6 @@ function BloqueSimultaneos({ m }: { m: Simultaneos }) {
             {m.dias.map((d) => (
               <option key={d.fecha} value={d.fecha}>
                 {fecha(d.fecha)} · {d.tipo_dia === "laborable" ? "laborable" : "fin de semana"}
-                {d.periodo === "reservada" ? " · reservada" : ""}
               </option>
             ))}
           </select>
@@ -483,7 +445,7 @@ function BloqueSimultaneos({ m }: { m: Simultaneos }) {
         capa={{
           margin: { t: 24 },
           xaxis: { range: [0, 24], dtick: 2, ticksuffix: " h", title: { text: "Hora" } },
-          yaxis: { title: { text: "Viajes en curso" }, rangemode: "tozero", range: [0, m.simultaneos_max_reservada * 1.15] },
+          yaxis: { title: { text: "Viajes en curso" }, rangemode: "tozero", range: [0, m.simultaneos_max * 1.15] },
         }}
       />
     </Bloque>

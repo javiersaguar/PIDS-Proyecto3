@@ -342,7 +342,7 @@ function Escena({ demo, tema: nombreTema, setTema }: { demo: Demo; tema: Tema["n
     }
     if (info.layer?.id === "localizacion-puntos" && info.object) {
       const c = (info.object as Marcador).candidato;
-      return { text: (c.via_cercana ?? c.candidate_id) + "\n" + num(c.extremos) + " extremos en el ajuste" };
+      return { text: (c.via_cercana ?? c.candidate_id) + "\n" + num(c.extremos) + " extremos en febrero" };
     }
     return descripcion(info, demo, capas.demanda, hora, tipoDia, franja, tema);
   };
@@ -534,7 +534,7 @@ function Escena({ demo, tema: nombreTema, setTema }: { demo: Demo; tema: Tema["n
       <div className="mapa-atribucion">
         {demo.base.atribucion.split(" (")[0]} · Helbiz, Roma, febrero 2021 ·{" "}
         {esValidacion ? (operacion.disponible && vistaOperacion !== "ninguna" ? "Cobertura y flujos operativos T36" : "Validación T26–T30") : esLocalizacion
-          ? "Catálogo T24 y redes T25 del ajuste" : "Red preliminar T36 · ejecución " + demo.manifiesto.run_id}
+          ? "Catálogo T24 y redes T25 de febrero" : "Red preliminar T36 · ejecución " + demo.manifiesto.run_id}
       </div>
     </div>
   );
@@ -588,7 +588,7 @@ function TablaRedes({ demo, radio, setRadio }: { demo: Demo; radio: number; setR
   return (
     <div className="mapa-control">
       <table className="mapa-tabla">
-        <caption>Redes de referencia: cada una atiende el 80 % de los viajes del ajuste</caption>
+        <caption>Redes de referencia: cada una llega al objetivo de cobertura de T28 con los viajes de febrero</caption>
         <thead>
           <tr>
             <th scope="col">Radio</th>
@@ -724,7 +724,7 @@ function Leyenda({
             desde="−4 recibe"
             hasta="+4 emite"
           />
-          <div className="fila">{muestra(css(tema.neutro), "barra")} Menos de 30 extremos en el ajuste: sin clasificar</div>
+          <div className="fila">{muestra(css(tema.neutro), "barra")} Menos de 30 extremos en febrero: sin clasificar</div>
         </>
       )}
       {tipo === "radios" && (
@@ -796,12 +796,12 @@ function descripcion(
     html =
       modoDemanda === "hora"
         ? `<b>${num(v, 1)}</b> orígenes + destinos de ${hora} a ${hora + 1} h<br><span>${tipoDia === "laborable" ? "laborable" : "fin de semana"} medio</span>`
-        : `<b>${num(v, 1)}</b> orígenes + destinos al día<br><span>${num(c.extremos)} en el ajuste</span>`;
+        : `<b>${num(v, 1)}</b> orígenes + destinos al día<br><span>${num(c.extremos)} en febrero</span>`;
   } else if (id === "saldo") {
     const c = o as CeldaSaldo;
     const v = valorSaldo(c, franja);
     html = c.incluida
-      ? `<b>${v > 0 ? "+" : ""}${num(v, 2)}</b> patinetes/día ${v > 0 ? "emite" : "recibe"}${franja >= 0 ? " en la franja" : ""}<br><span>${num(c.extremos)} extremos en el ajuste${c.significativa ? " · desequilibrio significativo" : ""}</span>`
+      ? `<b>${v > 0 ? "+" : ""}${num(v, 2)}</b> patinetes/día ${v > 0 ? "emite" : "recibe"}${franja >= 0 ? " en la franja" : ""}<br><span>${num(c.extremos)} extremos en febrero${c.significativa ? " · desequilibrio significativo" : ""}</span>`
       : `Celda con pocos extremos (${num(c.extremos)}): sin clasificar`;
   } else if (id === "barrido") {
     const b = o as { rango: number; ganancia: number };
@@ -811,7 +811,7 @@ function descripcion(
     html = `<b>${s.station_id}</b> · ${num(s.salidas_dia, 1)} salidas y ${num(s.llegadas_dia, 1)} llegadas al día<br><span>${s.anclajes} anclajes · stock ${s.stock_inicial} · ${num(s.energia_kwh_dia * 1000)} Wh/día · pulsa para ver la ficha</span>`;
   } else if (id === "flujos") {
     const p = o as { o: Estacion; d: Estacion; viajes: number };
-    html = `<b>${p.o.station_id} → ${p.d.station_id}</b><br><span>${num(p.viajes)} viajes en el ajuste (${num(p.viajes / demo.manifiesto.periodo.dias, 1)} al día)</span>`;
+    html = `<b>${p.o.station_id} → ${p.d.station_id}</b><br><span>${num(p.viajes)} viajes en febrero (${num(p.viajes / demo.manifiesto.periodo.dias, 1)} al día)</span>`;
   } else {
     return null;
   }

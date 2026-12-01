@@ -1,4 +1,3 @@
-import { useState } from "react";
 import { Bloque } from "../../componentes/Bloque";
 import { Cifras } from "../../componentes/Cifras";
 import { Cargando, TablaDesplegable } from "../../componentes/Controles";
@@ -8,7 +7,7 @@ import { useDatos } from "../../datos";
 import { fecha, num, pc } from "../../formato";
 import { COLOR } from "../../graficas";
 import { pp } from "../../localizacion/PanelValidacion";
-import { PERIODOS, type Periodo } from "../../localizacion/validacion";
+import { type Periodo } from "../../localizacion/validacion";
 import { useRuta } from "../../ruta";
 
 type Servicio = {
@@ -24,7 +23,7 @@ type Red = Servicio & { red: string; estaciones: number; radio_m: number; redund
   kwh_dia: number; pico_red_kw: number; pico_estacion_kw: number; cuota_top10_pct: number };
 type Zona = { periodo: Periodo; red: string; zona: string; nombre: string; viajes: number; cubiertos: number; pct: number; prioritaria: boolean };
 type Cierre = {
-  periodo: Periodo; red: string; station_id: string; inicio: string; fin: string; exposicion_ajuste: number;
+  periodo: Periodo; red: string; station_id: string; inicio: string; fin: string; exposicion: number;
   solicitudes: number; atendidos_normal: number; atendidos_cierre: number; perdidos: number; recuperados: number;
   sin_estacion: number; desviados: number; metros_adicionales: number; perdida_periodo: number;
   recogidas_desviadas: number; devoluciones_desviadas: number; destino_mas_desviado: string;
@@ -36,6 +35,9 @@ type Datos = {
   network_id: string;
   rebalanceo: Reb[]; bateria: Carga[]; redes: Red[]; zonas: Zona[]; cierres: Cierre[]; cambios: Cambio[];
 };
+
+// Factor de rodeo a pie de T15: pasa el radio en línea recta a distancia andando.
+const RODEO_T15 = 1.331;
 
 const REDES: Record<string, string> = {
   habitual: "Red elegida", menos_estaciones: "Menos estaciones", radio_menor: "Menor radio",
@@ -77,7 +79,8 @@ export function CierreMovilidad() {
   const [, seccion] = useRuta();
   const actual = TAREAS_CIERRE.find((t) => t.id === seccion) ?? TAREAS_CIERRE[0];
   const { datos, error } = useDatos<Datos>("fase1/cierre_movilidad");
-  const [periodo, setPeriodo] = useState<Periodo>("ajuste");
+  // Un solo periodo: los 28 días de febrero.
+  const periodo: Periodo = "mes";
   return <Seccion id={actual.id} tarea={actual.tarea} titulo={actual.titulo} responsable={actual.responsable}
     objetivo={actual.objetivo} valor={actual.valor} notebook="movilidad/T33_T39_cierre.ipynb">
     <nav className="val-pasos" aria-label="Cierre de movilidad">
@@ -85,13 +88,8 @@ export function CierreMovilidad() {
         <span>{t.tarea}</span>{t.titulo}</a>)}
     </nav>
     {datos ? <>
-      <div className="loc-controles"><label>Periodo de movilidad
-        <select value={periodo} onChange={(e) => setPeriodo(e.target.value as Periodo)}>
-          {Object.entries(PERIODOS).map(([p, label]) => <option key={p} value={p}>{label}</option>)}
-        </select>
-      </label></div>
       {actual.id === "t33" && <Rebalanceo datos={datos} periodo={periodo} />}
-      {actual.id === "t35" && <Baterias filas={datos.bateria.filter((r) => r.periodo === periodo)} periodo={periodo} />}
+      {actual.id === "t35" && <Baterias filas={datos.bateria.filter((r) => r.periodo === periodo)} />}
       {actual.id === "t36" && <CapaMapa datos={datos} periodo={periodo} />}
       {actual.id === "t37" && <Equidad datos={datos} periodo={periodo} />}
       {actual.id === "t38" && <Cierres datos={datos} periodo={periodo} />}
@@ -116,19 +114,19 @@ function Rebalanceo({ datos, periodo }: { datos: Datos; periodo: Periodo }) {
     <Cifras cifras={[
       { valor: pc(ref.pct_atendidos_cubiertos), nombre: "viajes cubiertos atendidos", detalle: `${datos.limite} movimientos por noche, regla por déficit` },
       { valor: pp(ref.pct_atendidos_cubiertos - sin.pct_atendidos_cubiertos), nombre: "frente a no rebalancear", detalle: `sin traslados se queda en ${pc(sin.pct_atendidos_cubiertos)}` },
-      { valor: num(ref.km_rebalanceo, 0) + " km", nombre: "de traslados en el periodo", detalle: `${num(ref.patinetes_movidos)} patinetes movidos` },
+      { valor: num(ref.km_rebalanceo, 0) + " km", nombre: "de traslados en febrero", detalle: `${num(ref.patinetes_movidos)} patinetes movidos` },
       { valor: num(alt.n_atendido - ref.n_atendido), nombre: "viajes de diferencia con la regla marginal", detalle: `que recorre ${num(alt.km_rebalanceo - ref.km_rebalanceo, 1)} km de diferencia` },
     ]} />
     <Bloque titulo="1. Servicio frente a kilómetros de rebalanceo"
-      queMuestra={`Para cada regla y límite de traslados por noche (0, ${datos.limite} y ${max}), el porcentaje de viajes cubiertos atendidos y los kilómetros equivalentes que recorre el vehículo en el periodo.`}
+      queMuestra={`Para cada regla y límite de traslados por noche (0, ${datos.limite} y ${max}), el porcentaje de viajes cubiertos atendidos y los kilómetros equivalentes que recorre el vehículo en febrero.`}
       porQue="El rebalanceo es el principal coste de operación. Interesa la regla que llega al 95 % de servicio con menos kilómetros."
       comoLeer="Cada línea es una regla y cada punto, un límite de traslados (la etiqueta). Arriba a la izquierda es mejor: más servicio con menos distancia."
       conclusiones={[
         <>Sin rebalanceo se atiende el {pc(sin.pct_atendidos_cubiertos)} de los viajes cubiertos; con {datos.limite} traslados por noche, el <strong>{pc(ref.pct_atendidos_cubiertos)}</strong>. El rebalanceo es imprescindible.</>,
         <>Subir a {max} traslados solo añade {num(tope.n_atendido - ref.n_atendido)} viajes a cambio de {num(tope.km_rebalanceo - ref.km_rebalanceo, 0)} km más: el límite que manda ya no es el rebalanceo sino los anclajes.</>,
         ganaAlt
-          ? <>En este periodo la regla marginal es mejor en las dos cosas: {num(alt.n_atendido - ref.n_atendido)} viajes más y {num(ref.km_rebalanceo - alt.km_rebalanceo, 1)} km menos. Se mantiene la regla por déficit porque se eligió en el ajuste, pero <strong>las dos empatan</strong> y la marginal merece una prueba operativa.</>
-          : <>Se mantiene la <strong>regla por déficit con {datos.limite} traslados</strong>: es la opción con menos kilómetros que supera el 95 % en el ajuste. La ventaja sobre la regla marginal es mínima ({num(alt.km_rebalanceo - ref.km_rebalanceo, 1)} km y {num(alt.n_atendido - ref.n_atendido)} viajes): en la práctica, un empate.</>,
+          ? <>La regla marginal es mejor en las dos cosas: {num(alt.n_atendido - ref.n_atendido)} viajes más y {num(ref.km_rebalanceo - alt.km_rebalanceo, 1)} km menos. Es <strong>la opción con menos kilómetros que supera el 95 %</strong> y se propone para la operación. El dimensionado de T32 y T34 usa la regla por déficit, que queda del lado de la seguridad: la diferencia es pequeña.</>
+          : <>Se mantiene la <strong>regla por déficit con {datos.limite} traslados</strong>: es la opción con menos kilómetros que supera el 95 % en febrero. La ventaja sobre la regla marginal es mínima ({num(alt.km_rebalanceo - ref.km_rebalanceo, 1)} km y {num(alt.n_atendido - ref.n_atendido)} viajes): en la práctica, un empate.</>,
       ]}
       fuente="tablas/movilidad/T33_politicas.csv y T33_noches.csv">
       <Grafica descripcion="Servicio frente a kilómetros de rebalanceo para las dos reglas" alto={320}
@@ -140,7 +138,7 @@ function Rebalanceo({ datos, periodo }: { datos: Datos; periodo: Periodo }) {
             line: { color: i ? COLOR.serie2 : COLOR.serie1, width: 2 }, marker: { size: 9 },
             hovertemplate: "%{text} por noche: %{x:.0f} km, %{y:.2f} %<extra>" + nombre + "</extra>" };
         })}
-        capa={{ xaxis: { title: { text: "Kilómetros equivalentes del periodo" } },
+        capa={{ xaxis: { title: { text: "Kilómetros equivalentes en febrero" } },
           yaxis: { title: { text: "Viajes cubiertos atendidos (%)" }, ticksuffix: " %" },
           shapes: [{ type: "line", xref: "paper", x0: 0, x1: 1, y0: 95, y1: 95, line: { color: COLOR.tenue, width: 1, dash: "dot" } }] }} />
     </Bloque>
@@ -159,7 +157,7 @@ const CASOS: Record<string, string> = {
   consumo_doble: "Doble de consumo, reserva 20 %", sin_recarga: "Sin recarga en anclaje, reserva 20 %",
 };
 
-function Baterias({ filas, periodo }: { filas: Carga[]; periodo: Periodo }) {
+function Baterias({ filas }: { filas: Carga[] }) {
   const caso = (c: string) => filas.find((r) => r.caso === c)!;
   const base = caso("reserva20"), doble = caso("consumo_doble"), sin = caso("sin_recarga");
   const casos = filas.filter((r) => r.caso in CASOS);
@@ -177,9 +175,7 @@ function Baterias({ filas, periodo }: { filas: Carga[]; periodo: Periodo }) {
       conclusiones={[
         <>Con carga en los anclajes <strong>la batería no limita</strong>: {num(base.n_sin_bateria ?? 0)} rechazos con una reserva del 20 % y {num(doble.n_sin_bateria ?? 0)} con el doble de consumo. Al final quedan {kwh(base.pendiente_kwh, 3)} kWh por reponer.</>,
         <>Sin recarga en los anclajes, los rechazos empiezan a los {num(sin.dias_hasta_primer_rechazo ?? 0, 1)} días y el servicio cae al {pc(sin.pct_atendidos_cubiertos)} ({num(sin.n_sin_bateria ?? 0)} viajes sin batería). <strong>La carga en la propia estación es imprescindible</strong>; si no, habría que cambiar baterías cada uno o dos días.</>,
-        periodo === "reservada"
-          ? "La semana reservada solo dura 7 días y la flota sale cargada, por eso sin recarga la caída es menor que en las tres semanas del ajuste."
-          : "La potencia que hace falta para esa carga y su relación con la producción solar se calculan en la fase de recarga.",
+        "La potencia que hace falta para esa carga y su relación con la producción solar se calculan en la fase de recarga.",
       ]}
       fuente="tablas/movilidad/T35_carga.csv y tablas/consumo/T40_energia_viaje.csv">
       <Grafica descripcion="Viajes cubiertos atendidos y rechazados por batería en cada caso" alto={300}
@@ -204,7 +200,7 @@ function CapaMapa({ datos, periodo }: { datos: Datos; periodo: Periodo }) {
   const r = datos.redes.find((r) => r.periodo === periodo && r.red === "habitual")!;
   return <>
     <Cifras cifras={[
-      { valor: num(r.solicitudes), nombre: "solicitudes", detalle: PERIODOS[periodo].toLowerCase() },
+      { valor: num(r.solicitudes), nombre: "solicitudes", detalle: "febrero completo" },
       { valor: pc(100 * r.cubiertas / r.solicitudes), nombre: "con estación en los dos extremos", detalle: `${num(r.cubiertas)} viajes cubiertos` },
       { valor: pc(r.pct_atendidos_total), nombre: "atendidos en la simulación", detalle: `${datos.flota} patinetes y ${datos.anclajes} anclajes` },
     ]} />
@@ -241,9 +237,9 @@ function Equidad({ datos, periodo }: { datos: Datos; periodo: Periodo }) {
       { valor: num(e.n_atendido - h.n_atendido), nombre: "viajes atendidos en toda Roma", detalle: "frente a la red elegida" },
     ]} />
     <Bloque titulo="1. Cobertura de las zonas peor servidas"
-      queMuestra="Porcentaje de salidas con estación en los dos extremos en cada zona prioritaria, con la red elegida y con la variante de acceso territorial. Las zonas prioritarias son el cuartil peor cubierto en el ajuste entre las zonas urbanísticas con al menos 100 salidas."
+      queMuestra="Porcentaje de salidas con estación en los dos extremos en cada zona prioritaria, con la red elegida y con la variante de acceso territorial. Las zonas prioritarias son el cuartil peor cubierto en febrero entre las zonas urbanísticas con al menos 100 salidas."
       porQue="La red se eligió por viajes cubiertos, lo que favorece el centro. Esta variante mide cuánto cuesta dar más acceso a las zonas peor servidas con el mismo presupuesto."
-      comoLeer="Cada par de barras es una zona, ordenadas de peor a mejor cobertura con la red elegida. Las zonas y los cambios se fijan con el ajuste; la semana reservada es la comprobación."
+      comoLeer="Cada par de barras es una zona, ordenadas de peor a mejor cobertura con la red elegida. Zonas y cambios se eligen y se miden con los mismos viajes de febrero, así que la mejora es la mayor que cabe esperar."
       conclusiones={[
         <>Con {cambios} cambios de emplazamiento, la cobertura media de las zonas prioritarias sube <strong>{num(ganancia ?? 0, 2)} puntos</strong>; mejoran {mejora} de las {base.length} zonas y {empeora ? `empeoran ${empeora}` : "ninguna empeora"}.</>,
         <>En toda Roma la variante atiende {num(e.n_atendido)} viajes frente a {num(h.n_atendido)} de la elegida: <strong>el coste en servicio global es prácticamente nulo</strong>.</>,
@@ -277,15 +273,17 @@ function Cierres({ datos, periodo }: { datos: Datos; periodo: Periodo }) {
       { valor: String(cambios), nombre: "estaciones cambiadas de sitio", detalle: "las cinco críticas se conservan" },
     ]} />
     <Bloque titulo="1. Viajes perdidos al cerrar cada estación crítica"
-      queMuestra={<>Se cierra por separado cada una de las cinco estaciones con más viajes que dependen solo de ella en la punta de tarde (16–20 h) del día más cargado del ajuste. En este periodo la ventana es de {p.inicio.slice(11, 16)} a {p.fin.slice(11, 16)} el {fecha(p.inicio.slice(0, 10))}. Las devoluciones ya reservadas se mantienen y los viajes pueden desviarse a otra estación dentro del radio.</>}
+      queMuestra={<>Se cierra por separado cada una de las cinco estaciones con más viajes que dependen solo de ella en la punta de tarde (16–20 h) del día más cargado de febrero. La ventana es de {p.inicio.slice(11, 16)} a {p.fin.slice(11, 16)} el {fecha(p.inicio.slice(0, 10))}. Las devoluciones ya reservadas se mantienen y los viajes pueden desviarse a otra estación dentro del radio.</>}
       porQue="Una red diseñada para cubrir con las mínimas estaciones deja muchos viajes con una sola opción. Si esa estación se avería o se cierra por obras, esos viajes se pierden."
-      comoLeer="Cada par de barras es un cierre: viajes perdidos netos (perdidos menos recuperados) en la ventana, con la red elegida y con la redundante. La redundante se eligió con el ajuste; la semana reservada es la comprobación."
+      comoLeer="Cada par de barras es un cierre: viajes perdidos netos (perdidos menos recuperados) en la ventana, con la red elegida y con la redundante. La redundante se elige y se mide con los mismos viajes de febrero."
       conclusiones={[
-        <>La red redundante pierde <strong>{num(nr)} viajes frente a {num(nh)}</strong>: más viajes encuentran otra estación dentro del radio ({num(suma("redundante", "desviados"))} desviados frente a {num(suma("habitual", "desviados"))}).</>,
-        <>Se obtiene con {cambios} cambios de emplazamiento que maximizan los viajes que siguen cubiertos al cerrar cada estación crítica, sin bajar del 80 % de cobertura. Una primera variante que buscaba dos opciones en cada extremo de todos los viajes solo admitía dos cambios y no reducía las pérdidas: <strong>la redundancia útil es la local</strong>.</>,
+        <>La red redundante pierde <strong>{num(nr)} viajes frente a {num(nh)}</strong> ({num(suma("redundante", "desviados"))} desviados a otra estación del radio frente a {num(suma("habitual", "desviados"))}).</>,
+        nr < 0.8 * nh
+          ? <>Se obtiene con {cambios} cambios de emplazamiento que maximizan los viajes que siguen cubiertos al cerrar cada estación crítica, sin bajar del objetivo de cobertura de T28: <strong>la redundancia útil es la local</strong>.</>
+          : <>Los {cambios} cambios de emplazamiento que maximizan los viajes que siguen cubiertos al cerrar cada estación crítica apenas reducen la pérdida: con la separación mínima entre estaciones de T28 quedan pocos huecos para dar <strong>una segunda opción</strong> a los viajes expuestos.</>,
         saturada
           ? <>El desvío tiene un coste: con el cierre de {saturada.station_id}, la estación que recibe más devoluciones desviadas pasa de estar llena el {pc(saturada.llena_normal_pct!)} al {pc(saturada.llena_cierre_pct!)} del tiempo.</>
-          : "En este periodo los desvíos no llenan las estaciones vecinas.",
+          : "Los desvíos no llenan las estaciones vecinas.",
       ]}
       fuente="tablas/movilidad/T38_cierres.csv, T38_redundante.csv y T37_T38_intercambios.csv">
       <Grafica descripcion="Viajes perdidos netos por cierre con las dos redes" alto={320}
@@ -297,7 +295,7 @@ function Cierres({ datos, periodo }: { datos: Datos; periodo: Periodo }) {
           legend: { orientation: "h", y: 1.12 } }} />
     </Bloque>
     <TablaDesplegable titulo="Ver el detalle de cada cierre"
-      cabeceras={["Estación", "Red", "Perdidos / recuperados", "Sin otra estación", "Recogidas / devoluciones desviadas", "m extra", "Saturación del destino", "Pérdida en el periodo"]}
+      cabeceras={["Estación", "Red", "Perdidos / recuperados", "Sin otra estación", "Recogidas / devoluciones desviadas", "m extra", "Saturación del destino", "Pérdida en el mes"]}
       numericas={[3, 5, 7]}
       filas={filas.map((r) => [r.station_id, REDES[r.red], `${r.perdidos} / ${r.recuperados}`, num(r.sin_estacion), `${r.recogidas_desviadas} / ${r.devoluciones_desviadas}`,
         num(r.metros_adicionales, 0),
@@ -319,16 +317,17 @@ function Redes({ datos, periodo }: { datos: Datos; periodo: Periodo }) {
       { valor: num(h.kwh_dia, 1) + " kWh", nombre: "al día para recargar la flota", detalle: "red elegida, en el lado batería" },
       { valor: num(h.pico_red_kw, 2) + " kW", nombre: "pico simultáneo de la red", detalle: `${num(h.pico_estacion_kw, 2)} kW en la estación con más pico` },
       { valor: pc(h.cuota_top10_pct), nombre: "de la energía en 10 estaciones", detalle: `de ${h.estaciones}` },
-      { valor: num(rango, 2) + " pp", nombre: "entre las redes de 159 estaciones", detalle: "diferencia de viajes atendidos" },
+      { valor: num(rango, 2) + " pp", nombre: `entre las redes de ${h.estaciones} estaciones`, detalle: "diferencia de viajes atendidos" },
     ]} />
     <Bloque titulo="1. Servicio y demanda de recarga de cada red"
-      queMuestra={`Las tres finalistas de T28 y las variantes territorial y redundante, simuladas con ${datos.flota} patinetes, ${datos.anclajes} anclajes y hasta ${datos.limite} traslados por noche. En las alternativas, plazas y stock se reparten con la demanda del ajuste.`}
+      queMuestra={`Las tres finalistas de T28 y las variantes territorial y redundante, simuladas con ${datos.flota} patinetes, ${datos.anclajes} anclajes y hasta ${datos.limite} traslados por noche. En las alternativas, plazas y stock se reparten con la demanda de febrero.`}
       porQue="Con los mismos recursos, la mejor red es la que más viajes atiende; su energía por estación es la entrada de la fase de recarga."
       comoLeer="Cada punto es una red: más arriba atiende más solicitudes y más a la derecha exige más potencia simultánea. La estrella es la red elegida."
       conclusiones={[
-        <>Las redes de 159 estaciones a 300 m <strong>empatan en servicio</strong>: se separan {num(rango, 2)} puntos. En este periodo la que más atiende es la {REDES[mejor.red].toLowerCase()} ({num(mejor.n_atendido)} frente a {num(h.n_atendido)} de la elegida).</>,
+        <>Las redes de {h.estaciones} estaciones a {h.radio_m} m <strong>empatan en servicio</strong>: se separan {num(rango, 2)} puntos. La que más atiende es la {REDES[mejor.red].toLowerCase()} ({num(mejor.n_atendido)} frente a {num(h.n_atendido)} de la elegida).</>,
         menor ? <>Bajar el radio a {menor.radio_m} m con {menor.estaciones} estaciones reparte los mismos anclajes en más sitios y atiende {num(h.n_atendido - menor.n_atendido)} viajes menos: con presupuesto fijo, menos estaciones más grandes funcionan mejor.</> : "",
-        <>La red elegida sigue como referencia para consumo y recarga porque se fijó antes de medir el servicio y sobre ella se dimensionaron flota y anclajes. Cambiarla por la redundante, que pierde la mitad de viajes en los cierres (T38), es una <strong>decisión de equipo</strong> que obligaría a repetir T31–T34.</>,
+        <>La red elegida sigue como referencia para consumo y recarga porque cumple la norma de acceso de T28 y sobre ella se dimensionaron flota y anclajes.
+          {mejor.radio_m > h.radio_m && <> La de {mejor.radio_m} m atiende más con el mismo presupuesto, pero su radio equivale a unos {num(mejor.radio_m * RODEO_T15, 0)} m andando: <strong>no cumple la norma de 400 m</strong>.</>}</>,
         <>La recarga de la red elegida pide {num(h.kwh_dia, 1)} kWh al día con un pico de {num(h.pico_red_kw, 2)} kW en toda la red: la demanda es pequeña y está repartida.</>,
       ].filter(Boolean)}
       fuente="tablas/movilidad/T39_redes.csv y T39_estaciones.csv">

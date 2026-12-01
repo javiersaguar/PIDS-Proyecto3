@@ -328,11 +328,14 @@ def juntar_extremos(coleccion):
     return np.concatenate([m[lado] for lado in (0, 1) for m in mitades])
 
 
-def evaluar(periodo, redes, estaciones):
-    """Compara ambos métodos sobre la misma población y los mismos emplazamientos."""
+def evaluar(redes, estaciones, periodo="mes"):
+    """Compara ambos métodos sobre la misma población y los mismos emplazamientos.
+
+    Usa los viajes elegibles de todo febrero; `periodo` solo etiqueta las filas.
+    """
     meta = json.loads(META.read_text(encoding="utf-8"))
     barreras = cargar_barreras()
-    viajes = cargar_viajes(periodo=periodo)
+    viajes = cargar_viajes()
     estaciones = estaciones.drop_duplicates("station_id").sort_values("station_id")
     posiciones = estaciones[["lon", "lat"]].to_numpy()
     mapas_ids = {a: i for i, a in enumerate(estaciones["station_id"])}

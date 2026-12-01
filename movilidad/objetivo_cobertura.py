@@ -1,11 +1,14 @@
 """Estudio del objetivo de cobertura: mínimo de estaciones para cada porcentaje de viajes cubiertos.
 
 Repite el procedimiento de T26 (voraz, intercambios y MILP con límite de tiempo) para una
-serie de objetivos y audita cada solución con la relajación de `certificados.py`. Todo se
-calcula con el ajuste; la semana reservada solo mide la cobertura de las redes ya elegidas.
+serie de objetivos sobre el catálogo de T24 y audita cada solución con la relajación de
+`certificados.py`. Todo se calcula con los viajes de febrero completo.
 Escribe `T28_objetivo_cobertura.csv`; `criterios()` añade, sin volver a optimizar, el
-rendimiento marginal y la elasticidad entre objetivos consecutivos
-(`T28_objetivo_criterios.csv`) y la figura `T28_objetivo_cobertura`.
+rendimiento marginal y la elasticidad entre objetivos consecutivos y si cada red cumple la
+norma de la TTC (90 % de los orígenes y destinos a menos del radio, ver `redes.py`)
+(`T28_objetivo_criterios.csv`), y la figura `T28_objetivo_cobertura`. El objetivo del
+proyecto se fija con la red con separación mínima (`ubicacion.py objetivo`); esta curva da el
+contexto sin separación.
 Uso: `python movilidad/objetivo_cobertura.py [criterios]`.
 """
 import sys
@@ -15,8 +18,7 @@ import numpy as np
 import pandas as pd
 
 from certificados import RelajacionOD
-from comun.datos import cargar_viajes
-from redes import CoberturaOD, OBJETIVO_PCT, Problema, RADIOS, catalogo, distancias, extremos, guardar, leer
+from redes import EXTREMOS_NORMA_PCT, OBJETIVO_PCT, RADIOS, CoberturaOD, Problema, guardar, leer
 
 OBJETIVOS = (50, 60, 70, 72, 74, 76, 78, 80, 82, 84, 86, 88, 90, 95)
 LIMITE_S = 10
@@ -35,13 +37,10 @@ def minimo(modelo, prefijo, cobertura, objetivo):
 
 
 def estudio():
-    p = Problema.del_ajuste()
-    reservada = cargar_viajes(periodo="reservada")
-    pr = Problema(p.candidatos, reservada, distancias(extremos(reservada), catalogo()[["lon", "lat"]]))
+    p = Problema.del_mes()
     filas = []
     for radio in RADIOS:
         modelo = CoberturaOD(p, radio)
-        modelo_r = CoberturaOD(pr, radio)
         lp = RelajacionOD.desde(modelo)
         prefijo, cobertura = modelo.voraz()
         techo = int(cobertura[-1])
@@ -57,8 +56,8 @@ def estudio():
                 "radio_m": radio, "objetivo_pct": pct, "objetivo_viajes": objetivo, "k": len(elegida),
                 "k_voraz": k_voraz, "cota_inferior": inferior, "brecha_estaciones": len(elegida) - inferior,
                 "viajes_cubiertos": medidas["viajes_cubiertos"], "pct_viajes_cubiertos": medidas["pct_viajes_cubiertos"],
+                "pct_extremos_cubiertos": (medidas["pct_origenes_cubiertos"] + medidas["pct_destinos_cubiertos"]) / 2,
                 "d_p90_m": medidas["d_p90_m"],
-                "pct_cubiertos_reservada": 100 * modelo_r.cubiertos(elegida) / len(reservada),
                 "techo_viajes": techo, "origen_solucion": solver["origen_solucion"],
             })
             print(f"{radio} m · {pct} % · {len(elegida)} estaciones (cota {inferior})", flush=True)
@@ -68,7 +67,7 @@ def estudio():
 
 
 def criterios():
-    """Rendimiento marginal y elasticidad del tramo que empieza en cada objetivo, y P90 frente al radio."""
+    """Rendimiento marginal y elasticidad del tramo que empieza en cada objetivo, y norma de la TTC."""
     tabla = leer("T28_objetivo_cobertura").sort_values(["radio_m", "objetivo_pct"])
     partes = []
     for _, g in tabla.groupby("radio_m"):
@@ -77,11 +76,11 @@ def criterios():
         dk = g.k.shift(-1) - g.k
         g["viajes_por_estacion_siguiente"] = dv / dk
         g["elasticidad_siguiente"] = (dv / g.viajes_cubiertos) / (dk / g.k)
-        g["p90_dentro_del_radio"] = g.d_p90_m <= g.radio_m
+        g["cumple_norma"] = g.pct_extremos_cubiertos >= EXTREMOS_NORMA_PCT
         partes.append(g)
     salida = pd.concat(partes)[["radio_m", "objetivo_pct", "k", "cota_inferior", "pct_viajes_cubiertos",
-                                "viajes_por_estacion_siguiente", "elasticidad_siguiente", "d_p90_m",
-                                "p90_dentro_del_radio", "pct_cubiertos_reservada"]]
+                                "viajes_por_estacion_siguiente", "elasticidad_siguiente",
+                                "pct_extremos_cubiertos", "d_p90_m", "cumple_norma"]]
     guardar(salida, "T28_objetivo_criterios")
     figura(salida)
     return salida
@@ -100,15 +99,13 @@ def figura(t):
         b.axhline(radio, color=c, lw=1, ls=":")
     for eje in (a, b):
         eje.axvline(OBJETIVO_PCT, color="0.3", lw=1, ls="--")
-        eje.axvline(84, color="0.6", lw=1, ls="--")
         eje.set_xlabel("Objetivo de viajes con los dos extremos cubiertos (%)")
-    a.text(OBJETIVO_PCT - 0.5, 440, "80 %", ha="right", fontsize=8, color="0.3")
-    a.text(84.5, 440, "84 %", fontsize=8, color="0.45")
+    a.text(OBJETIVO_PCT - 0.5, 440, f"{OBJETIVO_PCT} %", ha="right", fontsize=8, color="0.3")
     a.set_ylabel("Estaciones (banda hasta la cota inferior)")
     a.set_title("Coste de cada objetivo")
     b.set_ylim(150, 600)
     b.set_ylabel("P90 de distancia a la estación (m)")
-    b.set_title("P90 frente al radio (punteado)")
+    b.set_title("P90 frente al radio (punteado): la norma pide P90 ≤ R")
     a.legend(title="Radio", loc="upper left")
     guardar_figura(fig, "movilidad", "T28_objetivo_cobertura")
 

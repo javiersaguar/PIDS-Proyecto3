@@ -1,3 +1,2 @@
 periodo,patinete_dias,viajes_media,viajes_max,km_media,km_p95,km_max,energia_wh_media,energia_wh_p5,energia_wh_p25,energia_wh_p50,energia_wh_p75,energia_wh_p95,energia_wh_p99,energia_wh_max,pct_patinete_dias_sobre_50pct_bateria,pct_patinete_dias_sobre_80pct_bateria,pct_patinete_dias_sobre_100pct_bateria
-ajuste,10243,1.636,12,3.361,9.143,22.084,45.379,6.786,17.513,33.761,61.138,123.424,183.661,298.135,0.01,0.0,0.0
-reservada,4039,1.638,14,3.492,9.518,21.693,47.14,7.205,18.099,35.343,64.7,128.499,176.416,292.854,0.025,0.0,0.0
+mes,14282,1.636,14,3.398,9.225,22.084,45.877,6.867,17.665,34.129,62.105,124.541,180.287,298.135,0.014,0.0,0.0

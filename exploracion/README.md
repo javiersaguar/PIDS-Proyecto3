@@ -4,7 +4,7 @@
 
 - Generar `datos/procesados/viajes_limpios.parquet` desde el CSV original, con las marcas de calidad en `motivo`, la columna `elegible` y la tabla de embudo. El esquema está en los [contratos entre fases](../docs/PLAN.md#contratos-entre-fases).
 - Responder con tablas y figuras a las preguntas de la [exploración orientada a decisiones](../docs/PLAN.md#exploración-orientada-a-decisiones). Cada pregunta alimenta una decisión de las fases siguientes.
-- Calcular las cifras que fijan parámetros sobre el periodo de ajuste (1–21 de febrero). La semana reservada (22–28 de febrero) solo se describe para compararla.
+- Calcular las cifras que fijan parámetros con los viajes elegibles de todo febrero (1–28).
 
 ## Notebooks
 

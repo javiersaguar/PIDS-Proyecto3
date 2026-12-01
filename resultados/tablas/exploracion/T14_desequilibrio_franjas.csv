@@ -1,6 +1,6 @@
 franja,inicio_h,fin_h,salidas_dia,desplazamiento_estructural_patinetes_dia,desplazamiento_diario_medio_patinetes_dia,desplazamiento_estructural_patinetes_hora,pct_salidas_desplazadas_estructural
-madrugada,0,7,7.2,4.1,5.4,0.6,56.6
-punta_manana,7,10,91.8,29.8,43.1,9.9,32.4
-mediodia,10,16,285.6,28.3,66.7,4.7,9.9
-punta_tarde,16,20,315.2,29.1,71.8,7.3,9.2
-noche,20,24,98.0,19.2,35.0,4.8,19.6
+madrugada,0,7,7.2,3.4,5.1,0.5,47.8
+punta_manana,7,10,94.3,29.7,43.5,9.9,31.5
+mediodia,10,16,303.3,26.6,68.9,4.4,8.8
+punta_tarde,16,20,326.2,27.4,72.0,6.8,8.4
+noche,20,24,103.6,19.0,36.3,4.8,18.4

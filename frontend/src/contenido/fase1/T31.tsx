@@ -53,7 +53,7 @@ export function T31() {
       responsable="Alejandro Cuevas"
       titulo="Asignación de viajes y matriz estación → estación"
       notebook="movilidad/T31_asignacion_estaciones.ipynb"
-      objetivo="Asignar cada viaje del ajuste a las estaciones de la red elegida y construir la matriz origen-destino entre estaciones, sin límites de capacidad y con los viajes que atiende la simulación de T32."
+      objetivo="Asignar cada viaje de febrero a las estaciones de la red elegida y construir la matriz origen-destino entre estaciones, sin límites de capacidad y con los viajes que atiende la simulación de T32."
       valor="La tabla de asignación por viaje es la entrada de la fase de consumo y de la estación de recarga. Las matrices dicen cómo se reparten los flujos entre estaciones y dónde se pierde servicio."
     >
       {d ? <Contenido d={d} /> : <Cargando error={error} />}
@@ -69,7 +69,7 @@ function Contenido({ d }: { d: Asignacion }) {
     <>
       <Cifras
         cifras={[
-          { valor: num(c.atendido.viajes), nombre: "viajes atendidos", detalle: `${pc(c.atendido.pct_solicitudes)} de las solicitudes del ajuste` },
+          { valor: num(c.atendido.viajes), nombre: "viajes atendidos", detalle: `${pc(c.atendido.pct_solicitudes)} de las solicitudes de febrero` },
           { valor: num(ind.pares_con_viajes.atendidos), nombre: "pares de estaciones con viajes", detalle: `${pc(ind.pct_pares_posibles.atendidos)} de los posibles` },
           { valor: pc(ind.pct_mismo_origen_destino.atendidos), nombre: "vuelven a su estación", detalle: "viajes circulares" },
           { valor: `${num(origen.media_m)} m`, nombre: "acceso medio en el origen", detalle: `en línea recta; P90 de ${num(origen.p90_m)} m` },
@@ -107,7 +107,7 @@ function BloqueConciliacion({ d }: { d: Asignacion }) {
   return (
     <Bloque
       titulo="1. Qué le pasa a cada solicitud"
-      queMuestra={`Las ${num(total)} solicitudes del ajuste según su resultado en la simulación de T32 con la red ${d.network_id}.`}
+      queMuestra={`Las ${num(total)} solicitudes de febrero según su resultado en la simulación de T32 con la red ${d.network_id}.`}
       porQue="Cada viaje tiene que tener un único resultado y las cuentas tienen que cuadrar con T32: es la tabla que leen consumo y recarga."
       comoLeer={`Un viaje está cubierto si tiene estación a ${d.radio_m} m o menos en los dos extremos. La distancia a pie se estima con el factor de rodeo de T15 (${num(d.factor_rodeo, 3)}).`}
       conclusiones={[
@@ -118,7 +118,7 @@ function BloqueConciliacion({ d }: { d: Asignacion }) {
       fuente="tablas/movilidad/T31_conciliacion.csv y T31_acceso.csv"
     >
       <Grafica
-        descripcion="Barra apilada de las solicitudes del ajuste por resultado"
+        descripcion="Barra apilada de las solicitudes de febrero por resultado"
         trazas={trazas}
         alto={210}
         capa={{ barmode: "stack", legend: { orientation: "h", x: 0, y: 1.02, yanchor: "bottom", traceorder: "normal" }, margin: { t: 60 }, xaxis: { title: { text: "Viajes" } }, yaxis: { showticklabels: false } }}
@@ -181,7 +181,7 @@ function BloqueFlujos({ d }: { d: Asignacion }) {
       titulo="2. Líneas de deseo entre estaciones"
       queMuestra={`Los ${pares.length} pares de estaciones distintas con más viajes atendidos. El grosor de la línea crece con los viajes del par y el tamaño de cada estación, con sus salidas.`}
       porQue="Es la matriz estación → estación que completa el primer requisito del enunciado con la red propuesta. Dice si la operación se parece a unas pocas líneas fuertes o a una red repartida."
-      comoLeer="Las líneas son rectas entre estaciones y representan flujos agregados de todo el ajuste, no recorridos."
+      comoLeer="Las líneas son rectas entre estaciones y representan flujos agregados de todo febrero, no recorridos."
       conclusiones={[
         `La demanda está muy repartida: los diez pares más fuertes solo suman el ${pc(top10.atendidos)} de los viajes atendidos.`,
         `Los flujos fuertes son cortos: los ${pares.length} pares de la figura unen estaciones a ${num(mediana)} m de mediana.`,
@@ -222,7 +222,7 @@ function BloqueSaldo({ d }: { d: Asignacion }) {
   return (
     <Bloque
       titulo="3. Saldo de las estaciones en las dos puntas"
-      queMuestra={`Para cada estación, llegadas menos salidas por laborable en la punta de mañana (7–10 h) y en la de tarde (16–20 h), en los ${n} laborables del ajuste.`}
+      queMuestra={`Para cada estación, llegadas menos salidas por laborable en la punta de mañana (7–10 h) y en la de tarde (16–20 h), en los ${n} laborables de febrero.`}
       porQue="Si lo que una estación gana por la mañana lo devuelve por la tarde, parte del desequilibrio se compensa solo y el rebalanceo nocturno corrige el resto."
       comoLeer="Arriba a la izquierda y abajo a la derecha están las estaciones que cambian de signo entre las dos puntas. Se usan los viajes cubiertos en su estación más cercana."
       conclusiones={[

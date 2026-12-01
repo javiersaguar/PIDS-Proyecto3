@@ -1,3 +1,3 @@
-catalogo,candidatos,separacion_m,k,cota_inferior,metodo,alcanza_objetivo,pct_viajes_cubiertos,d_p90_m,pct_extremos_redundantes,vecino_min_m,vecino_mediana_m,pct_vecino_menor_2r,pct_area_solapada,d_mediana_m
-"T24 (H3 9, centros revisados)",600,0,174,174.000000000,MILP,True,84.005729291,295.822150090,33.886170318,322.148736965,363.860440046,83.333333333,20.737885377,175.498913518
-"T24 (H3 9, centros revisados)",600,375,158,,heurística,False,55.950107424,353.600592323,0.668223170,389.387494745,617.890973441,3.797468354,0.332818628,242.317700774
+catalogo,candidatos,separacion_m,k,cota_inferior,metodo,alcanza_objetivo,pct_viajes_cubiertos,pct_extremos_cubiertos,d_p90_m,pct_extremos_redundantes,vecino_min_m,vecino_mediana_m,pct_vecino_menor_2r,pct_area_solapada,d_mediana_m
+"T24 (H3 9, centros revisados)",615,0,179,178.000000000,MILP,True,84.017971759,90.992725717,295.167738714,34.787209029,322.148736965,363.821936681,81.564245810,21.346776114,174.634343210
+"T24 (H3 9, centros revisados)",615,375,169,,heurística,False,57.800599059,75.485665383,345.102367863,0.654724789,375.107465301,617.895188030,6.508875740,0.550696549,238.476215686

@@ -22,10 +22,10 @@ rendimiento del cargador. El [módulo de demanda](demanda.py) calcula:
 
 - el perfil ideal (carga al llegar) y el viable con un cargador por anclaje, o con la
   mitad o la cuarta parte, atendiendo las sesiones por orden de llegada;
-- la energía pedida, servida, aplazada y pendiente al cierre de cada periodo;
+- la energía pedida, servida, aplazada y pendiente al cierre de febrero;
 - el pico y el P95 de potencia en 15 minutos, la carga simultánea, las horas con cola y
   la energía que llega con el sol por debajo de 10°;
-- las candidatas del ajuste por energía, pico y energía sin sol, la estación elegida y
+- las candidatas del mes por energía, pico y energía sin sol, la estación elegida y
   una alternativa.
 
 Las hipótesis están en la [configuración de la fase](config.yaml). Salidas en

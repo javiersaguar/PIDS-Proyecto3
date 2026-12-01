@@ -1,12 +1,13 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { useDatos } from "../datos";
 import type { Punto } from "../mapa/datos";
-import type { DatosT24, Marcador } from "./modelo";
+import type { Candidato, DatosT24, Marcador } from "./modelo";
 
-export type Periodo = "ajuste" | "reservada";
+// Un solo periodo: el diseño y la evaluación usan los 28 días de febrero.
+export type Periodo = "mes";
 export type Sector = "ambos" | "tiber" | "termini";
 export type Rol = "recomendada" | "menos_estaciones" | "radio_menor";
-export const PERIODOS: Record<Periodo, string> = { ajuste: "Periodo de ajuste", reservada: "Semana reservada" };
+export const PERIODOS: Record<Periodo, string> = { mes: "Febrero completo" };
 export const SECTORES: Record<Sector, string> = { ambos: "Tíber y Termini", tiber: "Tíber · Trastevere", termini: "Termini · corredor ferroviario" };
 export const ROLES: Record<Rol, string> = { recomendada: "Red elegida", menos_estaciones: "Menos estaciones", radio_menor: "Radio menor" };
 
@@ -127,6 +128,24 @@ type MedicionTemporal = {
   periodo: Periodo;
   viajes: number;
   viajes_cubiertos: number;
+  pct_viajes_cubiertos: number | null;
+};
+
+export type EstacionRed = { network_id: string; station_id: string; lon: number; lat: number };
+
+export type Variacion = {
+  network_id: string;
+  pct_mes: number;
+  pct_dia_min: number;
+  fecha_min: string;
+  pct_dia_max: number;
+  fecha_max: string;
+  pct_dia_desviacion: number;
+  dias_bajo_objetivo: number;
+  correlacion_viajes_cobertura: number;
+  pct_franja_min: number;
+  franja_min: string;
+  [semana: `pct_semana_${number}`]: number;
 };
 
 export type DatosValidacion = {
@@ -137,6 +156,7 @@ export type DatosValidacion = {
   periodos: Record<Periodo, { inicio: string; fin: string; dias: number; viajes: number; viajes_dia: number }>;
   metodos: Record<string, string>;
   redes: RedFinal[];
+  estaciones: EstacionRed[];
   geometria: Geometria[];
   peatonal: Peatonal[];
   ejemplos: CasoPeatonal[];
@@ -155,8 +175,9 @@ export type DatosValidacion = {
   peatonal_radios: (Pick<Peatonal, "network_id" | "periodo" | "sector" | "viajes_comparables" |
     "pct_linea" | "pct_a_pie" | "linea_cubiertos" | "a_pie_cubiertos"> & { radio_m: number })[];
   diaria: (MedicionTemporal & { fecha: string })[];
+  semanas: (MedicionTemporal & { semana: number; desde: string; hasta: string })[];
   franjas: (MedicionTemporal & { tipo_dia: string; franja: string })[];
-  efectos: { network_id: string; tipo_dia: string; franja: string; mezcla_pp: number; dentro_pp: number }[];
+  variacion: Variacion[];
   barrido: Barrido[];
   lscp: ResultadoSolver[];
   solver: ResultadoSolver[];
@@ -165,9 +186,10 @@ export type DatosValidacion = {
 };
 
 function leerRuta(ruta: string) {
-  const [periodo, sector, id] = ruta.split("/");
+  // El primer tramo era el periodo; se conserva para que los enlaces antiguos sigan funcionando.
+  const [, sector, id] = ruta.split("/");
   return {
-    periodo: (periodo === "reservada" ? "reservada" : "ajuste") as Periodo,
+    periodo: "mes" as Periodo,
     sector: (sector === "tiber" || sector === "termini" ? sector : "ambos") as Sector,
     redId: id ?? "",
     candidatoId: null as string | null,
@@ -191,10 +213,12 @@ export function useValidacionRed(activa = true, ruta = "") {
   const visibles = useMemo(() => datos?.sectores.filter((s) => sel.sector === "ambos" || sel.sector === s.id) ?? [],
     [datos, sel.sector]);
   const marcadores = useMemo<Marcador[]>(() => {
-    if (!activa || !red || !t24.datos) return [];
-    const ids = new Set(red.estaciones);
-    return t24.datos.candidatos.filter((c) => ids.has(c.candidate_id)).map((c) => ({ candidato: c, grupo: "finalista" }));
-  }, [activa, red, t24.datos]);
+    if (!activa || !red || !datos) return [];
+    // Las redes del estudio de ubicación usan candidatos finos que no están en el catálogo de T24.
+    const catalogo = new Map(t24.datos?.candidatos.map((c) => [c.candidate_id, c]) ?? []);
+    return datos.estaciones.filter((e) => e.network_id === red.network_id)
+      .map((e) => ({ candidato: catalogo.get(e.station_id) ?? candidatoDeEstacion(e), grupo: "finalista" }));
+  }, [activa, red, datos, t24.datos]);
   const elegido = marcadores.find((m) => m.candidato.candidate_id === sel.candidatoId)?.candidato;
   const elegir = useCallback((id: string | null) => cambiar((s) => ({ ...s, candidatoId: id })), []);
   const cambiarSector = useCallback((sector: Sector) => cambiar((s) => ({ ...s, sector, candidatoId: null })), []);
@@ -208,6 +232,15 @@ export function useValidacionRed(activa = true, ruta = "") {
 }
 
 export type EstadoValidacion = ReturnType<typeof useValidacionRed>;
+
+function candidatoDeEstacion(e: EstacionRed): Candidato {
+  return {
+    candidate_id: e.station_id, lat: e.lat, lon: e.lon, lat_centro: e.lat, lon_centro: e.lon, contorno: [],
+    origenes: 0, destinos: 0, extremos: 0, posicion: "extremo_en_tierra", alerta_rio: false, alerta_via: false,
+    recorte_osm: false, en_rio: false, incluido_barrido: true, d_vecino_m: null, vecinos_en_solape: 0, d_rio_m: null,
+    d_via_restringida_m: null, desplazamiento_m: 0, via_cercana: null, d_via_cercana_m: null,
+  };
+}
 
 export function contornoSector({ nucleo: [o, s, e, n] }: SectorMapa): Punto[] {
   return [[o,s], [e,s], [e,n], [o,n], [o,s]];

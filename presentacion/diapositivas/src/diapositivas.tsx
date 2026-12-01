@@ -197,8 +197,8 @@ export const DIAPOSITIVAS: Diapositiva[] = [
           <Aparece retardo={1.6} className="tarjeta destacada">
             <h3>Los objetivos chocan</h3>
             <p>
-              Menos estaciones obligan a andar más, y menos patinetes dejan viajes sin atender. La solución es un compromiso: fijamos el criterio antes de mirar el resultado y lo
-              comprobamos con una semana que no se usa para ajustar.
+              Menos estaciones obligan a andar más, y menos patinetes dejan viajes sin atender. La solución es un compromiso: fijamos el criterio antes de mirar el resultado,
+              con una norma de acceso publicada, y comprobamos la red semana a semana.
             </p>
           </Aparece>
         </div>
@@ -209,7 +209,8 @@ export const DIAPOSITIVAS: Diapositiva[] = [
     id: "datos",
     titulo: "Datos",
     contenido: (d) => {
-      const [aj, res] = d.embudo.periodos;
+      const semanas = [...d.embudo.semanas].sort((a, b) => a.elegibles - b.elegibles);
+      const [baja, alta] = [semanas[0], semanas[semanas.length - 1]];
       return (
         <>
           <Cabecera
@@ -222,8 +223,8 @@ export const DIAPOSITIVAS: Diapositiva[] = [
             <Cifras
               retardo={1}
               cifras={[
-                { valor: num(aj.elegibles), nombre: "Periodo de ajuste", detalle: "1 a 21 de febrero: con él se diseña" },
-                { valor: num(res.elegibles), nombre: "Semana reservada", detalle: "22 a 28 de febrero: solo para validar" },
+                { valor: "28 días", nombre: "Febrero completo", detalle: "con todo el mes se diseña y se dimensiona" },
+                { valor: num(alta.elegibles), nombre: `viajes en la ${alta.semana}.ª semana`, detalle: `la de más demanda, frente a ${num(baja.elegibles)} en la ${baja.semana}.ª` },
               ]}
             />
           </div>
@@ -268,7 +269,7 @@ export const DIAPOSITIVAS: Diapositiva[] = [
           <Cifras
             retardo={0.7}
             cifras={[
-              { valor: num(d.od.pares), nombre: "pares de celdas con viajes", detalle: `${num(d.od.viajes)} viajes del ajuste, H3 de resolución 8` },
+              { valor: num(d.od.pares), nombre: "pares de celdas con viajes", detalle: `${num(d.od.viajes)} viajes de febrero, H3 de resolución 8` },
               { valor: pc(d.od.pct_intrazonal), nombre: "no salen de su celda", detalle: "parte empezaría y acabaría en la misma estación" },
               { valor: pc(d.od.pct_top20), nombre: "en los 20 pares más fuertes", detalle: "no hay unos pocos corredores dominantes" },
               { valor: num(d.od.asimetria, 3), nombre: "índice de asimetría", detalle: `frente a ${num(d.od.asimetria_azar, 3)} si ida y vuelta fuesen al azar` },
@@ -309,14 +310,14 @@ export const DIAPOSITIVAS: Diapositiva[] = [
         <>
           <Cabecera etiqueta="Fase 1 · Elección de la red" titulo={`${num(d.red.k)} estaciones a ${num(d.red.radio)} m`} />
           <div className="cuerpo dos">
-            <Pareto redes={d.pareto} finalistas={d.finalistas} elegida={d.red.id} />
+            <Pareto redes={d.pareto} finalistas={d.finalistas} elegida={d.red.id} objetivo={d.objetivo} />
             <Puntos
               retardo={1.4}
               items={[
-                <>Criterio fijado antes: <strong>el mínimo de estaciones que cubre el 80 %</strong> de los viajes, con origen y destino cubiertos.</>,
-                <>La red elegida cubre el <strong>{pc(d.red.pct, 2)}</strong> y el 90 % de los extremos tiene su estación a menos de {num(d.red.p90)} m.</>,
+                <>Criterio fijado antes: <strong>el mínimo de estaciones que cubre el {d.objetivo} %</strong> de los viajes, con origen y destino cubiertos.</>,
+                <>El {d.objetivo} % sale de la norma de la TTC: <strong>el 90 % de los extremos a 400 m andando</strong>, unos 300 m en línea recta. La red elegida deja así el {pc(d.red.extremos)} y cubre el {pc(d.red.pct, 2)} de los viajes.</>,
                 alt && <>Con {num(alt.radio)} m harían falta {num(alt.k)} estaciones ({num(alt.k - d.red.k)} más) para la misma cobertura.</>,
-                <>Se contrasta con la semana reservada y con rutas a pie en dos sectores con barreras: en los dos casos la cobertura baja.</>,
+                <>Las estaciones quedan a 375 m como mínimo para no pisarse. La red se contrasta con rutas a pie en dos sectores con barreras y día a día.</>,
               ].filter(Boolean)}
             />
           </div>
@@ -354,7 +355,7 @@ export const DIAPOSITIVAS: Diapositiva[] = [
         <>
           <Cabecera
             etiqueta="Fase 1 · Asignación (T31)"
-            titulo="Cada solicitud del ajuste tiene un único resultado"
+            titulo="Cada solicitud de febrero tiene un único resultado"
             entradilla="Cada viaje va a la estación más cercana de cada extremo; si falta patinete o hueco, se desvía a otra dentro del radio. Esta tabla es la entrada de la fase de consumo."
           />
           <div className="cuerpo" style={{ alignContent: "center", gap: 56 }}>
@@ -388,9 +389,9 @@ export const DIAPOSITIVAS: Diapositiva[] = [
             columnas={1}
             retardo={1}
             cifras={[
-              { valor: num(d.inventario.anclajes), nombre: "anclajes", detalle: `de 2 a ${Math.max(...d.estaciones.map((e) => e.anclajes))} por estación (tamaño del punto)` },
-              { valor: pc(d.inventario.pct), nombre: "atendidos en el ajuste", detalle: `${pc(d.inventario.sin_desvio)} sin desvíos` },
-              { valor: pc(d.inventario.reservada), nombre: "en la semana reservada", detalle: "misma red y flota, un 18,4 % más de demanda" },
+              { valor: num(d.inventario.anclajes), nombre: "anclajes", detalle: `de ${Math.min(...d.estaciones.map((e) => e.anclajes))} a ${Math.max(...d.estaciones.map((e) => e.anclajes))} por estación (tamaño del punto)` },
+              { valor: pc(d.inventario.pct), nombre: "atendidos en febrero", detalle: `${pc(d.inventario.sin_desvio)} sin desvíos` },
+              { valor: pc(d.inventario.peor_semana.pct), nombre: `en la ${d.inventario.peor_semana.semana}.ª semana`, detalle: "la peor, con la misma red y flota" },
             ]}
           />
         </div>
@@ -401,7 +402,7 @@ export const DIAPOSITIVAS: Diapositiva[] = [
     id: "flota",
     titulo: "Tamaño de la flota",
     contenido: (d) => {
-      const res = d.flota.reservada.find((r) => r.flota === d.flota.minima);
+      const peor = d.flota.semanas.filter((r) => r.flota === d.flota.minima).sort((a, b) => a.pct - b.pct)[0];
       return (
         <>
           <Cabecera etiqueta="Fase 1 · Flota (T34)" titulo={`${num(d.flota.minima)} patinetes bastan; más, empeoran`} />
@@ -412,8 +413,8 @@ export const DIAPOSITIVAS: Diapositiva[] = [
               items={[
                 <>Con los {num(d.flota.anclajes)} anclajes, <strong>{num(d.flota.minima)} patinetes</strong> son la flota más pequeña que atiende el {d.flota.objetivo} % de los viajes cubiertos.</>,
                 <>Por encima del máximo, las estaciones se llenan y no hay dónde dejar el patinete: <strong>flota y anclajes se dimensionan juntos</strong>.</>,
-                <>El rebalanceo nocturno vale unos 10 puntos de servicio.</>,
-                res && <>En la semana reservada, {num(d.flota.minima)} patinetes atienden el {pc(res.pct)}.</>,
+                <>El rebalanceo nocturno vale unos {num(d.cierre.reb_pct - d.cierre.sin_reb_pct)} puntos de servicio.</>,
+                peor && <>En la {peor.semana}.ª semana, la de más demanda, {num(d.flota.minima)} patinetes atienden el {pc(peor.pct)}.</>,
               ].filter(Boolean)}
             />
           </div>
@@ -434,9 +435,9 @@ export const DIAPOSITIVAS: Diapositiva[] = [
         <Tarjetas
           retardo={0.5}
           items={[
-            ["Rebalanceo (T33)", <>{d.cierre.limite} traslados por noche suben el servicio del {pc(d.cierre.sin_reb_pct)} al {pc(d.cierre.reb_pct)}. Las dos reglas probadas empatan.</>],
+            ["Rebalanceo (T33)", <>{d.cierre.limite} traslados por noche suben el servicio del {pc(d.cierre.sin_reb_pct)} al {pc(d.cierre.reb_pct)}. La regla de beneficio marginal recorre {num(d.cierre.marginal_km)} km menos en el mes y atiende {num(d.cierre.marginal_viajes)} viajes más.</>],
             ["Batería (T35)", <>Con carga en cada anclaje no limita: {num(d.cierre.doble_rechazos)} rechazos con el doble de consumo. Sin cargar en la estación, falla a los {num(d.cierre.sin_recarga_dias, 1)} días y el servicio del mes cae al {pc(d.cierre.sin_recarga_pct)}.</>],
-            ["Acceso y cierres (T37–T38)", <>Cambiar 5 estaciones sube {num(d.cierre.equidad_pp, 1)} puntos las zonas peor servidas; cambiar 13 deja en {num(d.cierre.perdida_redundante)} los viajes perdidos por cierres, frente a {num(d.cierre.perdida_elegida)}.</>],
+            ["Acceso y cierres (T37–T38)", <>Cambiar {d.cierre.cambios_equidad} estaciones sube {num(d.cierre.equidad_pp, 1)} puntos las zonas peor servidas. Cerrar las cinco estaciones críticas cuesta {num(d.cierre.perdida_elegida)} viajes; cambiar {d.cierre.cambios_redundante} lo deja en {num(d.cierre.perdida_redundante)}.</>],
             ["Recarga (T39)", <>La red elegida pide {num(d.cierre.kwh_dia, 1)} kWh al día y {num(d.cierre.pico_kw, 1)} kW de pico en toda la red: demanda pequeña y repartida.</>],
           ]}
         />
@@ -456,10 +457,10 @@ export const DIAPOSITIVAS: Diapositiva[] = [
             <Puntos
               retardo={2.4}
               items={[
-                <>Reponer lo que gastan los viajes pide <strong>{num(r.kwh_dia, 1)} kWh al día</strong> a la red, con un pico de {num(r.pico_kw, 1)} kW para las 159 estaciones (cargador con η = {num(r.eta, 2)}).</>,
+                <>Reponer lo que gastan los viajes pide <strong>{num(r.kwh_dia, 1)} kWh al día</strong> a la red, con un pico de {num(r.pico_kw, 1)} kW para las {r.estaciones} estaciones (cargador con η = {num(r.eta, 2)}).</>,
                 <>El <strong>{pc(r.fuera_sol_pct, 0)}</strong> de esa energía llega con el sol bajo: sin batería, más de la mitad no coincidiría con los paneles.</>,
                 <>Con un cargador en cada anclaje nadie espera: como mucho cargan {r.simultaneas} patinetes a la vez. Con uno de cada cuatro esperarían {num(r.espera_c25)} sesiones, {num(r.espera_c25_min, 0)} min de media.</>,
-                <>Se diseña la estación <strong>{r.elegida.id.slice(-9, -4)}</strong>: {num(r.elegida.kwh, 1)} kWh en tres semanas y el {pc(r.elegida.fuera_sol_pct, 0)} sin sol. La {r.alternativa.id.slice(-9, -4)} pide casi lo mismo y se prueba también.</>,
+                <>Se diseña la estación <strong>{r.elegida.id.slice(-9, -4)}</strong>: {num(r.elegida.kwh, 1)} kWh en febrero y el {pc(r.elegida.fuera_sol_pct, 0)} sin sol. La {r.alternativa.id.slice(-9, -4)} pide {num(r.alternativa.kwh, 1)} kWh y se prueba también.</>,
               ]}
             />
           </div>
@@ -477,9 +478,9 @@ export const DIAPOSITIVAS: Diapositiva[] = [
           retardo={0.5}
           items={[
             ["Flota decidida", <>{num(d.flota.minima)} patinetes (criterio del {d.flota.objetivo} %). La de {num(d.flota.diseno)} queda como alternativa con más margen si crece la demanda.</>],
-            ["Consumo (10 %)", <>En reserva, {num(d.consumo.a_kwh_dia, 2)} kWh/día con A y {num(d.consumo.b_kwh_dia, 2)} con B.
+            ["Consumo (10 %)", <>En febrero, {num(d.consumo.a_kwh_dia, 2)} kWh/día con A y {num(d.consumo.b_kwh_dia, 2)} con B.
               {d.consumo.cambia_estacion && " La estación de mayor energía cambia por el desnivel."} Recarga parte de A ({num(d.consumo.a_wh_km, 1)} Wh/km), contrasta cada estación con B y prueba un ±20 % de demanda (T46).</>],
-            ["Estación de recarga (20 %)", <>Demanda de las 159 estaciones hecha (T50). Falta la estación {d.recarga.elegida.id.slice(-9, -4)}: emplazamiento, paneles con PVWatts y baterías de 4, 8 y 12 kWh para casar la generación con la recarga.</>],
+            ["Estación de recarga (20 %)", <>Demanda de las {d.recarga.estaciones} estaciones hecha (T50). Falta la estación {d.recarga.elegida.id.slice(-9, -4)}: emplazamiento, paneles con PVWatts y baterías de 4, 8 y 12 kWh para casar la generación con la recarga.</>],
             ["Demo 3D", "Un día de operación sobre el mapa de Roma, con las estaciones, los flujos y la maqueta de una estación."],
           ]}
         />

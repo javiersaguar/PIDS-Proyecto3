@@ -1,11 +1,10 @@
-"""Conciliación del Modelo A, física por viaje y calibración en ajuste."""
+"""Conciliación del Modelo A, física por viaje y calibración con los viajes de febrero."""
 
 import numpy as np
 import pandas as pd
 
-from ajustes import cargar_ajustes, parametros_fisicos
+from ajustes import cargar_ajustes, parametros_fisicos, viajes_del_mes
 from comun.config import cargar_config, carpeta_tablas, ruta
-from comun.datos import cargar_viajes
 from fuentes import leer_json, puntos_dem, validar_archivo
 from modelo_a import energia_wh
 from modelo_b import calibrar, componentes_viento, densidad_aire, factor_viento, traccion_wh
@@ -40,13 +39,12 @@ def energia_b(v, parametros, k, *, modo="rodadura_aire", auxiliar_w=0.0, desnive
     return wh
 
 
-def escala_ajuste(v, objetivo_wh_km, **opciones):
-    """k que lleva la intensidad del ajuste al objetivo con las opciones dadas."""
-    a = v.loc[v["periodo"].eq("ajuste")]
+def escala_calibrada(v, objetivo_wh_km, **opciones):
+    """k que lleva la intensidad de los viajes de `v` al objetivo con las opciones dadas."""
     if opciones.get("modo") == "total":
-        bruto = energia_b(a, **{**opciones, "k": 1.0})
-        return objetivo_wh_km * (a["dis_m"].sum() / 1000) / bruto.sum()
-    return calibrar(lambda k: energia_b(a, **{**opciones, "k": k}), a["dis_m"], objetivo_wh_km)
+        bruto = energia_b(v, **{**opciones, "k": 1.0})
+        return objetivo_wh_km * (v["dis_m"].sum() / 1000) / bruto.sum()
+    return calibrar(lambda k: energia_b(v, **{**opciones, "k": k}), v["dis_m"], objetivo_wh_km)
 
 
 def viento_conductor(v, meteo, rugosidad_m=None):
@@ -76,7 +74,7 @@ def meteo_por_viaje(v):
 
 
 def por_viaje():
-    v = cargar_viajes()
+    v = viajes_del_mes()
     cfg = cargar_config()["patinete"]
     p = cargar_ajustes()
     f, fuentes = p["modelo_b"], p["fuentes"]
@@ -105,7 +103,7 @@ def por_viaje():
     aux = f["potencia_auxiliar_w"]
     modo = f["calibracion"]
     objetivo = cfg["consumo_wh_km"]
-    k = escala_ajuste(v, objetivo, parametros=central, modo=modo, auxiliar_w=aux)
+    k = escala_calibrada(v, objetivo, parametros=central, modo=modo, auxiliar_w=aux)
     # Física sin escalar (k = 1) con la electrónica incluida: el «B físico».
     for caso in f["escenarios"]:
         v[f"energia_{caso}_wh"] = energia_b(v, parametros_fisicos(caso), 1.0, auxiliar_w=aux)
@@ -121,7 +119,7 @@ def por_viaje():
         v[f"escenario_{caso}_wh"] = energia_b(v, parametros_fisicos(caso), k, modo=modo, auxiliar_w=aux)
     v["escenario_viento_wh"] = energia_b(v, central, k, modo=modo, auxiliar_w=aux, viento=viento)
     # Calibración anterior (escala sobre toda la energía), solo como contraste.
-    v["energia_total_wh"] = energia_b(v, central, escala_ajuste(v, objetivo, parametros=central, modo="total"),
+    v["energia_total_wh"] = energia_b(v, central, escala_calibrada(v, objetivo, parametros=central, modo="total"),
                                       modo="total")
     return v, k
 

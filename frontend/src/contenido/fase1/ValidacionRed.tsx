@@ -3,31 +3,31 @@ import { Seccion } from "../../componentes/Seccion";
 import { useValidacionRed } from "../../localizacion/validacion";
 import { useRuta } from "../../ruta";
 import { CoberturaParcial, ElegirRed, PresupuestoFijo } from "./ModelosRed";
-import { AccesoPeatonal, TransferenciaTemporal } from "./PruebasRed";
+import { AccesoPeatonal, VariacionTemporal } from "./PruebasRed";
 import { BloqueRobustez } from "./Robustez";
 
 export const TAREAS_RED = [
   { id: "t26", tarea: "T26", titulo: "Mínimo de estaciones", notebook: "T26_cobertura_parcial",
-    objetivo: "Alcanzar el 80 % de viajes completos con el menor número de estaciones de T24, para cada radio.",
+    objetivo: "Alcanzar el objetivo de cobertura de viajes completos, sacado de la norma de la TTC, con el menor número de estaciones de T24 para cada radio.",
     valor: "Acota el coste de infraestructura mediante una solución comprobable y una cota inferior certificada.",
     tablas: [["T26_certificados.csv", "Cotas auditadas"], ["T26_redes.csv", "Emplazamientos factibles"]] },
   { id: "t27", tarea: "T27", titulo: "Modelos a presupuesto fijo", notebook: "T27_pmediana_mclp",
     objetivo: "Contrastar qué cambia al maximizar viajes completos o al acercar los extremos a las estaciones.",
-    valor: "Mide la cobertura y las distancias con el mismo radio, presupuesto y demanda de ajuste.",
+    valor: "Mide la cobertura y las distancias con el mismo radio, presupuesto y viajes de febrero.",
     tablas: [["T27_resultados.csv", "Resultados por método"], ["T27_certificados.csv", "Cotas de MCLP"]] },
   { id: "t28", tarea: "T28", titulo: "Pareto y elección de la red", notebook: "T28_pareto_eleccion",
-    objetivo: "Comparar estaciones, cobertura y distancia de acceso antes de evaluar la semana reservada.",
+    objetivo: "Comparar estaciones, cobertura y distancia de acceso de todas las redes ensayadas y elegir la que se dimensiona.",
     valor: "Explica la elección y permite explorar otros objetivos con las redes ensayadas.",
     tablas: [["T28_comparacion.csv", "Barrido y frentes"], ["T28_estaciones.csv", "Estaciones congeladas"]] },
   { id: "t29", tarea: "T29", titulo: "Acceso por calles", notebook: "T29_rutas_peatonales",
     objetivo: "Medir la cobertura de las redes congeladas por calles y pasos peatonales de Tíber y Termini.",
     valor: "Identifica dónde el radio geométrico sobreestima el acceso y cuánto depende del umbral.",
-    tablas: [["T30_validacion_peatonal.csv", "Cobertura pareada"], ["T30_sensibilidad_peatonal.csv", "Sensibilidad al radio"]] },
-  { id: "t30", tarea: "T30", titulo: "Validación en la semana reservada", notebook: "T30_validacion_temporal",
-    objetivo: "Evaluar en los últimos siete días de febrero las redes seleccionadas en las primeras tres semanas.",
-    valor: "Mide cuánto se conserva de la cobertura y localiza el cambio por día, horario y tipo de día.",
-    tablas: [["T30_cobertura_diaria.csv", "Cobertura diaria"], ["T30_cobertura_franjas.csv", "Cobertura por franja"],
-      ["T30_efectos_temporales.csv", "Descomposición del cambio"]] },
+    tablas: [["T29_cobertura_peatonal.csv", "Cobertura pareada"], ["T29_sensibilidad_radio.csv", "Sensibilidad al radio"]] },
+  { id: "t30", tarea: "T30", titulo: "Variación temporal de la cobertura", notebook: "T30_validacion_temporal",
+    objetivo: "Repartir por días, semanas y franjas la cobertura de las redes elegidas con todo febrero.",
+    valor: "Comprueba que el diseño se sostiene a lo largo del mes y no depende de unos pocos días.",
+    tablas: [["T30_cobertura_diaria.csv", "Cobertura diaria"], ["T30_cobertura_semanal.csv", "Cobertura semanal"],
+      ["T30_cobertura_franjas.csv", "Cobertura por franja"], ["T30_variacion.csv", "Resumen de la variación"]] },
 ];
 const TABLAS = "https://github.com/javiersaguar/PIDS-Proyecto3/blob/main/resultados/tablas/movilidad/";
 
@@ -51,7 +51,7 @@ export function ValidacionRed() {
         {actual.id === "t27" && <PresupuestoFijo datos={datos} />}
         {actual.id === "t28" && <ElegirRed datos={datos} />}
         {actual.id === "t29" && <AccesoPeatonal estado={estado} />}
-        {actual.id === "t30" && <TransferenciaTemporal estado={estado} />}
+        {actual.id === "t30" && <VariacionTemporal estado={estado} />}
         {actual.id === "t30" && <BloqueRobustez />}
         <div className="loc-acciones val-fuentes">
           {actual.tablas.map(([archivo, titulo]) => <a key={archivo} href={TABLAS + archivo}>{titulo} · CSV</a>)}

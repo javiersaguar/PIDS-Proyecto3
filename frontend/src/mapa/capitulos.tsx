@@ -92,7 +92,7 @@ export const CAPITULOS: Capitulo[] = [
       const c = demo.manifiesto.cifras;
       return [
         { valor: num(c.viajes_elegibles), nombre: "viajes válidos tras la limpieza" },
-        { valor: num(c.viajes_dia_ajuste, 1), nombre: "viajes al día (1–21/02)" },
+        { valor: num(c.viajes_dia, 1), nombre: "viajes al día (1–28/02)" },
         { valor: num(c.simultaneos_max), nombre: "viajes a la vez, como máximo" },
         { valor: num(c.patinetes_activos_dia, 1), nombre: "patinetes usados al día" },
       ];
@@ -114,8 +114,8 @@ export const CAPITULOS: Capitulo[] = [
     leyenda: "demanda",
     cuerpo: ({ demo }) => (
       <p>
-        Cada hexágono es una celda H3 de 0,1 km² y su altura, los orígenes más destinos por día del periodo de ajuste
-        (1–21/02). La demanda no se limita al centro histórico: varias de las celdas con más extremos están en barrios
+        Cada hexágono es una celda H3 de 0,1 km² y su altura, los orígenes más destinos por día de
+        febrero (1–28/02). La demanda no se limita al centro histórico: varias de las celdas con más extremos están en barrios
         residenciales alrededor de San Giovanni y el Pigneto y al oeste, junto a Villa Pamphili. En total hay{" "}
         {num(demo.manifiesto.cifras.celdas9_con_demanda)} celdas con demanda.
       </p>
@@ -277,7 +277,7 @@ export const CAPITULOS: Capitulo[] = [
     ],
     decision: ({ barrido, radio }) => (
       <>
-        <b>Red preliminar.</b> La menor k que cubre el 80 % de los viajes: <b>{barrido.k_referencia} estaciones con {radio} m</b>.
+        <b>Red preliminar.</b> La menor k que cubre el {barrido.objetivo_pct} % de los viajes: <b>{barrido.k_referencia} estaciones con {radio} m</b>.
         Es una heurística voraz. <a href="#/mapa/localizacion">Explora los candidatos de T24 y las dos líneas base de T25.</a>
       </>
     ),
@@ -314,7 +314,7 @@ export const CAPITULOS: Capitulo[] = [
       <>
         <p>
           La referencia T36 estima stock y anclajes con las salidas y llegadas de las {demo.manifiesto.periodo.dias} jornadas
-          del ajuste, reponiendo el stock cada noche a las {demo.manifiesto.hora_reposicion}:00.
+          de febrero, reponiendo el stock cada noche a las {demo.manifiesto.hora_reposicion}:00.
           El stock inicial cubre el peor día de cada estación y los anclajes recogen su ocupación máxima calculada.
         </p>
         <p>
@@ -343,9 +343,9 @@ export const CAPITULOS: Capitulo[] = [
     capas: { viajes: "no", demanda: "no", saldo: false, estaciones: "anclajes", radios: true, flujos: false },
     controles: { red: true, tabla: true },
     leyenda: "anclajes",
-    cuerpo: () => (
+    cuerpo: ({ barrido }) => (
       <p>
-        Las cuatro redes preliminares cubren geométricamente ambos extremos de alrededor del 80 % de los viajes.
+        Las cuatro redes preliminares cubren geométricamente ambos extremos de alrededor del {barrido.objetivo_pct} % de los viajes.
         Un radio mayor permite cubrir una cuota similar con menos estaciones. La tabla compara también la
         distancia de acceso y la capacidad de referencia.
       </p>
@@ -353,8 +353,8 @@ export const CAPITULOS: Capitulo[] = [
     cifras: () => [],
     decision: () => (
       <>
-        <b>Siguiente paso.</b> Elegir la red con un criterio fijado en el ajuste y validarla con la semana reservada (22–28/02,
-        T30).
+        <b>Siguiente paso.</b> Elegir la red con el objetivo de cobertura de la norma de la TTC (T28) y comprobar cómo varía
+        su cobertura día a día y semana a semana (T30).
       </>
     ),
   },

@@ -41,8 +41,8 @@ export function Inicio() {
           cifras={[
             { valor: "25 186", nombre: "viajes en el CSV original", detalle: "1–28 de febrero de 2021" },
             { valor: "2 331", nombre: "patinetes distintos", detalle: "identificador idS" },
-            { valor: "1–21/02", nombre: "periodo de ajuste", detalle: "fija parámetros y candidatos" },
-            { valor: "22–28/02", nombre: "semana reservada", detalle: "solo para validar" },
+            { valor: "23 370", nombre: "viajes elegibles", detalle: "los 28 días se usan para el diseño" },
+            { valor: "834,6", nombre: "viajes al día", detalle: "media de febrero; +18,4 % la última semana" },
           ]}
         />
         <div className="tarjetas">

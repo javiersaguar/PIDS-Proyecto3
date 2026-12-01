@@ -47,10 +47,12 @@ type Inventario = {
   resumen: Record<string, number>;
   estaciones: Estacion[];
   noches: Noche[];
-  reservada: (Fila & { periodo: string; solicitudes: number; cubiertas: number })[];
+  semanas: (Fila & { semana: number; solicitudes: number; cubiertas: number })[];
 };
 
 const P = (q: number) => `P${Math.round(100 * q)}`;
+const peorSemana = (d: Inventario) => d.semanas.filter((f) => f.rebalanceo_max === d.rebalanceo_base)
+  .reduce((a, b) => (b.pct_atendidos_cubiertos < a.pct_atendidos_cubiertos ? b : a));
 
 export function T32() {
   const { datos: d, error } = useDatos<Inventario>("fase1/t32_inventario");
@@ -61,7 +63,7 @@ export function T32() {
       responsable="Javier Saguar"
       titulo="Stock inicial y anclajes por estación"
       notebook="movilidad/T32_inventario.ipynb"
-      objetivo="Simular el ajuste con patinetes y anclajes limitados, reserva del anclaje de destino, desvío dentro del radio y rebalanceo nocturno, y dimensionar cada estación de la red elegida."
+      objetivo="Simular febrero con patinetes y anclajes limitados, reserva del anclaje de destino, desvío dentro del radio y rebalanceo nocturno, y dimensionar cada estación de la red elegida."
       valor="Da el catálogo de estaciones con coordenadas, stock inicial, anclajes y utilización que leen la curva de flota (T34), el rebalanceo (T33) y la fase de consumo."
     >
       {d ? <Contenido d={d} /> : <Cargando error={error} />}
@@ -71,15 +73,15 @@ export function T32() {
 
 function Contenido({ d }: { d: Inventario }) {
   const r = d.resumen;
-  const res = d.reservada.find((f) => f.periodo === "reservada" && f.rebalanceo_max === d.rebalanceo_base)!;
+  const peor = peorSemana(d);
   return (
     <>
       <Cifras
         cifras={[
           { valor: num(r.flota), nombre: "patinetes", detalle: `flota elegida en T34, repartida entre las ${num(r.estaciones)} estaciones` },
           { valor: num(r.anclajes), nombre: "anclajes", detalle: `de 2 a ${Math.max(...d.estaciones.map((e) => e.anclajes))} por estación` },
-          { valor: pc(r.pct_atendidos_cubiertos), nombre: "viajes cubiertos atendidos", detalle: `ajuste, ${d.rebalanceo_base} recolocaciones por noche` },
-          { valor: pc(res.pct_atendidos_cubiertos), nombre: "en la semana reservada", detalle: "misma red y flota, sin reajustar" },
+          { valor: pc(r.pct_atendidos_cubiertos), nombre: "viajes cubiertos atendidos", detalle: `febrero, ${d.rebalanceo_base} recolocaciones por noche` },
+          { valor: pc(peor.pct_atendidos_cubiertos), nombre: "en la peor semana", detalle: `semana ${peor.semana}, misma red y flota` },
         ]}
       />
       <BloqueDimensionado d={d} />
@@ -126,7 +128,7 @@ function BloqueDimensionado({ d }: { d: Inventario }) {
   return (
     <Bloque
       titulo="1. Cuánto servicio da cada anclaje"
-      queMuestra={`Cada estación recibe como stock inicial el cuantil q de su stock necesario diario y como anclajes ese stock más el cuantil q de lo que sube su inventario en un día. Para cada q se simula el ajuste con 0, ${d.rebalanceo_base} y ${maxReb} recolocaciones por noche.`}
+      queMuestra={`Cada estación recibe como stock inicial el cuantil q de su stock necesario diario y como anclajes ese stock más el cuantil q de lo que sube su inventario en un día. Para cada q se simula febrero con 0, ${d.rebalanceo_base} y ${maxReb} recolocaciones por noche.`}
       porQue="Es la relación entre infraestructura y servicio que pide el enunciado. El criterio, fijado antes de mirar el resultado, es el menor q que atiende el 95 % de los viajes cubiertos con el rebalanceo base."
       comoLeer={`Cada punto es un cuantil, de P50 a P100. La línea de ${d.rebalanceo_base} recolocaciones es el escenario base; la estrella, el diseño elegido. Solo cuentan los viajes con estación a menos de ${d.radio_m} m en los dos extremos.`}
       conclusiones={[
@@ -210,7 +212,7 @@ function BloqueEstaciones({ d }: { d: Inventario }) {
       titulo="2. Estaciones de la red elegida"
       queMuestra={`Las ${e.length} estaciones de ${d.network_id} con los anclajes del diseño ${P(d.cuantil)}, los ${num(d.resumen.flota)} patinetes elegidos y ${d.rebalanceo_base} recolocaciones por noche. El tamaño del punto son los anclajes y el color, la variable elegida.`}
       porQue="Es el catálogo que pide el enunciado. Las estaciones que pasan mucho tiempo vacías o llenas son las primeras candidatas a cambiar de tamaño o a recibir más rebalanceo."
-      comoLeer="Vacía: sin ningún patinete. Llena: todos los anclajes ocupados o reservados por viajes en curso. Los porcentajes son sobre todas las horas del ajuste, también las de la noche."
+      comoLeer="Vacía: sin ningún patinete. Llena: todos los anclajes ocupados o reservados por viajes en curso. Los porcentajes son sobre todas las horas de febrero, también las de la noche."
       conclusiones={[
         `Las estaciones tienen una mediana de ${mediana(e.map((x) => x.anclajes))} anclajes y empiezan el día con una mediana de ${mediana(e.map((x) => x.stock_inicial))} patinetes. El tamaño sigue al uso: las estaciones con más salidas tienen más anclajes.`,
         `La estación mediana pasa el ${pc(mediana(e.map((x) => x.pct_tiempo_vacia)))} del tiempo vacía y el ${pc(mediana(e.map((x) => x.pct_tiempo_llena)))} llena. ${vacias} pasan más del 15 % del tiempo vacías y ${llenas}, más del 15 % llenas.`,
@@ -240,8 +242,9 @@ function BloqueRebalanceo({ d }: { d: Inventario }) {
   const agotadas = n.filter((x) => x.patinetes_movidos === d.rebalanceo_base).length;
   const kmNoche = n.reduce((s, x) => s + x.km, 0) / n.length;
   const pendientes = n.reduce((s, x) => s + x.deficit_despues, 0) / n.length;
-  const res = d.reservada.filter((f) => f.periodo === "reservada");
-  const resBase = res.find((f) => f.rebalanceo_max === d.rebalanceo_base)!;
+  const peor = peorSemana(d);
+  const base = d.semanas.filter((f) => f.rebalanceo_max === d.rebalanceo_base);
+  const cumplen = base.filter((f) => f.pct_atendidos_cubiertos >= d.servicio_objetivo).length;
   const trazas: Data[] = [
     {
       type: "bar",
@@ -271,11 +274,11 @@ function BloqueRebalanceo({ d }: { d: Inventario }) {
         `El límite de ${d.rebalanceo_base} se agota en ${agotadas} de las ${n.length} noches, con unos ${num(kmNoche)} km por noche, y quedan de media ${num(pendientes)} patinetes por reponer.`,
         `Los ${num(r.flota)} patinetes hacen ${num(r.viajes_por_patinete_dia, 2)} viajes por patinete y día y están en viaje el ${pc(r.pct_tiempo_en_viaje)} del tiempo.`,
         <>
-          En la semana reservada, con un 18,4 % más de demanda diaria, la misma red atiende el <strong>{pc(resBase.pct_atendidos_cubiertos)}</strong> de{" "}
-          {num(resBase.cubiertas)} viajes cubiertos: aguanta fuera de la muestra, aunque debajo del {d.servicio_objetivo} %.
+          Simulada semana a semana, la misma red llega al {d.servicio_objetivo} % en {cumplen} de las {base.length} semanas. La peor es la{" "}
+          {peor.semana}.ª, con el <strong>{pc(peor.pct_atendidos_cubiertos)}</strong> de {num(peor.cubiertas)} viajes cubiertos.
         </>,
       ]}
-      fuente="tablas/movilidad/T32_noches.csv y T32_reservada.csv"
+      fuente="tablas/movilidad/T32_noches.csv y T32_semanas.csv"
     >
       <Grafica
         descripcion="Barras apiladas por noche de patinetes recolocados y patinetes que quedan por reponer"
@@ -289,10 +292,10 @@ function BloqueRebalanceo({ d }: { d: Inventario }) {
         }}
       />
       <TablaDesplegable
-        titulo="Ver el diseño en el ajuste y en la semana reservada"
-        cabeceras={["Periodo", "Recolocaciones por noche", "Solicitudes", "Cubiertas", "Atendidas", "Sin patinete", "Sin anclaje"]}
+        titulo="Ver el diseño en cada semana de febrero"
+        cabeceras={["Semana", "Recolocaciones por noche", "Solicitudes", "Cubiertas", "Atendidas", "Sin patinete", "Sin anclaje"]}
         numericas={[1, 2, 3, 4, 5, 6]}
-        filas={d.reservada.map((f) => [f.periodo, num(f.rebalanceo_max), num(f.solicitudes), num(f.cubiertas), pc(f.pct_atendidos_cubiertos), num(f.n_sin_patinete), num(f.n_sin_anclaje)])}
+        filas={d.semanas.map((f) => [String(f.semana), num(f.rebalanceo_max), num(f.solicitudes), num(f.cubiertas), pc(f.pct_atendidos_cubiertos), num(f.n_sin_patinete), num(f.n_sin_anclaje)])}
       />
     </Bloque>
   );

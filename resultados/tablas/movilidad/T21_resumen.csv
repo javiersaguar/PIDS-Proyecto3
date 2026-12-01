@@ -1,7 +1,3 @@
 nivel,periodo,viajes,asignados,sin_asignar,intrazonales,pct_intrazonales,pct_intrazonales_h3,zonas_activas
 municipio,mes,23370,23346,24,17184,73.6058,21.2199,12
-municipio,ajuste,16756,16739,17,12342,73.732,21.429,12
-municipio,reservada,6614,6607,7,4842,73.2859,20.6902,12
 zona_urbanistica,mes,23370,23346,24,9769,41.8444,21.2199,53
-zona_urbanistica,ajuste,16756,16739,17,7060,42.177,21.429,52
-zona_urbanistica,reservada,6614,6607,7,2709,41.002,20.6902,51

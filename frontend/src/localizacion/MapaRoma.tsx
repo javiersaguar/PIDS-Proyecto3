@@ -90,7 +90,7 @@ export default function MapaRoma({ catalogo, marcadores, seleccionado, cambiar, 
                 if (punto && i.layer?.id === "localizacion-puntos") cambiar(punto.candidato.candidate_id);
               }}
               getTooltip={(i) => i.layer?.id === "localizacion-puntos" && i.object ? {
-                text: `${i.object.candidato.via_cercana ?? i.object.candidato.candidate_id}\n${num(i.object.candidato.extremos)} extremos en el ajuste`,
+                text: `${i.object.candidato.via_cercana ?? i.object.candidato.candidate_id}\n${num(i.object.candidato.extremos)} extremos en febrero`,
               } : null}
               onError={() => setError(true)}
               getCursor={({ isDragging, isHovering }) => isDragging ? "grabbing" : isHovering ? "pointer" : "grab"}

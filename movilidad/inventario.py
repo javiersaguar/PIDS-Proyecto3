@@ -26,7 +26,7 @@ from bateria import FlotaElectrica
 from redes import distancias, extremos
 
 # Hora local del rebalanceo nocturno y del cambio de «día de servicio». De 3 a 5 h salen
-# 4 de los 16 756 viajes del ajuste (T12), así que el corte apenas parte viajes.
+# 6 de los 23 370 viajes de febrero (T12), así que el corte apenas parte viajes.
 HORA_CORTE = 4
 DIA_S = 86_400
 # Una estación tiene que poder dar un patinete y recibir otro a la vez.

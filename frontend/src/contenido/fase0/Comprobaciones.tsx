@@ -236,7 +236,7 @@ export function BloqueNoche() {
 
 type Oferta = {
   parametros: { res: number; horas: [number, number]; paso_min: number; celdas: number; top: number };
-  celdas: { rango: number; h3: string; salidas_ajuste: number; pct_tiempo_vacia: number; disponibles_mediana: number; espera_h_mediana: number }[];
+  celdas: { rango: number; h3: string; salidas: number; pct_tiempo_vacia: number; disponibles_mediana: number; espera_h_mediana: number }[];
   pct_salidas_en_celdas_analizadas: number;
   top_pct_tiempo_vacia_mediana: number;
   top_pct_tiempo_vacia_max: number;
@@ -257,17 +257,17 @@ export function BloqueOferta() {
     {
       type: "scatter",
       mode: "markers",
-      x: d.celdas.map((c) => c.salidas_ajuste),
+      x: d.celdas.map((c) => c.salidas),
       y: d.celdas.map((c) => c.pct_tiempo_vacia),
       customdata: d.celdas.map((c) => [c.rango, c.disponibles_mediana, c.h3]),
       marker: { size: 8, color: d.celdas.map((c) => (c.rango <= p.top ? COLOR.serie1 : COLOR.eje)), line: { color: "#fff", width: 1 } },
-      hovertemplate: "Celda %{customdata[2]} (rango %{customdata[0]})<br>%{x} salidas en el ajuste<br>%{y:.1f} % del tiempo sin patinetes<br>mediana de %{customdata[1]} esperando<extra></extra>",
+      hovertemplate: "Celda %{customdata[2]} (rango %{customdata[0]})<br>%{x} salidas en febrero<br>%{y:.1f} % del tiempo sin patinetes<br>mediana de %{customdata[1]} esperando<extra></extra>",
     } as Data,
   ];
   return (
     <Bloque
       titulo="5. Oferta frente a demanda"
-      queMuestra={`Para las ${p.celdas} celdas H3 de resolución ${p.res} con más salidas, el porcentaje de instantes de ${p.horas[0]} a ${p.horas[1]} h del ajuste (cada ${p.paso_min} min) en que no había ningún patinete esperando. Un patinete espera en la celda donde acabó su viaje hasta el siguiente, si sale a menos de 200 m.`}
+      queMuestra={`Para las ${p.celdas} celdas H3 de resolución ${p.res} con más salidas, el porcentaje de instantes de ${p.horas[0]} a ${p.horas[1]} h de febrero (cada ${p.paso_min} min) en que no había ningún patinete esperando. Un patinete espera en la celda donde acabó su viaje hasta el siguiente, si sale a menos de 200 m.`}
       porQue="Los viajes observados son demanda servida. Si las celdas con más demanda se quedaran a menudo sin patinetes, la demanda real sería mayor y la red se diseñaría sobre una demanda recortada."
       comoLeer={`En azul, las ${p.top} celdas con más salidas. La cuenta es pesimista: no incluye los patinetes recién entregados por el operador, así que el porcentaje es una cota superior.`}
       conclusiones={[
@@ -291,7 +291,7 @@ export function BloqueOferta() {
         alto={320}
         capa={{
           showlegend: false,
-          xaxis: { title: { text: `Salidas en el ajuste por celda de resolución ${p.res}` }, type: "log" },
+          xaxis: { title: { text: `Salidas en febrero por celda de resolución ${p.res}` }, type: "log" },
           yaxis: { title: { text: "Tiempo sin patinetes (%)" }, rangemode: "tozero", ticksuffix: " %" },
         }}
       />
@@ -299,7 +299,7 @@ export function BloqueOferta() {
         titulo={`Ver las ${p.top} celdas con más salidas`}
         cabeceras={["Rango", "Celda H3", "Salidas", "Tiempo vacía", "Esperando (mediana)", "Espera mediana (h)"]}
         numericas={[0, 2, 3, 4, 5]}
-        filas={top.map((c) => [num(c.rango), c.h3, num(c.salidas_ajuste), pc(c.pct_tiempo_vacia), num(c.disponibles_mediana), num(c.espera_h_mediana, 1)])}
+        filas={top.map((c) => [num(c.rango), c.h3, num(c.salidas), pc(c.pct_tiempo_vacia), num(c.disponibles_mediana), num(c.espera_h_mediana, 1)])}
       />
     </Bloque>
   );
@@ -310,7 +310,7 @@ type ModeloFisico = {
   tabla: { rodadura: number; area_cd_m2: number; wh_km_velocidad_media: number; wh_km_crucero: number }[];
   consumo_wh_km: number;
   masa_total_kg: number;
-  vel_kmh_mediana_ajuste: number;
+  vel_kmh_mediana: number;
   wh_km_central_velocidad_media: number;
   wh_km_central_crucero: number;
   wh_km_max_rango: number;
@@ -342,7 +342,7 @@ export function BloqueModeloFisico() {
       porQue={`Todo el dimensionado usa ${num(d.consumo_wh_km, 1)} Wh/km. Si el modelo físico diera mucho más, las estaciones se quedarían cortas. Es una comprobación de orden de magnitud: el modelo completo, con pendientes y aceleraciones, se hará en T41–T43.`}
       comoLeer="Cada pareja de barras es una combinación de coeficiente de rodadura y área frontal por coeficiente aerodinámico. La línea discontinua es el consumo del enunciado."
       conclusiones={[
-        `El modelo da de ${num(d.wh_km_min_rango, 1)} a ${num(d.wh_km_max_rango, 1)} Wh/km. El caso central (0,015 y 0,55 m²) da ${num(d.wh_km_central_velocidad_media, 1)} Wh/km a la velocidad media de cada viaje (mediana de ${num(d.vel_kmh_mediana_ajuste, 1)} km/h) y ${num(d.wh_km_central_crucero, 1)} Wh/km a ${p.velocidad_crucero_kmh} km/h.`,
+        `El modelo da de ${num(d.wh_km_min_rango, 1)} a ${num(d.wh_km_max_rango, 1)} Wh/km. El caso central (0,015 y 0,55 m²) da ${num(d.wh_km_central_velocidad_media, 1)} Wh/km a la velocidad media de cada viaje (mediana de ${num(d.vel_kmh_mediana, 1)} km/h) y ${num(d.wh_km_central_crucero, 1)} Wh/km a ${p.velocidad_crucero_kmh} km/h.`,
         `Todos los casos quedan por debajo de ${num(d.consumo_wh_km, 1)} Wh/km. La diferencia tendrían que explicarla las aceleraciones, las pendientes y las pérdidas que el modelo no incluye.`,
         <>
           <strong>Usar {num(d.consumo_wh_km, 1)} Wh/km queda del lado de la seguridad</strong> para dimensionar las estaciones.

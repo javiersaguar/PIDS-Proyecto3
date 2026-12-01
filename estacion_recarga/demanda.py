@@ -138,8 +138,12 @@ def entradas():
 
 
 def simular(l, est, periodo, modelo, cargadores_por_anclaje, eta):
-    """Sesiones de un periodo y modelo con la fracción de cargadores indicada."""
-    fechas = cargar_config()["datos"]["periodos"][periodo]
+    """Sesiones de un periodo y modelo con la fracción de cargadores indicada.
+
+    El único periodo es «mes»: los 28 días de febrero, sin semana reservada.
+    """
+    todas = [f for par in cargar_config()["datos"]["periodos"].values() for f in par]
+    fechas = (min(todas), max(todas))
     origen = pd.Timestamp(fechas[0])
     cierre_s = (pd.Timestamp(fechas[1]) + pd.Timedelta(days=1) - origen).total_seconds()
     g = l.loc[l["periodo"].eq(periodo)].sort_values(["estacion_destino", "tsD", "trip_id"])

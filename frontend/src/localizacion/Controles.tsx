@@ -126,7 +126,7 @@ export function FichaEmplazamiento({ candidato: c, comparacion, metodos, radio, 
         <div className="loc-actividad">
           <h5>Viajes con cobertura a {radio} m</h5>
           {actividad.map(({ m, perfil: [salidas, llegadas] }) => (
-            <p key={m}><b>{metodos?.[m]}.</b> {num(salidas)} salidas y {num(llegadas)} llegadas en el ajuste.</p>
+            <p key={m}><b>{metodos?.[m]}.</b> {num(salidas)} salidas y {num(llegadas)} llegadas en febrero.</p>
           ))}
         </div>
       )}

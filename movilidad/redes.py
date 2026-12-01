@@ -16,7 +16,15 @@ from comun.datos import cargar_viajes
 from comun.geo import RADIO_TIERRA_M
 
 TABLAS = carpeta_tablas("movilidad")
-OBJETIVO_PCT = 80
+# Objetivo de cobertura: porcentaje de viajes con estación a menos del radio en los dos
+# extremos. Sale de la norma de servicio de la TTC (Toronto Transit Commission, «Service
+# Standards and Decision Rules for Planning Transit Service», mayo de 2024, apartado 2.3.1):
+# el 90 % de la población y del empleo a menos de 400 m (5 minutos) andando del servicio.
+# Aquí, el 90 % de los orígenes y destinos a menos de 300 m en línea recta, que son 400 m
+# andando con el factor de rodeo de T15. El 84 % es el menor objetivo cuya red lo cumple
+# (`ubicacion.py objetivo`, docs/objetivo_cobertura.md).
+EXTREMOS_NORMA_PCT = 90
+OBJETIVO_PCT = 84
 RADIOS = tuple(cargar_config()["movilidad"]["radios_acceso_m"])
 RADIOS_PRINCIPALES = tuple(r for r in RADIOS if r <= 300)
 METODOS = {
@@ -26,6 +34,10 @@ METODOS = {
     "voraz": "Voraz por extremos",
     "kmedoids": "K-medoids",
     "kmeans": "K-means a candidatos",
+    # Redes del estudio de ubicación (ubicacion.py): cobertura parcial con separación mínima.
+    "separacion": "Separación mínima (heurística)",
+    "milp_separacion": "Separación mínima (MILP)",
+    "fusion": "Fusión y relleno",
 }
 
 
@@ -83,9 +95,10 @@ class Problema:
     distancia: np.ndarray
 
     @classmethod
-    def del_ajuste(cls):
+    def del_mes(cls):
+        """Viajes elegibles de todo febrero sobre el catálogo de T24."""
         c = catalogo()
-        viajes = cargar_viajes(periodo="ajuste")
+        viajes = cargar_viajes()
         return cls(c, viajes, distancias(extremos(viajes), c[["lon", "lat"]]))
 
     @property
