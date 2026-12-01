@@ -7,6 +7,7 @@ import { Seccion } from "../../componentes/Seccion";
 import { useDatos } from "../../datos";
 import { num, pc } from "../../formato";
 import { useRuta } from "../../ruta";
+import { T54 } from "./Balance";
 import { T52, T53 } from "./Solar";
 import { T51 } from "./T51";
 
@@ -42,6 +43,7 @@ const TAREAS = [
   { id: "t51", titulo: "Emplazamiento", objetivo: "Comparar las tres candidatas de T50 por acceso a pie, suelo libre para una marquesina y sombra de los edificios en febrero, y elegir la estación que se diseña." },
   { id: "t52", titulo: "Producción FV", objetivo: "Obtener con PVWatts v8 la serie horaria de producción de la marquesina de la estación elegida, pasarla al reloj de Roma y comprobar febrero." },
   { id: "t53", titulo: "Contraste solar", objetivo: "Contrastar PVWatts con PVGIS (media, año típico y febrero de 2021) y con pvlib, separando las diferencias de clima de las de modelo." },
+  { id: "t54", titulo: "Balance horario", objetivo: "Simular hora a hora la producción solar, la batería y la red de la estación en el lado AC y comprobar que cada hora cierra." },
 ];
 const CASOS: Record<Caso, string> = {
   ideal: "Ideal (carga al llegar)", cargadores_100: "Un cargador por anclaje", cargadores_50: "Mitad de anclajes", cargadores_25: "Cuarta parte",
@@ -62,7 +64,7 @@ export function Fase3() {
         <span className="id">{t.id.toUpperCase()}</span>{t.titulo}</a>)}
       {actual.id === "t50" && <a href="#/fase3/decisiones">Decisiones</a>}
     </nav>
-    {actual.id === "t51" ? <T51 tarea={actual} /> : actual.id === "t52" ? <T52 tarea={actual} /> : actual.id === "t53" ? <T53 tarea={actual} /> : <>
+    {actual.id === "t51" ? <T51 tarea={actual} /> : actual.id === "t52" ? <T52 tarea={actual} /> : actual.id === "t53" ? <T53 tarea={actual} /> : actual.id === "t54" ? <T54 tarea={actual} /> : <>
     {datos && base && <Cifras cifras={[
       { valor: num(base.kwh_dia, 2) + " kWh/día", nombre: "Energía desde la red", detalle: datos.estaciones.filter((e) => e.periodo === periodo).length + " estaciones · cargador con η = " + num(datos.eta_cargador, 2) },
       { valor: num(base.pico_red_kw, 2) + " kW", nombre: "Pico de la red", detalle: "P95 de " + num(base.p95_red_kw, 2) + " kW en 15 min" },

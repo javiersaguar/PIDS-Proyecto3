@@ -91,3 +91,17 @@ solar:
     perdidas_pct: 14.08
     tmy_desde: 2005
     tmy_hasta: 2023
+
+balance:
+  # Baterías del enunciado (BeeBattery home, Li-ion LMO, 90 V): capacidad y potencia nominales.
+  baterias: {b4: {kwh: 4, kw: 4}, b8: {kwh: 8, kw: 5}, b12: {kwh: 12, kw: 5}}
+  # Sin ficha del fabricante: hipótesis con sensibilidad. Capacidad útil = fracción × nominal;
+  # el rendimiento de ida y vuelta se reparte por igual entre carga y descarga (√η).
+  fraccion_util: 0.90
+  fraccion_util_sensibilidad: [0.80, 1.00]
+  rendimiento_ida_vuelta: 0.90
+  rendimiento_ida_vuelta_sensibilidad: [0.85, 0.95]
+  # Estado inicial: la batería empieza en su mínimo útil (plan, sección 6); se registra el saldo final.
+  soc_inicial: minimo
+  # Una hora activa es autónoma si se sirve su demanda sin importar de la red (por encima de esta tolerancia).
+  tolerancia_kwh: 1.0e-9

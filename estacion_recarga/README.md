@@ -79,3 +79,15 @@ orientación, pérdidas, relación DC/AC e inversor) está en el bloque `solar` 
 
 Las [pruebas](test_solar.py) comprueban el paso a medias horarias, las 672 horas de febrero,
 el mediodía solar, que no se guarda ninguna clave y el modelo de pvlib en condiciones estándar.
+
+## T54 · Balance horario
+
+El [módulo de balance](balance.py) simula cada hora en el lado AC: la producción cubre primero
+la demanda, el excedente carga la batería y el déficit la descarga, con límites de potencia ×
+1 h, de capacidad útil y de energía disponible, y `B' = B + η_carga·E_in − E_out/η_descarga`.
+Lo que falta lo pone la red o, en un escenario aislado, queda sin servir. [T54](T54_balance.ipynb)
+lo aplica a la estación elegida (demanda de T50 y producción de T52 en las 672 horas de febrero)
+y entrega los cuatro casos de cierre del plan (`T54_pruebas_cierre.csv`), los casos de
+referencia (`T54_casos.csv`) y la serie horaria de un módulo con 4 kWh (`T54_hora.csv`). Las
+hipótesis de la batería están en el bloque `balance` de la [configuración](config.yaml) y las
+[pruebas](test_balance.py) repiten los cuatro casos y el cierre del mes.
