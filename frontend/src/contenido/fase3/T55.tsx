@@ -15,7 +15,7 @@ type Diseno = {
   bateria_util_kwh: number;
 };
 type Datos = {
-  estacion: string; disenos: Diseno[]; capacidad: Diseno[];
+  estacion: string; modulos_max: number; disenos: Diseno[]; capacidad: Diseno[];
   eleccion: { objetivo_pct: number; baja_modulos: number; baja_bateria_kwh: number; marginal_modulos: number | null; marginal_bateria_kwh: number | null;
     autonomia_baja_pct: number; autonomia_ref_pct: number; red_baja_kwh: number }[];
   capacidad_minima: { produccion: string; modulos: number; objetivo_pct: number; util_min_kwh: number | null }[];
@@ -47,7 +47,7 @@ export function T55({ tarea }: { tarea: Tarea }) {
           porQue="Muestra qué parte del objetivo compran los paneles y qué parte la batería."
           comoLeer="Línea continua: producción de referencia (PVWatts). Discontinua: un 40 % menos. Las tres baterías se superponen en el 100 %."
           conclusiones={[
-            "Sin batería no se pasa del " + pc(sinBat, 0) + " de las horas activas aunque se pongan 10 módulos: la demanda es de tarde.",
+            "Sin batería no se pasa del " + pc(sinBat, 0) + " de las horas activas ni con los " + datos.modulos_max + " módulos que caben: la demanda es de tarde.",
             "Con cualquier batería del enunciado, un solo módulo da el 100 % de las horas activas incluso con producción baja: el 90, el 95 y el 100 % se cumplen con el mismo diseño y el coste marginal de pasar al siguiente objetivo es nulo.",
           ]} fuente="T55_disenos.csv y T55_eleccion.csv">
           <Grafica descripcion="Autonomía según módulos y batería" alto={360} trazas={["0", "4", "8", "12"].flatMap((b) => (["referencia", "baja"] as const).map((p): Data => {

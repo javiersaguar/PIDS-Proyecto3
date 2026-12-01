@@ -83,7 +83,8 @@ def test_tablas():
     t = pd.read_csv(TABLAS / "T54_hora.csv")
     assert len(t) == 672 and t["residuo_kwh"].abs().max() < 1e-9
     d = pd.read_csv(TABLAS / "T55_disenos.csv", dtype={"bateria": str})
-    assert len(d) == 2 * 4 * 11 and d["autonomia_horas_pct"].between(0, 100).all()
+    n = int(pd.read_csv(TABLAS / "T52_resumen.csv").iloc[0].modulos_marquesina_minima)
+    assert len(d) == 2 * 4 * (n + 1) and d["autonomia_horas_pct"].between(0, 100).all()
     # Más módulos nunca aumentan la energía de red.
     assert d.sort_values("modulos").groupby(["produccion", "bateria"])["red_kwh"].apply(lambda x: x.is_monotonic_decreasing).all()
 

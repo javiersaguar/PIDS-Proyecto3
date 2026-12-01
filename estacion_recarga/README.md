@@ -122,7 +122,7 @@ hipótesis de la batería están en el bloque `balance` de la [configuración](c
 
 ## T55 · Diseño
 
-[T55](T55_disenos.ipynb) barre de 0 a 10 módulos (los que caben en la marquesina) con las
+[T55](T55_disenos.ipynb) barre desde 0 módulos hasta los que caben en la marquesina (T52) con las
 baterías de 0, 4, 8 y 12 kWh y con la producción de referencia y un 40 % menor, y elige para
 el 90 % y el 95 % de horas activas autónomas el diseño más pequeño que los cumple con
 producción baja (bloque `diseno` de la [configuración](config.yaml)). Añade capacidades

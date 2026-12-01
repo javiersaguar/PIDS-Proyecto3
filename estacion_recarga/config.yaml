@@ -113,7 +113,7 @@ balance:
   tolerancia_kwh: 1.0e-9
 
 diseno:
-  modulos_max: 10  # Los que caben en la marquesina mínima de T51 (T52).
+  # El máximo de módulos es el que cabe en la marquesina orientada de T51 (T52_resumen.csv).
   produccion_baja: 0.60  # Estrés del plan (sección 7): un 40 % menos de producción solar.
   objetivos_autonomia_pct: [90, 95, 100]  # 90 y 95 del plan; 100 para el coste marginal del siguiente.
   # Regla fijada antes de ver el barrido: el diseño más pequeño que cumple el objetivo con la
