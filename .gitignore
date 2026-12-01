@@ -22,3 +22,9 @@ frontend/node_modules/
 frontend/dist/
 # Se genera desde docs/TAREAS.md al compilar o arrancar la web
 frontend/src/tareas.json
+
+# Claves y secretos (p. ej. NREL_API_KEY): se leen de variables de entorno y nunca se versionan
+.env
+.env.*
+*.key
+secretos*
