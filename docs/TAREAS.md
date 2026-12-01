@@ -182,6 +182,6 @@ atendidos, los patinetes y los anclajes. Los resultados de cada criterio se guar
 | T88 | Repetir la red por criterio (T24–T30, T83 y T86): candidatos, cobertura, separación mínima, número de estaciones para el objetivo, ubicación exacta y ajuste a sitios accesibles | E | Javier | pendiente | |
 | T89 | Repetir el dimensionado por criterio (T31–T39 y T80–T81): viajes atendidos y perdidos por motivo, flota, anclajes, stock inicial y rebalanceo | E | Javier | pendiente | |
 | T90 | Repetir consumo y recarga por criterio (T44, T45 y T50): energía y pico por estación, batería mínima y estación elegida | E | Javier | pendiente | |
-| T91 | Barrer el número de estaciones (de 60 a 200, cada 10, más la red elegida) con cada criterio: viajes cubiertos y atendidos, patinetes, anclajes y kWh al día; tabla y curvas | E | Javier | pendiente | |
+| T91 | Barrer el número de estaciones (de 60 a 200, cada 10, más la red elegida) con cada criterio: viajes cubiertos y atendidos, patinetes, anclajes y kWh al día; tabla y curvas | E | Javier | hecha | [Método y resultados](comparacion_acogida.md#t91-barrido-del-número-de-estaciones) · [Curvas](../resultados/figuras/movilidad/T91_comparacion.pdf) |
 | T92 | Web: elegir criterio y número de estaciones en `#/estaciones` y una página de comparación con las curvas de T91, todo exportado desde Python | E | Javier | pendiente | |
 | T93 | Memoria, presentación y conclusiones: tabla comparativa de los cuatro criterios, efecto del número de estaciones y criterio recomendado | E | Javier | pendiente | |

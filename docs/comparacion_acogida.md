@@ -31,3 +31,71 @@ abiertas. T91 calcula la condición para todos los pares potencialmente válidos
 de cada red ensayada. Para T88, la selección por el criterio relativo debe
 contar los pares mediante la apertura de sus dos estaciones, o medir de nuevo
 esta condición en cada red candidata de una búsqueda heurística.
+
+## T91. Barrido del número de estaciones
+
+Se usan los 23 370 viajes elegibles de febrero y 16 tamaños por criterio.
+Los cuatro criterios comparten los emplazamientos de cada tamaño. Para pasar
+de 128 a 60 estaciones, se retira cada vez la que deja fuera a menos viajes
+con el radio de referencia. Para pasar de 128 a 200 se añaden candidatos H3 11
+con ganancia de cobertura a 300 m, con un peso adicional por los extremos
+que ganan acceso. Se verifica la separación de 375 m. Los puntos añadidos
+se revisarán para accesibilidad en T88.
+
+El diseño provisional usa el menor cuantil diario de T32 que permite atender
+al menos el 95 % de los viajes cubiertos, con hasta 100 movimientos por noche.
+En el punto de 300 m y 128 estaciones se usa el reparto archivado de 400
+patinetes y 978 anclajes. En los demás puntos el cuantil vuelve a calcular
+stock y anclajes. El ajuste marginal y la reducción de flota quedan para T89.
+Los kWh/día se estiman con los kilómetros observados de los viajes atendidos
+y 13,5 Wh/km del Modelo A. Se expresan en batería antes de pérdidas del cargador.
+
+### Comparación sobre los 128 emplazamientos de T86
+
+| Criterio | Viajes cubiertos | Viajes atendidos | Patinetes | Anclajes | kWh/día | P90 a pie en origen / destino |
+|---|---:|---:|---:|---:|---:|---:|
+| 300 m, reparto archivado | 84,38 % | 18 861 | 400 | 978 | 18,58 | 363 / 362 m |
+| 400 m | 90,95 % | 20 340 | 385 | 780 | 20,07 | 373 / 380 m |
+| 500 m | 93,77 % | 21 036 | 322 | 644 | 20,78 | 388 / 406 m |
+| 2,5 veces | 97,12 % | 22 427 | 231 | 460 | 23,23 | 568 / 629 m |
+
+El simulador comprueba el par usado incluso cuando desvía una recogida o una
+devolución. En el criterio relativo, el 17,77 % de los viajes atendidos en la
+red de 128 sale y vuelve a la misma estación, frente al 14,10 % de la referencia.
+La proporción forma parte del resultado porque la fórmula permite ese caso.
+
+### Lectura de las curvas
+
+- De 60 a 120 estaciones, los atendidos suben de 11 069 a 18 485 a 300 m,
+  de 12 013 a 19 475 a 400 m, de 12 881 a 20 471 a 500 m y de 19 061 a
+  22 361 con el criterio relativo.
+- De 160 a 200 estaciones, el beneficio cae a 903, 529, 229 y 83 viajes
+  atendidos adicionales, respectivamente. Con 500 m, el cuantil elegido
+  cambia de 0,70 a 0,60 al pasar de 170 a 180 estaciones. Por eso descienden
+  momentáneamente la flota, las plazas y el recuento atendido, aun cuando
+  la cobertura sigue subiendo.
+- En las redes comunes ensayadas, el primer punto con al menos el 84 % de
+  cobertura completa es 128 estaciones a 300 m, 120 a 400 m, 110 a 500 m y
+  70 con el criterio relativo. Son resultados del barrido. T88 debe calcular
+  el tamaño y revisar los emplazamientos para cada criterio.
+- Con 400 m y 128 emplazamientos se atienden 1 479 viajes más que en la
+  referencia y el P90 estimado a pie en origen aumenta unos 11 m. A 500 m
+  se recuperan 696 viajes adicionales sobre 400 m, con mayor distancia a pie.
+  Con 60 estaciones, el criterio relativo atiende más viajes que la
+  referencia archivada de 128 y el P90 en origen llega a 1,75 km. Conviene
+  contrastar los radios de 400 y 500 m con acceso por calles y tratar el
+  criterio relativo como una sensibilidad a recorridos de acceso largos.
+
+[Curvas de los cuatro criterios](../resultados/figuras/movilidad/T91_comparacion.pdf) ·
+[300 m](../resultados/tablas/movilidad/T91_barrido_r300.csv) ·
+[400 m](../resultados/tablas/movilidad/T91_barrido_r400.csv) ·
+[500 m](../resultados/tablas/movilidad/T91_barrido_r500.csv) ·
+[2,5 veces](../resultados/tablas/movilidad/T91_barrido_x25.csv)
+
+Para reproducir el barrido desde la raíz en PowerShell:
+
+```powershell
+$env:PYTHONPATH = ".;movilidad"
+$env:PYTHONIOENCODING = "utf-8"
+.venv/Scripts/python.exe movilidad/barrido_acogida.py
+```

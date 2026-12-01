@@ -69,6 +69,17 @@ def test_desvio_dentro_del_radio():
     assert sin.viajes.loc[0, "resultado"] == "sin_patinete"
 
 
+def test_desvio_respeta_pareja_acogida():
+    # E0 dispone de patinete, pero su único destino compatible, E2, está lleno.
+    # E1 permite llegar a E3. Cruzar E0 y E3 incumpliría el criterio del viaje.
+    dem = demanda([(T0, T0 + 600, [0, 1], [2, 3])])
+    dem.destinos_compatibles = lambda i, origen, destinos: [k for k in destinos if k == origen]
+    con = sim(dem, red(4), [1, 1, 1, 0], [1, 1, 1, 1])
+    sin = sim(dem, red(4), [1, 1, 1, 0], [1, 1, 1, 1], desvio=False)
+    assert tuple(con.viajes.loc[0, ["estacion_origen", "estacion_destino"]]) == ("E1", "E3")
+    assert sin.viajes.loc[0, "resultado"] == "sin_anclaje"
+
+
 def test_sin_cobertura_no_toca_el_inventario():
     dem = demanda([(T0, T0 + 600, [], [0]), (T0, T0 + 600, [0], [])])
     r = sim(dem, red(1), [1], [2])

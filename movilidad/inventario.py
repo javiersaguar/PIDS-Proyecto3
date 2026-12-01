@@ -15,7 +15,9 @@ Las horas son de reloj local de Roma, en segundos. En febrero no hay cambio de h
 """
 
 import heapq
+from collections.abc import Callable, Sequence
 from dataclasses import dataclass, field
+from itertools import chain
 from math import ceil
 
 import numpy as np
@@ -70,6 +72,7 @@ class Demanda:
     dist_o: list
     opc_d: list
     dist_d: list
+    destinos_compatibles: Callable[[int, int, Sequence[int]], list[int]] | None = field(default=None, repr=False)
 
     @classmethod
     def de_viajes(cls, viajes, red):
@@ -94,9 +97,13 @@ class Demanda:
         return np.array([len(o) > 0 and len(d) > 0 for o, d in zip(self.opc_o, self.opc_d)])
 
     def mas_cercana(self):
-        """Estación más cercana de cada extremo (−1 si no hay ninguna dentro del radio)."""
+        """Primera pareja válida, priorizando el acceso de origen y después el de destino."""
         o = np.array([x[0] if len(x) else -1 for x in self.opc_o])
         d = np.array([x[0] if len(x) else -1 for x in self.opc_d])
+        if self.destinos_compatibles is not None:
+            for i in np.flatnonzero(o >= 0):
+                compatibles = self.destinos_compatibles(i, 0, range(len(self.opc_d[i])))
+                d[i] = self.opc_d[i][compatibles[0]]
         return o, d
 
 
@@ -348,25 +355,37 @@ def simular(dem, red, stock, anclajes, rebalanceo_max, *, desvio=True, hora_cort
         limite_d = len(opc_d) if desvio else 1
         cerrada = cierre[0] if cierre is not None and cierre[1] <= t < cierre[2] else -1
         origenes = [k for k in range(limite_o) if opc_o[k] != cerrada]
-        destinos = [k for k in range(limite_d) if opc_d[k] != cerrada]
+        if dem.destinos_compatibles is not None and not desvio:
+            principales = dem.destinos_compatibles(i, 0, range(len(opc_d)))[:1]
+        else:
+            principales = range(limite_d)
+        destinos = [k for k in principales if opc_d[k] != cerrada]
+        if dem.destinos_compatibles is not None and cerrada >= 0:
+            origenes = [k for k in origenes if dem.destinos_compatibles(i, k, destinos)]
         if not origenes or not destinos:
             resultado[i] = "sin_estacion"
             continue
         con_stock = [k for k in origenes if inv[opc_o[k]] > 0]
-        k_o = next(iter(con_stock), None)
-        unidad = None
-        if electrica is not None and con_stock:
-            aptas = ((k, electrica.elegir(int(opc_o[k]), i, t)) for k in con_stock)
-            k_o, unidad = next(((k, u) for k, u in aptas if u is not None), (None, None))
+        if electrica is None:
+            aptas = ((k, None) for k in con_stock)
+        else:
+            unidades = ((k, electrica.elegir(int(opc_o[k]), i, t)) for k in con_stock)
+            aptas = ((k, u) for k, u in unidades if u is not None)
+        k_o, unidad = next(aptas, (None, None))
         if k_o is None:
             resultado[i] = "sin_bateria" if con_stock else "sin_patinete"
             continue
-        o = int(opc_o[k_o])
-
-        def libre(s):
-            return cap[s] - inv[s] - res[s] + (1 if s == o else 0)
-
-        k_d = next((k for k in destinos if libre(int(opc_d[k])) > 0), None)
+        opciones = chain(((k_o, unidad),), aptas if dem.destinos_compatibles is not None else ())
+        k_d = None
+        for k_o, unidad in opciones:
+            o = int(opc_o[k_o])
+            huecos = [k for k in destinos
+                      if (s := int(opc_d[k])) == o or cap[s] - inv[s] - res[s] > 0]
+            if dem.destinos_compatibles is not None:
+                huecos = dem.destinos_compatibles(i, k_o, huecos)
+            if huecos:
+                k_d = huecos[0]
+                break
         if k_d is None:
             resultado[i] = "sin_anclaje"
             continue
