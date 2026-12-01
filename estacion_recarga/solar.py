@@ -278,18 +278,26 @@ def descargar_pvwatts_acimut(acimut, forzar=False, capacidad_kw=None):
     return nombre
 
 
-def serie_acimut(acimut, capacidad_kw=None):
-    """Horas de febrero de una consulta de acimut ya archivada, en hora de Roma.
-
-    Con 1 kWp la columna `ac` está en W por kWp. Con otra capacidad está en W del sistema.
-    """
-    js = _leer(EXTERNOS / "pvwatts", nombre_pvwatts_acimut(acimut, capacidad_kw))
+def _marco_pvwatts(js):
     tz = float(js["station_info"]["tz"])
     h = js["outputs"]
     inicio = pd.Timestamp("2021-01-01") - pd.Timedelta(hours=tz)
     t = pd.date_range(inicio.tz_localize("UTC"), periods=len(h["ac"]), freq="h").tz_convert(ROMA)
     cols = [k for k in ("ac", "dc", "poa", "dn", "df", "tamb", "tcell", "wspd") if k in h]
-    return febrero(pd.DataFrame({k: h[k] for k in cols}, index=t))
+    return pd.DataFrame({k: h[k] for k in cols}, index=t)
+
+
+def ano_acimut(acimut, capacidad_kw=None):
+    """Año típico completo de una consulta de acimut ya archivada, en hora de Roma.
+
+    Con 1 kWp la columna `ac` está en W por kWp. Con otra capacidad está en W del sistema.
+    """
+    return _marco_pvwatts(_leer(EXTERNOS / "pvwatts", nombre_pvwatts_acimut(acimut, capacidad_kw)))
+
+
+def serie_acimut(acimut, capacidad_kw=None):
+    """Horas de febrero de una consulta de acimut ya archivada, en hora de Roma."""
+    return febrero(ano_acimut(acimut, capacidad_kw))
 
 
 def pvwatts(capacidad_kw=None):

@@ -95,13 +95,14 @@ def paso(produccion, demanda, b, util, potencia_kw, eta_c, eta_d):
     }
 
 
-def simular(produccion, demanda, util, potencia_kw, eta_c, eta_d, b0=0.0):
-    """Recorre febrero desde `b0` (kWh útiles). La referencia usa el mínimo útil, b0 = 0."""
-    produccion, demanda = _indice(produccion), _indice(demanda)
+def recorrer(produccion, demanda, util, potencia_kw, eta_c, eta_d, b0=0.0):
+    """Balance hora a hora de dos series ya alineadas. No exige que sean las de febrero."""
+    if len(produccion) != len(demanda) or not produccion.index.equals(demanda.index):
+        raise ValueError("Producción y demanda tienen que compartir el índice horario.")
     if not 0 <= b0 <= util + TOL:
         raise ValueError("El estado inicial tiene que estar dentro de la capacidad útil.")
     filas, b = [], float(b0)
-    for hora, (p, d) in enumerate(zip(produccion.to_numpy(), demanda.to_numpy())):
+    for p, d in zip(produccion.to_numpy(), demanda.to_numpy()):
         r = paso(p, d, b, util, potencia_kw, eta_c, eta_d)
         b = r["b_kwh"]
         filas.append({"produccion_kwh": p, "demanda_kwh": d, **r})
@@ -109,6 +110,11 @@ def simular(produccion, demanda, util, potencia_kw, eta_c, eta_d, b0=0.0):
     out.index.name = "hora_roma"
     comprobar_cierre(out)
     return out
+
+
+def simular(produccion, demanda, util, potencia_kw, eta_c, eta_d, b0=0.0):
+    """Recorre febrero desde `b0` (kWh útiles). La referencia usa el mínimo útil, b0 = 0."""
+    return recorrer(_indice(produccion), _indice(demanda), util, potencia_kw, eta_c, eta_d, b0)
 
 
 def comprobar_cierre(horas, tol=1e-8):

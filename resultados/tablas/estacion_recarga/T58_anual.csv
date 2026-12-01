@@ -1,0 +1,2 @@
+produccion_kwh,demanda_kwh,importacion_kwh,pico_importacion_kw,solar_directa_kwh,autoconsumo_kwh,excedente_kwh,pct_demanda_sin_red,horas_activas,horas_autonomas,pct_horas_autonomas,dias_sin_autonomia,b_inicial_kwh,b_final_kwh,perdidas_kwh,descarga_kwh,carga_bateria_kwh,modulos,kwp,bateria_nominal_kwh,estacion
+615.202421640,135.888458007,0.000000000,0.000000000,56.377354292,139.867575008,475.334846632,100.000000000,2604,2604,100.000000000,0,0.000000000,3.979117001,0.000000000,79.511103715,83.490220716,1,0.445000000,4.000000000,8b1e8052a6b4fff
