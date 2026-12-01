@@ -168,3 +168,12 @@ descargar`): inversión y operación de NREL/NLR ATB 2024, precio de la electric
 (Italia, 2021, sin IVA), cambio del BCE y factor de emisión de los consumos eléctricos de ISPRA
 (Rapporti 413/2025, tabla 1.3). Los parámetros están en el bloque `costes` de la
 [configuración](config.yaml). Salidas: `T59_partidas.csv` y `T59_opciones.csv`.
+
+## T60 · Días difíciles
+
+[T60](T60_estres.ipynb) prueba el diseño aislado de la red ([módulo](estres.py)) con la demanda
+un 25 % mayor (remuestreo de horas del mismo tipo de día y hora con semilla fija), la producción
+un 40 % menor y las dos juntas, en febrero, en el año típico (con diciembre y la peor racha de
+días sin sol) y con dos alternativas (un segundo módulo y la batería de 8 kWh). Parámetros en el
+bloque `estres` de la [configuración](config.yaml). Salidas: `T60_febrero.csv`, `T60_anual.csv`,
+`T60_dias.csv` y `T60_alternativas.csv`.

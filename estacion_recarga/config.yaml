@@ -162,3 +162,10 @@ costes:
   precio_electricidad: X_VAT  # Eurostat nrg_pc_205, Italia, banda IA, sin IVA, media de 2021.
   factor_co2_g_kwh: 259.0  # ISPRA, Rapporti 413/2025, tabla 1.3: consumos eléctricos, 2021.
   factor_co2_sensibilidad_g_kwh: [234.7]  # El mismo factor en 2023.
+
+estres:
+  # Plan, sección 7: demanda punta un 25 % mayor y producción solar un 40 % menor, por separado y juntos.
+  demanda_extra: 0.25
+  factor_solar: 0.60
+  semilla: 2021
+  racha_dias: 3  # Días seguidos con menos producción del año típico.

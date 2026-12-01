@@ -118,7 +118,7 @@ responde a una pregunta y deja una tabla o figura que se cita en `docs/conclusio
 
 | ID | Tarea | Tipo | Responsable | Estado | Entrega |
 |---|---|---|---|---|---|
-| T60 | Probar el diseño con días difíciles, demanda punta adicional y producción solar baja | E | | pendiente | |
+| T60 | Probar el diseño con días difíciles, demanda punta adicional y producción solar baja | E | Alejandro | hecha | [Notebook](../estacion_recarga/T60_estres.ipynb) · [Año](../resultados/tablas/estacion_recarga/T60_anual.csv) · [Alternativas](../resultados/tablas/estacion_recarga/T60_alternativas.csv) · [Web](https://javiersaguar.github.io/PIDS-Proyecto3/#/fase3/t60) · Aislado de la red, el diseño sirve todo febrero y todo el año típico con +25 % de demanda o −40 % de sol. Con las dos a la vez falla el 7 de diciembre (80 % de horas, 0,1 kWh sin servir en el año) tras la racha casi sin sol del 3 al 5. Un segundo módulo o la batería de 8 kWh lo resuelven. Responsable de la parte de estación; el estrés de movilidad es de T30 |
 | T61 | Conclusiones y limitaciones | R | | pendiente | |
 | T62 | Memoria `G05-P3.pdf` (LaTeX en `memoria/`) | R | Javier | en curso | [Memoria](../memoria/G05-P3.pdf) · [Metodología de movilidad y consumo](https://github.com/javiersaguar/PIDS-Proyecto3/commit/a7471e467e1291966e96c4af492f617cf9a7694f) · Pendiente de incorporar recarga y las conclusiones finales |
 | T63 | Presentación en HTML | R | Alejandro | en curso | [Diapositivas](../presentacion/diapositivas/) con las fases 0, 1, 2 y el arranque de la 3 (15 diapositivas, hasta T50); `npm run html` genera [presentacion.html](../presentacion/presentacion.html) · [Versión animada en la web](https://javiersaguar.github.io/PIDS-Proyecto3/presentacion/) |

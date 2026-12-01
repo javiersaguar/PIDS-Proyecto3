@@ -30,9 +30,12 @@ def solar_anual_kwp():
     return serie
 
 
-def demanda_anual(indice, factores=None, station_id=None):
-    """kWh AC por hora para cada instante de `indice` repitiendo los días de febrero de 2021."""
-    feb = demanda_febrero(station_id)
+def demanda_anual(indice, factores=None, station_id=None, febrero=None):
+    """kWh AC por hora para cada instante de `indice` repitiendo los días de febrero de 2021.
+
+    `febrero` permite pasar otra serie de las 672 horas de febrero (por ejemplo, estresada).
+    """
+    feb = demanda_febrero(station_id) if febrero is None else febrero
     tabla = feb.groupby([feb.index.day, feb.index.hour]).sum()
     local = indice.tz_convert(ROMA)
     dias = (local.tz_localize(None).normalize() - pd.Timestamp("2021-02-01")).days
