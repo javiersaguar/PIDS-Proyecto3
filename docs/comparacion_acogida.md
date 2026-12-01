@@ -99,3 +99,35 @@ $env:PYTHONPATH = ".;movilidad"
 $env:PYTHONIOENCODING = "utf-8"
 .venv/Scripts/python.exe movilidad/barrido_acogida.py
 ```
+
+## T88. Redes de diseño
+
+Se parte del catálogo de extremos observados en H3 11. Cada candidato se
+ajusta a un punto de la cartografía local filtrada de T86 (aparcamiento,
+tramo peatonal o calle). Se descartan desplazamientos superiores a 150 m
+y posiciones duplicadas. El catálogo conserva el punto original, su
+desplazamiento, el tipo de vía y la parada más próxima. Es una propuesta
+cartográfica, pendiente de verificar sobre el terreno.
+
+Para 400 y 500 m se abre por ganancia de cobertura, con separación de
+375 m, hasta el 84 % de viajes completos y el 90 % de extremos. Se retiran
+las estaciones que se pueden quitar manteniendo los dos objetivos.
+Para 2,5 veces, se parte de la red accesible de 400 m y se prueba retirar
+cada estación contando exactamente los pares válidos que quedarían.
+Se retira la de menor pérdida mientras se mantiene el 84 %. Los tamaños
+son factibles de este procedimiento heurístico. El criterio relativo
+carece de un radio fijo al que aplicar el objetivo de extremos.
+
+| Criterio | Estaciones | Cobertura completa | Extremos en radio | Separación efectiva mínima |
+|---|---:|---:|---:|---:|
+| 400 m | 86 | 84,04 % | 90,79 % | 377,26 m |
+| 500 m | 59 | 84,32 % | 91,22 % | 425,64 m |
+| 2,5 veces | 16 | 84,21 % | — | 927,76 m |
+
+El P90 geométrico hasta la estación más cercana en la red relativa es de
+1 210 m sobre todos los extremos. La acogida relativa y el acceso absoluto
+se interpretan conjuntamente.
+
+[Red de 400 m](../resultados/tablas/movilidad/T88_red_r400.csv) ·
+[Red de 500 m](../resultados/tablas/movilidad/T88_red_r500.csv) ·
+[Red relativa](../resultados/tablas/movilidad/T88_red_x25.csv)

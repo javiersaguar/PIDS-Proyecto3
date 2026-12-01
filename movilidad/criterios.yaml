@@ -22,3 +22,11 @@ barrido:
   paso: 10
   separacion_min_m: 375
   resolucion_candidatos: 11
+
+diseno:
+  cobertura_viajes_pct: 84
+  cobertura_extremos_radios_pct: 90
+  ajuste_m: 150
+  servicio_cubiertos_pct: 95
+  pasos_marginales: 6
+  reserva_bateria_pct: 20
