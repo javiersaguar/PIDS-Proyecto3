@@ -33,6 +33,7 @@ El reparto y la revisión cruzada de cada bloque están en [PLAN.md, sección 10
 | Experimentos integrados | T80–T82 | Javier |
 | Revisión con los tutores · Red al 84 % con separación mínima | T83–T86 | Javier (T84 con Alejandro) |
 | Comparación de criterios de acogida y del número de estaciones | T87–T93 | Javier |
+| Estrategias de acogida, distancia a pie y carga en el mapa | T94–T99 | Javier |
 
 ## Fase 0. Datos: puesta en marcha, limpieza y exploración (hasta el 23/11)
 
@@ -130,7 +131,7 @@ responde a una pregunta y deja una tabla o figura que se cita en `docs/conclusio
 | ID | Tarea | Tipo | Responsable | Estado | Entrega |
 |---|---|---|---|---|---|
 | T70 | Definir el esquema y exportar los escenarios y series desde Python | E | Alejandro | en curso | `manifest.json` y `networks/` del plan en `frontend/public/demo/`; faltan los escenarios simulados |
-| T71 | Integrar el mapa inclinado, el reloj y la ficha de estación con T36 y T70 | E | Alejandro | en curso | Web, `#/mapa`. Javier lo reduce a lo esencial (indicación de los profesores): cuatro capítulos (demanda, red con los criterios de T87–T93, jornada con la demanda real y energía) sobre la red de 128 estaciones, con la ficha de la vista de estaciones (foto, coordenadas y batería de cada patinete) |
+| T71 | Integrar el mapa inclinado, el reloj y la ficha de estación con T36 y T70 | E | Alejandro | en curso | Web, `#/mapa`. Javier lo reduce a lo esencial (indicación de los profesores): cuatro capítulos (demanda, red con los criterios de T87–T93, jornada con la demanda real y energía) sobre la red de 128 estaciones, con la ficha de la vista de estaciones (foto, coordenadas y batería de cada patinete). T97 y T98 (Javier) añaden controles de escenario y rehacen su interfaz |
 | T72 | Crear la maqueta 3D de la estación con anclajes, paneles, batería y balance horario | E | | pendiente | |
 | T73 | Mostrar operación normal, cierre y red mejorada con el mismo cierre y cotejar los indicadores | E | | pendiente | |
 | T74 | Probar teclado, legibilidad, rendimiento, versión sin red y vista sin WebGL | E | | pendiente | |
@@ -185,3 +186,20 @@ atendidos, los patinetes y los anclajes. Los resultados de cada criterio se guar
 | T91 | Barrer el número de estaciones (de 60 a 200, cada 10, más la red elegida) con cada criterio: viajes cubiertos y atendidos, patinetes, anclajes y kWh al día; tabla y curvas | E | Javier | hecha | [Método y resultados](comparacion_acogida.md#t91-barrido-del-número-de-estaciones) · [Curvas](../resultados/figuras/movilidad/T91_comparacion.pdf) |
 | T92 | Web: elegir criterio y número de estaciones en `#/estaciones` y una página de comparación con las curvas de T91, todo exportado desde Python | E | Javier | hecha | [Estudio y vistas](comparacion_acogida.md#t92-web) |
 | T93 | Memoria, presentación y conclusiones: tabla comparativa de los cuatro criterios, efecto del número de estaciones y criterio recomendado | E | Javier | hecha | [Recomendación](comparacion_acogida.md#t93-recomendación) · [Memoria](../memoria/G05-P3.pdf) · [Presentación](../presentacion/presentacion.html) |
+
+## Estrategias de acogida, distancia a pie y carga en el mapa
+
+Cada criterio se enseña con dos objetivos: *ahorrar* (la red de T88 con el 84 % de viajes
+cubiertos) y *acoger más* (las mismas 128 estaciones que la referencia, diseñadas para el
+criterio). La distancia de acceso se puede medir en recta o andando por las calles. Se añaden
+estrategias de carga y flotas menores, y la interfaz del mapa se rehace. Detalle en
+[PLAN.md](PLAN.md#estrategias-de-acogida-distancia-a-pie-y-carga-en-el-mapa-t94t99).
+
+| ID | Tarea | Tipo | Responsable | Estado | Entrega |
+|---|---|---|---|---|---|
+| T94 | Distancia a pie por las calles de OpenStreetMap de cada extremo de viaje a las estaciones de todas las redes, en toda Roma, validada con T29 en Tíber y Termini | E | Javier | pendiente | — |
+| T95 | Redes de 128 estaciones para 400 m, 500 m y 2,5 veces (ubicación accesible, dimensionado y baterías), escenarios criterio × objetivo × distancia simulados y exportados a la web, y cifra de la red actual aceptando con cada regla | E | Javier | pendiente | — |
+| T96 | Estrategias de carga (un cargador por anclaje, cada 2 o cada 4 anclajes, por debajo del 80 % y en horas de sol) y flotas de 350 y 300 patinetes: pico, energía fuera de horas solares, batería mínima y viajes perdidos | E | Javier | pendiente | — |
+| T97 | Controles de criterio, objetivo, distancia, carga y flota en `#/mapa` manteniendo día y hora, con diferencias frente a la referencia y comparación con las curvas de T91 | E | Javier | pendiente | — |
+| T98 | Interfaz del mapa 3D: componentes accesibles, cifras animadas, barra de tiempo con el histograma del día, viajes con estela, ayuda y modo presentación | E | Javier | pendiente | — |
+| T99 | Rediseñar la red midiendo el acceso andando (candidatos, cobertura, separación y ubicación con distancias a pie) en lugar de en recta | E | Javier | pendiente | — |
