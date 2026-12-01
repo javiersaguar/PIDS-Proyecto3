@@ -54,3 +54,40 @@ emplazamiento:
   # cabe la marquesina, la de menor pérdida por sombra de edificios (caso base). Si dos quedan a
   # menos de `margen_sombra_pp` puntos, la de más energía en febrero (hipótesis de margen).
   margen_sombra_pp: 5
+
+solar:
+  # Módulo de referencia: ficha del fabricante, versión TSM_NA_EN_2026_A
+  # (https://www-cdn.trinasolar.com/wwwstorage/sites/17/DT-M-0130-NA-EN-A-Datasheet_Vertex-S_NEG9RH.25_2026_A.pdf).
+  modulo:
+    modelo: Trina Solar Vertex S+ TSM-NEG9RH.25
+    potencia_w: 445
+    largo_m: 1.762
+    ancho_m: 1.134
+    peso_kg: 22.0
+    eficiencia: 0.223
+    coef_temp_pmax_pct: -0.29
+    noct_c: 43
+  # Orientación al sur. Inclinación: la óptima anual que da PVGIS en la estación (redondeada).
+  acimut_grados: 180
+  inclinacion_grados: optima
+  # Parámetros de PVWatts v8. Pérdidas, DC/AC e inversor: valores por defecto documentados en
+  # el manual de PVWatts (Dobos, 2014, NREL/TP-6A20-62641): 14,08 % de pérdidas del sistema,
+  # relación DC/AC de 1,2 y rendimiento nominal del inversor del 96 %. module_type 1 (premium):
+  # el más próximo al −0,29 %/°C del módulo (PVWatts usa −0,35 %/°C en premium). array_type 0:
+  # bastidor abierto, como una marquesina ventilada.
+  pvwatts:
+    url: https://developer.nlr.gov/api/pvwatts/v8.json
+    capacidad_kw: 1.0
+    module_type: 1
+    array_type: 0
+    perdidas_pct: 14.08
+    dc_ac_ratio: 1.2
+    inv_eff_pct: 96
+    dataset: nsrdb  # Incluye NSRDB PSM V4 Meteosat Prime Meridian (TMY 2022); se comprueba en weather_data_source.
+    radio: 0  # Estación meteorológica más cercana, sin límite de distancia.
+    timeframe: hourly
+  pvgis:
+    base: PVGIS-SARAH3
+    perdidas_pct: 14.08
+    tmy_desde: 2005
+    tmy_hasta: 2023

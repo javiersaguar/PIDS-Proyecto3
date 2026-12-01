@@ -1,0 +1,20 @@
+{
+ "fuente": "PVGIS 5.3, Joint Research Centre, Comisión Europea",
+ "url": "https://re.jrc.ec.europa.eu/api/v5_3/tmy?lat=41.8925&lon=12.49&raddatabase=PVGIS-SARAH3&outputformat=json&startyear=2005&endyear=2023",
+ "servicio": "tmy",
+ "parametros": {
+  "lat": 41.8925,
+  "lon": 12.49,
+  "raddatabase": "PVGIS-SARAH3",
+  "outputformat": "json",
+  "startyear": 2005,
+  "endyear": 2023
+ },
+ "licencia": "Datos de PVGIS © Unión Europea, reutilizables según la Decisión 2011/833/UE de la Comisión (https://joint-research-centre.ec.europa.eu/photovoltaic-geographical-information-system-pvgis/pvgis-data-download_en)",
+ "estacion": "8b1e8052a6b4fff",
+ "convencion_horaria": "UTC; el minuto de la marca (p. ej. 00:10) es el instante de la imagen de satélite que representa la hora",
+ "uso": "T52–T53 y T58 (estacion_recarga/solar.py)",
+ "fichero": "pvgis_tmy_8b1e8052a6b4fff.json.gz",
+ "sha256": "a09ca3f4a44b7e71812ad39379b0f17cbe02d254dfd2894ba15292fd8cda8c95",
+ "fecha_descarga_utc": "2026-12-01T12:31:38+00:00"
+}

@@ -59,3 +59,23 @@ La regla de elección y las hipótesis están en el bloque `emplazamiento` de la
 `T51_ficha.csv` (posición, anclajes, patinetes, demanda y foto de la estación elegida).
 Las [pruebas](test_emplazamiento.py) comprueban la posición del sol, el horizonte de un muro,
 la pérdida por sombra y la búsqueda del rectángulo.
+
+## T52 y T53 · Producción solar
+
+El [módulo solar](solar.py) pide y archiva las series (`python estacion_recarga/solar.py
+descargar`): PVWatts v8 en `datos/externos/pvwatts/` y PVGIS 5.3 en `datos/externos/pvgis/`,
+cada respuesta con su `.meta.json`. La clave de PVWatts se lee solo de la variable de entorno
+`NREL_API_KEY` y se quita de todo lo que se guarda. La instalación (módulo de referencia,
+orientación, pérdidas, relación DC/AC e inversor) está en el bloque `solar` de la
+[configuración](config.yaml).
+
+- [T52](T52_produccion_pvwatts.ipynb) pasa la serie de 1 kWp de PVWatts al reloj de Roma,
+  comprueba las 672 horas de febrero y la alineación con el mediodía solar y cuenta los
+  módulos que caben en la marquesina de T51. Salidas: `T52_produccion_hora.csv` (febrero),
+  `T52_produccion_anual_hora.csv.gz` (año típico), `T52_mensual.csv` y `T52_resumen.csv`.
+- [T53](T53_contraste_solar.ipynb) contrasta PVWatts con PVGIS (media 2005–2023, año típico y
+  febrero de 2021) y con pvlib sobre tres climas, y documenta la base de radiación y la
+  convención horaria de cada fuente (`T53_contraste.csv`, `T53_mensual.csv`, `T53_fuentes.csv`).
+
+Las [pruebas](test_solar.py) comprueban el paso a medias horarias, las 672 horas de febrero,
+el mediodía solar, que no se guarda ninguna clave y el modelo de pvlib en condiciones estándar.

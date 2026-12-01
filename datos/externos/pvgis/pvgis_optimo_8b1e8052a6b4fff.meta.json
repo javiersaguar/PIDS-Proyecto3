@@ -1,0 +1,20 @@
+{
+ "fuente": "PVGIS 5.3, Joint Research Centre, Comisión Europea",
+ "url": "https://re.jrc.ec.europa.eu/api/v5_3/PVcalc?lat=41.8925&lon=12.49&raddatabase=PVGIS-SARAH3&outputformat=json&peakpower=1&loss=14.08&optimalangles=1",
+ "servicio": "PVcalc",
+ "parametros": {
+  "lat": 41.8925,
+  "lon": 12.49,
+  "raddatabase": "PVGIS-SARAH3",
+  "outputformat": "json",
+  "peakpower": 1,
+  "loss": 14.08,
+  "optimalangles": 1
+ },
+ "licencia": "Datos de PVGIS © Unión Europea, reutilizables según la Decisión 2011/833/UE de la Comisión (https://joint-research-centre.ec.europa.eu/photovoltaic-geographical-information-system-pvgis/pvgis-data-download_en)",
+ "estacion": "8b1e8052a6b4fff",
+ "uso": "Inclinación óptima anual (T52)",
+ "fichero": "pvgis_optimo_8b1e8052a6b4fff.json.gz",
+ "sha256": "2aefc1b3436ce19537f8e650911326bac94ed5463ffd2440d3fa6a3d245a3fd3",
+ "fecha_descarga_utc": "2026-12-01T12:31:32+00:00"
+}
