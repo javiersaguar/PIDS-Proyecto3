@@ -108,6 +108,17 @@ producción. Sin batería no se llega al 90 %. Todos los diseños caben en los 2
 PVWatts a 0,445 kWp da un 0,66 % más que escalar la serie de 1 kWp. Las
 [pruebas](test_disenos.py) comprueban la red sin solar, el tope sin batería y la elección.
 
+## T56 · Cuándo cargar
+
+[T56](T56_carga.ipynb) reutiliza el simulador acoplado con las políticas de carga al
+llegar, solo por debajo del 80 % y solo con sol, en la red de 128 estaciones. El
+criterio, escrito antes, admite perder un 1 % de los viajes atendidos. No se pierde
+ninguno. En la estación, con el diseño de T55, no se importa nada: las sesiones
+suman menos que los 10,44 kWh de T50 porque el patinete empieza lleno y puede irse
+antes. El pico de la red pasa de 3,85 kW a 13,63 kW si solo se carga con sol, y al
+cierre quedan 8,91 kWh sin cargar en la flota. Las [pruebas](test_carga.py)
+comprueban el reparto horario y que la tracción, en corriente alterna, cuadra con T50.
+
 Las [pruebas](test_solar.py) comprueban el paso a medias horarias, las 672 horas de febrero,
 el mediodía solar, que no se guarda ninguna clave y el modelo de pvlib en condiciones estándar.
 

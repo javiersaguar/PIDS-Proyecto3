@@ -146,3 +146,11 @@ bateria:
 balance:
   objetivos_autonomia_pct: [90, 95]
   produccion_baja: 0.60
+
+# T56. Criterio de servicio, escrito antes de simular. No es una ficha ni una norma:
+# es el deterioro que se acepta, en viajes atendidos, respecto de la carga inmediata.
+# Un 1 % es una hipótesis de diseño. Entre las políticas que lo cumplen se queda la
+# que menos importa de la red en la estación, con el diseño de T55; si empatan, la de
+# menor pico. La carga inmediata es la referencia.
+carga:
+  deterioro_viajes_pct: 1

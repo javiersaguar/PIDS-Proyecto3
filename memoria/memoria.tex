@@ -1107,7 +1107,36 @@ capacidad. Con la producción un 40\pc{} menor, el mismo diseño sigue en el
   referencia y un 40\pc{} menor.}\label{fig:t55}
 \end{figure}
 
-\pendiente{Carga en horas de sol frente a carga inmediata, con reserva de patinetes listos (T56).}
+T56 compara, en la red de 128 estaciones y con los patinetes llenos al empezar,
+la carga inmediata, la carga solo por debajo del 80\pc{} y la carga solo con sol.
+El criterio, fijado antes de simular, admite perder un 1\pc{} de los viajes
+atendidos. Es una hipótesis de diseño. Las tres sirven los mismos
+\cifra{rec_t56_viajes} viajes, así que el criterio no separa. Con sol hay
+\cifra{rec_t56_rechazos} rechazo por batería y el SoC mínimo baja del
+\cifra{rec_t56_soc}\pc{} al \cifra{rec_t56_soc_sol}\pc{}.
+
+En Via del Colosseo, con el diseño de T55, las tres importan
+\cifra{rec_t56_red}~kWh. Las sesiones de la estación suman entre
+\cifra{rec_t56_sesion_sol} y \cifra{rec_t56_sesion}~kWh, por debajo de los
+\cifra{rec_demanda}~kWh que T50 asigna al destino de cada viaje: el simulador
+carga el déficit del patinete, que puede irse antes de llenarse o cargar en
+otra estación (figura~\ref{fig:t56}). El pico de la red, en intervalos de
+15 minutos, pasa de \cifra{rec_t56_pico}~kW a \cifra{rec_t56_pico_sol}~kW si
+solo se carga con sol. Al cierre de febrero quedan \cifra{rec_t56_pendiente}~kWh
+sin cargar en la flota con la carga inmediata y \cifra{rec_t56_pendiente_sol}~kWh
+si se espera al sol.
+
+Con la carga inmediata y con el umbral del 80\pc{}, la energía de tracción
+pasada a corriente alterna cuadra con los \cifra{rec_red_kwh}~kWh de T50. Lo
+que no se ha cargado al terminar el mes es la diferencia. Con sol quedan
+\cifra{rec_t56_hueco}~kWh por debajo, porque el conjunto de viajes atendidos
+no es el mismo.
+
+\begin{figure}[!htb]
+  \centering
+  \includegraphics[width=0.86\textwidth]{T56_politicas}
+  \caption{Día medio de la energía cargada en Via del Colosseo con las tres políticas.}\label{fig:t56}
+\end{figure}
 
 % ------------------------------------------------------------------------------------------
 \section{Conclusiones}

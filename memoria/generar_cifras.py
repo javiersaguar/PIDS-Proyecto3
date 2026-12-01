@@ -11,6 +11,8 @@ from __future__ import annotations
 
 import math
 import re
+
+import yaml
 from decimal import ROUND_HALF_UP, Decimal
 from pathlib import Path
 
@@ -803,6 +805,23 @@ def cifras() -> dict[str, str]:
         "rec_t55_autonomia": num(t55.pct_horas_autonomas, 0),
         "rec_t55_sin_bat": num(sin_bat.pct_horas_autonomas.max(), 0),
         "rec_t55_escala": num(escala.diferencia_pct, 2),
+    }
+    t56 = leer("estacion_recarga/T56_politicas.csv").set_index("politica")
+    c |= {
+        "rec_t56_viajes": num(t56.at["anclaje", "atendidos"]),
+        "rec_t56_rechazos": num(t56.at["sol", "sin_bateria"]),
+        "rec_t56_soc": num(t56.at["anclaje", "soc_min_pct"], 1),
+        "rec_t56_soc_sol": num(t56.at["sol", "soc_min_pct"], 1),
+        "rec_t56_red": num(t56.at["anclaje", "importacion_kwh"], 0),
+        "rec_t56_sesion": num(t56.at["anclaje", "sesion_kwh"], 2),
+        "rec_t56_sesion_sol": num(t56.at["sol", "sesion_kwh"], 2),
+        "rec_t56_pico": num(t56.at["anclaje", "pico_red_kw"], 2),
+        "rec_t56_pico_sol": num(t56.at["sol", "pico_red_kw"], 2),
+        "rec_t56_pendiente": num(t56.at["anclaje", "pendiente_kwh"], 2),
+        "rec_t56_pendiente_sol": num(t56.at["sol", "pendiente_kwh"], 2),
+        "rec_t56_hueco": num(t56.at["sol", "red_t50_kwh"] - t56.at["sol", "traccion_kwh"]
+                            / yaml.safe_load((RAIZ.parent / "estacion_recarga" / "config.yaml")
+                                             .read_text(encoding="utf-8"))["demanda"]["eta_cargador"], 2),
     }
     return c
 
