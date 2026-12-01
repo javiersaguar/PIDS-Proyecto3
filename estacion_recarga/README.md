@@ -159,3 +159,12 @@ semana anterior. Salidas: `T57_metricas.csv`, `T57_semana_reservada.csv` y `T57_
 hora de reloj; la estacionalidad son escenarios sin fuente (bloque `anual` de la
 [configuración](config.yaml)). La batería empieza el año en su estado periódico. Salidas:
 `T58_mensual.csv`, `T58_resumen.csv` y `T58_capacidad_minima_mes.csv`.
+
+## T59 · Coste y CO₂
+
+[T59](T59_coste_co2.ipynb) valora el diseño con precios fechados y con fuente ([módulo](costes.py),
+respuestas en `datos/externos/eurostat/`, `bce/` y `nrel_atb/`; `python estacion_recarga/costes.py
+descargar`): inversión y operación de NREL/NLR ATB 2024, precio de la electricidad de Eurostat
+(Italia, 2021, sin IVA), cambio del BCE y factor de emisión de los consumos eléctricos de ISPRA
+(Rapporti 413/2025, tabla 1.3). Los parámetros están en el bloque `costes` de la
+[configuración](config.yaml). Salidas: `T59_partidas.csv` y `T59_opciones.csv`.

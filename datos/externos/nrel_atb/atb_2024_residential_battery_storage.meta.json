@@ -1,0 +1,9 @@
+{
+ "fuente": "NREL/NLR Annual Technology Baseline 2024, Residential Battery Storage",
+ "url": "https://atb.nlr.gov/electricity/2024/residential_battery_storage",
+ "fichero": "atb_2024_residential_battery_storage.html",
+ "licencia": "Obra del Gobierno de EE. UU.",
+ "fecha_descarga_utc": "2026-12-01T14:57:57+00:00",
+ "sha256": "02359db772fdce24dfcd3eea3047db4e85321b8a44b5303342858dae14525912",
+ "uso": "T59 (estacion_recarga/costes.py)"
+}

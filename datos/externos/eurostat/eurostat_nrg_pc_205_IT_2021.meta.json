@@ -1,0 +1,9 @@
+{
+ "fuente": "Eurostat, Electricity prices for non-household consumers - bi-annual data (nrg_pc_205)",
+ "url": "https://ec.europa.eu/eurostat/api/dissemination/statistics/1.0/data/nrg_pc_205?format=JSON&lang=EN&geo=IT&nrg_cons=MWH_LT20&currency=EUR&unit=KWH&time=2021-S1&time=2021-S2",
+ "fichero": "eurostat_nrg_pc_205_IT_2021.json",
+ "licencia": "Reutilización autorizada citando la fuente (política de copyright de Eurostat, CC BY 4.0)",
+ "fecha_descarga_utc": "2026-12-01T14:57:49+00:00",
+ "sha256": "e2029574caf9615c395488e82906431927e3abee5b2653d0de2950a4cd43f04d",
+ "uso": "T59 (estacion_recarga/costes.py)"
+}
