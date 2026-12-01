@@ -469,6 +469,58 @@ export const DIAPOSITIVAS: Diapositiva[] = [
     },
   },
   {
+    id: "acogida",
+    titulo: "Criterios de acogida",
+    contenido: ({ acogida }) => {
+      const [referencia, recomendada] = acogida.disenos;
+      const { desde, hasta } = acogida.efectos[0];
+      return (
+        <>
+          <Cabecera
+            etiqueta="Movilidad · Sensibilidad T87–T93"
+            titulo="¿Cuántas estaciones exige el acceso?"
+            entradilla="Redes de diseño para febrero. La última columna mide la energía diaria en batería."
+          />
+          <div className="comparacion-acogida">
+            <table aria-label="Redes de diseño y referencia de 300 metros">
+              <thead>
+                <tr>
+                  <th scope="col">Criterio</th>
+                  <th scope="col">Estaciones</th>
+                  <th scope="col">Cubiertos</th>
+                  <th scope="col">Atendidos</th>
+                  <th scope="col">Patinetes</th>
+                  <th scope="col">Anclajes</th>
+                  <th scope="col">kWh/día</th>
+                </tr>
+              </thead>
+              <tbody>
+                {acogida.disenos.map((red) => (
+                  <tr key={red.criterio} className={red.criterio === "r400" ? "recomendada" : undefined}>
+                    <th scope="row">{red.criterio === "x25" ? "Recorrido relativo (×2,5)" : red.etiqueta}</th>
+                    <td>{num(red.estaciones)}</td>
+                    <td>{pc(red.pct_cubiertas, 2)}</td>
+                    <td>{num(red.atendidos)}</td>
+                    <td>{num(red.flota)}</td>
+                    <td>{num(red.anclajes)}</td>
+                    <td>{num(red.kwh_dia_bateria, 2)}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+            <div className="comparacion-acogida-notas">
+              <p><strong>De {desde} a {hasta} estaciones.</strong> En emplazamientos comunes se atienden
+                {" "}{acogida.efectos.map((e) => "+" + num(e.atendidos_mas)).join(" / ")} viajes, en el orden de la tabla.</p>
+              <p><strong>Probar 400 m sobre el terreno.</strong> Ahorra {num(referencia.estaciones - recomendada.estaciones)} estaciones
+                y {num(referencia.flota - recomendada.flota)} patinetes, con {num(referencia.atendidos - recomendada.atendidos)} viajes
+                atendidos menos. Limita mejor el acceso a pie que 500 m.</p>
+            </div>
+          </div>
+        </>
+      );
+    },
+  },
+  {
     id: "siguiente",
     titulo: "Lo que queda",
     contenido: (d) => (

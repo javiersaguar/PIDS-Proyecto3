@@ -49,6 +49,19 @@ export type Datos = {
     curvas: { rebalanceo: number; puntos: { flota: number; pct: number; uso: number }[] }[];
     semanas: { flota: number; semana: number; pct: number }[];
   };
+  acogida: {
+    disenos: {
+      criterio: string;
+      etiqueta: string;
+      estaciones: number;
+      pct_cubiertas: number;
+      atendidos: number;
+      flota: number;
+      anclajes: number;
+      kwh_dia_bateria: number;
+    }[];
+    efectos: { criterio: string; desde: number; hasta: number; atendidos_mas: number }[];
+  };
   cierre: {
     limite: number;
     reb_pct: number;

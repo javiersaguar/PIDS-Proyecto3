@@ -72,6 +72,7 @@ const reb = (politica, limite) => busca(cierre.rebalanceo, { periodo: "mes", pol
 const conSol = t50.minutos.filter((_, i) => t50.sol[i]);
 
 const datos = {
+  acogida: json("fase1/t92_comparacion.json"),
   consumo: {
     a_wh_km: busca(consumo.fisico, { periodo: "mes" }).a_wh_km,
     a_kwh_dia: consumoA.kwh_dia,

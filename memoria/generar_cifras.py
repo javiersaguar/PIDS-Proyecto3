@@ -723,6 +723,20 @@ def cifras() -> dict[str, str]:
           "consumo_t46_spearman": num(fisicos["spearman_central"].min(), 3),
           "consumo_t46_pico_bajo": num(referencia["pico_red_kw"].min(), 2),
           "consumo_t46_pico_alto": num(referencia["pico_red_kw"].max(), 2)}
+    c["acogida_rodeo"] = num(cfg["movilidad"]["factor_rodeo"], 3)
+    disenos = leer("movilidad/T90_comparacion.csv").set_index("criterio")
+    ref, recomendado = disenos.loc["r300"], disenos.loc["r400"]
+    for campo in ("estaciones", "atendidos", "flota", "anclajes"):
+        c[f"acogida_ahorro_{campo}"] = num(ref[campo] - recomendado[campo])
+    for criterio in disenos.index:
+        barrido = leer(f"movilidad/T91_barrido_{criterio}.csv").set_index("estaciones")
+        for desde, hasta in ((60, 120), (160, 200)):
+            c[f"acogida_{criterio}_{desde}_{hasta}"] = num(
+                barrido.at[hasta, "n_atendido"] - barrido.at[desde, "n_atendido"])
+        if criterio != "r300":
+            red = leer(f"movilidad/T88_red_{criterio}.csv").iloc[0]
+            c[f"acogida_recta_{criterio}"] = num(red["p90_recta_m"])
+            c[f"acogida_soc_{criterio}"] = num(disenos.at[criterio, "min_soc_pct_a"], 2)
     return c
 
 
@@ -763,6 +777,19 @@ def tabla_estaciones() -> str:
     return "\n".join(filas) + FIN_TABLA
 
 
+def tabla_acogida() -> str:
+    disenos = leer("movilidad/T90_comparacion.csv")
+    etiquetas = {"r300": "300 m", "r400": "400 m", "r500": "500 m", "x25": "Relativo (2,5 veces)"}
+    filas = []
+    for f in disenos.itertuples(index=False):
+        filas.append(
+            f"{etiquetas[f.criterio]} & {num(f.estaciones)} & {num(f.pct_cubiertas, 2)}"
+            f" & {num(f.atendidos)} & {num(f.flota)} & {num(f.anclajes)}"
+            f" & {num(f.kwh_dia_bateria, 2)}" + r" \\"
+        )
+    return "\n".join(filas) + FIN_TABLA
+
+
 def main() -> None:
     SALIDA.mkdir(exist_ok=True)
     lineas = ["% Generado por memoria/generar_cifras.py a partir de resultados/tablas. No editar a mano."]
@@ -771,6 +798,7 @@ def main() -> None:
     cabecera = "% Generado por memoria/generar_cifras.py. No editar a mano.\n"
     (SALIDA / "tabla_embudo.tex").write_text(cabecera + tabla_embudo(), encoding="utf-8", newline="\n")
     (SALIDA / "tabla_estaciones.tex").write_text(cabecera + tabla_estaciones(), encoding="utf-8", newline="\n")
+    (SALIDA / "tabla_acogida.tex").write_text(cabecera + tabla_acogida(), encoding="utf-8", newline="\n")
     print(f"Cifras y tablas escritas en {SALIDA}")
 
 

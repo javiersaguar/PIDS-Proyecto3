@@ -76,7 +76,7 @@ La proporción forma parte del resultado porque la fórmula permite ese caso.
   la cobertura sigue subiendo.
 - En las redes comunes ensayadas, el primer punto con al menos el 84 % de
   cobertura completa es 128 estaciones a 300 m, 120 a 400 m, 110 a 500 m y
-  70 con el criterio relativo. Son resultados del barrido. T88 debe calcular
+  70 con el criterio relativo. Son resultados del barrido. T88 calcula
   el tamaño y revisar los emplazamientos para cada criterio.
 - Con 400 m y 128 emplazamientos se atienden 1 479 viajes más que en la
   referencia y el P90 estimado a pie en origen aumenta unos 11 m. A 500 m
@@ -187,3 +187,40 @@ seis curvas interactivas de T91. Cada curva compara los criterios
 para emplazamientos comunes y permite ampliar, desplazar y descargar
 la gráfica. Las tablas y el mapa se alimentan de
 [los datos exportados por Python](../movilidad/web_acogida.py).
+
+## T93. Recomendación
+
+La red de 400 m es la candidata para una comprobación sobre el terreno.
+Sobre las 23 370 solicitudes de febrero mantiene el objetivo del 84 % y,
+frente al diseño de referencia, reduce 42 estaciones, 129 patinetes y
+304 anclajes con 192 viajes atendidos menos. La demanda en batería se mantiene
+cerca de la referencia y el pico AC baja de 4,22 a 3,96 kW. Este balance
+prioriza conservar acceso y margen eléctrico junto al ahorro de infraestructura.
+
+La red de 500 m reduce otras 27 estaciones y atiende 52 viajes más que la de
+400 m. El coste para el usuario se aprecia en el percentil 90 de distancia
+geométrica hasta la estación más cercana, calculado para todos los extremos:
+492 m frente a 395 m. El margen mínimo sobre la reserva del 20 % del Modelo A
+baja de 4,16 a 1,10 puntos porcentuales y el pico AC aumenta a 4,55 kW.
+Con el criterio relativo el P90 geométrico llega a 1 210 m, el margen de
+batería es de 0,02 puntos y son habituales los pares en la misma estación.
+Este escenario muestra cuánta cobertura puede registrar una definición
+que tolera accesos largos y aporta una sensibilidad para el estudio.
+
+Los tres diseños se ajustan y se simulan sobre febrero. Para decidir un
+despliegue faltan rutas peatonales completas, comprobación física de los
+puntos, otro periodo de demanda y la evaluación de la instalación de recarga.
+El número de estaciones corresponde a las soluciones encontradas con la
+búsqueda descrita en T88.
+
+Con las entradas de febrero y T86 ya calculadas se pueden regenerar solo
+estas alternativas. Desde la raíz, el siguiente tramo del ejecutor enlaza
+barrido, ubicación, dimensionado, energía y exportación web:
+
+```powershell
+$env:PYTHONPATH = ".;movilidad"
+$env:PYTHONIOENCODING = "utf-8"
+.venv/Scripts/python.exe ejecutar_todo.py --desde movilidad/barrido_acogida.py
+```
+
+[Memoria](../memoria/G05-P3.pdf) · [Presentación](../presentacion/presentacion.html)

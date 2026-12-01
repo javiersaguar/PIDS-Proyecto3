@@ -851,6 +851,48 @@ viable para repartir la inversión.
 \end{figure}
 
 % ------------------------------------------------------------------------------------------
+\subsection{Criterio de acogida y tamaño de red (T87--T92)}\label{sec:acogida}
+
+Se conserva el diseño de 300~m como referencia. Se estudian dos radios
+geométricos más, de 400 y 500~m por extremo, y un criterio relativo en el
+que la suma de los dos accesos a pie y el tramo en patinete debe ser menor
+que 2,5 veces la distancia observada. Los umbrales alternativos son
+escenarios de comparación. Para estimar el recorrido a pie se multiplica
+la distancia geodésica por el factor de rodeo de T29, \cifra{acogida_rodeo}.
+El tramo entre estaciones se aproxima por su geodésica. En el criterio
+relativo se evalúan pares abiertos y se admite recoger y devolver en la
+misma estación. La búsqueda parte de la red de 400~m y retira estaciones
+mientras se mantiene el objetivo de cobertura. Las tres soluciones usan
+candidatos ajustados a lugares accesibles según las capas cartográficas de T86.
+
+\begin{table}[H]
+  \centering\small
+  \caption{Redes de diseño y referencia de 300~m sobre las solicitudes de febrero.
+  La cobertura exige un par válido y el servicio exige también patinete y
+  anclaje. La energía diaria se expresa en batería según el Modelo A.}
+  \label{tab:acogida}
+  \begin{tabular}{@{}lrrrrrr@{}}
+    \toprule
+    Criterio & Estaciones & Cubiertos (\%) & Atendidos & Patinetes & Anclajes & kWh/día \\
+    \midrule
+    \input{generado/tabla_acogida}
+  \end{tabular}
+\end{table}
+
+El barrido de T91 conserva los emplazamientos de cada tamaño para los
+cuatro criterios y vuelve a estimar el stock y los anclajes. De 60 a
+120 estaciones los atendidos aumentan en \cifra{acogida_r300_60_120},
+\cifra{acogida_r400_60_120}, \cifra{acogida_r500_60_120} y
+\cifra{acogida_x25_60_120} viajes, en el orden de la tabla.
+De 160 a 200 el incremento cae a \cifra{acogida_r300_160_200},
+\cifra{acogida_r400_160_200}, \cifra{acogida_r500_160_200} y
+\cifra{acogida_x25_160_200}. Las curvas muestran el efecto de añadir
+estaciones sobre esa secuencia de emplazamientos. En la tabla se optimiza
+el emplazamiento para cada criterio y se dimensiona la operación con sus
+propias asignaciones. Los datos se pueden consultar en la vista web del
+proyecto.
+
+% ------------------------------------------------------------------------------------------
 \section{Consumo}
 
 \subsection{Energía de referencia}
@@ -1005,6 +1047,24 @@ La demanda de recarga asciende a \cifra{consumo_sim_a}~kWh/día
 según el modelo de referencia. El contraste físico cambia el emplazamiento
 de mayor energía, por lo que ambos modelos pasan a la comparación de estaciones.
 \pendiente{Dimensionado de paneles y batería de apoyo (T61).}
+
+\subsection{Recomendación de acogida (T93)}
+La red de 400~m es la alternativa recomendada para la siguiente comprobación
+sobre el terreno (tabla~\ref{tab:acogida}). Mantiene el objetivo de cobertura
+con \cifra{acogida_ahorro_estaciones} estaciones,
+\cifra{acogida_ahorro_flota} patinetes y
+\cifra{acogida_ahorro_anclajes} anclajes menos que la referencia,
+con una reducción de \cifra{acogida_ahorro_atendidos} viajes atendidos en el mes.
+El percentil 90 de distancia geométrica a la estación más cercana, calculado
+sobre todos los extremos, es de \cifra{acogida_recta_r400}~m a 400~m,
+\cifra{acogida_recta_r500}~m a 500~m y
+\cifra{acogida_recta_x25}~m con el criterio relativo. El diseño de
+500~m economiza más infraestructura a cambio de más distancia de acceso y
+menos margen de batería. El mínimo del Modelo A pasa del
+\cifra{acogida_soc_r400}\pc{} a 400~m al \cifra{acogida_soc_r500}\pc{}
+a 500~m y al \cifra{acogida_soc_x25}\pc{} en el relativo.
+Se necesitan recorridos peatonales completos, comprobación física de los
+emplazamientos y otro periodo para trasladar la recomendación a un despliegue.
 
 \subsection{Decisiones de la exploración (T19)}
 La tabla~\ref{tab:decisiones} recoge lo que la exploración fija para el diseño. El
