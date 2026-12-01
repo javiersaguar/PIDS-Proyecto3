@@ -1053,12 +1053,57 @@ Con la misma meteorología que PVWatts, pvlib \cite{pvlib} da un
 \cifra{rec_pvlib_pct}\pc{} más en el mes. La comparación orienta la
 sensibilidad de generación. La serie de PVWatts sirve como referencia
 meteorológica de T54 y queda por incorporar la sombra horaria de los edificios.
-\pendiente{Balance horario de paneles, batería y red (T54).}
+
+T54 simula cada hora de febrero en el lado AC: la producción cubre primero la demanda, el
+excedente carga la batería y el déficit la descarga, con
+$B' = B + \eta_c E_{in} - E_{out}/\eta_d$ y límites de potencia y de capacidad útil; lo que
+falta lo pone la red. Las baterías del enunciado se modelan con un 90\pc{} de capacidad útil
+y un 90\pc{} de rendimiento de ida y vuelta, hipótesis sin ficha del fabricante. El balance
+cierra en las \cifra{rec_horas} horas y en los cuatro casos de control (hora sin sol, hora con excedente,
+batería llena y descarga limitada por potencia). Un módulo sin batería solo cubre el
+\cifra{rec_t54_sinbat_aut}\pc{} de las horas con demanda: vierte
+\cifra{rec_t54_sinbat_vertido}~kWh al mediodía y toma \cifra{rec_t54_sinbat_red}~kWh de la red
+por la tarde. Con la batería de 4~kWh, el \cifra{rec_t54_aut}\pc{} de las horas son autónomas
+y la red pone \cifra{rec_t54_red}~kWh; la batería pierde \cifra{rec_t54_perdidas}~kWh y acaba
+el mes con \cifra{rec_t54_saldo}~kWh más de los que tenía.
 
 \subsection{Diseños y criterio de autonomía}
-\pendiente{Barrido de número de paneles por batería (4, 8 o 12~kWh), tabla de diseños y
-criterio de autonomía para elegir uno (T55); carga inteligente frente a carga inmediata
-(T56).}
+T55 barre de 0 a \cifra{rec_t55_modulos_max} módulos (los que caben en la marquesina) con
+las baterías de 0, 4, 8 y 12~kWh, con la producción de PVWatts y con un 40\pc{} menos
+(figura~\ref{fig:t55-frente}). Se elige, fijado antes del barrido, el diseño más pequeño que
+alcanza el objetivo de horas activas autónomas con la producción baja: primero la batería
+de menor capacidad y después el menor número de módulos. Sin batería no se pasa del
+\cifra{rec_t55_sinbat_max}\pc{} aunque se llene la marquesina, porque la demanda es de tarde.
+Con cualquier batería, un módulo basta para el 90, el 95 y el 100\pc{}: el coste marginal de
+pasar de un objetivo al siguiente es nulo. El diseño queda en \cifra{rec_t55_modulos} módulo
+de 445~W (\cifra{rec_t55_kwp}~kWp, \cifra{rec_t55_m2}~m$^2$) y la batería de
+\cifra{rec_t55_bat}~kWh (\cifra{rec_t55_bat_util}~kWh útiles y \cifra{rec_t55_bat_kw}~kW),
+con el \cifra{rec_t55_aut_baja}\pc{} de las horas activas sin red incluso con producción baja.
+Esa batería sobra en febrero: bastarían \cifra{rec_t55_util95}~kWh útiles para el 95\pc{}. En
+el año típico, diciembre pide \cifra{rec_t58_dic}~kWh útiles, y con la producción baja la red
+pone \cifra{rec_t58_red}~kWh al año (T58). Solo si se juntan un 25\pc{} más de demanda y un
+40\pc{} menos de sol quedan \cifra{rec_t60_kwh}~kWh sin servir, el \cifra{rec_t60_dia}, tras
+una racha de días casi sin sol; un segundo módulo o la batería de 8~kWh lo evitan (T60).
+
+\begin{figure}[!htb]
+  \centering
+  \includegraphics[width=0.9\textwidth]{../resultados/figuras/estacion_recarga/T55_frente}
+  \caption{Horas activas autónomas y energía de red en febrero según los módulos y la batería; línea continua con la producción de PVWatts y discontinua con un 40\pc{} menos.}\label{fig:t55-frente}
+\end{figure}
+
+T56 compara, con la simulación acoplada de baterías de T45, la carga inmediata con la carga
+en horas de sol y con una reserva de dos patinetes listos por estación. Se pierden por batería
+\cifra{rec_t56_rech_inm}, \cifra{rec_t56_rech_sol} y \cifra{rec_t56_rech_res} viajes, dentro
+del deterioro admisible fijado antes de simular, y quedan \cifra{rec_t56_pend_inm} y
+\cifra{rec_t56_pend_res}~kWh pendientes al cierre con la carga inmediata y con la reserva.
+Sin batería fija, cargar con el sol sube la autonomía de la estación del
+\cifra{rec_t56_aut_inm} al \cifra{rec_t56_aut_res}\pc{}, pero lo que llega de noche se carga a
+primera hora, con poca producción, así que la batería sigue haciendo falta. Sin paneles, la
+carga solar concentra la red y sube su pico de \cifra{rec_t56_pico_inm} a
+\cifra{rec_t56_pico_res}~kW. La estación cuesta \cifra{rec_t59_inversion}~€ de inversión y
+\cifra{rec_t59_anual}~€ al año frente a \cifra{rec_t59_red}~€ de cargar de la red, y evita
+\cifra{rec_t59_co2}~kg de CO$_2$ al año \cite{ispra2025,atb2024,eurostat_precios}: la autonomía
+se justifica si evita una acometida, no por la energía.
 
 % ------------------------------------------------------------------------------------------
 \section{Conclusiones}
