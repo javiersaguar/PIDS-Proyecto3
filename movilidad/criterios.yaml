@@ -1,0 +1,24 @@
+# Escenarios de acogida. Las distancias por extremo son geométricas, como en la red de referencia.
+criterios:
+  r300:
+    etiqueta: Radio de 300 m
+    radio_m: 300
+    incluye_limite: true
+  r400:
+    etiqueta: Radio de 400 m
+    radio_m: 400
+    incluye_limite: false
+  r500:
+    etiqueta: Radio de 500 m
+    radio_m: 500
+    incluye_limite: false
+  x25:
+    etiqueta: Recorrido menor que 2,5 veces el observado
+    multiplicador: 2.5
+
+barrido:
+  estaciones_min: 60
+  estaciones_max: 200
+  paso: 10
+  separacion_min_m: 375
+  resolucion_candidatos: 11
