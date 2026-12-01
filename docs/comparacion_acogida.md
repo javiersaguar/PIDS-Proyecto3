@@ -172,3 +172,18 @@ viajes observados más largos y eleva la demanda de 18,58 a 21,83 kWh/día
 en batería. Su batería mínima simulada con el Modelo A queda en 20,02 %,
 muy cerca de la reserva. Se conservan perfiles y trazas con sufijo para
 cada alternativa. [Comparación consolidada](../resultados/tablas/movilidad/T90_comparacion.csv)
+
+## T92. Web
+
+En `#/estaciones` se puede elegir el criterio y el tamaño de red.
+La referencia de 300 m y 128 estaciones conserva la reproducción
+operativa. Las alternativas ofrecen la ficha individual de cada
+estación con su ubicación y, para las redes de diseño, stock,
+anclajes, salidas y llegadas. La opción de barrido muestra su
+dimensionado preliminar y el emplazamiento de cada estación.
+
+En `#/comparacion`, la tabla de redes de diseño va acompañada de
+seis curvas interactivas de T91. Cada curva compara los criterios
+para emplazamientos comunes y permite ampliar, desplazar y descargar
+la gráfica. Las tablas y el mapa se alimentan de
+[los datos exportados por Python](../movilidad/web_acogida.py).
