@@ -31,7 +31,7 @@ El reparto y la revisión cruzada de cada bloque están en [PLAN.md, sección 10
 | Fase 4 · Conclusiones, memoria y entrega | T60–T66 | Los dos (T62, T64 y T65 Javier, T63 Alejandro) |
 | Demo 3D | T70–T75 | Alejandro (T70, T71) |
 | Experimentos integrados | T80–T82 | Javier |
-| Revisión con los tutores · Red al 84 % con separación mínima | T83–T85 | Javier (T84 con Alejandro) |
+| Revisión con los tutores · Red al 84 % con separación mínima | T83–T86 | Javier (T84 con Alejandro) |
 
 ## Fase 0. Datos: puesta en marcha, limpieza y exploración (hasta el 23/11)
 
@@ -155,5 +155,6 @@ decisión y la migración están en [estudio_ubicacion.md](estudio_ubicacion.md)
 | ID | Tarea | Tipo | Responsable | Estado | Entrega |
 |---|---|---|---|---|---|
 | T83 | Ubicar la red al 84 % con menos solape: separación mínima, candidatos finos, ubicación exacta y patinetes por estación | E | Javier | hecha | [Estudio](estudio_ubicacion.md) · [Objetivo con la norma de la TTC](objetivo_cobertura.md) · [Script](../movilidad/ubicacion.py) · Red de 128 estaciones, 375 m de separación, regla `recuento` |
-| T84 | Llevar la red nueva a T24–T50, la web, la memoria y la presentación, con febrero completo y sin semana reservada | E | Javier y Alejandro | revisión | [Migración](estudio_ubicacion.md#5-migración) · Falta que Alejandro revise los cambios en T13–T17, T20, T31, T34 y T50 |
-| T85 | Patinetes por estación según el tipo de día (laborable y fin de semana): stock de cada tipo, anclajes únicos, una sola flota y rebalanceo al cambiar de tipo | E | Javier | pendiente | [Pendiente](estudio_ubicacion.md#7-pendiente) |
+| T84 | Llevar la red nueva a T24–T50, la web, la memoria y la presentación, con febrero completo y sin semana reservada | E | Javier y Alejandro | revisión | [Migración](estudio_ubicacion.md#6-migración) · Falta que Alejandro revise los cambios en T13–T17, T20, T31, T34 y T50 |
+| T85 | Patinetes por estación según el tipo de día (laborable y fin de semana): stock de cada tipo, anclajes únicos, una sola flota y rebalanceo al cambiar de tipo | E | Javier | pendiente | [Pendiente](estudio_ubicacion.md#8-pendiente) |
+| T86 | Mover cada estación a un sitio accesible a pie y hacia paradas de transporte (OSM y GTFS) y vista web de estaciones con dirección, foto y simulación por horas de patinetes y batería | E | Javier | revisión | [Ajuste accesible](estudio_ubicacion.md#5-ajuste-a-sitios-accesibles) · [Script](../movilidad/accesibilidad.py) · [Vista](https://javiersaguar.github.io/PIDS-Proyecto3/#/estaciones) |

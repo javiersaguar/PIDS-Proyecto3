@@ -373,6 +373,32 @@ def cifras() -> dict[str, str]:
         "ubic_extra100": num(coste.loc[100, "atendidos"] - coste.loc[0, "atendidos"]),
         "ubic_extra10": num(coste.loc[10, "atendidos"] - coste.loc[0, "atendidos"]),
     }
+    # Ajuste de cada estación a un sitio accesible (movilidad/accesibilidad.py).
+    acc = leer("movilidad/T28_ubicacion_accesible.csv")
+    acc_res = leer("movilidad/T28_ubicacion_accesible_resumen.csv").set_index("momento")
+    junto = acc[acc["motivo"].eq("hacia la parada")]
+    c |= {
+        "acc_junto": num(len(junto)),
+        "acc_junto_mediana": num(junto["parada_objetivo_despues_m"].median()),
+        "acc_junto_50": num((junto["parada_objetivo_despues_m"] <= 50).sum()),
+        "acc_junto_metro": num(junto["parada_objetivo_modo"].isin(["metro", "tren"]).sum()),
+        "acc_junto_tranvia": num(junto["parada_objetivo_modo"].eq("tranvía").sum()),
+        "acc_junto_bus": num(junto["parada_objetivo_modo"].eq("autobús").sum()),
+        "acc_publico": num(acc["motivo"].eq("a espacio público").sum()),
+        "acc_quietas": num(acc["motivo"].str.startswith("sin punto").sum()),
+        "acc_peatonal": num(acc["tipo_lugar"].eq("peatonal").sum()),
+        "acc_desplaz_mediana": num(acc["desplazamiento_m"].median()),
+        "acc_desplaz_max": num(acc["desplazamiento_m"].max()),
+        "acc_parada_antes": num(acc_res.loc["antes", "parada_mediana_m"]),
+        "acc_parada_despues": num(acc_res.loc["despues", "parada_mediana_m"]),
+        "acc_50_antes": num(acc_res.loc["antes", "estaciones_parada_50m"]),
+        "acc_50_despues": num(acc_res.loc["despues", "estaciones_parada_50m"]),
+        "acc_cub_antes": num(acc_res.loc["antes", "pct_viajes_cubiertos"], 2),
+        "acc_cub_despues": num(acc_res.loc["despues", "pct_viajes_cubiertos"], 2),
+    }
+    dia_gtfs = str(acc["dia_gtfs"].iloc[0])
+    assert dia_gtfs[4:6] == "12", "El texto de la memoria da el día de referencia del GTFS en diciembre"
+    c["acc_dia_gtfs"] = f"{int(dia_gtfs[6:])} de diciembre de {dia_gtfs[:4]}"
     # El objetivo y la norma se fijan en movilidad/redes.py; se leen de ahí sin importar el módulo.
     constantes = dict(re.findall(r"^(OBJETIVO_PCT|EXTREMOS_NORMA_PCT) = (\d+)", (RAIZ.parent / "movilidad/redes.py")
                                  .read_text(encoding="utf-8"), flags=re.M))

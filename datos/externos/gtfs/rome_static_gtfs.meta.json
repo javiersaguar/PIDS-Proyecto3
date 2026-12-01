@@ -1,0 +1,12 @@
+{
+ "fuente": "Roma Servizi per la Mobilità, GTFS estático de la red de transporte público de Roma",
+ "url": "https://romamobilita.it/wp-content/uploads/shared/rome_static_gtfs.zip",
+ "fichero": "rome_static_gtfs_2026-12-01.zip",
+ "fecha_descarga": "2026-12-01",
+ "licencia": "Open data de Roma Mobilità (ver https://romamobilita.it/it/tecnologie/open-data)",
+ "sha256": "25faffd3de6bf41fced7f1db33f3a4654b50e4bc2ca1b2eaa919b15214fdd0e0",
+ "bytes": 49637518,
+ "servicio_desde": "20261123",
+ "servicio_hasta": "20270106",
+ "uso": "Salidas diarias por parada para ordenar las paradas cercanas a cada estación."
+}

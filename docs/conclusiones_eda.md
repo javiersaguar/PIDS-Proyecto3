@@ -508,24 +508,25 @@ uno y dos extremos cubiertos. [Resultados](../resultados/tablas/movilidad/T27_re
 
 La red sale del [estudio de ubicación](estudio_ubicacion.md): cobertura parcial con una
 separación mínima entre estaciones de S = 1,25 R sobre candidatos H3 11, resuelta con un
-MILP en la vecindad de las mejores redes conocidas, y ubicación exacta de cada estación sin
-perder viajes cubiertos. El objetivo es el **84 %** de los viajes con los dos extremos
+MILP en la vecindad de las mejores redes conocidas, ubicación exacta de cada estación sin
+perder viajes cubiertos y, al final, un ajuste de unos metros a espacio público y hacia
+paradas de transporte ([ajuste accesible](estudio_ubicacion.md#5-ajuste-a-sitios-accesibles)). El objetivo es el **84 %** de los viajes con los dos extremos
 cubiertos, el menor que cumple la norma de acceso de la TTC
 ([objetivo de cobertura](objetivo_cobertura.md)). Todo con los viajes de febrero completo.
 
 | Finalista | Estaciones (cota) | Radio y separación | Viajes cubiertos | Extremos cubiertos | P90 | Área solapada | Vecino más cercano |
 |---|---:|---|---:|---:|---:|---:|---:|
-| **Elegida** | **128** (124) | 300 m, 375 m | 84,13 % | 90,55 % | 296,6 m | 6,4 % | 390 m |
+| **Elegida** | **128** (124) | 300 m, 375 m | 84,38 % | 90,67 % | 296,7 m | 6,2 % | 383 m |
 | Menos estaciones | 102 | 350 m, 475 m | 84,03 % | 90,49 % | 346,9 m | 6,3 % | 477 m |
 | Radio menor | 174 (171) | 250 m, 312 m | 84,01 % | 90,34 % | 248,3 m | 5,6 % | 332 m |
 
 La red anterior del 80 % tenía 159 estaciones y un 20,7 % del área solapada. En la
 comparación multicriterio (estaciones, solape, viajes atendidos y acceso a pie a 400 m,
 TOPSIS con 10 000 juegos de pesos) la elegida tiene la mejor puntuación con pesos iguales
-(0,83) y gana el 95,7 % de los sorteos entre las redes de 300 m. La de 350 m gana más
-sorteos en total (39,6 % frente a 24,5 %) por tener menos estaciones, pero 350 m en recta
+(0,83) y gana el 95,3 % de los sorteos entre las redes de 300 m. La de 350 m gana más
+sorteos en total (36,8 % frente a 28,1 %) por tener menos estaciones, pero 350 m en recta
 son unos 466 m andando y solo deja el 60,9 % de los viajes comparables a menos de 400 m a
-pie (76,5 % la elegida): no cumple la norma.
+pie (76,0 % la elegida): no cumple la norma.
 [Finalistas](../resultados/tablas/movilidad/T28_finalistas.csv) · [Decisión](../resultados/tablas/movilidad/T28_ubicacion_decision.csv) · [T28 en la web](https://javiersaguar.github.io/PIDS-Proyecto3/#/fase1/t28)
 
 ## T29. Cuánto acceso se pierde al caminar
@@ -534,27 +535,30 @@ En Tíber y Termini se mide la ruta peatonal por OpenStreetMap. Con el mismo lí
 
 | Sector | Viajes comparables | En recta | A pie | Diferencia | Pierde solo el origen | Pierde solo el destino | Pierde los dos |
 |---|---:|---:|---:|---:|---:|---:|---:|
-| Ambos | 1 400 | 90,9 % | 40,2 % | −50,7 pp | 259 | 264 | 187 |
+| Ambos | 1 400 | 90,7 % | 33,5 % | −57,2 pp | 321 | 273 | 207 |
 
-El P90 a pie de los extremos es de **438 m**. Con el límite de la norma, 400 m andando, la
-cobertura a pie sube al **76,5 %**: los 300 m en recta se corresponden con unos 400 m a pie
+El P90 a pie de los extremos es de **437 m**. Con el límite de la norma, 400 m andando, la
+cobertura a pie sube al **75,4 %**: los 300 m en recta se corresponden con unos 400 m a pie
 en el conjunto de Roma, pero en estos dos sectores, con río y vías de tren, el rodeo es mayor.
+El ajuste a sitios accesibles baja el acceso a pie a 300 m (del 40,2 al 33,5 %) y apenas a
+400 m (del 76,5 al 75,4 %): las estaciones salen de patios y aceras interiores a calles y
+paradas, algo más lejos de algunos extremos.
 [Rutas](../resultados/tablas/movilidad/T29_cobertura_peatonal.csv) · [Sensibilidad](../resultados/tablas/movilidad/T29_sensibilidad_radio.csv)
 
 ## T30. Variación de la cobertura en el mes
 
 Sin semana apartada, la estabilidad se mide por días, semanas y franjas. La red elegida
-cubre el **84,13 %** del mes:
+cubre el **84,38 %** del mes:
 
-- Por semanas: 83,97 %, 85,23 %, 84,36 % y **83,17 %** (la 4.ª, la de más demanda).
-- Por días: del **80,66 %** (06/02) al 87,84 % (07/02), desviación de 1,86 puntos; 10 días
-  quedan bajo el 84 %. Correlación entre viajes del día y cobertura: −0,57.
-- Peor franja: madrugada de los laborables, 81,33 %.
-- Orígenes cubiertos 92,01 %, destinos 89,08 %; distancia media de acceso 224 m.
+- Por semanas: 84,46 %, 85,39 %, 84,44 % y **83,46 %** (la 4.ª, la de más demanda).
+- Por días: del **80,56 %** (28/02) al 89,08 % (07/02), desviación de 1,93 puntos; 9 días
+  quedan bajo el 84 %. Correlación entre viajes del día y cobertura: −0,64.
+- Peor franja: madrugada de los laborables, 82,00 %.
+- Orígenes cubiertos 92,09 %, destinos 89,26 %; distancia media de acceso 224 m.
 
 **Robustez.** Si se unen los viajes encadenados de T11 (22 325 viajes), la cobertura pasa
-del 84,13 % al 84,22 %. El 93,5 % de las entregas del operador queda a menos de 300 m de una
-estación, frente al 92,0 % de los orígenes y al 83,5 % de las recogidas.
+del 84,38 % al 84,59 %. El 93,8 % de las entregas del operador queda a menos de 300 m de una
+estación, frente al 92,1 % de los orígenes y al 84,2 % de las recogidas.
 [Mes](../resultados/tablas/movilidad/T30_cobertura_mes.csv) · [Semanas](../resultados/tablas/movilidad/T30_cobertura_semanal.csv) · [Variación](../resultados/tablas/movilidad/T30_variacion.csv) · [Robustez](../resultados/tablas/movilidad/T30_robustez_encadenados.csv)
 
 ## T32. Stock inicial y anclajes por estación
@@ -565,15 +569,15 @@ desvío a otra estación dentro del radio y, cada noche a las 4 h, hasta 100 rec
 hacia el stock de diseño. Catorce pruebas comprueban estas reglas.
 
 - Criterio fijado antes: el menor cuantil que atiende el 95 % de los viajes cubiertos.
-  Lo cumple el **P90**: **973 anclajes** (3–15 por estación, mediana 7) y 488 patinetes de
-  diseño atienden el 96,6 %; el P85 se queda en el 94,4 %.
-- Con esos anclajes basta una flota de **400 patinetes** (T34): 18 751 viajes atendidos
-  (**95,4 %**), 717 rechazos sin patinete y 193 sin anclaje. 93 viajes se desvían 50 m de
-  media; sin desvío se atendería el 94,9 %.
-- Sin rebalanceo harían falta 1 805 patinetes y 3 631 anclajes, y ni el P100 llega
-  (87,3 %). Con 220 recolocaciones por noche el diseño sube al 97,1 %.
-- El límite de 100 se agota en 17 de 27 noches; cada patinete hace 1,67 viajes al día.
-- Por semanas, la misma red y flota atienden del 94,6 % (4.ª) al 96,2 % (1.ª).
+  Lo cumple el **P90**: **978 anclajes** (3–16 por estación, mediana 7) y 484 patinetes de
+  diseño atienden el 96,8 %; el P85 se queda en el 94,5 %.
+- Con esos anclajes basta una flota de **400 patinetes** (T34): 18 861 viajes atendidos
+  (**95,6 %**), 688 rechazos sin patinete y 170 sin anclaje. 117 viajes se desvían 52 m de
+  media; sin desvío se atendería el 95,0 %.
+- Sin rebalanceo ni el P100 llega al objetivo (87,1 %). Con 220 recolocaciones por noche el
+  diseño sube al 97,3 %.
+- El límite de 100 se agota en 19 de 27 noches; cada patinete hace 1,68 viajes al día.
+- Por semanas, la misma red y flota atienden del 94,9 % (3.ª) al 96,6 % (1.ª).
 
 [Catálogo](../resultados/tablas/movilidad/T32_estaciones.csv) · [Barrido](../resultados/tablas/movilidad/T32_dimensionado.csv) · [Semanas](../resultados/tablas/movilidad/T32_semanas.csv) · [T32 en la web](https://javiersaguar.github.io/PIDS-Proyecto3/#/fase1/t32)
 
@@ -581,23 +585,24 @@ hacia el stock de diseño. Catorce pruebas comprueban estas reglas.
 
 Con los anclajes de T32, se barre la flota de 150 a 900 de 25 en 25.
 
-- **400 patinetes** es la menor flota que llega al 95 % (95,4 %); con 375, 94,9 %.
-- El máximo es el 96,6 % con 475. Con más flota el servicio baja (88,2 % con 700) porque
-  los rechazos sin anclaje pasan de 193 a 2 274: flota y anclajes se dimensionan juntos.
-- Sin rebalanceo el máximo es el 84,4 % (525 patinetes): el rebalanceo vale unos 12 puntos.
-- En la 4.ª semana, 400 patinetes atienden el 94,6 % y los 488 del diseño, el 96,0 %.
+- **400 patinetes** es la menor flota que llega al 95 % (95,6 %); con 375, 94,9 %.
+- El máximo es el 96,7 % con 475. Con más flota el servicio baja (88,3 % con 700) porque
+  los rechazos sin anclaje pasan de 170 a 2 259: flota y anclajes se dimensionan juntos.
+- Sin rebalanceo el máximo es el 84,5 % (475 patinetes): el rebalanceo vale unos 12 puntos.
+- En la semana de menos servicio (la 3.ª), 400 patinetes atienden el 94,9 % y los 484 del
+  diseño, el 96,2 %.
 
 [Curva](../resultados/tablas/movilidad/T34_curva_flota.csv) · [Comparación por semanas](../resultados/tablas/movilidad/T34_comparacion.csv)
 
 ## T31. Asignación de viajes a estaciones y matriz estación → estación (Alejandro)
 
-De 23 370 solicitudes se atienden 18 751 (80,2 %); 717 sin patinete, 193 sin anclaje y
-3 709 (15,9 %) sin cobertura. La estación queda de media a 188 m en el origen y 187 m en el
-destino (P90 de 271 m; unos 249 m a pie). Los viajes cubiertos usan 3 889 de los 16 384
-pares posibles (23,7 %); los diez más fuertes suman el 4,3 % y el 14,1 % vuelve a su
-estación. La asimetría (30,5 %) es poco mayor que la del azar (26,1 %). El saldo de la
-punta de mañana y el de la tarde tienen un Spearman de −0,50 en los laborables. Los 910
-rechazos están repartidos: las diez estaciones con más suman el 17,7 %.
+De 23 370 solicitudes se atienden 18 861 (80,7 %); 688 sin patinete, 170 sin anclaje y
+3 651 (15,6 %) sin cobertura. La estación queda de media a 187 m en el origen y en el
+destino (P90 de 273 m; unos 249 m a pie). Los viajes cubiertos usan 3 881 de los 16 384
+pares posibles (23,7 %); los diez más fuertes suman el 4,2 % y el 14,1 % vuelve a su
+estación. La asimetría (30,2 %) es poco mayor que la del azar (25,9 %). El saldo de la
+punta de mañana y el de la tarde tienen un Spearman de −0,46 en los laborables. Los 858
+rechazos están repartidos: las diez estaciones con más suman el 19,1 %.
 [Conciliación](../resultados/tablas/movilidad/T31_conciliacion.csv) · [Matriz](../resultados/tablas/movilidad/T31_matriz_estaciones.csv)
 
 ## T33. Política y coste del rebalanceo nocturno
@@ -608,14 +613,14 @@ déficit. Ambas toman el donante con excedente más cercano.
 
 | Política y límite | Atendidos | % de los cubiertos | km equivalentes en el mes |
 |---|---:|---:|---:|
-| Sin rebalanceo | 16 332 | 83,1 % | 0 |
-| Déficit, 100 | 18 751 | 95,4 % | 3 562,95 |
-| **Beneficio marginal, 100** | **18 796** | **95,6 %** | **3 497,62** |
-| Déficit, 220 | 18 829 | 95,8 % | 4 132,59 |
-| Beneficio marginal, 220 | 18 829 | 95,8 % | 4 023,68 |
+| Sin rebalanceo | 16 406 | 83,2 % | 0 |
+| Déficit, 100 | 18 861 | 95,6 % | 3 527,63 |
+| **Beneficio marginal, 100** | **18 885** | **95,8 %** | **3 488,76** |
+| Déficit, 220 | 18 920 | 95,9 % | 4 088,38 |
+| Beneficio marginal, 220 | 18 920 | 95,9 % | 3 986,26 |
 
 Con el mes completo, la regla marginal es la opción que llega al 95 % con menos kilómetros:
-atiende 45 viajes más y recorre 65 km menos que la de déficit. Se propone para la operación.
+atiende 24 viajes más y recorre 39 km menos que la de déficit. Se propone para la operación.
 T31, T32 y T34 se dimensionaron con la regla por déficit y no se rehacen: con la marginal el
 servicio tiene algo más de margen.
 [Políticas](../resultados/tablas/movilidad/T33_politicas.csv) · [Noches](../resultados/tablas/movilidad/T33_noches.csv)
@@ -624,9 +629,9 @@ servicio tiene algo más de margen.
 
 | Caso | Atendidos | Sin batería | Primer rechazo |
 |---|---:|---:|---|
-| Carga en anclaje y reserva del 20 % | 18 751 | 0 | — |
-| Consumo doble | 18 749 | 4 | día 13,5 |
-| Sin recarga en los anclajes | 7 039 | 12 440 | día 2,3 |
+| Carga en anclaje y reserva del 20 % | 18 861 | 0 | — |
+| Consumo doble | 18 855 | 5 | día 13,5 |
+| Sin recarga en los anclajes | 7 059 | 12 509 | día 1,8 |
 
 Con carga en anclaje quedan 0,140 kWh por reponer al cierre. Sin recarga el servicio cae
 al 35,8 % de los viajes cubiertos: **la carga en la propia estación es imprescindible**.
@@ -642,9 +647,10 @@ atendidos de la red elegida en febrero.
 
 Se toman las **8 zonas urbanísticas** del cuartil peor servido entre las que tienen al
 menos 100 salidas. Con el mismo presupuesto y la separación mínima, cambiar **5
-estaciones** sube su cobertura media del 56,85 % al **59,79 %** (+2,94 pp) y la red
-territorial atiende 18 770 viajes, 19 más que la elegida. Se conserva como alternativa ante
-un objetivo explícito de acceso.
+estaciones** sube su cobertura media del 57,48 % al **59,79 %** (+2,31 pp), pero la red
+territorial atiende 18 770 viajes, 91 menos que la elegida. Se conserva como alternativa ante
+un objetivo explícito de acceso. T37 y T38 parten de las posiciones anteriores al ajuste
+accesible, que no se les aplica.
 [Zonas](../resultados/tablas/movilidad/T37_zonas.csv) · [Intercambios](../resultados/tablas/movilidad/T37_T38_intercambios.csv)
 
 ## T38. Cinco cierres críticos
@@ -652,7 +658,7 @@ un objetivo explícito de acceso.
 Se cierran, uno a uno, los cinco emplazamientos con más viajes cubiertos en su franja
 punta, con desvíos permitidos dentro del radio. La variante redundante conserva esos cinco
 sitios, el objetivo y la separación mínima, y elige **7 intercambios** que maximizan los
-viajes que siguen cubiertos al cerrar cada sitio. Pierde **83 viajes netos** en la suma de
+viajes que siguen cubiertos al cerrar cada sitio. Pierde **81 viajes netos** en la suma de
 las ventanas frente a **84** de la elegida. Con las estaciones separadas al menos 375 m
 queda poco solape que aprovechar: la redundancia que daban las estaciones vecinas de la red
 anterior (que reducía las pérdidas a la mitad) desaparece al exigir la separación.
@@ -660,17 +666,18 @@ anterior (que reducía las pérdidas a la mitad) desaparece al exigir la separac
 
 ## T39. Redes comparables para operación y recarga
 
-Misma flota (400), mismos 973 anclajes y mismo rebalanceo:
+Misma flota (400), mismos 978 anclajes y mismo rebalanceo:
 
 | Red | Estaciones | Atendidos | % de los cubiertos | kWh/día | Pico de la red (kW) | Pico de una estación (kW) | Cuota de las 10 primeras |
 |---|---:|---:|---:|---:|---:|---:|---:|
-| **Elegida** | 128 | 18 751 | 95,37 % | 18,48 | 3,82 | 0,51 | 17,90 % |
-| Territorial (T37) | 128 | 18 770 | 95,47 % | 18,51 | 3,86 | 0,51 | 17,86 % |
-| Redundante (T38) | 128 | 18 786 | 95,47 % | 18,51 | 3,86 | 0,51 | 17,85 % |
-| 350 m | 102 | 19 203 | 97,78 % | 19,08 | 3,90 | 0,63 | 22,79 % |
-| 250 m | 174 | 17 993 | 91,65 % | 17,68 | 3,52 | 0,50 | 14,10 % |
+| **Elegida** | 128 | 18 861 | 95,65 % | 18,58 | 3,80 | 0,51 | 18,06 % |
+| Territorial (T37) | 128 | 18 770 | 95,47 % | 18,50 | 3,86 | 0,51 | 17,87 % |
+| Redundante (T38) | 128 | 18 764 | 95,41 % | 18,49 | 3,86 | 0,51 | 17,91 % |
+| 350 m | 102 | 19 209 | 97,82 % | 19,09 | 3,90 | 0,63 | 22,80 % |
+| 250 m | 174 | 18 006 | 91,72 % | 17,70 | 3,60 | 0,57 | 14,12 % |
 
-Las tres redes de 128 estaciones **empatan en servicio** (menos de 0,1 puntos). La de 350 m
+Las tres redes de 128 estaciones quedan **a menos de 0,25 puntos**; la elegida, ya ajustada,
+atiende algo más. La de 350 m
 atiende más porque reparte la misma flota entre menos estaciones, pero no cumple la norma de
 acceso a pie; la de 250 m atiende menos. La elegida se mantiene porque se fijó en T28 antes
 de medir el servicio y sobre ella se dimensionaron T31–T34.
@@ -679,31 +686,31 @@ de medir el servicio y sobre ella se dimensionaron T31–T34.
 ## Cierre de la fase 1
 
 Se adopta la red de **128 estaciones con radio geométrico de 300 m y separación mínima de
-375 m**, con **400 patinetes** y **973 anclajes**. Cubre el 84,13 % de los viajes de febrero y
-deja el 90,5 % de los extremos a menos de 300 m, como pide la norma de la TTC. Atiende el
-95,4 % de los viajes cubiertos (80,2 % de las solicitudes) y el 94,6 % en la semana de más
-demanda. El rebalanceo nocturno de 100 patinetes vale unos 12 puntos de servicio; la regla
-de beneficio marginal hace lo mismo con 65 km menos al mes. La carga en el anclaje es
-imprescindible. La demanda equivalente de recarga es de 18,48 kWh/día, con un pico de
-3,82 kW en la red.
+375 m**, con **400 patinetes** y **978 anclajes**, y cada estación en espacio público y lo
+más cerca posible de una parada. Cubre el 84,38 % de los viajes de febrero y deja el 90,7 %
+de los extremos a menos de 300 m, como pide la norma de la TTC. Atiende el 95,6 % de los
+viajes cubiertos (80,7 % de las solicitudes) y el 94,9 % en la semana de menos servicio. El
+rebalanceo nocturno de 100 patinetes vale unos 12 puntos de servicio; la regla de beneficio
+marginal atiende algo más con 39 km menos al mes. La carga en el anclaje es imprescindible.
+La demanda equivalente de recarga es de 18,58 kWh/día, con un pico de 3,80 kW en la red.
 
 ## T80–T81. Reparto de anclajes y despliegue por etapas
 
-Con la flota y los 973 anclajes fijos, se trasladan 10 anclajes entre estaciones:
+Con la flota y los 978 anclajes fijos, se trasladan 10 anclajes entre estaciones:
 
 | Estrategia | Viajes recuperados en el mes | Por anclaje |
 |---|---:|---:|
-| Búsqueda voraz por beneficio | 21 | 2,1 |
-| A las estaciones más usadas | 3 | 0,3 |
+| Búsqueda voraz por beneficio | 28 | 2,8 |
+| A las estaciones más usadas | 5 | 0,5 |
 
 Los traslados se eligen y se miden con el mismo mes, así que la ganancia es un máximo
 optimista: el reparto de T32 ya está cerca de su óptimo y se mantiene.
 
-El despliegue por etapas empieza con **680 anclajes** (un 30 % menos, módulos de 4) y pierde
-2 208 viajes en el mes frente al despliegue completo, casi todos por devoluciones sin hueco
-(2 650 rechazos sin anclaje frente a 193). Al final de cada semana se simula esa semana y se
-añade un módulo a las estaciones saturadas. Tras **4 ampliaciones** (73 módulos, 972
-anclajes) la diferencia baja a **94 viajes**; cada módulo recupera 29,0 viajes en el mes.
+El despliegue por etapas empieza con **652 anclajes** (un 33 % menos, módulos de 4) y pierde
+2 694 viajes en el mes frente al despliegue completo, casi todos por devoluciones sin hueco
+(3 123 rechazos sin anclaje frente a 170). Al final de cada semana se simula esa semana y se
+añade un módulo a las estaciones saturadas. Tras **4 ampliaciones** (81 módulos, 976
+anclajes) la diferencia baja a **115 viajes**; cada módulo recupera 31,8 viajes en el mes.
 [Traslados](../resultados/tablas/movilidad/T80_anclajes.csv) · [Etapas](../resultados/tablas/movilidad/T81_etapas.csv) · [Ampliaciones](../resultados/tablas/movilidad/T81_ampliaciones.csv)
 
 ## Cierre de consumo T40–T46
@@ -758,23 +765,23 @@ atendidas por T39 y supone recarga en el destino, con perfiles en cuartos de hor
 | Indicador (febrero, red elegida) | Modelo A | Modelo B |
 |---|---:|---:|
 | Energía observada (kWh) | 655,21 | 655,21 |
-| Tracción imputada a destinos (kWh) | 517,31 | 515,86 |
-| Demanda por día natural (kWh/día) | 18,48 | 18,42 |
-| Pico simultáneo de la red (kW) | 3,82 | 3,38 |
+| Tracción imputada a destinos (kWh) | 520,33 | 518,32 |
+| Demanda por día natural (kWh/día) | 18,58 | 18,51 |
+| Pico simultáneo de la red (kW) | 3,80 | 3,42 |
 | Mayor pico individual (W) | 510,4 | 483,0 |
-| Estación de mayor energía | 8b1e8050cd2bfff (10,95 kWh) | 8b1e8052a231fff (11,52 kWh) |
+| Estación de mayor energía | 8b1e8050cd2bfff (11,02 kWh) | 8b1e8052a231fff (11,83 kWh) |
 
-Se atienden 18 751 viajes y 4 619 quedan sin destino de recarga en la red (137,90 kWh con
+Se atienden 18 861 viajes y 4 509 quedan sin destino de recarga en la red (134,88 kWh con
 A). Las sumas por viaje, patinete y destino concuerdan. La estación de mayor energía cambia
-con el modelo por el desnivel (T46). El orden por energía tiene Spearman 0,971, con nueve
-estaciones comunes entre las diez primeras; con B el pico local es mayor en 37 estaciones,
+con el modelo por el desnivel (T46). El orden por energía tiene Spearman 0,971, con las
+diez primeras estaciones en común; con B el pico local es mayor en 33 estaciones,
 aunque A da el pico simultáneo de red mayor.
 [Conciliación](../resultados/tablas/consumo/T44_conciliacion.csv) · [Demanda](../resultados/tablas/consumo/T44_resumen.csv) · [Ranking](../resultados/tablas/consumo/T44_ranking.csv)
 
 ### T45. Estado de carga
 
-Con los 400 patinetes, 973 anclajes y la reserva del 20 % de T35, cada batería empieza
-llena y se sigue todo febrero. Los mínimos son **40,88 % con A y 41,75 % con B**, sin
+Con los 400 patinetes, 978 anclajes y la reserva del 20 % de T35, cada batería empieza
+llena y se sigue todo febrero. Los mínimos son **41,20 % con A y 41,75 % con B**, sin
 rechazos por batería ni unidades bajo la reserva.
 [Mínimos y rechazos](../resultados/tablas/consumo/T45_resultados.csv) · [Traza por unidad](../resultados/tablas/consumo/T45_traza.csv.gz)
 
@@ -785,16 +792,16 @@ Se mueve un parámetro cada vez y se vuelve a resolver la escala para que febrer
 
 | Caso | Estación máxima | kWh/día de esa estación | Pico de la red (kW) |
 |---|---|---:|---:|
-| Central (B) | 8b1e8052a231fff | 0,411 | 3,38 |
-| Rodadura, CdA, masa, rendimiento, electrónica, viento | 8b1e8052a231fff | 0,406–0,417 | 3,27–3,53 |
-| Sin desnivel | 8b1e8050cd2bfff | 0,389 | 3,46 |
-| Velocidad de crucero | 8b1e8052a231fff | 0,397 | 3,68 |
-| Calibración sobre toda la energía | 8b1e8052a231fff | 0,448 | 3,29 |
-| Coeficiente de referencia −20 % / +20 % | 8b1e8052a231fff | 0,337 / 0,485 | 2,77 / 3,97 |
+| Central (B) | 8b1e8052a231fff | 0,423 | 3,42 |
+| Rodadura, CdA, masa, rendimiento, electrónica, viento | 8b1e8052a231fff | 0,418–0,429 | 3,35–3,52 |
+| Sin desnivel | 8b1e8050cd2bfff | 0,391 | 3,44 |
+| Velocidad de crucero | 8b1e8052a231fff | 0,408 | 3,67 |
+| Calibración sobre toda la energía | 8b1e8052a231fff | 0,460 | 3,36 |
+| Coeficiente de referencia −20 % / +20 % | 8b1e8052a231fff | 0,347 / 0,499 | 2,83 / 4,02 |
 
-Los parámetros físicos mueven la energía de la estación máxima como mucho un 5,5 % (sin
-desnivel) y el pico de la red un 8,9 % (velocidad de crucero); el orden de las estaciones
-apenas cambia (Spearman ≥ 0,972). Sin desnivel, B elige la misma estación que A. El
+Los parámetros físicos mueven la energía de la estación máxima como mucho un 7,6 % (sin
+desnivel) y el pico de la red un 7,3 % (velocidad de crucero); el orden de las estaciones
+apenas cambia (Spearman ≥ 0,971). Sin desnivel, B elige la misma estación que A. El
 coeficiente de referencia es lo que más pesa: un ±20 % mueve todo en la misma proporción.
 [Tornado](../resultados/tablas/consumo/T46_tornado.csv) · [Figura](../resultados/figuras/consumo/T46_tornado.png) · [Notebook](../consumo/T46_sensibilidad.ipynb)
 
@@ -802,10 +809,10 @@ coeficiente de referencia es lo que más pesa: un ±20 % mueve todo en la misma 
 
 | Decisión | Valor | Evidencia | Limitaciones | Qué cambia en el plan |
 |---|---|---|---|---|
-| Demanda base | Modelo A, 13,5 Wh/km | Referencia del enunciado y mayor pico simultáneo (3,82 frente a 3,38 kW) | Energía en el lado batería | T50 aplica el rendimiento del cargador a las llegadas de A |
+| Demanda base | Modelo A, 13,5 Wh/km | Referencia del enunciado y mayor pico simultáneo (3,80 frente a 3,42 kW) | Energía en el lado batería | T50 aplica el rendimiento del cargador a las llegadas de A |
 | Sensibilidad local | B calibrado con k = 1,8573 sobre rodadura y aire | La estación con más energía cambia por el desnivel; el orden general se mantiene (Spearman 0,971) | Desnivel neto, velocidad media y coeficientes de T16 | Contrastar por estación con B al escoger el emplazamiento |
 | Estaciones a vigilar en T51 | 8b1e8050cd2bfff (máxima con A) y 8b1e8052a231fff (máxima con B) | T44 y T46 | — | Incluirlas entre los emplazamientos que compara T51 |
-| Margen de demanda | ±20 % sobre el coeficiente de referencia | T46: la física mueve menos de un 6 % la estación máxima; la referencia, en proporción | El ±20 % es un contraste, no una medida | Probar el dimensionado de T54–T55 con ese margen |
+| Margen de demanda | ±20 % sobre el coeficiente de referencia | T46: la física mueve menos de un 8 % la estación máxima; la referencia, en proporción | El ±20 % es un contraste, no una medida | Probar el dimensionado de T54–T55 con ese margen |
 | Imputación de recarga | Estación donde termina cada viaje atendido | Energía por destino conciliada con viajes e integración de perfiles | Carga sin limitación de suministro | T50 lee la tabla T44 por llegada |
 | Margen de despacho | Reserva del 20 % de T35 | Cero rechazos por batería con carga en anclaje | Potencia de la estación pendiente de recarga | Mantener la reserva en la comparación eléctrica |
 

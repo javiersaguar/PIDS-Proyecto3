@@ -604,6 +604,26 @@ del 80\pc{} queda dominada.
 \end{figure}
 \FloatBarrier
 
+\subsubsection{Emplazamiento accesible}\label{sec:accesible}
+Las posiciones del modelo son extremos observados, a veces en una calzada o un patio.
+Cada estación se ha movido a espacio público y, si había una parada cerca, hacia ella,
+como recomienda la guía de NACTO \cite{nacto2016}. Se usan las calles, zonas peatonales,
+aparcamientos y bocas de metro de OpenStreetMap \cite{osmroma} y las paradas con servicio
+el \cifra{acc_dia_gtfs} en el GTFS de Roma Mobilità \cite{gtfsroma}, un día laborable de
+otro año. Cada estación se mueve como mucho 150~m, sin bajar el número de viajes cubiertos
+y sin romper la separación de 375~m; busca primero metro o tren, después tranvía y
+después autobús.
+
+\cifra{acc_junto} estaciones se acercan a una parada (\cifra{acc_junto_metro} de metro,
+\cifra{acc_junto_tranvia} de tranvía y \cifra{acc_junto_bus} de autobús),
+\cifra{acc_publico} van al espacio público más cercano y \cifra{acc_quietas} se quedan. Las que se acercan quedan a una mediana de \cifra{acc_junto_mediana}~m de esa parada, y \cifra{acc_junto_50} a menos de 50~m.
+El desplazamiento mediano es de \cifra{acc_desplaz_mediana}~m (máximo,
+\cifra{acc_desplaz_max}~m). La distancia mediana a la parada más cercana baja de
+\cifra{acc_parada_antes} a \cifra{acc_parada_despues}~m, y las estaciones a menos de 50~m
+de una parada pasan de \cifra{acc_50_antes} a \cifra{acc_50_despues}. La cobertura sube del
+\cifra{acc_cub_antes} al \cifra{acc_cub_despues}\pc{}. Los apartados siguientes usan ya
+estas posiciones. Falta comprobar sobre el terreno el espacio libre de cada sitio.
+
 \subsection{Red elegida: acceso a pie y variación en el mes (T29--T30)}
 En Tíber y Termini se midió la ruta más corta por vías transitables, con cartografía
 de OpenStreetMap archivada en noviembre de 2026 \cite{osmroma}. Cada extremo y
@@ -682,7 +702,7 @@ estación, con \cifra{inv_desvio_m}~m de más de media; sin desvío se atenderí
 \cifra{inv_sin_desvio_pct}\pc{}. El límite de rebalanceo se agota en
 \cifra{inv_noches_agotadas} de las \cifra{inv_noches} noches, y cada patinete hace
 \cifra{inv_vpd} viajes al día. Por semanas, la misma red y flota atienden del
-\cifra{inv_peor_semana_pct}\pc{} en la \cifra{inv_peor_semana}.ª, la de más demanda, al
+\cifra{inv_peor_semana_pct}\pc{} en la \cifra{inv_peor_semana}.ª, la de menos servicio, al
 \cifra{inv_mejor_semana_pct}\pc{} de la \cifra{inv_mejor_semana}.ª.
 
 \begin{figure}[!htb]
@@ -709,7 +729,7 @@ rechazos por falta de anclaje pasan de \cifra{flota_min_anclaje} a
 Sin rebalanceo, el máximo se queda en el \cifra{flota_sin_reb_pct}\pc{}. Pasar de
 \cifra{flota_min} a \cifra{flota_max} patinetes da poco más de un punto de servicio y baja el
 uso de \cifra{flota_vpd_min} a \cifra{flota_vpd_max} viajes por patinete y día. En la
-\cifra{flota_peor_semana}.ª semana, la de más demanda, \cifra{flota_min} patinetes atienden
+\cifra{flota_peor_semana}.ª semana, la de menos servicio, \cifra{flota_min} patinetes atienden
 el \cifra{flota_peor_min}\pc{}, frente al \cifra{flota_peor_diseno}\pc{} de los
 \cifra{inv_flota_diseno} del diseño: la flota mínima se queda algo por debajo del objetivo en
 la semana punta, y el diseño queda como alternativa con más margen si crece la demanda.
@@ -788,9 +808,10 @@ desvío puede saturar la estación vecina; el desglose queda en la web.
 \subsection{Comparación operativa y recarga equivalente (T39)}
 Se contrastan las finalistas de T28 y las dos variantes con flota, anclajes y
 presupuesto de traslados fijos. Las tres redes de \cifra{red_estaciones} estaciones a
-\cifra{red_radio}~m empatan en servicio: la elegida atiende \cifra{cierre_atendidos} de las
+\cifra{red_radio}~m dan casi el mismo servicio: la elegida atiende \cifra{cierre_atendidos} de las
 \cifra{cierre_solicitudes} solicitudes, la territorial \cifra{cierre_equidad_atendidos} y la
-redundante \cifra{cierre_red_atendidos}. La elegida se mantiene como referencia porque se
+redundante \cifra{cierre_red_atendidos}. Las dos variantes parten de las posiciones anteriores
+al ajuste accesible (apartado~\ref{sec:accesible}). La elegida se mantiene como referencia porque se
 fijó en T28 antes de medir el servicio y sobre ella se dimensionaron T31--T34. La red de
 \cifra{red_alternativa_radio}~m atiende más (\cifra{cierre_r350_atendidos},
 \cifra{cierre_r350_pct}\pc{} de los cubiertos) con la misma flota repartida entre menos
@@ -975,7 +996,7 @@ geométrico de \cifra{red_radio}~m en Roma, \cifra{flota_min} patinetes y
 \cifra{red_radio}~m, como pide la norma de acceso. En febrero se atienden
 \cifra{cierre_atendidos} de \cifra{cierre_solicitudes} solicitudes
 (\cifra{cierre_pct_total}\pc{} del total, \cifra{cierre_pct_cub}\pc{}
-de las cubiertas), y en la semana de más demanda el \cifra{inv_peor_semana_pct}\pc{} de las
+de las cubiertas), y en la semana de menos servicio el \cifra{inv_peor_semana_pct}\pc{} de las
 cubiertas. Los mapas peatonales localizan barreras de acceso y
 la comparación de cierres cuantifica las pérdidas de un fallo localizado.
 El catálogo por estación y las llegadas atendidas permiten pasar a

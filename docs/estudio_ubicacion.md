@@ -12,25 +12,27 @@ En la revisión con los tutores salieron tres cambios para la red de T26–T28:
 
 Este estudio rehace la ubicación con esas condiciones. Fija el número de estaciones, la
 posición exacta de cada una y los patinetes y anclajes que lleva, y clasifica cada viaje que
-queda sin cubrir.
+queda sin cubrir. Al final, cada estación se mueve unos metros a espacio público y hacia una
+parada de transporte cercana (sección 5).
 
 [Script](../movilidad/ubicacion.py) · [Tablas `T28_ubicacion_*`](../resultados/tablas/movilidad/) · [Figuras `T28_ubicacion_*`](../resultados/figuras/movilidad/)
 
 ## Resumen
 
-| | Red anterior (80 %) | **Red elegida (84 %)** |
+| | Red anterior (80 %) | **Red elegida (84 %), ya ajustada** |
 |---|---:|---:|
 | Estaciones | 159 | **128** (cota inferior 124) |
 | Radio y separación mínima | 300 m, sin separación | 300 m, **375 m** |
-| Viajes con los dos extremos cubiertos | 80,0 % | **84,13 %** |
-| Extremos a menos de 300 m | — | **90,55 %** |
-| P90 de la distancia de acceso | 309,8 m | 296,6 m |
-| Área cubierta solapada | 20,7 % | **6,4 %** |
-| Extremos con dos estaciones al alcance | — | 10,8 % |
-| Estación vecina más cercana (mínimo / mediana) | — | 390 m / 509 m |
-| Acceso a pie a 400 m (sectores de T29) | 78,2 % | 76,5 % |
-| Patinetes y anclajes (T32 y T34) | 400 y 966 | **400 y 973** |
-| Viajes cubiertos atendidos | — | 95,4 % |
+| Viajes con los dos extremos cubiertos | 80,0 % | **84,38 %** |
+| Extremos a menos de 300 m | — | **90,67 %** |
+| P90 de la distancia de acceso | 309,8 m | 296,7 m |
+| Área cubierta solapada | 20,7 % | **6,2 %** |
+| Extremos con dos estaciones al alcance | — | 10,6 % |
+| Estación vecina más cercana (mínimo / mediana) | — | 383 m / 512 m |
+| Acceso a pie a 400 m (sectores de T29) | 78,2 % | 76,0 % |
+| Patinetes y anclajes (T32 y T34) | 400 y 966 | **400 y 978** |
+| Distancia mediana a la parada más cercana | — | 65 m (83 m antes del ajuste) |
+| Viajes cubiertos atendidos | — | 95,6 % |
 
 ## 1. De dónde viene el solape
 
@@ -105,7 +107,7 @@ H3 10 y 136 con 425 m. En H3 11, 128 con 375 m y 130 con 450 m.
 
 | Finalista | Estaciones | Radio y separación | Viajes cubiertos | Extremos cubiertos | P90 | Solape | A pie a 400 m |
 |---|---:|---|---:|---:|---:|---:|---:|
-| **Elegida** | **128** | 300 m, 375 m | 84,13 % | 90,55 % | 296,6 m | 6,4 % | 76,5 % |
+| **Elegida** (ya ajustada) | **128** | 300 m, 375 m | 84,38 % | 90,67 % | 296,7 m | 6,2 % | 76,0 % |
 | Menos estaciones | 102 | 350 m, 475 m | 84,03 % | 90,49 % | 346,9 m | 6,3 % | 60,9 % |
 | Radio menor | 174 | 250 m, 312 m | 84,01 % | 90,34 % | 248,3 m | 5,6 % | 90,9 % |
 
@@ -120,11 +122,11 @@ dimensionada y acceso a pie a 400 m), con pesos iguales y con 10 000 juegos de p
 | Alternativa | Estaciones | Solape | A pie a 400 m | TOPSIS (pesos iguales) | Primera en los sorteos | Primera entre las de 300 m |
 |---|---:|---:|---:|---:|---:|---:|
 | Red anterior (80 %) | 159 | 20,7 % | 78,2 % | 0,16 | 0,0 % | 0,0 % |
-| Fusión y relleno, ajustada | 147 | 12,9 % | 81,0 % | 0,52 | 0,0 % | 4,3 % |
+| Fusión y relleno, ajustada | 147 | 12,9 % | 81,0 % | 0,52 | 0,0 % | 4,7 % |
 | Heurística, ajustada | 143 | 10,5 % | 74,0 % | 0,63 | 0,0 % | 0,0 % |
-| **MILP, ajustada (elegida)** | **128** | **6,4 %** | **76,5 %** | **0,83** | **24,5 %** | **95,7 %** |
-| 350 m, S = 475 m | 102 | 6,3 % | 60,9 % | 0,77 | 39,6 % | — |
-| 250 m, S = 312 m | 174 | 5,6 % | 90,9 % | 0,73 | 36,0 % | — |
+| **MILP, ajustada (elegida)** | **128** | **6,2 %** | **76,0 %** | **0,83** | **28,1 %** | **95,3 %** |
+| 350 m, S = 475 m | 102 | 6,3 % | 60,9 % | 0,77 | 36,8 % | — |
+| 250 m, S = 312 m | 174 | 5,6 % | 90,9 % | 0,73 | 35,1 % | — |
 
 La red anterior queda dominada por la fusión ajustada, y la heurística por el MILP. La de
 350 m gana más sorteos por tener menos estaciones, pero no cumple la norma de acceso.
@@ -143,44 +145,101 @@ La red anterior queda dominada por la fusión ajustada, y la heurística por el 
 
 ### 3.6 Patinetes por encima de la flota mínima
 
-En el dimensionado propio del estudio (378 patinetes y 973 anclajes, que atienden el
-95,0 %), cada patinete de más recupera unos dos viajes en el mes: 10 patinetes más atienden
-16 viajes más y 100 más, 204. Los rendimientos caen deprisa, por
-eso se adopta la flota mínima de T34.
+En el dimensionado propio del estudio (373 patinetes y 978 anclajes, que atienden el
+95,0 %), los primeros patinetes de más recuperan unos cuatro viajes cada uno en el mes y
+los siguientes, menos: 10 patinetes más atienden 43 viajes más y 100 más, 250. Los
+rendimientos caen, por eso se adopta la flota mínima de T34.
 [Coste de los rechazos](../resultados/tablas/movilidad/T28_ubicacion_coste_rechazos.csv)
 
 ## 4. Decisión
 
 Se adopta la red de **128 estaciones a 300 m con separación mínima de 375 m**, ubicación
-exacta con la regla `recuento`, **400 patinetes y 973 anclajes**. Cumple la norma de acceso
-(90,55 % de los extremos a menos de 300 m), reduce el área solapada del 20,7 % al 6,4 % y
-usa 31 estaciones menos que la red anterior.
+exacta con la regla `recuento`, ajuste a sitios accesibles (sección 5), **400 patinetes y
+978 anclajes**. Cumple la norma de acceso (90,67 % de los extremos a menos de 300 m), reduce
+el área solapada del 20,7 % al 6,2 % y usa 31 estaciones menos que la red anterior.
 
-## 5. Migración
+## 5. Ajuste a sitios accesibles
 
-La red nueva se ha llevado a T28–T50, la web, la memoria y la presentación, todo con
-febrero completo:
+Las posiciones de la sección 4 son extremos observados: puntos donde se dejaron patinetes,
+a veces en medio de una calzada o de un patio. Cada estación se ha movido unos metros a un
+sitio de espacio público y, si hay una parada cerca, hacia ella. La guía de NACTO pide
+hacer «every effort to site bike share stations near transit stops», sin estorbar el acceso a la
+parada y con 6 pies (1,8 m) libres detrás del anclaje
+([NACTO, *Bike Share Station Siting Guide*, 2016, p. 27](https://nacto.org/publication/bike-share-station-siting-guide/)).
+La guía no da una distancia; aquí la fija la vecindad del estudio.
+
+[Script](../movilidad/accesibilidad.py) · [Por estación](../resultados/tablas/movilidad/T28_ubicacion_accesible.csv) · [Antes y después](../resultados/tablas/movilidad/T28_ubicacion_accesible_resumen.csv)
+
+**Datos.** Calles, zonas peatonales, aparcamientos y bocas de metro de OpenStreetMap
+(Overpass, 1 de diciembre de 2026) y paradas del GTFS de Roma Mobilità con servicio el
+miércoles 2 de diciembre de 2026, el día laborable con más servicios del calendario
+(2 463 paradas en la zona). El GTFS es de 2026, no de 2021: las líneas pueden haber cambiado
+desde febrero de 2021. Las estaciones de metro se colocan en sus bocas.
+
+**Puntos posibles.** Un punto cada 5 m en zonas peatonales, calles de coexistencia y calles
+normales, más los aparcamientos; quedan fuera autopistas, vías rápidas, escaleras, túneles,
+puentes y accesos privados (1 027 863 puntos).
+
+**Regla.** Cada estación se mueve como mucho 150 m (la vecindad del afinado) y solo si el
+número de viajes cubiertos no baja (regla `recuento`) y se mantiene la separación de 375 m.
+Busca primero una parada de metro o tren a menos de 150 m, después de tranvía y después de
+autobús, y se queda en el punto válido más cercano a esa parada. Si no puede acercarse, va
+al punto de espacio público válido más cercano.
+
+| | Antes | Después |
+|---|---:|---:|
+| Viajes con los dos extremos cubiertos | 84,13 % | 84,38 % |
+| Extremos a menos de 300 m | 90,55 % | 90,67 % |
+| Área cubierta solapada | 6,4 % | 6,2 % |
+| Estación vecina más cercana (mínimo) | 390 m | 383 m |
+| Distancia mediana a la parada más cercana | 83 m | 65 m |
+| Estaciones a menos de 50 m de una parada | 33 | 45 |
+| Estaciones a menos de 100 m de una parada | 84 | 91 |
+
+95 estaciones se acercan a una parada (9 de metro, 9 de tranvía y 77 de autobús) y quedan
+a una mediana de 61 m de ella (37 a menos de 50 m); 29 se
+mueven al espacio público más cercano (10 de ellas tienen una parada a menos de 150 m, pero
+no pueden acercarse sin perder viajes o separación). Las 4 restantes no tienen un punto
+válido mejor y se quedan.
+76 acaban en zona peatonal y 48 en calle. El desplazamiento mediano es de 16 m y el máximo,
+de 120 m. Falta comprobar sobre el terreno el espacio libre de cada emplazamiento.
+
+**Vista web.** En [`#/estaciones`](https://javiersaguar.github.io/PIDS-Proyecto3/#/estaciones)
+cada estación enseña sus coordenadas, la dirección del portal más cercano a menos de 100 m
+(OpenStreetMap; 122 de 128), una foto de la calle o de un edificio cercano de Wikimedia
+Commons o de la Wikipedia italiana a menos de 300 m (con autor y licencia; 98 de 128, a una
+mediana de 71 m; es una foto de la zona, no del emplazamiento exacto, y se enlaza Street
+View para verlo), la parada cercana y sus anclajes. Una simulación por
+días y horas reproduce la traza del modelo de consumo A de T45: qué patinetes hay en cada
+estación, con su identificador y su batería, que baja con cada viaje y se recarga en el
+anclaje. Los datos los exporta [`estaciones_web.py`](../movilidad/estaciones_web.py).
+
+## 6. Migración
+
+La red nueva, con las posiciones ya ajustadas, se ha llevado a T28–T50, la web, la memoria
+y la presentación, todo con febrero completo:
 
 - T28 lee las tablas `T28_ubicacion_*`; T29–T39, T80–T81 y T40–T46 se han vuelto a ejecutar.
 - T30 pasa de «transferencia a la semana reservada» a variación por días, semanas y franjas.
 - T32 y T34 comparan las semanas del mes en lugar de la semana reservada.
 - T37 y T38 respetan la separación mínima en sus intercambios.
-- T33: con el mes completo, la regla de beneficio marginal llega al 95 % con 65 km menos que
+- T33: con el mes completo, la regla de beneficio marginal llega al 95 % con 39 km menos que
   la de déficit; se propone para la operación. El dimensionado de T31–T34 se mantiene con
   la de déficit.
 - T38: con estaciones separadas, la variante redundante ya no reduce a la mitad las pérdidas
-  por cierres (83 viajes netos frente a 84).
+  por cierres (81 viajes netos frente a 84). T37 y T38 parten de las posiciones anteriores al
+  ajuste accesible.
 
-## 6. Limitaciones
+## 7. Limitaciones
 
 - Diseño y medida usan el mismo mes; sin otro mes no hay prueba fuera de muestra.
 - La cota inferior (124) es del modelo completo; la red de 128 sale de la vecindad de las
   mejores redes conocidas, así que puede haber redes de 125–127 estaciones.
-- Las posiciones son extremos observados; falta comprobar sobre el terreno el espacio y los
-  avisos cartográficos de cada emplazamiento.
+- Las posiciones se han ajustado con OpenStreetMap y el GTFS; falta comprobar sobre el
+  terreno el espacio libre y los avisos cartográficos de cada emplazamiento.
 - El acceso a pie solo se ha medido en dos sectores con barreras.
 
-## 7. Pendiente
+## 8. Pendiente
 
 - **T85.** Patinetes por estación según el tipo de día (laborable y fin de semana), con
   anclajes únicos, una sola flota y rebalanceo al cambiar de tipo.

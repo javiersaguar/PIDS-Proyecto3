@@ -414,7 +414,7 @@ export const DIAPOSITIVAS: Diapositiva[] = [
                 <>Con los {num(d.flota.anclajes)} anclajes, <strong>{num(d.flota.minima)} patinetes</strong> son la flota más pequeña que atiende el {d.flota.objetivo} % de los viajes cubiertos.</>,
                 <>Por encima del máximo, las estaciones se llenan y no hay dónde dejar el patinete: <strong>flota y anclajes se dimensionan juntos</strong>.</>,
                 <>El rebalanceo nocturno vale unos {num(d.cierre.reb_pct - d.cierre.sin_reb_pct)} puntos de servicio.</>,
-                peor && <>En la {peor.semana}.ª semana, la de más demanda, {num(d.flota.minima)} patinetes atienden el {pc(peor.pct)}.</>,
+                peor && <>En la {peor.semana}.ª semana, la de menos servicio, {num(d.flota.minima)} patinetes atienden el {pc(peor.pct)}.</>,
               ].filter(Boolean)}
             />
           </div>

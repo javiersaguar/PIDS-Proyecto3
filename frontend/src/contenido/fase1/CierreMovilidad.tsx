@@ -324,7 +324,7 @@ function Redes({ datos, periodo }: { datos: Datos; periodo: Periodo }) {
       porQue="Con los mismos recursos, la mejor red es la que más viajes atiende; su energía por estación es la entrada de la fase de recarga."
       comoLeer="Cada punto es una red: más arriba atiende más solicitudes y más a la derecha exige más potencia simultánea. La estrella es la red elegida."
       conclusiones={[
-        <>Las redes de {h.estaciones} estaciones a {h.radio_m} m <strong>empatan en servicio</strong>: se separan {num(rango, 2)} puntos. La que más atiende es la {REDES[mejor.red].toLowerCase()} ({num(mejor.n_atendido)} frente a {num(h.n_atendido)} de la elegida).</>,
+        <>Las redes de {h.estaciones} estaciones a {h.radio_m} m <strong>dan casi el mismo servicio</strong>: se separan {num(rango, 2)} puntos. La que más atiende es la {REDES[mejor.red].toLowerCase()} ({num(mejor.n_atendido)} frente a {num(h.n_atendido)} de la elegida).</>,
         menor ? <>Bajar el radio a {menor.radio_m} m con {menor.estaciones} estaciones reparte los mismos anclajes en más sitios y atiende {num(h.n_atendido - menor.n_atendido)} viajes menos: con presupuesto fijo, menos estaciones más grandes funcionan mejor.</> : "",
         <>La red elegida sigue como referencia para consumo y recarga porque cumple la norma de acceso de T28 y sobre ella se dimensionaron flota y anclajes.
           {mejor.radio_m > h.radio_m && <> La de {mejor.radio_m} m atiende más con el mismo presupuesto, pero su radio equivale a unos {num(mejor.radio_m * RODEO_T15, 0)} m andando: <strong>no cumple la norma de 400 m</strong>.</>}</>,

@@ -1,56 +1,56 @@
 zona,viajes,cubiertos,pct,prioritaria,red,periodo,nombre
-11A,275,221,80.363636364,False,habitual,mes,Ostiense
-11B,153,100,65.359477124,True,habitual,mes,Valco S. Paolo
-11C,856,660,77.102803738,False,habitual,mes,Garbatella
-11D,91,55,60.439560440,False,habitual,mes,Navigatori
+11A,275,214,77.818181818,False,habitual,mes,Ostiense
+11B,153,101,66.013071895,True,habitual,mes,Valco S. Paolo
+11C,856,657,76.752336449,False,habitual,mes,Garbatella
+11D,91,56,61.538461538,False,habitual,mes,Navigatori
 11E,883,748,84.711211778,False,habitual,mes,Tormarancia
 11F,11,0,0.000000000,False,habitual,mes,Tre Fontane
-12A,697,315,45.193687231,True,habitual,mes,Eur
+12A,697,316,45.337159254,True,habitual,mes,Eur
 12B,34,0,0.000000000,False,habitual,mes,Villaggio Giuliano
 12C,4,0,0.000000000,False,habitual,mes,Torrino
 12D,55,0,0.000000000,False,habitual,mes,Laurentino
-15A,346,247,71.387283237,True,habitual,mes,Marconi
+15A,346,254,73.410404624,True,habitual,mes,Marconi
 15B,7,7,100.000000000,False,habitual,mes,Portuense
 15C,7,0,0.000000000,False,habitual,mes,Pian Due Torri
 15D,1,0,0.000000000,False,habitual,mes,Trullo
-16A,149,137,91.946308725,False,habitual,mes,Colli Portuensi
-16D,1987,1867,93.960744841,False,habitual,mes,Gianicolense
+16A,149,139,93.288590604,False,habitual,mes,Colli Portuensi
+16D,1987,1887,94.967287368,False,habitual,mes,Gianicolense
 16X,15,15,100.000000000,False,habitual,mes,Villa Pamphili
-17A,887,757,85.343855693,False,habitual,mes,Prati
-17B,664,567,85.391566265,False,habitual,mes,Della Vittoria
-17C,370,328,88.648648649,False,habitual,mes,Eroi
+17A,887,775,87.373167982,False,habitual,mes,Prati
+17B,664,564,84.939759036,False,habitual,mes,Della Vittoria
+17C,370,326,88.108108108,False,habitual,mes,Eroi
 18A,224,103,45.982142857,True,habitual,mes,Aurelio Sud
 18D,16,7,43.750000000,False,habitual,mes,Aurelio Nord
 19A,72,68,94.444444444,False,habitual,mes,Medaglie d' Oro
-1A,2559,2372,92.692457991,False,habitual,mes,Centro Storico
-1B,869,765,88.032220944,False,habitual,mes,Trastevere
-1C,577,503,87.175043328,False,habitual,mes,Aventino
+1A,2559,2366,92.457991403,False,habitual,mes,Centro Storico
+1B,869,771,88.722669735,False,habitual,mes,Trastevere
+1C,577,502,87.001733102,False,habitual,mes,Aventino
 1D,545,513,94.128440367,False,habitual,mes,Testaccio
-1E,2169,2005,92.438911941,False,habitual,mes,Esquilino
-1F,544,454,83.455882353,False,habitual,mes,XX Settembre
-1G,349,329,94.269340974,False,habitual,mes,Celio
-1X,189,138,73.015873016,True,habitual,mes,Zona Archeologica
+1E,2169,2002,92.300599355,False,habitual,mes,Esquilino
+1F,544,453,83.272058824,False,habitual,mes,XX Settembre
+1G,349,327,93.696275072,False,habitual,mes,Celio
+1X,189,139,73.544973545,True,habitual,mes,Zona Archeologica
 20A,97,0,0.000000000,False,habitual,mes,Tor di Quinto
 20D,259,88,33.976833977,True,habitual,mes,Farnesina
 20X,57,33,57.894736842,False,habitual,mes,Foro Italico
 2A,73,22,30.136986301,False,habitual,mes,Villaggio Olimpico
-2B,270,132,48.888888889,True,habitual,mes,Parioli
-2C,435,320,73.563218391,False,habitual,mes,Flaminio
-2D,613,493,80.424143556,False,habitual,mes,Salario
-2E,677,520,76.809453471,False,habitual,mes,Trieste
-2X,217,154,70.967741935,True,habitual,mes,Villa Borghese
-2Y,27,7,25.925925926,False,habitual,mes,Villa Ada
-3A,684,516,75.438596491,False,habitual,mes,Nomentano
-3B,46,38,82.608695652,False,habitual,mes,S. Lorenzo
-3X,91,36,39.560439560,False,habitual,mes,Università
+2B,270,133,49.259259259,True,habitual,mes,Parioli
+2C,435,323,74.252873563,False,habitual,mes,Flaminio
+2D,613,486,79.282218597,False,habitual,mes,Salario
+2E,677,527,77.843426883,False,habitual,mes,Trieste
+2X,217,157,72.350230415,True,habitual,mes,Villa Borghese
+2Y,27,10,37.037037037,False,habitual,mes,Villa Ada
+3A,684,523,76.461988304,False,habitual,mes,Nomentano
+3B,46,39,84.782608696,False,habitual,mes,S. Lorenzo
+3X,91,37,40.659340659,False,habitual,mes,Università
 3Y,1,1,100.000000000,False,habitual,mes,Verano
 4H,1,1,100.000000000,False,habitual,mes,Sacco Pastore
-6A,36,34,94.444444444,False,habitual,mes,Torpignattara
-9A,1228,1187,96.661237785,False,habitual,mes,Tuscolano Nord
-9B,917,861,93.893129771,False,habitual,mes,Tuscolano Sud
+6A,36,33,91.666666667,False,habitual,mes,Torpignattara
+9A,1228,1190,96.905537459,False,habitual,mes,Tuscolano Nord
+9B,917,856,93.347873501,False,habitual,mes,Tuscolano Sud
 9D,1174,1125,95.826235094,False,habitual,mes,Appio
-9E,846,800,94.562647754,False,habitual,mes,Latino
-SIN_ASIGNAR,16,12,75.000000000,False,habitual,mes,Sin zona asignada
+9E,846,812,95.981087470,False,habitual,mes,Latino
+SIN_ASIGNAR,16,13,81.250000000,False,habitual,mes,Sin zona asignada
 11A,275,223,81.090909091,False,equidad,mes,Ostiense
 11B,153,99,64.705882353,True,equidad,mes,Valco S. Paolo
 11C,856,657,76.752336449,False,equidad,mes,Garbatella
