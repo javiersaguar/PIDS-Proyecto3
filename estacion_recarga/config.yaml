@@ -3,8 +3,12 @@
 demanda:
   red: habitual  # Red de diseño (T28/T39), la misma que usa consumo.
   modelo_base: a  # Modelo A (13,5 Wh/km) como referencia; B calibrado como sensibilidad.
-  # Rendimiento del cargador (red → batería). Hipótesis sin dato del fabricante: los
-  # cargadores de baterías de ion-litio de este tamaño suelen moverse entre 0,85 y 0,95.
+  # Rendimiento del cargador (red → batería). Widmer y Gauch (Empa, 2012),
+  # «Wieviel Strom verbrauchen E-Scooter tatsächlich?», Forschungstagung Neue Mobilität,
+  # usan η = 90 % para el cargador de un patinete de ion-litio moderno
+  # (https://www.newride.ch/documents/forschungstagung-2012/1-Verbrauch.pdf).
+  # El mismo texto da un rango de cargadores del 70 % al 97 %; la sensibilidad de T50
+  # se queda en 0,85 y 0,95, alrededor del 90 %. No es la ficha del cargador de Helbiz.
   # La energía y la potencia en el lado AC son las de batería divididas por este valor.
   eta_cargador: 0.90
   eta_cargador_sensibilidad: [0.85, 0.95]
@@ -14,8 +18,12 @@ demanda:
   cargadores_sensibilidad: [0.5, 0.25]
   paso_min: 15  # Intervalo de las curvas de potencia (plan, sección 6).
   cuantil: 0.95  # P95 de potencia por intervalo y de energía diaria.
-  # Un intervalo cuenta como hora de sol si el sol está al menos a esta altura en la
-  # estación. Por debajo de 10° la producción de una marquesina es marginal.
+  # Un intervalo cuenta como hora de sol si el sol está al menos a esta altura.
+  # Marion et al. (NREL/TP-520-26909, 1999, «Validation of a Photovoltaic Module
+  # Energy Ratings Procedure at NREL») separan las elevaciones de 10° o menos porque
+  # el error instrumental del piranómetro se duplica (límite 0,10 frente a 0,05).
+  # Por debajo de ese corte la hora no cuenta como hora de sol en T50 y en la política
+  # de carga. No es un cero de producción de la marquesina.
   altura_solar_min_grados: 10
   candidatas_por_criterio: 1  # Estaciones que pasa cada criterio a la comparación de T51.
 
@@ -97,3 +105,44 @@ solar:
     perdidas_pct: 14.08
     tmy_desde: 2005
     tmy_hasta: 2023
+
+# Disposición que usan T54 y T55. `solar.acimut_grados` sigue en 180: es la serie
+# publicada de T52 y no se sustituye. Con el eje de la marquesina a 100°, el acimut
+# 180 deja 4 módulos (1,78 kWp). Paralelos a la marquesina (acimut 190°) caben 8
+# (3,56 kWp). PVWatts v8, con la misma consulta de T52, da 85,951 kWh/kWp en febrero
+# frente a 86,404 a 180°: un 0,52 % menos por kWp y un 99 % más en la cubierta
+# (306,0 kWh frente a 153,8). La serie está en T52_produccion_hora_az190.csv.
+disposicion:
+  acimut_grados: 190
+  serie: T52_produccion_hora_az190.csv
+
+# BeeBattery Home (enunciado: 4 kWh/4 kW, 8 kWh/5 kW, 12 kWh/5 kW, 90 V, LMO).
+# Ingeteam, lista ABH2010IMB09 rev. A (22/07/2020), confirma BeeBattery Home 4, 8 y 12
+# de 90 V y 66 A máximos. BeePlanet no publica rendimiento de carga, de descarga ni
+# profundidad de descarga. Hipótesis: la capacidad útil es la nominal y el balance no
+# añade pérdidas de batería; el rendimiento del inversor fotovoltaico ya está en la
+# serie AC de PVWatts. La sensibilidad (no es la ficha) usa el orden que miden Orth y
+# otros (Journal of Energy Storage, 2023) en sistemas residenciales: caminos de
+# conversión desde el 90 % y profundidad de descarga en torno al 95 %.
+bateria:
+  eta_carga: 1.0
+  eta_descarga: 1.0
+  dod: 1.0
+  sensibilidad_eta_carga: 0.90
+  sensibilidad_eta_descarga: 0.90
+  sensibilidad_dod: 0.95
+  modelos:
+    - {nominal_kwh: 0, potencia_kw: 0}
+    - {nominal_kwh: 4, potencia_kw: 4}
+    - {nominal_kwh: 8, potencia_kw: 5}
+    - {nominal_kwh: 12, potencia_kw: 5}
+
+# Balance horario (T54–T55). Se parte del mínimo útil (batería vacía) en todos los
+# diseños: la serie empieza a medianoche y no hay un enero de demanda con el que
+# calentar. Regla de elección, fijada antes del barrido: entre los diseños que caben
+# en la marquesina y cumplen el objetivo con la producción de referencia, el de menos
+# módulos y, a igualdad, el de menos batería. Si ninguno llega al 95 % de horas
+# activas autónomas, se prueba el 90 %. Si tampoco, el de más horas autónomas.
+balance:
+  objetivos_autonomia_pct: [90, 95]
+  produccion_baja: 0.60

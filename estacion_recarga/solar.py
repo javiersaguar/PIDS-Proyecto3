@@ -219,6 +219,72 @@ def descargar_pvwatts(capacidad_kw=None, forzar=False):
     print(nombre, len(crudo) // 1024, "kB")
 
 
+def _param_como_t52(acimut):
+    """Misma consulta que T52, con la inclinación ya publicada, y otro acimut.
+
+    No llama a PVGIS: la inclinación sale de `T52_resumen.csv`.
+    """
+    pw = ajustes()["pvwatts"]
+    resumen = pd.read_csv(TABLAS / "T52_resumen.csv").iloc[0]
+    return {"lat": round(float(resumen.lat), 4), "lon": round(float(resumen.lon), 4),
+            "system_capacity": pw["capacidad_kw"], "module_type": pw["module_type"], "losses": pw["perdidas_pct"],
+            "array_type": pw["array_type"], "tilt": float(resumen.inclinacion), "azimuth": float(acimut),
+            "dc_ac_ratio": pw["dc_ac_ratio"], "inv_eff": pw["inv_eff_pct"], "dataset": pw["dataset"],
+            "radius": pw["radio"], "timeframe": pw["timeframe"]}
+
+
+def nombre_pvwatts_acimut(acimut):
+    sid, _, _ = estacion()
+    return f"pvwatts_v8_{sid}_1kw_az{int(round(acimut))}"
+
+
+def descargar_pvwatts_acimut(acimut, forzar=False):
+    """Pide 1 kWp con otro acimut. No sustituye el archivo de T52 (acimut 180).
+
+    La clave sale de NREL_API_KEY y, si no está, de la clave pública DEMO_KEY.
+    """
+    carpeta, nombre = EXTERNOS / "pvwatts", nombre_pvwatts_acimut(acimut)
+    if not forzar and (carpeta / f"{nombre}.json.gz").exists():
+        return nombre
+    clave = os.environ.get("NREL_API_KEY") or "DEMO_KEY"
+    param = _param_como_t52(acimut)
+    url = ajustes()["pvwatts"]["url"]
+    try:
+        js = json.loads(_pedir(url + "?" + urlencode({"api_key": clave, **param})))
+    except HTTPError as error:
+        raise RuntimeError(f"PVWatts respondió HTTP {error.code} para el acimut {acimut}.") from None
+    except (URLError, TimeoutError, ValueError):
+        raise RuntimeError("No se pudo leer una respuesta válida de PVWatts.") from None
+    if js.get("errors"):
+        raise RuntimeError(f"PVWatts devolvió errores: {_sin_clave(js['errors'])}")
+    crudo = json.dumps(_sin_clave(js), ensure_ascii=False).encode().replace(b"DEMO_KEY", b"***")
+    if clave != "DEMO_KEY":
+        assert clave not in crudo.decode()
+    _guardar(carpeta, nombre, crudo, {
+        "fuente": "PVWatts V8 API, National Laboratory of the Rockies (antes NREL)", "url": url,
+        "documentacion": "https://developer.nlr.gov/docs/solar/pvwatts/v8/", "parametros": param,
+        "base_meteorologica": js.get("station_info", {}).get("weather_data_source"),
+        "estacion_meteorologica": {k: js.get("station_info", {}).get(k) for k in ("lat", "lon", "elev", "tz", "distance")},
+        "unidades": "ac y dc en W medios de cada hora (Wh); poa, dn y df en W/m2; tamb y tcell en °C",
+        "convencion_horaria": "8760 valores en hora estándar local (tz de station_info) desde el 1 de enero a las 0 h",
+        "licencia": "Servicio público del Gobierno de EE. UU.; la documentación de la API no indica licencia",
+        "uso": "Disposición de módulos paralela a la marquesina (T54–T55). No sustituye la serie de T52.",
+        "clave": "DEMO_KEY" if clave == "DEMO_KEY" else "NREL_API_KEY"})
+    print(nombre, len(crudo) // 1024, "kB")
+    return nombre
+
+
+def serie_acimut(acimut):
+    """Horas de febrero (W por kWp) de una consulta de acimut ya archivada, en hora de Roma."""
+    js = _leer(EXTERNOS / "pvwatts", nombre_pvwatts_acimut(acimut))
+    tz = float(js["station_info"]["tz"])
+    h = js["outputs"]
+    inicio = pd.Timestamp("2021-01-01") - pd.Timedelta(hours=tz)
+    t = pd.date_range(inicio.tz_localize("UTC"), periods=len(h["ac"]), freq="h").tz_convert(ROMA)
+    cols = [k for k in ("ac", "dc", "poa", "dn", "df", "tamb", "tcell", "wspd") if k in h]
+    return febrero(pd.DataFrame({k: h[k] for k in cols}, index=t))
+
+
 def pvwatts(capacidad_kw=None):
     """Serie horaria de PVWatts (W) con índice en hora de Roma. El año típico se etiqueta con 2021."""
     js = _leer(EXTERNOS / "pvwatts", nombre_pvwatts(capacidad_kw))
@@ -356,18 +422,20 @@ def pvgis_mensual():
     return pd.DataFrame(js["outputs"]["monthly"]["fixed"]).set_index("month"), js["inputs"]
 
 
-def modulos_en_cubierta(largo_m, fondo_m, eje_grados, inclinacion_grados):
+def modulos_en_cubierta(largo_m, fondo_m, eje_grados, inclinacion_grados, acimut_grados=None):
     """Disposición factible en planta con el acimut FV y las filas separadas.
 
     Cada fila se coloca transversal al acimut. Se prueban los dos giros del módulo
     y desfases de la primera fila. El paso evita sombra mutua con sol perpendicular
-    a las filas por encima de la altura de diseño.
+    a las filas por encima de la altura de diseño. `acimut_grados` sustituye al de la
+    configuración solo en esta cuenta; T52 sigue leyendo el acimut publicado.
     """
     s = ajustes()
     m = s["modulo"]
     g = s["cubierta"]
     beta = np.radians(inclinacion_grados)
-    giro = np.radians(eje_grados - (s["acimut_grados"] - 90))
+    azimut = s["acimut_grados"] if acimut_grados is None else float(acimut_grados)
+    giro = np.radians(eje_grados - (azimut - 90))
     a, b = np.cos(giro), np.sin(giro)
     margen = g["margen_borde_m"]
     mejor = (0, "sin encaje")
@@ -450,5 +518,7 @@ if __name__ == "__main__":
     if sys.argv[1:] == ["descargar"]:
         descargar_pvgis()
         descargar_pvwatts()
+    elif len(sys.argv) == 3 and sys.argv[1] == "acimut":
+        descargar_pvwatts_acimut(float(sys.argv[2]))
     else:
         print(__doc__)

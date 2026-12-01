@@ -48,6 +48,9 @@ def test_modulos_alineados_y_en_diagonal():
     assert modulos_en_cubierta(0.5, 0.5, 90, 37)[0] == 0
     assert modulos_en_cubierta(10.4, 2.5, 90, 37) == (8, "vertical")
     assert modulos_en_cubierta(10.4, 2.5, 125, 37) == (2, "vertical")
+    # Eje de T51 a 100°: al sur caben 4; paralelos a la marquesina (acimut 190°) caben 8.
+    assert modulos_en_cubierta(10.4, 2.5, 100, 37) == (4, "vertical")
+    assert modulos_en_cubierta(10.4, 2.5, 100, 37, acimut_grados=190) == (8, "vertical")
 
 
 def test_sin_clave():

@@ -81,6 +81,13 @@ orientación, pérdidas, relación DC/AC e inversor) está en el bloque `solar` 
   febrero de 2021) y con pvlib sobre tres climas, y documenta la base de radiación y la
   convención horaria de cada fuente (`T53_contraste.csv`, `T53_mensual.csv`, `T53_fuentes.csv`).
 
+La serie publicada de T52, con acimut 180°, no se modifica. La marquesina de T51 tiene el
+eje a 100°: al sur caben 4 módulos y paralelos al eje (acimut 190°) caben 8. Girar 10°
+cuesta un 0,52 % de producción por kWp en febrero (PVWatts v8, misma consulta; clave
+`NREL_API_KEY` o la pública `DEMO_KEY`) y casi duplica la energía de la cubierta.
+T54 y T55 usan esa disposición
+(`T52_produccion_hora_az190.csv`, bloque `disposicion`).
+
 Las [pruebas](test_solar.py) comprueban el paso a medias horarias, las 672 horas de febrero,
 el mediodía solar, que no se guarda ninguna clave y el modelo de pvlib en condiciones estándar.
 
