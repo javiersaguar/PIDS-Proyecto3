@@ -1138,6 +1138,38 @@ no es el mismo.
   \caption{Día medio de la energía cargada en Via del Colosseo con las tres políticas.}\label{fig:t56}
 \end{figure}
 
+\subsection{Previsión, año y coste}
+En la semana del 22 al 28, la media de cada hora se equivoca
+\cifra{rec_t57_mae}~Wh y la misma hora del día anterior
+\cifra{rec_t57_mae_ayer}~Wh. En las horas con demanda el error de la media es
+\cifra{rec_t57_mae_activas}~Wh. Con un mes de serie, esa comparación no cambia
+el número de módulos ni la batería.
+
+El año típico de la cubierta de \cifra{rec_t55_kwp}~kWp produce
+\cifra{rec_t58_produccion}~kWh. Febrero es el \cifra{rec_t58_parte}\pc{}.
+Si la demanda horaria de febrero se repite hasta cubrir el año, la estación
+pide \cifra{rec_t58_demanda}~kWh y no importa nada. Febrero de 2021 tiene
+toque de queda de 22 a 5~h, así que esta repetición no es la demanda de un
+año sin restricciones (figura~\ref{fig:t58}).
+
+\begin{figure}[!htb]
+  \centering
+  \includegraphics[width=0.86\textwidth]{T58_meses}
+  \caption{Producción del año típico y demanda de febrero repetida, con un módulo y 4~kWh.}\label{fig:t58}
+\end{figure}
+
+La cubierta, a \cifra{rec_t59_pv_wp}~€/Wp sin IVA, sale a \cifra{rec_t59_pv}~€
+\cite{etippv2024}. La batería de 4~kWh entra entre \cifra{rec_t59_bat_baja}
+y \cifra{rec_t59_bat_alta}~€: es el rango publicado para el consumidor europeo
+a principios de 2024, no la ficha de BeePlanet \cite{mckinsey2024}. La
+electricidad que deja de comprarse se valora a \cifra{rec_t59_precio}~€/kWh
+\cite{eurostat_nrg_pc_204} y el CO$_2$, con el factor de consumo de 2024,
+a \cifra{rec_t59_factor}~g/kWh \cite{ispra2026}. En febrero se evitan
+\cifra{rec_t59_co2}~kg. Si ese mes se repitiera, el ahorro anual, ya restada
+la operación de la cubierta, sería de \cifra{rec_t59_ahorro}~€ y la inversión
+tardaría \cifra{rec_t59_anios} años en recuperarse al precio bajo de la
+batería, o \cifra{rec_t59_anios_alta} al alto.
+
 % ------------------------------------------------------------------------------------------
 \section{Conclusiones}
 

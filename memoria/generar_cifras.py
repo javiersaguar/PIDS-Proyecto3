@@ -823,6 +823,31 @@ def cifras() -> dict[str, str]:
                             / yaml.safe_load((RAIZ.parent / "estacion_recarga" / "config.yaml")
                                              .read_text(encoding="utf-8"))["demanda"]["eta_cargador"], 2),
     }
+    t57 = leer("estacion_recarga/T57_prevision.csv").set_index("modelo")
+    t58 = leer("estacion_recarga/T58_anual.csv").iloc[0]
+    t58m = leer("estacion_recarga/T58_meses.csv")
+    feb = float(t58m.loc[t58m.mes == 2, "produccion_kwh"].iloc[0])
+    t59 = leer("estacion_recarga/T59_coste.csv").set_index("caso")
+    ano = t59.loc["ano_repetido"]
+    coste = yaml.safe_load((RAIZ.parent / "estacion_recarga" / "config.yaml").read_text(encoding="utf-8"))["coste"]
+    c |= {
+        "rec_t57_mae": num(t57.at["media", "mae_wh"], 0),
+        "rec_t57_mae_ayer": num(t57.at["persistencia", "mae_wh"], 0),
+        "rec_t57_mae_activas": num(t57.at["media", "mae_activas_wh"], 0),
+        "rec_t58_produccion": num(t58.produccion_kwh, 0),
+        "rec_t58_demanda": num(t58.demanda_kwh, 0),
+        "rec_t58_parte": num(100 * feb / t58.produccion_kwh, 1),
+        "rec_t59_pv_wp": num(coste["pv_eur_por_wp"], 2),
+        "rec_t59_pv": num(ano.inversion_pv_eur, 0),
+        "rec_t59_bat_baja": num(ano.inversion_bateria_baja_eur, 0),
+        "rec_t59_bat_alta": num(ano.inversion_bateria_alta_eur, 0),
+        "rec_t59_precio": num(coste["electricidad_eur_por_kwh"], 4),
+        "rec_t59_factor": num(coste["co2_g_por_kwh"], 1),
+        "rec_t59_co2": num(t59.at["febrero_diseno", "co2_evitado_kg"], 1),
+        "rec_t59_ahorro": num(ano.ahorro_eur, 0),
+        "rec_t59_anios": num(ano.anios_baja, 0),
+        "rec_t59_anios_alta": num(ano.anios_alta, 0),
+    }
     return c
 
 

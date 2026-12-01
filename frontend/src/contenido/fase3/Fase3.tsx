@@ -12,6 +12,9 @@ import { T51 } from "./T51";
 import { T54 } from "./T54";
 import { T55 } from "./T55";
 import { T56 } from "./T56";
+import { T57 } from "./T57";
+import { T58 } from "./T58";
+import { T59 } from "./T59";
 
 // Un solo periodo: los 28 días de febrero.
 type Periodo = "mes";
@@ -48,6 +51,9 @@ const TAREAS = [
   { id: "t54", titulo: "Balance horario", objetivo: "Simular hora a hora la producción, la demanda, la batería de 4 kWh y la red en la estación de Via del Colosseo." },
   { id: "t55", titulo: "Paneles y batería", objetivo: "Barrido de módulos y de baterías de 0, 4, 8 y 12 kWh, con la producción de referencia y un 40 % menor, y elección del diseño." },
   { id: "t56", titulo: "Cuándo cargar", objetivo: "Comparar la carga inmediata, la carga por debajo del 80 % y la carga solo con sol, con el diseño de T55." },
+  { id: "t57", titulo: "Previsión horaria", objetivo: "Medir el error de prever la demanda de cada hora con la misma hora de ayer y con la media de esa hora." },
+  { id: "t58", titulo: "Año típico", objetivo: "Ver si el diseño de T55 sigue sin red cuando la demanda de febrero se repite en el año meteorológico." },
+  { id: "t59", titulo: "Coste y CO₂", objetivo: "Separar la inversión de la operación del diseño y valorar la electricidad y el CO₂ evitados con precios publicados." },
 ];
 const CASOS: Record<Caso, string> = {
   ideal: "Ideal (carga al llegar)", cargadores_100: "Un cargador por anclaje", cargadores_50: "Mitad de anclajes", cargadores_25: "Cuarta parte",
@@ -68,7 +74,7 @@ export function Fase3() {
         <span className="id">{t.id.toUpperCase()}</span>{t.titulo}</a>)}
       {actual.id === "t50" && <a href="#/fase3/decisiones">Decisiones</a>}
     </nav>
-    {actual.id === "t51" ? <T51 tarea={actual} /> : actual.id === "t52" ? <T52 tarea={actual} /> : actual.id === "t53" ? <T53 tarea={actual} /> : actual.id === "t54" ? <T54 tarea={actual} /> : actual.id === "t55" ? <T55 tarea={actual} /> : actual.id === "t56" ? <T56 tarea={actual} /> : <>
+    {actual.id === "t51" ? <T51 tarea={actual} /> : actual.id === "t52" ? <T52 tarea={actual} /> : actual.id === "t53" ? <T53 tarea={actual} /> : actual.id === "t54" ? <T54 tarea={actual} /> : actual.id === "t55" ? <T55 tarea={actual} /> : actual.id === "t56" ? <T56 tarea={actual} /> : actual.id === "t57" ? <T57 tarea={actual} /> : actual.id === "t58" ? <T58 tarea={actual} /> : actual.id === "t59" ? <T59 tarea={actual} /> : <>
     {datos && base && <Cifras cifras={[
       { valor: num(base.kwh_dia, 2) + " kWh/día", nombre: "Energía desde la red", detalle: datos.estaciones.filter((e) => e.periodo === periodo).length + " estaciones · cargador con η = " + num(datos.eta_cargador, 2) },
       { valor: num(base.pico_red_kw, 2) + " kW", nombre: "Pico de la red", detalle: "P95 de " + num(base.p95_red_kw, 2) + " kW en 15 min" },

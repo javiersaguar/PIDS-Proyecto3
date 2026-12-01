@@ -110,9 +110,9 @@ responde a una pregunta y deja una tabla o figura que se cita en `docs/conclusio
 | T54 | Balance horario FV + batería + red | R | Javier | hecha | [Notebook](../estacion_recarga/T54_balance.ipynb) · [Web](https://javiersaguar.github.io/PIDS-Proyecto3/#/fase3/t54) · 8 módulos y 4 kWh: 306,0 kWh producidos, 10,44 kWh de demanda, 0 kWh importados y 291,9 kWh vertidos |
 | T55 | Comparar paneles y 0, 4, 8 y 12 kWh de batería con producción de referencia y baja | R | Javier | hecha | [Notebook](../estacion_recarga/T55_disenos.ipynb) · [Web](https://javiersaguar.github.io/PIDS-Proyecto3/#/fase3/t55) · 1 módulo y 4 kWh cubren el 100 % de las horas activas; sin batería el máximo es el 52 % |
 | T56 | Comparar carga inmediata y solar con reserva de patinetes listos y conciliar la carga final | E | Javier | hecha | [Notebook](../estacion_recarga/T56_carga.ipynb) · [Web](https://javiersaguar.github.io/PIDS-Proyecto3/#/fase3/t56) · las tres políticas atienden 18.861 viajes e importan 0 kWh en la estación; con sol el pico de la red pasa de 3,85 a 13,63 kW y hay 1 rechazo por batería |
-| T57 | Previsión de demanda horaria | E | | pendiente | |
-| T58 | Extrapolación anual | E | | pendiente | |
-| T59 | Valoración económica y CO₂ | E | | pendiente | |
+| T57 | Previsión de demanda horaria | E | Javier | hecha | [Notebook](../estacion_recarga/T57_prevision.ipynb) · [Web](https://javiersaguar.github.io/PIDS-Proyecto3/#/fase3/t57) · en la semana del 22 al 28 la media de la hora se equivoca 16 Wh y la misma hora de ayer 25 Wh; con demanda, 33 Wh |
+| T58 | Extrapolación anual | E | Javier | hecha | [Notebook](../estacion_recarga/T58_anual.ipynb) · [Web](https://javiersaguar.github.io/PIDS-Proyecto3/#/fase3/t58) · el año típico de 0,445 kWp produce 615 kWh; repitiendo la demanda de febrero no se importa nada |
+| T59 | Valoración económica y CO₂ | E | Javier | hecha | [Notebook](../estacion_recarga/T59_coste.ipynb) · [Web](https://javiersaguar.github.io/PIDS-Proyecto3/#/fase3/t59) · la cubierta sale a 721 € y la batería entre 1600 y 4800 €; si febrero se repite el ahorro es de 38 €/año y la recuperación va de 61 a 146 años |
 
 ## Fase 4. Conclusiones y entrega (10 %)
 

@@ -119,6 +119,29 @@ antes. El pico de la red pasa de 3,85 kW a 13,63 kW si solo se carga con sol, y 
 cierre quedan 8,91 kWh sin cargar en la flota. Las [pruebas](test_carga.py)
 comprueban el reparto horario y que la tracción, en corriente alterna, cuadra con T50.
 
+## T57 · Previsión
+
+[T57](T57_prevision.ipynb) compara, en la semana del 22 al 28, la misma hora de ayer
+con la media de esa hora en los días ya vistos. La media se equivoca 16 Wh y ayer
+25 Wh; en las horas con demanda, 33 Wh. No cambia el diseño. Las
+[pruebas](test_prevision.py) comprueban que la media no usa el futuro.
+
+## T58 · Año
+
+[T58](T58_anual.ipynb) escala la serie archivada de 1 kWp a 190° hasta los 0,445 kWp
+de T55 y repite la demanda de febrero a lo largo del año típico. Produce 615 kWh y
+no importa nada. Febrero de 2021 tiene toque de queda: la repetición no es una
+previsión de la demanda. Las [pruebas](test_anual.py) comprueban que febrero cuadra
+con la serie versionada.
+
+## T59 · Coste
+
+[T59](T59_coste.ipynb) separa la inversión (1,62 €/Wp de ETIP PV y 400–1200 €/kWh de
+McKinsey) de la operación (0,3111 €/kWh de Eurostat y 10 €/kWp al año). En febrero
+se evitan 2,0 kg de CO₂ con el factor de consumo de ISPRA. Si febrero se repitiera,
+el ahorro anual sería de 38 € y la inversión tardaría entre 61 y 146 años. Las
+[pruebas](test_coste.py) separan la energía evitada de la inversión.
+
 Las [pruebas](test_solar.py) comprueban el paso a medias horarias, las 672 horas de febrero,
 el mediodía solar, que no se guarda ninguna clave y el modelo de pvlib en condiciones estándar.
 
