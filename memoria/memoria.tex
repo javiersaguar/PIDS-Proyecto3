@@ -37,7 +37,7 @@
 \setlist{itemsep=1pt,topsep=3pt}
 \setlength{\parskip}{4pt}
 \setlength{\parindent}{0pt}
-\graphicspath{{../resultados/figuras/exploracion/}{../resultados/figuras/movilidad/}{../resultados/figuras/consumo/}{../resultados/figuras/estacion_recarga/}}
+\graphicspath{{../resultados/figuras/exploracion/}{../resultados/figuras/movilidad/}{../resultados/figuras/consumo/}}
 \definecolor{tenue}{HTML}{526576}
 \definecolor{fondo}{HTML}{F2F5F8}
 \newcolumntype{Y}{>{\raggedright\arraybackslash}X}
@@ -1014,12 +1014,11 @@ la carga a las horas de sol es la alternativa.
 
 
 T50 simula la red de referencia con un cargador por anclaje y un rendimiento
-del 90\pc{} \cite{widmer2012}, ensayado entre el 85\pc{} y el 95\pc{}.
+del 90\pc{}, hipótesis ensayada entre el 85\pc{} y el 95\pc{}.
 Resultan \cifra{rec_red_kwh}~kWh AC en febrero y un pico agregado de
 \cifra{rec_red_pico}~kW AC. El \cifra{rec_red_sin_sol}\pc{} corresponde a
-intervalos con el sol por debajo de 10\textdegree{} \cite{marion1999}. Por debajo
-de esa elevación el límite de error del piranómetro se duplica, y la hora no
-cuenta como hora de sol.
+intervalos con el sol por debajo del umbral geométrico de 10\textdegree{},
+una hipótesis para clasificar la demanda.
 
 \subsection{Estación elegida}
 T50 coloca a \texttt{\cifra{rec_candidata_t50}} como primera candidata por
@@ -1055,120 +1054,66 @@ Con la misma meteorología que PVWatts, pvlib \cite{pvlib} da un
 sensibilidad de generación. La serie de PVWatts sirve como referencia
 meteorológica de T54 y queda por incorporar la sombra horaria de los edificios.
 
-Con el eje a \cifra{rec_eje}\textdegree{}, al sur caben \cifra{rec_modulos} módulos
-y paralelos a la marquesina (acimut 190\textdegree{}) caben \cifra{rec_disp_modulos}
-(\cifra{rec_disp_kwp}~kWp). Girar 10\textdegree{} resta un \cifra{rec_az_perdida}\pc{}
-de producción por kWp en febrero. T54 usa esa cubierta y deja la serie de 180\textdegree{}
-como estaba. El balance parte de batería vacía: febrero empieza a medianoche y no hay
-demanda de enero con la que calentar. BeePlanet no publica rendimiento ni profundidad
-de descarga \cite{ingeteam2020}; la capacidad útil es la nominal de 4~kWh y no se
-descuentan pérdidas de batería. En sistemas residenciales medidos, la profundidad de
-descarga ronda el 95\pc{} y los caminos de conversión parten del 90\pc{} \cite{orth2023}:
-es una sensibilidad, no la ficha de este equipo.
-
-Los \cifra{rec_disp_modulos} módulos producen \cifra{rec_t54_produccion}~kWh y la
-estación pide \cifra{rec_demanda}~kWh. No se importa nada. Se vierten
-\cifra{rec_t54_excedente}~kWh. La batería entrega \cifra{rec_t54_descarga}~kWh y el
-sol cubre en la hora \cifra{rec_t54_directa}~kWh. De la demanda, \cifra{rec_t54_noche}~kWh
-caen antes de las 8~h o desde las 17~h, y \cifra{rec_t54_noche_bat}~kWh de esa franja
-salen de la batería. Las \cifra{rec_t54_activas} horas con demanda son autónomas y
-ningún día pierde autonomía. Al cierre quedan \cifra{rec_t54_final}~kWh en la batería
-(figura~\ref{fig:t54}).
-
-\begin{figure}[!htb]
-  \centering
-  \includegraphics[width=\textwidth]{T54_jornadas}
-  \caption{Día medio y día de menos sol en Via del Colosseo, con 8 módulos y 4~kWh.
-  Producción y batería en el eje izquierdo; demanda y red en el derecho.}\label{fig:t54}
-\end{figure}
+T54 simula cada hora de febrero en el lado AC: la producción cubre primero la demanda, el
+excedente carga la batería y el déficit la descarga, con
+$B' = B + \eta_c E_{in} - E_{out}/\eta_d$ y límites de potencia y de capacidad útil; lo que
+falta lo pone la red. Las baterías del enunciado se modelan con un 90\pc{} de capacidad útil
+y un 90\pc{} de rendimiento de ida y vuelta, hipótesis sin ficha del fabricante. El balance
+cierra en las \cifra{rec_horas} horas y en los cuatro casos de control (hora sin sol, hora con excedente,
+batería llena y descarga limitada por potencia). Un módulo sin batería solo cubre el
+\cifra{rec_t54_sinbat_aut}\pc{} de las horas con demanda: vierte
+\cifra{rec_t54_sinbat_vertido}~kWh al mediodía y toma \cifra{rec_t54_sinbat_red}~kWh de la red
+por la tarde. Con la batería de 4~kWh, el \cifra{rec_t54_aut}\pc{} de las horas son autónomas
+y la red pone \cifra{rec_t54_red}~kWh; la batería pierde \cifra{rec_t54_perdidas}~kWh y acaba
+el mes con \cifra{rec_t54_saldo}~kWh más de los que tenía.
 
 \subsection{Diseños y criterio de autonomía}
-El barrido recorre de cero a \cifra{rec_disp_modulos} módulos, las baterías de 0, 4, 8
-y 12~kWh y la producción de referencia junto con un 40\pc{} menos. La regla, fijada
-antes del resultado, toma entre los diseños que caben en la marquesina el de menos
-módulos y, a igualdad, el de menos batería. Primero busca el 95\pc{} de horas activas
-autónomas y, si no hay, el 90\pc{}.
-
-Sale un módulo de \cifra{rec_t55_kwp}~kWp y \cifra{rec_t55_bat}~kWh
-(\cifra{rec_t55_kw}~kW), con \cifra{rec_t55_m2}~m$^2$ de módulo dentro de los
-\cifra{rec_cubierta_m2}~m$^2$ de la marquesina. Cubre el \cifra{rec_t55_autonomia}\pc{}
-de las horas con demanda y no importa nada. Sin batería, los ocho módulos se quedan
-en el \cifra{rec_t55_sin_bat}\pc{}: la noche no se cubre, así que 0~kWh no cumple
-ninguno de los dos objetivos. Pasar del 90\pc{} al 95\pc{} no añade módulos ni
-capacidad. Con la producción un 40\pc{} menor, el mismo diseño sigue en el
-\cifra{rec_t55_autonomia}\pc{}. Ningún diseño del barrido supera la marquesina
-(figura~\ref{fig:t55}). Pedir PVWatts los \cifra{rec_t55_kwp}~kWp da un
-\cifra{rec_t55_escala}\pc{} más en febrero que escalar la serie de 1~kWp.
-
-\begin{figure}[!htb]
-  \centering
-  \includegraphics[width=\textwidth]{T55_autonomia}
-  \caption{Horas activas autónomas según módulos y batería, con la producción de
-  referencia y un 40\pc{} menor.}\label{fig:t55}
-\end{figure}
-
-T56 compara, en la red de 128 estaciones y con los patinetes llenos al empezar,
-la carga inmediata, la carga solo por debajo del 80\pc{} y la carga solo con sol.
-El criterio, fijado antes de simular, admite perder un 1\pc{} de los viajes
-atendidos. Es una hipótesis de diseño. Las tres sirven los mismos
-\cifra{rec_t56_viajes} viajes, así que el criterio no separa. Con sol hay
-\cifra{rec_t56_rechazos} rechazo por batería y el SoC mínimo baja del
-\cifra{rec_t56_soc}\pc{} al \cifra{rec_t56_soc_sol}\pc{}.
-
-En Via del Colosseo, con el diseño de T55, las tres importan
-\cifra{rec_t56_red}~kWh. Las sesiones de la estación suman entre
-\cifra{rec_t56_sesion_sol} y \cifra{rec_t56_sesion}~kWh, por debajo de los
-\cifra{rec_demanda}~kWh que T50 asigna al destino de cada viaje: el simulador
-carga el déficit del patinete, que puede irse antes de llenarse o cargar en
-otra estación (figura~\ref{fig:t56}). El pico de la red, en intervalos de
-15 minutos, pasa de \cifra{rec_t56_pico}~kW a \cifra{rec_t56_pico_sol}~kW si
-solo se carga con sol. Al cierre de febrero quedan \cifra{rec_t56_pendiente}~kWh
-sin cargar en la flota con la carga inmediata y \cifra{rec_t56_pendiente_sol}~kWh
-si se espera al sol.
-
-Con la carga inmediata y con el umbral del 80\pc{}, la energía de tracción
-pasada a corriente alterna cuadra con los \cifra{rec_red_kwh}~kWh de T50. Lo
-que no se ha cargado al terminar el mes es la diferencia. Con sol quedan
-\cifra{rec_t56_hueco}~kWh por debajo, porque el conjunto de viajes atendidos
-no es el mismo.
+T55 barre de 0 a \cifra{rec_t55_modulos_max} módulos (los que caben en la marquesina) con
+las baterías de 0, 4, 8 y 12~kWh, con la producción de PVWatts y con un 40\pc{} menos
+(figura~\ref{fig:t55-frente}). Se elige, fijado antes del barrido, el diseño más pequeño que
+alcanza el objetivo de horas activas autónomas con la producción baja: primero la batería
+de menor capacidad y después el menor número de módulos. Sin batería no se pasa del
+\cifra{rec_t55_sinbat_max}\pc{} aunque se llene la marquesina, porque la demanda es de tarde.
+Con cualquier batería, un módulo basta para el 90, el 95 y el 100\pc{}: el coste marginal de
+pasar de un objetivo al siguiente es nulo. El diseño queda en \cifra{rec_t55_modulos} módulo
+de 445~W (\cifra{rec_t55_kwp}~kWp, \cifra{rec_t55_m2}~m$^2$) y la batería de
+\cifra{rec_t55_bat}~kWh (\cifra{rec_t55_bat_util}~kWh útiles y \cifra{rec_t55_bat_kw}~kW),
+con el \cifra{rec_t55_aut_baja}\pc{} de las horas activas sin red incluso con producción baja.
+Esa batería sobra en febrero: bastarían \cifra{rec_t55_util95}~kWh útiles para el 95\pc{}. En
+el año típico, diciembre pide \cifra{rec_t58_dic}~kWh útiles, y con la producción baja la red
+pone \cifra{rec_t58_red}~kWh al año (T58). Solo si se juntan un 25\pc{} más de demanda y un
+40\pc{} menos de sol quedan \cifra{rec_t60_kwh}~kWh sin servir, el \cifra{rec_t60_dia}, tras
+una racha de días casi sin sol; un segundo módulo o la batería de 8~kWh lo evitan (T60).
 
 \begin{figure}[!htb]
   \centering
-  \includegraphics[width=0.86\textwidth]{T56_politicas}
-  \caption{Día medio de la energía cargada en Via del Colosseo con las tres políticas.}\label{fig:t56}
+  \includegraphics[width=0.9\textwidth]{../resultados/figuras/estacion_recarga/T55_frente}
+  \caption{Horas activas autónomas y energía de red en febrero según los módulos y la batería; línea continua con la producción de PVWatts y discontinua con un 40\pc{} menos.}\label{fig:t55-frente}
 \end{figure}
 
-\subsection{Previsión, año y coste}
-En la semana del 22 al 28, la media de cada hora se equivoca
-\cifra{rec_t57_mae}~Wh y la misma hora del día anterior
-\cifra{rec_t57_mae_ayer}~Wh. En las horas con demanda el error de la media es
-\cifra{rec_t57_mae_activas}~Wh. Con un mes de serie, esa comparación no cambia
-el número de módulos ni la batería.
+T56 compara, con la simulación acoplada de baterías de T45, la carga inmediata con la carga
+en horas de sol y con una reserva de dos patinetes listos por estación. Se pierden por batería
+\cifra{rec_t56_rech_inm}, \cifra{rec_t56_rech_sol} y \cifra{rec_t56_rech_res} viajes, dentro
+del deterioro admisible fijado antes de simular, y quedan \cifra{rec_t56_pend_inm} y
+\cifra{rec_t56_pend_res}~kWh pendientes al cierre con la carga inmediata y con la reserva.
+Sin batería fija, cargar con el sol sube la autonomía de la estación del
+\cifra{rec_t56_aut_inm} al \cifra{rec_t56_aut_res}\pc{}, pero lo que llega de noche se carga a
+primera hora, con poca producción, así que la batería sigue haciendo falta. Sin paneles, la
+carga solar concentra la red y sube su pico de \cifra{rec_t56_pico_inm} a
+\cifra{rec_t56_pico_res}~kW.
 
-El año típico de la cubierta de \cifra{rec_t55_kwp}~kWp produce
-\cifra{rec_t58_produccion}~kWh. Febrero es el \cifra{rec_t58_parte}\pc{}.
-Si la demanda horaria de febrero se repite hasta cubrir el año, la estación
-pide \cifra{rec_t58_demanda}~kWh y no importa nada. Febrero de 2021 tiene
-toque de queda de 22 a 5~h, así que esta repetición no es la demanda de un
-año sin restricciones (figura~\ref{fig:t58}).
+T57 entrena medias por tipo de día con el 1 al 21 de febrero y las valida con la última
+semana. En toda la red, la media por tipo de día y hora con el nivel de la última semana
+alcanza un MASE de \cifra{rec_t57_mase_red}, frente a \cifra{rec_t57_mase_semana} de repetir
+la semana anterior. En la estación, con pocas llegadas por hora, conviene prever por franjas
+(MASE de \cifra{rec_t57_mase_est}). La semana reservada pidió más energía: sin el nivel
+reciente, las medias se quedan un \cifra{rec_t57_corto_red}\pc{} cortas en la red. Con tres
+semanas de entrenamiento, modelos como ARIMA o Kalman no tienen datos suficientes.
 
-\begin{figure}[!htb]
-  \centering
-  \includegraphics[width=0.86\textwidth]{T58_meses}
-  \caption{Producción del año típico y demanda de febrero repetida, con un módulo y 4~kWh.}\label{fig:t58}
-\end{figure}
-
-La cubierta, a \cifra{rec_t59_pv_wp}~€/Wp sin IVA, sale a \cifra{rec_t59_pv}~€
-\cite{etippv2024}. La batería de 4~kWh entra entre \cifra{rec_t59_bat_baja}
-y \cifra{rec_t59_bat_alta}~€: es el rango publicado para el consumidor europeo
-a principios de 2024, no la ficha de BeePlanet \cite{mckinsey2024}. La
-electricidad que deja de comprarse se valora a \cifra{rec_t59_precio}~€/kWh
-\cite{eurostat_nrg_pc_204} y el CO$_2$, con el factor de consumo de 2024,
-a \cifra{rec_t59_factor}~g/kWh \cite{ispra2026}. En febrero se evitan
-\cifra{rec_t59_co2}~kg. Si ese mes se repitiera, el ahorro anual, ya restada
-la operación de la cubierta, sería de \cifra{rec_t59_ahorro}~€ y la inversión
-tardaría \cifra{rec_t59_anios} años en recuperarse al precio bajo de la
-batería, o \cifra{rec_t59_anios_alta} al alto.
+La estación cuesta \cifra{rec_t59_inversion}~€ de inversión y
+\cifra{rec_t59_anual}~€ al año frente a \cifra{rec_t59_red}~€ de cargar de la red, y evita
+\cifra{rec_t59_co2}~kg de CO$_2$ al año \cite{ispra2025,atb2024,eurostat_precios}: la autonomía
+se justifica si evita una acometida, no por la energía.
 
 % ------------------------------------------------------------------------------------------
 \section{Conclusiones}
@@ -1189,7 +1134,12 @@ dimensionar la recarga.
 La demanda de recarga asciende a \cifra{consumo_sim_a}~kWh/día
 según el modelo de referencia. El contraste físico cambia el emplazamiento
 de mayor energía, por lo que ambos modelos pasan a la comparación de estaciones.
-\pendiente{Dimensionado de paneles y batería de apoyo (T61).}
+En la estación de Via del Colosseo bastan \cifra{rec_t55_modulos} módulo de 445~W y la
+batería de \cifra{rec_t55_bat}~kWh para servir sin red el \cifra{rec_t55_aut_baja}\pc{} de las
+horas con demanda de febrero, también con un 40\pc{} menos de sol. Diciembre es el mes que
+dimensiona la batería (\cifra{rec_t58_dic}~kWh útiles). La autonomía cuesta
+\cifra{rec_t61_eur_kg}~€ por kg de CO$_2$ evitado, así que se justifica si evita una acometida
+eléctrica, no por la energía ni por el CO$_2$ (T61).
 
 \subsection{Recomendación de acogida (T93)}
 La red de 400~m es la alternativa recomendada para la siguiente comprobación

@@ -1,0 +1,9 @@
+{
+ "fuente": "Banco Central Europeo, tipos de cambio de referencia del euro (EXR), media anual USD/EUR",
+ "url": "https://data-api.ecb.europa.eu/service/data/EXR/A.USD.EUR.SP00.A?startPeriod=2021&endPeriod=2023&format=csvdata",
+ "fichero": "bce_exr_usd_eur_2021_2023.csv",
+ "licencia": "Reutilización autorizada citando la fuente (BCE)",
+ "fecha_descarga_utc": "2026-12-01T14:57:55+00:00",
+ "sha256": "d23a79e418440c8f702eb7ecfbb77b8a079330078cba6836e49958fa265a2fd7",
+ "uso": "T59 (estacion_recarga/costes.py)"
+}

@@ -3,13 +3,11 @@
 demanda:
   red: habitual  # Red de diseño (T28/T39), la misma que usa consumo.
   modelo_base: a  # Modelo A (13,5 Wh/km) como referencia; B calibrado como sensibilidad.
-  # Rendimiento del cargador (red → batería). Widmer y Gauch (Empa, 2012),
-  # «Wieviel Strom verbrauchen E-Scooter tatsächlich?», Forschungstagung Neue Mobilität,
-  # usan η = 90 % para el cargador de un patinete de ion-litio moderno
-  # (https://www.newride.ch/documents/forschungstagung-2012/1-Verbrauch.pdf).
-  # El mismo texto da un rango de cargadores del 70 % al 97 %; la sensibilidad de T50
-  # se queda en 0,85 y 0,95, alrededor del 90 %. No es la ficha del cargador de Helbiz.
-  # La energía y la potencia en el lado AC son las de batería divididas por este valor.
+  # Rendimiento del cargador (red → batería). Hipótesis sin dato del fabricante. Fuente de
+  # contraste: Apostolaki-Iosifidou, Codani y Kempton (2017, Energy 127) midieron pérdidas de un
+  # sentido del 12 % al 36 % en cargadores de vehículo eléctrico (rendimiento 0,64–0,88): 0,90 es
+  # optimista y 0,85 queda dentro de lo medido (sensibilidad). La energía y la potencia en el lado
+  # AC son las de batería divididas por este valor.
   eta_cargador: 0.90
   eta_cargador_sensibilidad: [0.85, 0.95]
   # Cargadores por anclaje. Caso base: todos los anclajes cargan. Las fracciones menores
@@ -18,12 +16,9 @@ demanda:
   cargadores_sensibilidad: [0.5, 0.25]
   paso_min: 15  # Intervalo de las curvas de potencia (plan, sección 6).
   cuantil: 0.95  # P95 de potencia por intervalo y de energía diaria.
-  # Un intervalo cuenta como hora de sol si el sol está al menos a esta altura.
-  # Marion et al. (NREL/TP-520-26909, 1999, «Validation of a Photovoltaic Module
-  # Energy Ratings Procedure at NREL») separan las elevaciones de 10° o menos porque
-  # el error instrumental del piranómetro se duplica (límite 0,10 frente a 0,05).
-  # Por debajo de ese corte la hora no cuenta como hora de sol en T50 y en la política
-  # de carga. No es un cero de producción de la marquesina.
+  # Un intervalo cuenta como hora de sol si el sol está al menos a esta altura en la
+  # estación. Por debajo de 10° la producción es marginal: con PVWatts (T52), solo el 1,3 % de la
+  # producción de febrero de la estación elegida llega con el sol por debajo de 10° (T61).
   altura_solar_min_grados: 10
   candidatas_por_criterio: 1  # Estaciones que pasa cada criterio a la comparación de T51.
 
@@ -106,84 +101,74 @@ solar:
     tmy_desde: 2005
     tmy_hasta: 2023
 
-# Disposición que usan T54 y T55. `solar.acimut_grados` sigue en 180: es la serie
-# publicada de T52 y no se sustituye. Con el eje de la marquesina a 100°, el acimut
-# 180 deja 4 módulos (1,78 kWp). Paralelos a la marquesina (acimut 190°) caben 8
-# (3,56 kWp). PVWatts v8, con la misma consulta de T52, da 85,951 kWh/kWp en febrero
-# frente a 86,404 a 180°: un 0,52 % menos por kWp y un 99 % más en la cubierta
-# (306,0 kWh frente a 153,8). La serie está en T52_produccion_hora_az190.csv.
-disposicion:
-  acimut_grados: 190
-  serie: T52_produccion_hora_az190.csv
-
-# BeeBattery Home (enunciado: 4 kWh/4 kW, 8 kWh/5 kW, 12 kWh/5 kW, 90 V, LMO).
-# Ingeteam, lista ABH2010IMB09 rev. A (22/07/2020), confirma BeeBattery Home 4, 8 y 12
-# de 90 V y 66 A máximos. BeePlanet no publica rendimiento de carga, de descarga ni
-# profundidad de descarga. Hipótesis: la capacidad útil es la nominal y el balance no
-# añade pérdidas de batería; el rendimiento del inversor fotovoltaico ya está en la
-# serie AC de PVWatts. La sensibilidad (no es la ficha) usa el orden que miden Orth y
-# otros (Journal of Energy Storage, 2023) en sistemas residenciales: caminos de
-# conversión desde el 90 % y profundidad de descarga en torno al 95 %.
-bateria:
-  eta_carga: 1.0
-  eta_descarga: 1.0
-  dod: 1.0
-  sensibilidad_eta_carga: 0.90
-  sensibilidad_eta_descarga: 0.90
-  sensibilidad_dod: 0.95
-  modelos:
-    - {nominal_kwh: 0, potencia_kw: 0}
-    - {nominal_kwh: 4, potencia_kw: 4}
-    - {nominal_kwh: 8, potencia_kw: 5}
-    - {nominal_kwh: 12, potencia_kw: 5}
-
-# Balance horario (T54–T55). Se parte del mínimo útil (batería vacía) en todos los
-# diseños: la serie empieza a medianoche y no hay un enero de demanda con el que
-# calentar. Regla de elección, fijada antes del barrido: entre los diseños que caben
-# en la marquesina y cumplen el objetivo con la producción de referencia, el de menos
-# módulos y, a igualdad, el de menos batería. Si ninguno llega al 95 % de horas
-# activas autónomas, se prueba el 90 %. Si tampoco, el de más horas autónomas.
 balance:
-  objetivos_autonomia_pct: [90, 95]
-  produccion_baja: 0.60
+  # Baterías del enunciado (BeeBattery home, Li-ion LMO, 90 V): capacidad y potencia nominales.
+  baterias: {b4: {kwh: 4, kw: 4}, b8: {kwh: 8, kw: 5}, b12: {kwh: 12, kw: 5}}
+  # Sin ficha del fabricante: hipótesis con sensibilidad. Capacidad útil = fracción × nominal;
+  # el rendimiento de ida y vuelta se reparte por igual entre carga y descarga (√η).
+  fraccion_util: 0.90
+  fraccion_util_sensibilidad: [0.80, 1.00]
+  rendimiento_ida_vuelta: 0.90
+  rendimiento_ida_vuelta_sensibilidad: [0.85, 0.95]
+  # Estado inicial: la batería empieza en su mínimo útil (plan, sección 6); se registra el saldo final.
+  soc_inicial: minimo
+  # Una hora activa es autónoma si se sirve su demanda sin importar de la red (por encima de esta tolerancia).
+  tolerancia_kwh: 1.0e-9
 
-# T56. Criterio de servicio, escrito antes de simular. No es una ficha ni una norma:
-# es el deterioro que se acepta, en viajes atendidos, respecto de la carga inmediata.
-# Un 1 % es una hipótesis de diseño. Entre las políticas que lo cumplen se queda la
-# que menos importa de la red en la estación, con el diseño de T55; si empatan, la de
-# menor pico. La carga inmediata es la referencia.
-carga:
-  deterioro_viajes_pct: 1
+diseno:
+  # El máximo de módulos es el que cabe en la marquesina orientada de T51 (T52_resumen.csv).
+  produccion_baja: 0.60  # Estrés del plan (sección 7): un 40 % menos de producción solar.
+  objetivos_autonomia_pct: [90, 95, 100]  # 90 y 95 del plan; 100 para el coste marginal del siguiente.
+  # Regla fijada antes de ver el barrido: el diseño más pequeño que cumple el objetivo con la
+  # producción baja; primero la batería de menor capacidad nominal y después el menor número de módulos.
+  capacidades_continuas_kwh: [0.25, 0.5, 0.75, 1.0, 1.25, 1.5, 1.75, 2.0, 2.5, 3.0, 3.5, 4.0]
 
-# T57. La última semana de febrero sirve para medir el error. No entra en el diseño
-# de T55. Dos previsiones, las dos solo con días ya vistos: la misma hora de ayer
-# y la media de esa hora en los días anteriores.
-prevision:
-  dias_prueba: 7
+carga_solar:
+  # Política `sol_reserva` (T56): hipótesis de operación sin fuente publicada, con sensibilidad.
+  listos_min: 2  # Patinetes listos que se quieren en cada estación.
+  listos_min_sensibilidad: [1, 3]
+  listo_pct: 50  # Carga a partir de la cual un patinete cuenta como listo.
+  listo_pct_sensibilidad: [30, 80]
+  espera_max_h: 24  # Tiempo máximo anclado sin cargar.
+  espera_max_h_sensibilidad: [12]
+  # Deterioro de servicio admisible, fijado antes de simular: rechazos por batería de como mucho
+  # este porcentaje de los viajes atendidos con carga inmediata (hipótesis).
+  deterioro_admisible_pct: 0.1
 
-# T58. El año es el típico de PVWatts a 190°. La demanda horaria de febrero se
-# repite hasta cubrir esas horas. Febrero de 2021 tiene toque de queda de 22 a 5 h
-# (DPCM 14/01/2021) y no representa un mes sin restricciones: el año así construido
-# es una sensibilidad, no una previsión de la demanda.
 anual:
-  repetir_febrero: true
+  # Estacionalidad de la demanda: no se ha encontrado una serie mensual publicada de viajes en
+  # patinete compartido en Roma. Se usan escenarios (factor sobre febrero), no datos.
+  escenarios:
+    plana: [1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1]
+    verano_50: [1, 1, 1.25, 1.5, 1.5, 1.5, 1.5, 1.5, 1.5, 1.25, 1, 1]
+  objetivo_mes_pct: 95  # Un mes deja de ser autónomo si baja de este porcentaje de horas activas autónomas.
 
-# T59. Inversión y operación por separado. Ninguna cifra es la ficha de BeePlanet
-# ni un presupuesto de esta marquesina.
-# Fotovoltaica: ETIP PV, «Low-cost PV», euros de enero de 2024 sin IVA, residencial
-# (el orden publicado es el de un sistema de unos 5 kWp; esta cubierta tiene 0,445).
-# https://etip-pv.eu/publications/etip-pv-publications/download/low-cost-pv-the-key-for-sustainable-future-energy
-# Batería: McKinsey, 5/11/2024, precio al consumidor en Europa a principios de 2024,
-# de 400 a más de 1200 €/kWh. El extremo alto del cálculo usa 1200.
-# Electricidad: Eurostat nrg_pc_204, Italia, banda 2500–4999 kWh, 2.º semestre de 2024,
-# impuestos incluidos, 0,3111 €/kWh. DOI 10.2908/nrg_pc_204.
-# CO2: ISPRA, factor de consumo eléctrico de 2024, 192,6 g CO2/kWh (no CO2eq),
-# con pérdidas de red e importación. DOI 10.83023/it-ef-electric.
-# Operación de la cubierta: ETIP PV, 10 €/kWp y año en tejado.
-coste:
-  pv_eur_por_wp: 1.62
-  bateria_eur_por_kwh_min: 400
-  bateria_eur_por_kwh_max: 1200
-  electricidad_eur_por_kwh: 0.3111
-  co2_g_por_kwh: 192.6
-  opex_eur_por_kwp_ano: 10
+costes:
+  # Precios con fecha y fuente (T59). Dólares del año indicado, pasados a euros con la media anual del BCE.
+  fv:  # NREL/NLR ATB 2024, Residential PV: precio del sistema de 2023 y O&M fijo de 2023.
+    precio_usd_w: 2.68
+    om_usd_kw_anio: 30
+    anio_dolar: 2023
+    vida_anios: 30  # Garantía de potencia de 30 años de la ficha del módulo (T52).
+  bateria:  # NREL/NLR ATB 2024, Residential Battery Storage (componentes de 2022 para 5 kW/12,5 kWh).
+    pack_usd_kwh: 283
+    inversor_usd_kwh: 183
+    ref_kw: 5
+    ref_kwh: 12.5
+    cadena_suministro: 0.065
+    permisos_usd: 1633
+    om_fraccion: 0.025
+    vida_anios: 15
+    anio_dolar: 2022
+  # Se excluyen los costes comerciales y generales del ATB (venta al cliente doméstico) y la marquesina,
+  # que la estación necesita igual para los anclajes (hipótesis).
+  precio_electricidad: X_VAT  # Eurostat nrg_pc_205, Italia, banda IA, sin IVA, media de 2021.
+  factor_co2_g_kwh: 259.0  # ISPRA, Rapporti 413/2025, tabla 1.3: consumos eléctricos, 2021.
+  factor_co2_sensibilidad_g_kwh: [234.7]  # El mismo factor en 2023.
+
+estres:
+  # Plan, sección 7: demanda punta un 25 % mayor y producción solar un 40 % menor, por separado y juntos.
+  demanda_extra: 0.25
+  factor_solar: 0.60
+  semilla: 2021
+  racha_dias: 3  # Días seguidos con menos producción del año típico.

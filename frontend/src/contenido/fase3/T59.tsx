@@ -1,49 +1,59 @@
 import { Bloque } from "../../componentes/Bloque";
 import { Cifras } from "../../componentes/Cifras";
-import { Cargando } from "../../componentes/Controles";
+import { Cargando, TablaDesplegable } from "../../componentes/Controles";
 import { Grafica } from "../../componentes/Grafica";
 import { Seccion } from "../../componentes/Seccion";
 import { useDatos } from "../../datos";
-import { num } from "../../formato";
+import { num, pc } from "../../formato";
 
 type Tarea = { id: string; titulo: string; objetivo: string };
-const BASE = "https://github.com/javiersaguar/PIDS-Proyecto3/blob/main/";
-type Caso = {
-  caso: string; evitada_kwh: number; ahorro_eur: number; inversion_pv_eur: number;
-  inversion_baja_eur: number; inversion_alta_eur: number; co2_evitado_kg: number;
-  anios_baja: number; anios_alta: number; opex_eur: number;
+type Opcion = {
+  opcion: string; demanda_kwh: number; red_kwh: number; autonomia_horas_pct: number; inversion_eur: number; amortizacion_eur_anio: number;
+  operacion_eur_anio: number; electricidad_eur_anio: number; coste_total_eur_anio: number; sobrecoste_eur_anio: number;
+  eur_por_kg_co2_evitado: number | null; [k: string]: number | string | null;
 };
-type Datos = { casos: Caso[] };
+type Partida = { partida: string; tipo: string; eur: number; vida_anios: number; eur_anio: number };
+type Datos = { partidas: Partida[]; opciones: Opcion[]; precio_eur_kwh: number; factor_co2: number };
+const BASE = "https://github.com/javiersaguar/PIDS-Proyecto3/blob/main/";
+const NOMBRE: Record<string, string> = { red: "Solo red", un_modulo_sin_bateria: "1 módulo sin batería", diseno: "Diseño (1 módulo + 4 kWh)" };
 
 export function T59({ tarea }: { tarea: Tarea }) {
   const { datos, error } = useDatos<Datos>("fase3/t59_coste");
-  const ano = datos?.casos.find((c) => c.caso === "ano_repetido");
-  const feb = datos?.casos.find((c) => c.caso === "febrero_diseno");
+  const o = Object.fromEntries((datos?.opciones ?? []).map((x) => [x.opcion, x]));
+  const f = datos ? String(datos.factor_co2).replace(/\.0$/, "") : "";
+  const evitado = (x: Opcion) => Number(x[`co2_evitado_kg_anio_${f}`] ?? 0);
+  const listo = datos && o.diseno && o.red;
   return <>
-    {ano && feb && <Cifras cifras={[
-      { valor: num(ano.inversion_pv_eur, 0) + " €", nombre: "Cubierta", detalle: "1,62 €/Wp, sin IVA" },
-      { valor: num(ano.inversion_baja_eur - ano.inversion_pv_eur, 0) + "–" + num(ano.inversion_alta_eur - ano.inversion_pv_eur, 0) + " €", nombre: "Batería de 4 kWh", detalle: "400–1200 €/kWh" },
-      { valor: num(ano.anios_baja, 0) + "–" + num(ano.anios_alta, 0) + " años", nombre: "Recuperación si febrero se repite", detalle: num(ano.ahorro_eur, 0) + " €/año tras la operación" },
-      { valor: num(feb.co2_evitado_kg, 1) + " kg", nombre: "CO₂ evitado en febrero", detalle: num(ano.co2_evitado_kg, 0) + " kg si el mes se repite" },
+    {listo && <Cifras cifras={[
+      { valor: num(o.diseno.inversion_eur, 0) + " €", nombre: "Inversión", detalle: "Módulo, batería y conexión (NREL/NLR ATB 2024)" },
+      { valor: num(o.diseno.operacion_eur_anio, 0) + " €/año", nombre: "Operación", detalle: "Coste total " + num(o.diseno.coste_total_eur_anio, 0) + " €/año" },
+      { valor: num(o.red.electricidad_eur_anio, 0) + " €/año", nombre: "Cargar de la red", detalle: num(o.red.red_kwh, 0) + " kWh a " + num(datos.precio_eur_kwh, 3) + " €/kWh (Eurostat 2021)" },
+      { valor: num(evitado(o.diseno), 1) + " kg", nombre: "CO₂ evitado al año", detalle: num(o.diseno.eur_por_kg_co2_evitado ?? 0, 1) + " € por kg (ISPRA, " + num(datos.factor_co2, 1) + " g/kWh)" },
     ]} />}
-    <Seccion id={tarea.id} tarea={tarea.id.toUpperCase()} titulo={tarea.titulo} responsable="Javier Saguar" objetivo={tarea.objetivo}
-      valor="Separa la inversión de la operación. Los precios son publicados y no son la ficha de BeePlanet.">
-      {!datos || !ano ? <Cargando error={error} /> : <>
-        <Bloque titulo="Inversión frente a treinta años de ahorro" queMuestra="Lo que cuesta el diseño, en el rango bajo y en el alto de la batería, y el ahorro de treinta años si la demanda de febrero se repite."
-          porQue="Treinta años es la vida que ETIP PV usa para una cubierta en tejado. El ahorro es la electricidad que deja de comprarse, menos la operación."
-          comoLeer="Euros. El vertido no se cobra. El año repetido no es una previsión de la demanda."
+    <Seccion id={tarea.id} tarea={tarea.id.toUpperCase()} titulo={tarea.titulo} responsable="Alejandro Cuevas" objetivo={tarea.objetivo}
+      valor="Dice qué cuesta la autonomía y si se justifica por la energía, por el CO₂ o por otra razón.">
+      {!listo ? <Cargando error={error} /> : <>
+        <Bloque titulo="Coste anual de las tres opciones" queMuestra="Inversión repartida en la vida de cada equipo, operación y electricidad de la red, con la demanda anual de T58."
+          porQue="Compara el diseño autónomo con cargar de la red y con un módulo sin batería."
+          comoLeer="Precios de EE. UU. en euros (cambio del BCE), sin descontar y sin la marquesina, que la estación necesita igual."
           conclusiones={[
-            "La cubierta son " + num(ano.inversion_pv_eur, 0) + " €. Con la batería, la inversión va de " + num(ano.inversion_baja_eur, 0) + " a " + num(ano.inversion_alta_eur, 0) + " €.",
-            "El ahorro anual, " + num(ano.ahorro_eur, 0) + " €, no recupera esa inversión en treinta años.",
-          ]} fuente="T59_coste.csv">
-          <Grafica descripcion="Inversión y ahorro acumulado" alto={300} trazas={[{
-            type: "bar", x: ["Inversión baja", "Inversión alta", "Ahorro de 30 años"],
-            y: [ano.inversion_baja_eur, ano.inversion_alta_eur, ano.ahorro_eur * 30],
-            marker: { color: ["#2e7d4f", "#7a4ea3", "#e39b2b"] },
-          }]} capa={{ yaxis: { title: { text: "Euros" }, rangemode: "tozero" }, showlegend: false }} />
+            "La batería es el " + pc(100 * datos.partidas.filter((p) => p.tipo === "inversion" && p.partida.includes("atería")).reduce((s, p) => s + p.eur, 0) / o.diseno.inversion_eur, 0) + " de la inversión.",
+            "El diseño cuesta " + num(o.diseno.coste_total_eur_anio, 0) + " € al año frente a " + num(o.red.coste_total_eur_anio, 0) + " € de cargar de la red: la autonomía no se paga con la energía ni con el CO₂ (" +
+              num(o.diseno.eur_por_kg_co2_evitado ?? 0, 1) + " € por kg evitado). Solo se justifica si evita una acometida eléctrica, que aquí no se ha cuantificado.",
+          ]} fuente="T59_opciones.csv">
+          <Grafica descripcion="Coste anual por opción" alto={320} trazas={[
+            { type: "bar", name: "Inversión repartida", x: datos.opciones.map((x) => NOMBRE[x.opcion]), y: datos.opciones.map((x) => x.amortizacion_eur_anio), marker: { color: "#306eae" } },
+            { type: "bar", name: "Operación", x: datos.opciones.map((x) => NOMBRE[x.opcion]), y: datos.opciones.map((x) => x.operacion_eur_anio), marker: { color: "#3a8a4f" } },
+            { type: "bar", name: "Electricidad", x: datos.opciones.map((x) => NOMBRE[x.opcion]), y: datos.opciones.map((x) => x.electricidad_eur_anio), marker: { color: "#d43" } },
+          ]} capa={{ barmode: "stack", yaxis: { title: { text: "€ al año" } }, legend: { orientation: "h", y: -0.2 } }} />
         </Bloque>
-        <p className="fuente">ETIP PV (1,62 €/Wp y 10 €/kWp al año), McKinsey (400 a más de 1200 €/kWh), Eurostat nrg_pc_204 (0,3111 €/kWh) e ISPRA (192,6 g CO₂/kWh).
-          {" "}<a href={BASE + "estacion_recarga/T59_coste.ipynb"}>Notebook ejecutado y resultados</a></p>
+        <TablaDesplegable titulo="Partidas del diseño" numericas={[2, 3, 4]} cabeceras={["Partida", "Tipo", "€", "Vida (años)", "€/año"]}
+          filas={datos.partidas.map((p) => [p.partida, p.tipo, num(p.eur, 0), p.vida_anios, num(p.eur_anio, 1)])} />
+        <TablaDesplegable titulo="Opciones" numericas={[1, 2, 3, 4, 5, 6]}
+          cabeceras={["Opción", "Red (kWh/año)", "Autonomía", "Inversión (€)", "Coste (€/año)", "CO₂ evitado (kg/año)", "€ por kg evitado"]}
+          filas={datos.opciones.map((x) => [NOMBRE[x.opcion], num(x.red_kwh, 1), pc(x.autonomia_horas_pct, 0), num(x.inversion_eur, 0), num(x.coste_total_eur_anio, 0),
+            num(evitado(x), 1), x.eur_por_kg_co2_evitado == null ? "—" : num(x.eur_por_kg_co2_evitado, 1)])} />
+        <p className="fuente"><a href={BASE + "estacion_recarga/T59_coste_co2.ipynb"}>Notebook ejecutado y resultados</a> · Eurostat nrg_pc_205 · BCE · NREL/NLR ATB 2024 · ISPRA 413/2025</p>
       </>}
     </Seccion>
   </>;

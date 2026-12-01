@@ -1,0 +1,9 @@
+{
+ "fuente": "NREL/NLR Annual Technology Baseline 2024, Residential PV",
+ "url": "https://atb.nlr.gov/electricity/2024/residential_pv",
+ "fichero": "atb_2024_residential_pv.html",
+ "licencia": "Obra del Gobierno de EE. UU.",
+ "fecha_descarga_utc": "2026-12-01T14:57:56+00:00",
+ "sha256": "eebad99f9eab140747cbe1cf898417633818706f1a61a156b79a4b48c2ec9e29",
+ "uso": "T59 (estacion_recarga/costes.py)"
+}

@@ -1,76 +1,107 @@
-"""Casos de control del balance horario (T54). Ejecutar tras el notebook."""
+"""Casos de control del balance horario (T54): los cuatro del plan y el cierre de cada hora."""
 
 import numpy as np
 import pandas as pd
 
-from balance import (ESTACION, TOL, comprobar_cierre, demanda_horaria, diseno_referencia, horas_febrero,
-                     indicadores, paso, simular)
+from balance import Bateria, SIN_BATERIA, cierre, demanda_febrero, indicadores, simular, solar_febrero_kwp
 from demanda import TABLAS
 
-
-def _hora(**k):
-    base = dict(produccion=0, demanda=0, b=0, util=4, potencia_kw=4, eta_c=0.9, eta_d=0.9)
-    base.update(k)
-    return paso(**base)
+BAT = Bateria(util_kwh=2.0, potencia_kw=1.0, eta_carga=0.9, eta_descarga=0.9, nominal_kwh=2.0)
 
 
 def test_hora_sin_sol():
-    # De noche, con 1 kWh útil y 2 kW: se descarga 1 kWh AC y la red pone el otro.
-    r = _hora(demanda=2, b=2, eta_d=0.9, potencia_kw=2)
-    assert abs(r["descarga_kwh"] - min(2, 2, 2 * 0.9)) < TOL
-    assert abs(r["importacion_kwh"] - (2 - r["descarga_kwh"])) < TOL
-    assert r["carga_bateria_kwh"] == 0 and r["excedente_kwh"] == 0
-    assert abs(r["b_kwh"] - (2 - r["descarga_kwh"] / 0.9)) < TOL
+    # Sin sol y batería vacía, todo viene de la red; con batería cargada, de la batería.
+    t = simular([0.5], [0.0], BAT, b0=0.0)
+    assert t.red.iloc[0] == 0.5 and t.descarga.iloc[0] == 0
+    t = simular([0.5], [0.0], BAT, b0=1.0)
+    assert np.isclose(t.descarga.iloc[0], 0.5) and np.isclose(t.b_fin.iloc[0], 1.0 - 0.5 / 0.9) and t.red.iloc[0] == 0
+    assert cierre(t)[0]
 
 
 def test_hora_con_excedente():
-    r = _hora(produccion=3, demanda=1, b=0, util=4, potencia_kw=4, eta_c=0.9)
-    assert r["solar_directa_kwh"] == 1 and abs(r["carga_bateria_kwh"] - 2) < TOL
-    assert abs(r["b_kwh"] - 1.8) < TOL and r["importacion_kwh"] == 0 and r["excedente_kwh"] == 0
+    # 1,5 kWh de sol y 0,3 de demanda: 0,3 directa, carga limitada a 1 kW y el resto se vierte.
+    t = simular([0.3], [1.5], BAT)
+    assert np.isclose(t.directa.iloc[0], 0.3) and np.isclose(t.carga.iloc[0], 1.0)
+    assert np.isclose(t.vertido.iloc[0], 0.2) and np.isclose(t.b_fin.iloc[0], 0.9) and t.red.iloc[0] == 0
+    assert cierre(t)[0]
 
 
 def test_bateria_llena():
-    r = _hora(produccion=5, demanda=1, b=4, util=4, potencia_kw=4)
-    assert r["carga_bateria_kwh"] == 0 and r["b_kwh"] == 4
-    assert abs(r["excedente_kwh"] - 4) < TOL and r["importacion_kwh"] == 0
+    # Llena, todo el excedente se vierte y el estado no pasa de la capacidad útil.
+    t = simular([0.0], [0.8], BAT, b0=2.0)
+    assert t.carga.iloc[0] == 0 and np.isclose(t.vertido.iloc[0], 0.8) and t.b_fin.iloc[0] == 2.0
+    # Casi llena: solo entra el hueco dividido por el rendimiento de carga.
+    t = simular([0.0], [0.8], BAT, b0=1.82)
+    assert np.isclose(t.carga.iloc[0], 0.18 / 0.9) and np.isclose(t.b_fin.iloc[0], 2.0)
+    assert cierre(t)[0]
 
 
 def test_descarga_limitada_por_potencia():
-    # Hay energía de sobra, pero la potencia solo deja salir 1 kWh en la hora.
-    r = _hora(demanda=3, b=10, util=10, potencia_kw=1, eta_d=1)
-    assert abs(r["descarga_kwh"] - 1) < TOL
-    assert abs(r["importacion_kwh"] - 2) < TOL and abs(r["b_kwh"] - 9) < TOL
+    # Déficit de 1,6 kWh con 1 kW de batería llena: descarga 1 kWh y la red pone 0,6.
+    t = simular([1.6], [0.0], BAT, b0=2.0)
+    assert np.isclose(t.descarga.iloc[0], 1.0) and np.isclose(t.red.iloc[0], 0.6)
+    # Aislado: lo que falta queda sin servir.
+    t = simular([1.6], [0.0], BAT, b0=2.0, red=False)
+    assert np.isclose(t.sin_servir.iloc[0], 0.6) and t.red.iloc[0] == 0
+    assert cierre(t)[0]
 
 
-def test_cierre_de_un_mes():
-    horas = horas_febrero()
-    rng = np.random.default_rng(2021)
-    produccion = pd.Series(rng.uniform(0, 2, len(horas)), index=horas)
-    demanda = pd.Series(rng.uniform(0, 0.4, len(horas)), index=horas)
-    out = simular(produccion, demanda, util=4, potencia_kw=4, eta_c=0.9, eta_d=0.85, b0=0)
-    comprobar_cierre(out)
-    ind = indicadores(out, 0)
-    assert abs(ind["b_inicial_kwh"]) < TOL
-    # La energía que entra y sale de la batería cuadra con el saldo y las pérdidas.
-    almacenada = 0.9 * out.carga_bateria_kwh.sum() - out.descarga_kwh.sum() / 0.85
-    assert abs(almacenada - ind["b_final_kwh"]) < 1e-8
-    assert abs((out.solar_directa_kwh + out.carga_bateria_kwh + out.excedente_kwh).sum()
-               - out.produccion_kwh.sum()) < 1e-8
+def test_referencias():
+    d, s = np.array([0.2, 0.0, 0.4]), np.array([0.0, 0.5, 0.1])
+    red_sola = simular(d, np.zeros(3))
+    assert np.isclose(red_sola.red.sum(), d.sum())
+    sin_bat = simular(d, s, SIN_BATERIA)
+    assert np.isclose(sin_bat.red.sum(), 0.2 + 0.3) and np.isclose(sin_bat.vertido.sum(), 0.5) and cierre(sin_bat)[0]
 
 
-def test_resultados():
-    horas, ind = diseno_referencia()
-    assert len(horas) == 672 and ind["station_id"] == ESTACION
-    ficha = pd.read_csv(TABLAS / "T51_ficha.csv", dtype={"station_id": str}).iloc[0]
-    assert abs(ind["demanda_kwh"] - float(ficha.pedida_kwh)) < 1e-6
-    assert ind["modulos"] == 8 and ind["b_inicial_kwh"] == 0 and ind["bateria_nominal_kwh"] == 4
-    guardado = pd.read_csv(TABLAS / "T54_balance_hora.csv")
-    assert len(guardado) == 672
-    np.testing.assert_allclose(guardado.demanda_kwh.sum(), ind["demanda_kwh"], rtol=0, atol=1e-6)
-    np.testing.assert_allclose(guardado.importacion_kwh.sum(), ind["importacion_kwh"], rtol=0, atol=1e-6)
-    resumen = pd.read_csv(TABLAS / "T54_resumen.csv").iloc[0]
-    assert resumen.station_id == ESTACION and int(resumen.modulos) == 8
-    assert abs(resumen.demanda_kwh - ind["demanda_kwh"]) < 1e-6
+def test_mes_cierra():
+    d, s = demanda_febrero(), solar_febrero_kwp()
+    assert len(d) == len(s) == 672 and np.isclose(d.sum(), 10.444877, atol=1e-4)
+    b = Bateria.del_enunciado("b4")
+    t = simular(d, s * 1.0, b)
+    ok, residuo = cierre(t)
+    assert ok, residuo
+    assert (t.b_fin <= b.util_kwh + 1e-12).all() and (t.b_fin >= -1e-12).all()
+    assert (t.carga <= b.potencia_kw + 1e-12).all() and (t.descarga <= b.potencia_kw + 1e-12).all()
+    i = indicadores(t, b)
+    assert np.isclose(i["demanda_kwh"], i["directa_kwh"] + i["descarga_kwh"] + i["red_kwh"])
+
+
+def test_elegir():
+    from balance import elegir
+    t = pd.DataFrame([
+        {"produccion": "baja", "bateria": "8", "modulos": 1, "bateria_nominal_kwh": 8, "autonomia_horas_pct": 99},
+        {"produccion": "baja", "bateria": "4", "modulos": 3, "bateria_nominal_kwh": 4, "autonomia_horas_pct": 96},
+        {"produccion": "baja", "bateria": "4", "modulos": 2, "bateria_nominal_kwh": 4, "autonomia_horas_pct": 91},
+        {"produccion": "referencia", "bateria": "4", "modulos": 1, "bateria_nominal_kwh": 4, "autonomia_horas_pct": 99},
+    ])
+    assert elegir(t, 90).modulos == 2 and elegir(t, 95).modulos == 3 and elegir(t, 98).bateria == "8"
+    assert elegir(t, 100) is None and elegir(t, 95, "referencia").modulos == 1
+
+
+def test_anual():
+    from anual import demanda_anual, simular_anual, solar_anual_kwp
+    s = solar_anual_kwp()
+    assert len(s) == 8760 and s.index.is_unique
+    d = demanda_anual(s.index)
+    feb = demanda_febrero()
+    f = d[(d.index.month == 2)]
+    np.testing.assert_allclose(f.to_numpy(), feb.to_numpy())
+    # Cada día repite uno de febrero con el mismo día de la semana: el 1 de marzo (lunes) es el 1 de febrero (lunes).
+    np.testing.assert_allclose(d.loc["2021-03-01"].to_numpy(), feb.loc["2021-02-01"].to_numpy())
+    b = Bateria.del_enunciado("b4")
+    frio, caliente = simular_anual(0.445, b, calentar=False), simular_anual(0.445, b)
+    assert caliente.red.sum() <= frio.red.sum() + 1e-12 and caliente.b_ini.iloc[0] > 0 and cierre(caliente)[0]
+
+
+def test_tablas():
+    t = pd.read_csv(TABLAS / "T54_hora.csv")
+    assert len(t) == 672 and t["residuo_kwh"].abs().max() < 1e-9
+    d = pd.read_csv(TABLAS / "T55_disenos.csv", dtype={"bateria": str})
+    n = int(pd.read_csv(TABLAS / "T52_resumen.csv").iloc[0].modulos_marquesina_minima)
+    assert len(d) == 2 * 4 * (n + 1) and d["autonomia_horas_pct"].between(0, 100).all()
+    # Más módulos nunca aumentan la energía de red.
+    assert d.sort_values("modulos").groupby(["produccion", "bateria"])["red_kwh"].apply(lambda x: x.is_monotonic_decreasing).all()
 
 
 if __name__ == "__main__":

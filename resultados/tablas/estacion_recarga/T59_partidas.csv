@@ -1,0 +1,6 @@
+partida,tipo,eur,vida_anios,eur_anio
+Módulos FV (sistema instalado),inversion,1102.963657432,30,36.765455248
+Batería: celdas e inversor (con cadena de suministro),inversion,2995.616618046,15,199.707774536
+"Batería: permisos, inspección y conexión",inversion,1550.735588905,15,103.382372594
+O&M FV,operacion,12.346608106,1,12.346608106
+"O&M batería (2,5 % de la inversión)",operacion,113.658805174,1,113.658805174

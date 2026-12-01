@@ -485,6 +485,47 @@ export const DIAPOSITIVAS: Diapositiva[] = [
     ),
   },
   {
+    id: "diseno",
+    titulo: "Paneles y batería",
+    contenido: ({ diseno: s }) => (
+      <>
+        <Cabecera etiqueta="Fase 3 · Balance horario y diseño (T54–T55)" titulo="Un módulo y la batería más pequeña"
+          entradilla="Diseño más pequeño que sirve las horas con demanda sin red, con un 40 % menos de sol." />
+        <Cifras
+          columnas={4}
+          cifras={[
+            { valor: `${s.modulos}`, nombre: s.modulos === 1 ? "Módulo de 445 W" : "Módulos de 445 W", detalle: `${num(s.kwp, 3)} kWp · ${num(s.m2, 1)} m²` },
+            { valor: `${num(s.bateria)} kWh`, nombre: "Batería", detalle: `${num(s.bateria_util, 1)} útiles · ${num(s.bateria_kw)} kW` },
+            { valor: pc(s.autonomia_baja, 0), nombre: "Horas autónomas", detalle: "Febrero, con sol −40 %" },
+            { valor: num(s.red_baja, 1), nombre: "kWh de red en febrero", detalle: `Vierte ${num(s.vertido, 0)} kWh` },
+          ]}
+        />
+        <Puntos
+          retardo={1.2}
+          items={[
+            <>Sin batería no se pasa del <strong>{pc(s.sin_bateria_max, 0)}</strong> de las horas activas aunque se llene la marquesina: la demanda es de tarde.</>,
+            <>La batería decide: en febrero bastarían {num(s.util_95, 1)} kWh útiles, pero <strong>diciembre pide {num(s.util_dic, 1)}</strong>.</>,
+          ]}
+        />
+      </>
+    ),
+  },
+  {
+    id: "robustez",
+    titulo: "Robustez y coste",
+    contenido: ({ diseno: s }) => (
+      <>
+        <Cabecera etiqueta="Fase 3 · T56–T60" titulo="Aguanta el invierno, pero no se paga con la energía" />
+        <Tarjetas items={[
+          ["Carga con el sol (T56)", <>Con una reserva de patinetes listos se pierden {s.rechazos_res} viajes por batería ({s.rechazos_inm} con carga inmediata). Sin batería fija, la autonomía sube del {pc(s.aut_inm, 0)} al {pc(s.aut_res, 0)}.</>],
+          ["Año típico (T58)", <>{s.meses_no_autonomos === 0 ? "Ningún mes" : `${s.meses_no_autonomos} meses`} deja de ser autónomo, ni con un 40 % menos de sol.</>],
+          ["Días difíciles (T60)", <>Solo con +25 % de demanda y −40 % de sol a la vez quedan {num(s.estres_kwh, 1)} kWh sin servir, el {s.estres_dia}. Un segundo módulo lo evita.</>],
+          ["Coste y CO₂ (T59)", <>{num(s.inversion)} € de inversión y {num(s.anual)} €/año frente a {num(s.red_anual)} € de la red. Evita {num(s.co2, 0)} kg de CO₂ al año ({num(s.eur_kg, 0)} €/kg): compensa si evita una acometida.</>],
+        ]} />
+      </>
+    ),
+  },
+  {
     id: "acogida",
     titulo: "Criterios de acogida",
     contenido: ({ acogida }) => {
@@ -548,7 +589,7 @@ export const DIAPOSITIVAS: Diapositiva[] = [
             ["Flota decidida", <>{num(d.flota.minima)} patinetes (criterio del {d.flota.objetivo} %). La de {num(d.flota.diseno)} queda como alternativa con más margen si crece la demanda.</>],
             ["Consumo (10 %)", <>En febrero, {num(d.consumo.a_kwh_dia, 2)} kWh/día con A y {num(d.consumo.b_kwh_dia, 2)} con B.
               {d.consumo.cambia_estacion && " La estación de mayor energía cambia por el desnivel."} Recarga parte de A ({num(d.consumo.a_wh_km, 1)} Wh/km), contrasta cada estación con B y prueba un ±20 % de demanda (T46).</>],
-            ["Estación de recarga (20 %)", <>Para {d.emplazamiento.direccion}, falta cruzar la demanda horaria con el perfil solar y comparar las capacidades de almacenamiento (T54–T55).</>],
+            ["Estación de recarga (20 %)", <>{d.emplazamiento.direccion}: {d.diseno.modulos} módulo y {num(d.diseno.bateria)} kWh. Falta la visita al sitio, la ficha de la batería y el coste de la acometida.</>],
             ["Demo 3D", "Un día de operación sobre el mapa de Roma, con las estaciones, los flujos y la maqueta de una estación."],
           ]}
         />

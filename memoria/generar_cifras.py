@@ -11,8 +11,6 @@ from __future__ import annotations
 
 import math
 import re
-
-import yaml
 from decimal import ROUND_HALF_UP, Decimal
 from pathlib import Path
 
@@ -774,79 +772,63 @@ def cifras() -> dict[str, str]:
         "rec_pvgis_media": num(contraste.at["pvgis_largo_plazo", "feb_kwh_kwp"], 1),
         "rec_pvlib_pct": num(contraste.at["pvlib_clima_pvwatts", "feb_vs_pvwatts_pct"], 1),
     }
-    t54 = leer("estacion_recarga/T54_resumen.csv").iloc[0]
-    sur = leer("estacion_recarga/T52_produccion_hora.csv")["ac_w_kwp"].sum() / 1000
-    alineada = leer("estacion_recarga/T52_produccion_hora_az190.csv")["ac_w_kwp"].sum() / 1000
-    horas = pd.to_datetime(leer("estacion_recarga/T54_balance_hora.csv")["hora_roma"]).dt.hour
-    cuadro = leer("estacion_recarga/T54_balance_hora.csv")
-    noche = (horas < 8) | (horas >= 17)
+    # T54–T60: balance, diseño, carga con el sol, año típico y estrés.
+    t54 = leer("estacion_recarga/T54_casos.csv").set_index("caso")
+    t55 = leer("estacion_recarga/T55_ficha_diseno.csv").iloc[0]
+    d55 = leer("estacion_recarga/T55_disenos.csv")
+    m55 = leer("estacion_recarga/T55_capacidad_minima.csv").set_index(["produccion", "modulos", "objetivo_pct"])["util_min_kwh"]
+    t56 = leer("estacion_recarga/T56_politicas.csv").set_index("caso")
+    t58 = leer("estacion_recarga/T58_capacidad_minima_mes.csv").set_index(["escenario", "produccion"])
+    r58 = leer("estacion_recarga/T58_resumen.csv").set_index(["escenario", "produccion", "bateria"])
+    t59 = leer("estacion_recarga/T59_opciones.csv").set_index("opcion")
+    t60 = leer("estacion_recarga/T60_anual.csv").set_index("caso")
+    sin_bat = d55[d55["bateria"].astype(str).eq("0") & d55["produccion"].eq("referencia")]
     c |= {
-        "rec_disp_modulos": num(t54.modulos),
-        "rec_disp_kwp": num(t54.kwp, 2),
-        "rec_az_perdida": num(100 * (sur - alineada) / sur, 2),
-        "rec_t54_produccion": num(t54.produccion_kwh, 1),
-        "rec_t54_excedente": num(t54.excedente_kwh, 1),
-        "rec_t54_descarga": num(t54.descarga_kwh, 2),
-        "rec_t54_directa": num(t54.solar_directa_kwh, 2),
-        "rec_t54_noche": num(cuadro.loc[noche.to_numpy(), "demanda_kwh"].sum(), 2),
-        "rec_t54_noche_bat": num(cuadro.loc[noche.to_numpy(), "descarga_kwh"].sum(), 2),
-        "rec_t54_activas": num(t54.horas_activas),
-        "rec_t54_final": num(t54.b_final_kwh, 2),
-    }
-    t55 = leer("estacion_recarga/T55_ficha.csv").iloc[0]
-    escala = leer("estacion_recarga/T55_escala.csv").iloc[0]
-    barrido = leer("estacion_recarga/T55_barrido.csv")
-    sin_bat = barrido[(barrido.bateria_nominal_kwh == 0) & (barrido.clima == "referencia")]
-    c |= {
+        "rec_t54_sinbat_aut": num(t54.at["solar_sin_bateria", "autonomia_horas_pct"]),
+        "rec_t54_sinbat_red": num(t54.at["solar_sin_bateria", "red_kwh"], 2),
+        "rec_t54_sinbat_vertido": num(t54.at["solar_sin_bateria", "vertido_kwh"], 1),
+        "rec_t54_aut": num(t54.at["solar_b4", "autonomia_horas_pct"]),
+        "rec_t54_red": num(t54.at["solar_b4", "red_kwh"], 2),
+        "rec_t54_perdidas": num(t54.at["solar_b4", "perdidas_kwh"], 2),
+        "rec_t54_saldo": num(t54.at["solar_b4", "saldo_final_kwh"], 2),
+        "rec_t55_modulos_max": num(d55["modulos"].max()),
+        "rec_t55_sinbat_max": num(sin_bat["autonomia_horas_pct"].max()),
+        "rec_t55_modulos": num(t55.modulos),
         "rec_t55_kwp": num(t55.kwp, 3),
-        "rec_t55_bat": num(t55.bateria_nominal_kwh, 0),
-        "rec_t55_kw": num(t55.potencia_kw, 0),
-        "rec_t55_m2": num(t55.superficie_modulos_m2, 2),
-        "rec_t55_autonomia": num(t55.pct_horas_autonomas, 0),
-        "rec_t55_sin_bat": num(sin_bat.pct_horas_autonomas.max(), 0),
-        "rec_t55_escala": num(escala.diferencia_pct, 2),
+        "rec_t55_m2": num(t55.m2_modulos, 1),
+        "rec_t55_bat": num(t55.bateria_nominal_kwh),
+        "rec_t55_bat_util": num(t55.bateria_util_kwh, 1),
+        "rec_t55_bat_kw": num(t55.bateria_kw),
+        "rec_t55_aut_baja": num(t55.autonomia_baja_pct),
+        "rec_t55_util95": num(m55[("baja", 1, 95)], 2),
+        "rec_t55_util100": num(m55[("referencia", 1, 100)], 2),
+        "rec_t56_rech_inm": num(t56.at["inmediata", "rechazos_bateria"]),
+        "rec_t56_rech_sol": num(t56.at["sol", "rechazos_bateria"]),
+        "rec_t56_rech_res": num(t56.at["sol_reserva", "rechazos_bateria"]),
+        "rec_t56_pend_inm": num(t56.at["inmediata", "pendiente_kwh"], 2),
+        "rec_t56_pend_res": num(t56.at["sol_reserva", "pendiente_kwh"], 1),
+        "rec_t56_aut_inm": num(t56.at["inmediata", "sin_bateria_autonomia_pct"]),
+        "rec_t56_aut_res": num(t56.at["sol_reserva", "sin_bateria_autonomia_pct"]),
+        "rec_t56_pico_inm": num(t56.at["inmediata", "red_pico_kw"], 2),
+        "rec_t56_pico_res": num(t56.at["sol_reserva", "red_pico_kw"], 2),
+        "rec_t58_dic": num(t58.max(axis=1).max(), 1),
+        "rec_t58_red": num(r58.at[("plana", "baja", "diseno"), "red_kwh"], 2),
+        "rec_t59_inversion": num(t59.at["diseno", "inversion_eur"]),
+        "rec_t59_anual": num(t59.at["diseno", "coste_total_eur_anio"]),
+        "rec_t59_red": num(t59.at["red", "coste_total_eur_anio"]),
+        "rec_t59_co2": num(t59.at["diseno", "co2_evitado_kg_anio_259"], 1),
+        "rec_t60_dia": (lambda d: f"{d.day} de " + ("enero febrero marzo abril mayo junio julio agosto septiembre octubre "
+                                                     "noviembre diciembre").split()[d.month - 1])(pd.Timestamp(t60.at["ambos", "peor_dia"])),
+        "rec_t60_kwh": num(t60.at["ambos", "sin_servir_kwh"], 2),
     }
-    t56 = leer("estacion_recarga/T56_politicas.csv").set_index("politica")
+    t57 = leer("estacion_recarga/T57_metricas.csv").set_index(["serie", "modelo"])
+    t61 = leer("estacion_recarga/T61_cifras.csv").iloc[0]
     c |= {
-        "rec_t56_viajes": num(t56.at["anclaje", "atendidos"]),
-        "rec_t56_rechazos": num(t56.at["sol", "sin_bateria"]),
-        "rec_t56_soc": num(t56.at["anclaje", "soc_min_pct"], 1),
-        "rec_t56_soc_sol": num(t56.at["sol", "soc_min_pct"], 1),
-        "rec_t56_red": num(t56.at["anclaje", "importacion_kwh"], 0),
-        "rec_t56_sesion": num(t56.at["anclaje", "sesion_kwh"], 2),
-        "rec_t56_sesion_sol": num(t56.at["sol", "sesion_kwh"], 2),
-        "rec_t56_pico": num(t56.at["anclaje", "pico_red_kw"], 2),
-        "rec_t56_pico_sol": num(t56.at["sol", "pico_red_kw"], 2),
-        "rec_t56_pendiente": num(t56.at["anclaje", "pendiente_kwh"], 2),
-        "rec_t56_pendiente_sol": num(t56.at["sol", "pendiente_kwh"], 2),
-        "rec_t56_hueco": num(t56.at["sol", "red_t50_kwh"] - t56.at["sol", "traccion_kwh"]
-                            / yaml.safe_load((RAIZ.parent / "estacion_recarga" / "config.yaml")
-                                             .read_text(encoding="utf-8"))["demanda"]["eta_cargador"], 2),
-    }
-    t57 = leer("estacion_recarga/T57_prevision.csv").set_index("modelo")
-    t58 = leer("estacion_recarga/T58_anual.csv").iloc[0]
-    t58m = leer("estacion_recarga/T58_meses.csv")
-    feb = float(t58m.loc[t58m.mes == 2, "produccion_kwh"].iloc[0])
-    t59 = leer("estacion_recarga/T59_coste.csv").set_index("caso")
-    ano = t59.loc["ano_repetido"]
-    coste = yaml.safe_load((RAIZ.parent / "estacion_recarga" / "config.yaml").read_text(encoding="utf-8"))["coste"]
-    c |= {
-        "rec_t57_mae": num(t57.at["media", "mae_wh"], 0),
-        "rec_t57_mae_ayer": num(t57.at["persistencia", "mae_wh"], 0),
-        "rec_t57_mae_activas": num(t57.at["media", "mae_activas_wh"], 0),
-        "rec_t58_produccion": num(t58.produccion_kwh, 0),
-        "rec_t58_demanda": num(t58.demanda_kwh, 0),
-        "rec_t58_parte": num(100 * feb / t58.produccion_kwh, 1),
-        "rec_t59_pv_wp": num(coste["pv_eur_por_wp"], 2),
-        "rec_t59_pv": num(ano.inversion_pv_eur, 0),
-        "rec_t59_bat_baja": num(ano.inversion_bateria_baja_eur, 0),
-        "rec_t59_bat_alta": num(ano.inversion_bateria_alta_eur, 0),
-        "rec_t59_precio": num(coste["electricidad_eur_por_kwh"], 4),
-        "rec_t59_factor": num(coste["co2_g_por_kwh"], 1),
-        "rec_t59_co2": num(t59.at["febrero_diseno", "co2_evitado_kg"], 1),
-        "rec_t59_ahorro": num(ano.ahorro_eur, 0),
-        "rec_t59_anios": num(ano.anios_baja, 0),
-        "rec_t59_anios_alta": num(ano.anios_alta, 0),
+        "rec_t57_mase_red": num(t57.at[("red", "tipo_dia_hora_nivel"), "mase"], 2),
+        "rec_t57_mase_semana": num(t57.at[("red", "ingenua_estacional"), "mase"], 2),
+        "rec_t57_mase_est": num(t57.at[("estacion", "tipo_dia_franja"), "mase"], 2),
+        "rec_t57_corto_red": num(-t57.at[("red", "tipo_dia_hora"), "error_energia_pct"]),
+        "rec_t61_eur_kg": num(t61.eur_kg, 1),
     }
     return c
 

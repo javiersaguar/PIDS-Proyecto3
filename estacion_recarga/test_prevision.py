@@ -1,39 +1,56 @@
-"""Previsión horaria (T57). Ejecutar tras el notebook."""
+"""Casos de control de la previsión horaria (T57)."""
 
 import numpy as np
 import pandas as pd
 
-from balance import horas_febrero
-from prevision import evaluar, predecir
 from demanda import TABLAS
+from prevision import SEMANA, ajustar, evaluar, franja, metricas, partir, prever, tipo_dia
+
+ROMA = "Europe/Rome"
+IDX = pd.date_range("2021-02-01", periods=672, freq="h", tz=ROMA)
 
 
-def test_la_media_acierta_un_patron_fijo():
-    horas = horas_febrero()
-    demanda = pd.Series(horas.hour.to_numpy(float), index=horas)
-    pred, resumen, _ = evaluar(demanda)
-    media = resumen.loc[resumen.modelo.eq("media")].iloc[0]
-    assert media.mae_wh == 0
-    assert pred.prueba.sum() == 7 * 24
+def test_franjas_y_dias():
+    f = franja(np.arange(24))
+    assert f[0] == "madrugada" and f[7] == "punta_manana" and f[12] == "mediodia" and f[17] == "punta_tarde" and f[23] == "noche"
+    t = tipo_dia(pd.DatetimeIndex(["2021-02-05", "2021-02-06", "2021-02-07", "2021-02-08"]))
+    assert list(t) == ["laborable", "fin_de_semana", "fin_de_semana", "laborable"]
 
 
-def test_no_usa_el_futuro():
-    horas = horas_febrero()
-    demanda = pd.Series(np.arange(len(horas)), index=horas, dtype=float)
-    pred = predecir(demanda)
-    # La media de la hora 0 del segundo día es solo el valor del primer día.
-    segunda = pred.index[pred.index.hour == 0][1]
-    assert pred.loc[segunda, "media_kwh"] == pred.iloc[0].demanda_kwh
+def test_partir():
+    s = pd.Series(1.0, index=IDX)
+    e, p = partir(s)
+    assert len(e) == 21 * 24 and len(p) == 7 * 24 and e.index.max() < p.index.min()
 
 
-def test_publicada():
-    tabla = pd.read_csv(TABLAS / "T57_prevision.csv").set_index("modelo")
-    assert tabla.loc["media", "mae_wh"] < tabla.loc["persistencia", "mae_wh"]
-    assert int(tabla.loc["media", "horas"]) == 168
-    assert str(tabla.loc["media", "desde"]).startswith("2021-02-22")
+def test_serie_periodica_se_prevé_sin_error():
+    # Una serie que solo depende del tipo de día y de la hora se prevé exacta con tipo de día × hora.
+    valores = np.where(IDX.day_of_week >= 5, 2.0, 1.0) * (1 + IDX.hour / 24)
+    s = pd.Series(valores, index=IDX)
+    e, p = partir(s)
+    np.testing.assert_allclose(prever(ajustar(e, "hora"), p.index, "hora"), p)
+    m, _, escala = evaluar(s)
+    fila = m.set_index("modelo")
+    assert fila.loc["tipo_dia_hora", "mae_kwh"] < 1e-12 and fila.loc["ingenua_estacional", "mae_kwh"] < 1e-12
+    assert escala < 1e-12
+
+
+def test_metricas():
+    real = pd.Series([1.0, 0.0, 2.0])
+    m = metricas(real, pd.Series([0.0, 0.0, 2.0]), escala=0.5)
+    assert np.isclose(m["mae_kwh"], 1 / 3) and np.isclose(m["mase"], 2 / 3) and np.isclose(m["rmse_kwh"], np.sqrt(1 / 3))
+    assert np.isclose(m["error_energia_pct"], -100 / 3)
+
+
+def test_tablas():
+    t = pd.read_csv(TABLAS / "T57_metricas.csv")
+    assert set(t["serie"]) == {"red", "estacion"} and t["mase"].gt(0).all()
+    h = pd.read_csv(TABLAS / "T57_semana_reservada.csv")
+    assert len(h) == 2 * 7 * 24
 
 
 if __name__ == "__main__":
-    for f in (test_la_media_acierta_un_patron_fijo, test_no_usa_el_futuro, test_publicada):
+    pruebas = [f for n, f in sorted(globals().items()) if n.startswith("test_")]
+    for f in pruebas:
         f()
         print(f"[ok] {f.__name__}")

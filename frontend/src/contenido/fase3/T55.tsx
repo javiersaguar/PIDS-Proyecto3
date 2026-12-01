@@ -1,3 +1,4 @@
+import type { Data } from "plotly.js-dist-min";
 import { Bloque } from "../../componentes/Bloque";
 import { Cifras } from "../../componentes/Cifras";
 import { Cargando, TablaDesplegable } from "../../componentes/Controles";
@@ -8,76 +9,85 @@ import { num, pc } from "../../formato";
 
 type Tarea = { id: string; titulo: string; objetivo: string };
 const BASE = "https://github.com/javiersaguar/PIDS-Proyecto3/blob/main/";
-const COLOR: Record<string, string> = { "0": "#7a4ea3", "4": "#2f6fad", "8": "#2e7d4f", "12": "#e39b2b" };
-type Ficha = {
-  direccion: string; modulos: number; kwp: number; superficie_modulos_m2: number; marquesina_m2: number;
-  bateria_nominal_kwh: number; bateria_util_kwh: number; potencia_kw: number; pct_horas_autonomas: number;
-  importacion_kwh: number; factible: boolean; acimut: number;
+
+type Diseno = {
+  produccion: "referencia" | "baja"; bateria: string; modulos: number; kwp: number; autonomia_horas_pct: number; red_kwh: number;
+  bateria_util_kwh: number;
 };
-type Paso = { objetivo_pct: number; alcanzado: boolean; modulos: number; bateria_nominal_kwh: number; modulos_extra: number | null; bateria_extra_kwh: number | null };
-type Fila = {
-  modulos: number; kwp: number; bateria_nominal_kwh: number; clima: string; pct_horas_autonomas: number;
-  importacion_kwh: number; excedente_kwh: number; superficie_modulos_m2: number; factible: boolean;
-};
-type Escala = { febrero_kwh: number; febrero_escalado_kwh: number; diferencia_pct: number };
 type Datos = {
-  ficha: Ficha; pasos: Paso[]; escala: Escala; sin_bateria_pct: number; modulos: number[];
-  series: Record<string, Record<string, number[]>>; barrido: Fila[];
+  estacion: string; modulos_max: number; disenos: Diseno[]; capacidad: Diseno[];
+  eleccion: { objetivo_pct: number; baja_modulos: number; baja_bateria_kwh: number; marginal_modulos: number | null; marginal_bateria_kwh: number | null;
+    autonomia_baja_pct: number; autonomia_ref_pct: number; red_baja_kwh: number }[];
+  capacidad_minima: { produccion: string; modulos: number; objetivo_pct: number; util_min_kwh: number | null }[];
+  comprobacion: { kwp: number; feb_propia_kwh: number; feb_escalada_kwh: number };
+  ficha: { station_id: string; direccion: string; lat: number; lon: number; anclajes: number; patinetes: number; modulos: number; modulo: string;
+    kwp: number; m2_modulos: number; marquesina_m2: number; inclinacion: number; bateria_nominal_kwh: number; bateria_util_kwh: number;
+    bateria_kw: number; inversor_kw_ac: number; pico_demanda_w: number; autonomia_ref_pct: number; autonomia_baja_pct: number;
+    red_ref_kwh: number; red_baja_kwh: number; vertido_ref_kwh: number; autoconsumo_ref_pct: number };
 };
+const COLOR_BAT: Record<string, string> = { "0": "#999", "4": "#306eae", "8": "#3a8a4f", "12": "#d43" };
 
 export function T55({ tarea }: { tarea: Tarea }) {
   const { datos, error } = useDatos<Datos>("fase3/t55_disenos");
   const f = datos?.ficha;
-  const fuera = datos?.barrido.filter((r) => !r.factible).length ?? 0;
+  const sinBat = datos ? Math.max(...datos.disenos.filter((d) => d.bateria === "0" && d.produccion === "referencia").map((d) => d.autonomia_horas_pct)) : 0;
+  const minimo = (p: string, n: number, o: number) =>
+    datos?.capacidad_minima.find((m) => m.produccion === p && m.modulos === n && m.objetivo_pct === o)?.util_min_kwh ?? 0;
   return <>
     {f && <Cifras cifras={[
-      { valor: f.modulos + " × " + num(f.kwp, 3) + " kWp", nombre: "Diseño elegido", detalle: f.direccion + " · acimut " + f.acimut + "°" },
-      { valor: num(f.bateria_nominal_kwh, 0) + " kWh", nombre: "Batería", detalle: num(f.potencia_kw, 0) + " kW · " + num(f.bateria_util_kwh, 0) + " kWh útiles" },
-      { valor: pc(f.pct_horas_autonomas, 0), nombre: "Horas activas autónomas", detalle: num(f.importacion_kwh, 2) + " kWh de la red" },
-      { valor: num(f.superficie_modulos_m2, 2) + " m²", nombre: "Superficie de módulos", detalle: "Marquesina de " + num(f.marquesina_m2, 0) + " m²" },
+      { valor: f.modulos + " × 445 W", nombre: "Paneles", detalle: num(f.kwp, 3) + " kWp · " + num(f.m2_modulos, 1) + " m² de " + num(f.marquesina_m2, 0) + " m²" },
+      { valor: num(f.bateria_nominal_kwh, 0) + " kWh", nombre: "Batería", detalle: num(f.bateria_util_kwh, 1) + " kWh útiles · " + num(f.bateria_kw, 0) + " kW" },
+      { valor: pc(f.autonomia_baja_pct, 0), nombre: "Horas activas autónomas", detalle: "Con un 40 % menos de sol · " + pc(f.autonomia_ref_pct, 0) + " con el de referencia" },
+      { valor: num(f.red_baja_kwh, 2) + " kWh", nombre: "Red en febrero", detalle: "Vierte " + num(f.vertido_ref_kwh, 1) + " kWh con el sol de referencia" },
     ]} />}
-    <Seccion id={tarea.id} tarea={tarea.id.toUpperCase()} titulo={tarea.titulo} responsable="Javier Saguar" objetivo={tarea.objetivo}
-      valor="Elige el diseño con menos módulos y, a igualdad, menos batería, entre los que caben y llegan al 95 % de horas activas autónomas.">
+    <Seccion id={tarea.id} tarea={tarea.id.toUpperCase()} titulo={tarea.titulo} responsable="Alejandro Cuevas" objetivo={tarea.objetivo}
+      valor="Es el dimensionado de la estación concreta que pide el enunciado.">
       {!datos || !f ? <Cargando error={error} /> : <>
-        <Frente datos={datos} clima="referencia" titulo="Producción de referencia" />
-        <Frente datos={datos} clima="baja" titulo="Producción un 40 % menor" />
-        <Tabla datos={datos} />
-        <p className="fuente">
-          Sin batería, el máximo del barrido es el {pc(datos.sin_bateria_pct, 0)} de las horas activas: no llega al 90 %.
-          Pasar del 90 % al 95 % pide {datos.pasos[1].modulos_extra ?? 0} módulos y {num(datos.pasos[1].bateria_extra_kwh ?? 0, 0)} kWh más.
-          {" "}{fuera === 0 ? "Todos los diseños caben en la marquesina." : fuera + " diseños superan la marquesina y no son factibles en esta ubicación."}
-          {" "}PVWatts con {num(f.kwp, 3)} kWp da {num(datos.escala.febrero_kwh, 2)} kWh en febrero, un {num(datos.escala.diferencia_pct, 2)} %
-          por encima de escalar la serie de 1 kWp ({num(datos.escala.febrero_escalado_kwh, 2)} kWh).
-          {" "}<a href={BASE + "estacion_recarga/T55_disenos.ipynb"}>Notebook ejecutado y resultados</a>
-        </p>
+        <Bloque titulo="Frente de módulos y batería" queMuestra="Horas activas autónomas en febrero según el número de módulos, para cada batería del enunciado y sin batería."
+          porQue="Muestra qué parte del objetivo compran los paneles y qué parte la batería."
+          comoLeer="Línea continua: producción de referencia (PVWatts). Discontinua: un 40 % menos. Las tres baterías se superponen en el 100 %."
+          conclusiones={[
+            "Sin batería no se pasa del " + pc(sinBat, 0) + " de las horas activas ni con los " + datos.modulos_max + " módulos que caben: la demanda es de tarde.",
+            "Con cualquier batería del enunciado, un solo módulo da el 100 % de las horas activas incluso con producción baja: el 90, el 95 y el 100 % se cumplen con el mismo diseño y el coste marginal de pasar al siguiente objetivo es nulo.",
+          ]} fuente="T55_disenos.csv y T55_eleccion.csv">
+          <Grafica descripcion="Autonomía según módulos y batería" alto={360} trazas={["0", "4", "8", "12"].flatMap((b) => (["referencia", "baja"] as const).map((p): Data => {
+            const x = datos.disenos.filter((d) => d.bateria === b && d.produccion === p);
+            return { type: "scatter", mode: "lines+markers", name: (b === "0" ? "Sin batería" : b + " kWh") + (p === "baja" ? " · −40 %" : ""),
+              x: x.map((d) => d.modulos), y: x.map((d) => d.autonomia_horas_pct), line: { color: COLOR_BAT[b], dash: p === "baja" ? "dash" : "solid" } };
+          }))} capa={{ xaxis: { title: { text: "Módulos de 445 W" }, dtick: 1 }, yaxis: { title: { text: "Horas activas autónomas (%)" }, range: [0, 103] },
+            shapes: [90, 95].map((y) => ({ type: "line", xref: "paper", x0: 0, x1: 1, y0: y, y1: y, line: { dash: "dot", width: 1, color: "#777" } })),
+            legend: { orientation: "h", y: -0.25 } }} />
+        </Bloque>
+        <Bloque titulo="¿Cuánta batería hace falta de verdad?" queMuestra="Horas activas autónomas con capacidades útiles menores que la más pequeña del enunciado (misma potencia y rendimiento)."
+          porQue="La batería de 4 kWh es la menor que se puede elegir; esto dice cuánto margen deja."
+          conclusiones={["Con un módulo bastan " + num(minimo("baja", 1, 95), 2) + " kWh útiles para el 95 % con producción baja y " + num(minimo("referencia", 1, 100), 2) +
+            " kWh para el 100 % con la de referencia, frente a " + num(f.bateria_util_kwh, 1) + " kWh útiles de la de 4 kWh: el resto es margen para varios días seguidos sin sol."]}
+          fuente="T55_capacidad_continua.csv">
+          <Grafica descripcion="Autonomía según la capacidad útil" alto={320} trazas={[1, 2, 3].flatMap((n) => (["referencia", "baja"] as const).map((p): Data => {
+            const x = datos.capacidad.filter((d) => d.modulos === n && d.produccion === p);
+            return { type: "scatter", mode: "lines+markers", name: n + " módulo" + (n > 1 ? "s" : "") + (p === "baja" ? " · −40 %" : ""),
+              x: x.map((d) => d.bateria_util_kwh), y: x.map((d) => d.autonomia_horas_pct),
+              line: { color: ["#306eae", "#3a8a4f", "#d43"][n - 1], dash: p === "baja" ? "dash" : "solid" } };
+          }))} capa={{ xaxis: { title: { text: "Capacidad útil (kWh)" } }, yaxis: { title: { text: "Horas activas autónomas (%)" }, range: [0, 103] },
+            legend: { orientation: "h", y: -0.25 } }} />
+        </Bloque>
+        <TablaDesplegable titulo="Ficha del diseño" cabeceras={["Dato", "Valor"]} filas={[
+          ["Estación", f.station_id + " · " + f.direccion + " (" + num(f.lat, 5) + ", " + num(f.lon, 5) + ")"],
+          ["Anclajes y patinetes", f.anclajes + " anclajes · " + f.patinetes + " patinetes"],
+          ["Paneles", f.modulos + " × " + f.modulo + " · " + num(f.kwp, 3) + " kWp · sur, " + f.inclinacion + "°"],
+          ["Superficie", num(f.m2_modulos, 1) + " m² de módulos en una marquesina de " + num(f.marquesina_m2, 0) + " m²"],
+          ["Batería", num(f.bateria_nominal_kwh, 0) + " kWh nominales · " + num(f.bateria_util_kwh, 1) + " kWh útiles · " + num(f.bateria_kw, 0) + " kW"],
+          ["Inversor FV y pico de demanda", num(f.inversor_kw_ac * 1000, 0) + " W AC · pico de " + num(f.pico_demanda_w, 0) + " W (lo cubre la batería)"],
+          ["Autonomía en febrero", pc(f.autonomia_ref_pct, 0) + " con producción de referencia · " + pc(f.autonomia_baja_pct, 0) + " con un 40 % menos"],
+          ["Red y vertido", num(f.red_ref_kwh, 2) + " kWh de red · " + num(f.vertido_ref_kwh, 1) + " kWh vertidos · autoconsumo del " + pc(f.autoconsumo_ref_pct, 0)],
+          ["Escalado de PVWatts", num(datos.comprobacion.feb_propia_kwh, 2) + " kWh con la serie propia frente a " + num(datos.comprobacion.feb_escalada_kwh, 2) + " escalada"],
+        ]} />
+        <TablaDesplegable titulo="Elección por objetivo de autonomía" numericas={[1, 2, 3, 4, 5]}
+          cabeceras={["Objetivo", "Módulos", "Batería (kWh)", "Autonomía baja", "Autonomía ref.", "Red baja (kWh)", "Marginal"]}
+          filas={datos.eleccion.map((e) => [e.objetivo_pct + " %", e.baja_modulos, e.baja_bateria_kwh, pc(e.autonomia_baja_pct, 0), pc(e.autonomia_ref_pct, 0),
+            num(e.red_baja_kwh, 2), e.marginal_modulos == null ? "—" : "+" + e.marginal_modulos + " módulos · +" + e.marginal_bateria_kwh + " kWh"])} />
+        <p className="fuente"><a href={BASE + "estacion_recarga/T55_disenos.ipynb"}>Notebook ejecutado y resultados</a></p>
       </>}
     </Seccion>
   </>;
-}
-
-function Frente({ datos, clima, titulo }: { datos: Datos; clima: string; titulo: string }) {
-  const serie = datos.series[clima];
-  return <Bloque titulo={titulo} queMuestra="Porcentaje de horas con demanda que se sirven sin importar, según el número de módulos y la batería."
-    porQue="El 90 % y el 95 % son sensibilidades. La curva dice cuánto hay que añadir para pasar de una a la otra."
-    comoLeer="Las líneas de 4, 8 y 12 kWh se solapan cuando la importación ya es cero. La de 0 kWh es la referencia sin almacenamiento."
-    conclusiones={clima === "referencia" ? [
-      "Un módulo y 4 kWh llegan al 100 %. Cero módulos se quedan en cero: la batería empieza vacía y no se carga.",
-      "Cero kWh de batería se queda en el " + pc(datos.sin_bateria_pct, 0) + " con los ocho módulos que caben.",
-    ] : ["Con un 40 % menos de producción, un módulo y 4 kWh siguen en el 100 %."]}
-    fuente="T55_barrido.csv">
-    <Grafica descripcion={titulo} alto={300} trazas={Object.keys(serie).map((k) => ({
-      type: "scatter", mode: "lines+markers", name: k + " kWh", x: datos.modulos, y: serie[k],
-      line: { color: COLOR[k], width: 2.2 }, marker: { size: 6 },
-    }))} capa={{ xaxis: { title: { text: "Módulos" }, dtick: 1 }, yaxis: { title: { text: "% de horas activas autónomas" }, range: [0, 105] },
-      legend: { orientation: "h", y: -0.25 },
-      shapes: [90, 95].map((y) => ({ type: "line", xref: "paper", x0: 0, x1: 1, y0: y, y1: y, line: { color: "#888", width: 1, dash: "dot" } })) }} />
-  </Bloque>;
-}
-
-function Tabla({ datos }: { datos: Datos }) {
-  const filas = datos.barrido.filter((r) => r.clima === "referencia").map((r) => [
-    String(r.modulos), num(r.kwp, 3), num(r.bateria_nominal_kwh, 0), pc(r.pct_horas_autonomas, 0),
-    num(r.importacion_kwh, 2), num(r.excedente_kwh, 1), r.factible ? "sí" : "no",
-  ]);
-  return <TablaDesplegable titulo="Barrido con la producción de referencia" cabeceras={["Módulos", "kWp", "Batería (kWh)", "Horas autónomas", "Red (kWh)", "Excedente (kWh)", "Cabe"]} filas={filas} />;
 }

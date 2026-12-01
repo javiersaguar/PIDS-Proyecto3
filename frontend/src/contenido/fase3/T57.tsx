@@ -1,44 +1,63 @@
+import type { Data } from "plotly.js-dist-min";
+import { useState } from "react";
 import { Bloque } from "../../componentes/Bloque";
 import { Cifras } from "../../componentes/Cifras";
-import { Cargando } from "../../componentes/Controles";
+import { Cargando, Segmentado, TablaDesplegable } from "../../componentes/Controles";
 import { Grafica } from "../../componentes/Grafica";
 import { Seccion } from "../../componentes/Seccion";
 import { useDatos } from "../../datos";
-import { num } from "../../formato";
+import { num, pc } from "../../formato";
 
 type Tarea = { id: string; titulo: string; objetivo: string };
+type Serie = "red" | "estacion";
+type Metrica = { serie: Serie; modelo: string; mae_kwh: number; rmse_kwh: number; mase: number; error_energia_pct: number };
+type Datos = {
+  estacion: string; metricas: Metrica[];
+  semana: Record<Serie, { hora_roma: string[]; real: number[]; tipo_dia_hora_nivel: number[]; tipo_dia_franja: number[]; ingenua_estacional: (number | null)[] }>;
+};
 const BASE = "https://github.com/javiersaguar/PIDS-Proyecto3/blob/main/";
-type Fila = { modelo: string; mae_wh: number; mae_activas_wh: number; horas: number; horas_activas: number };
-type Datos = { resumen: Fila[]; desde: string; hora: number[]; observada: number[]; persistencia: number[]; media: number[] };
+const NOMBRE: Record<string, string> = {
+  tipo_dia_franja: "Tipo de día × franja", tipo_dia_hora: "Tipo de día × hora", tipo_dia_franja_nivel: "Tipo de día × franja con nivel",
+  tipo_dia_hora_nivel: "Tipo de día × hora con nivel", media: "Media", ingenua_estacional: "Semana anterior",
+};
 
 export function T57({ tarea }: { tarea: Tarea }) {
   const { datos, error } = useDatos<Datos>("fase3/t57_prevision");
-  const media = datos?.resumen.find((r) => r.modelo === "media");
-  const ayer = datos?.resumen.find((r) => r.modelo === "persistencia");
+  const [serie, setSerie] = useState<Serie>("red");
+  const m = (s: Serie) => (datos?.metricas ?? []).filter((x) => x.serie === s).sort((a, b) => a.mase - b.mase);
+  const mejor = { red: m("red")[0], estacion: m("estacion")[0] };
+  const ingenua = (s: Serie) => m(s).find((x) => x.modelo === "ingenua_estacional");
   return <>
-    {datos && media && ayer && <Cifras cifras={[
-      { valor: num(media.mae_wh, 0) + " Wh", nombre: "Error de la media", detalle: "Todas las horas de la semana de prueba" },
-      { valor: num(ayer.mae_wh, 0) + " Wh", nombre: "Error de ayer", detalle: "La misma hora del día anterior" },
-      { valor: num(media.mae_activas_wh, 0) + " Wh", nombre: "Error con demanda", detalle: media.horas_activas + " horas de la semana" },
-      { valor: String(media.horas), nombre: "Horas de prueba", detalle: "Desde el " + datos.desde.slice(8) + "/02" },
+    {datos && mejor.red && mejor.estacion && <Cifras cifras={[
+      { valor: num(mejor.red.mase, 2), nombre: "MASE en la red", detalle: NOMBRE[mejor.red.modelo] + " · semana anterior " + num(ingenua("red")?.mase ?? 0, 2) },
+      { valor: num(mejor.estacion.mase, 2), nombre: "MASE en la estación", detalle: NOMBRE[mejor.estacion.modelo] },
+      { valor: num(mejor.red.mae_kwh, 3) + " kWh", nombre: "Error medio por hora (red)", detalle: "Semana del 22 al 28 de febrero" },
+      { valor: pc(mejor.red.error_energia_pct, 0), nombre: "Error de energía semanal (red)", detalle: "La demanda crece durante el mes" },
     ]} />}
-    <Seccion id={tarea.id} tarea={tarea.id.toUpperCase()} titulo={tarea.titulo} responsable="Javier Saguar" objetivo={tarea.objetivo}
-      valor="Mide el error de dos previsiones hechas solo con días ya vistos. No cambia el diseño.">
-      {!datos || !media || !ayer ? <Cargando error={error} /> : <>
-        <Bloque titulo="Semana del 22 al 28, por hora" queMuestra="Demanda media de cada hora en la semana de prueba, y las dos previsiones."
-          porQue="Con 28 días, la media de la hora es el punto de partida que un modelo más fino tendría que mejorar."
-          comoLeer="Wh medios. La semana de prueba no entra en el cálculo de la media ni en el diseño de T55."
+    <Seccion id={tarea.id} tarea={tarea.id.toUpperCase()} titulo={tarea.titulo} responsable="Alejandro Cuevas" objetivo={tarea.objetivo}
+      valor="Dice qué parte de la gestión de la estación se puede planificar con antelación y con qué error.">
+      {!datos ? <Cargando error={error} /> : <>
+        <Bloque titulo="La semana reservada: real y prevista" queMuestra="Demanda horaria del 22 al 28 de febrero, que el modelo no ha visto, frente a las previsiones."
+          porQue="Es la prueba del modelo: se entrenó solo con el 1–21 de febrero."
+          comoLeer="MASE (Hyndman y Koehler, 2006): error medio dividido por el de repetir la semana anterior dentro del entrenamiento. Por debajo de 1, el modelo mejora esa referencia."
           conclusiones={[
-            "La media de la hora se equivoca " + num(media.mae_wh, 0) + " Wh; la misma hora de ayer, " + num(ayer.mae_wh, 0) + " Wh.",
-            "En las horas con demanda el error de la media es " + num(media.mae_activas_wh, 0) + " Wh, del orden de la propia demanda.",
-          ]} fuente="T57_prevision.csv">
-          <Grafica descripcion="Demanda observada y prevista en la semana de prueba" alto={300} trazas={[
-            { type: "scatter", mode: "lines", name: "Observada", x: datos.hora, y: datos.observada, line: { color: "#2f6fad", shape: "hvh", width: 2.2 } },
-            { type: "scatter", mode: "lines", name: "Ayer", x: datos.hora, y: datos.persistencia, line: { color: "#7a4ea3", shape: "hvh", width: 2.2 } },
-            { type: "scatter", mode: "lines", name: "Media de la hora", x: datos.hora, y: datos.media, line: { color: "#e39b2b", shape: "hvh", width: 2.2 } },
-          ]} capa={{ xaxis: { title: { text: "Hora de Roma" }, dtick: 3, range: [0, 23] }, yaxis: { title: { text: "Wh" }, rangemode: "tozero" },
-            legend: { orientation: "h", y: -0.25 } }} />
+            "Red: " + NOMBRE[mejor.red.modelo] + " da un MASE de " + num(mejor.red.mase, 2) + "; las franjas pierden la forma de la curva.",
+            "Estación: con una demanda escasa y a saltos, " + NOMBRE[mejor.estacion.modelo].toLowerCase() + " da " + num(mejor.estacion.mase, 2) + ".",
+            "Solo hay tres semanas de entrenamiento y una de validación; la variante con nivel se eligió viendo esa semana.",
+          ]} fuente="T57_semana_reservada.csv">
+          <Segmentado etiqueta="Serie" valor={serie} cambiar={setSerie} opciones={[{ valor: "red", texto: "Toda la red" }, { valor: "estacion", texto: "Estación " + datos.estacion.slice(-9, -4) }]} />
+          <Grafica descripcion="Demanda real y prevista en la semana reservada" alto={340} trazas={[
+            { type: "scatter", mode: "lines", name: "Real", x: datos.semana[serie].hora_roma, y: datos.semana[serie].real, fill: "tozeroy",
+              line: { color: "#306eae", shape: "hv", width: 1 }, fillcolor: "rgba(48, 110, 174, 0.25)" },
+            ...(["tipo_dia_hora_nivel", "tipo_dia_franja", "ingenua_estacional"] as const).map((k, i): Data => ({
+              type: "scatter", mode: "lines", name: NOMBRE[k], x: datos.semana[serie].hora_roma, y: datos.semana[serie][k],
+              line: { color: ["#d43", "#3a8a4f", "#999"][i], shape: "hv", width: 1.3, dash: k === "ingenua_estacional" ? "dot" : "solid" } })),
+          ]} capa={{ yaxis: { title: { text: "kWh AC por hora" }, rangemode: "tozero" }, legend: { orientation: "h", y: -0.2 } }} />
         </Bloque>
+        <TablaDesplegable titulo="Error de cada modelo en la semana reservada" numericas={[2, 3, 4, 5]}
+          cabeceras={["Serie", "Modelo", "MAE (kWh)", "RMSE (kWh)", "MASE", "Error de energía"]}
+          filas={datos.metricas.map((x) => [x.serie === "red" ? "Red" : "Estación", NOMBRE[x.modelo] ?? x.modelo, num(x.mae_kwh, 3), num(x.rmse_kwh, 3),
+            num(x.mase, 2), pc(x.error_energia_pct, 1)])} />
         <p className="fuente"><a href={BASE + "estacion_recarga/T57_prevision.ipynb"}>Notebook ejecutado y resultados</a></p>
       </>}
     </Seccion>

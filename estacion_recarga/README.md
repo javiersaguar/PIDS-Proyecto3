@@ -82,65 +82,10 @@ orientación, pérdidas, relación DC/AC e inversor) está en el bloque `solar` 
   convención horaria de cada fuente (`T53_contraste.csv`, `T53_mensual.csv`, `T53_fuentes.csv`).
 
 La serie publicada de T52, con acimut 180°, no se modifica. La marquesina de T51 tiene el
-eje a 100°: al sur caben 4 módulos y paralelos al eje (acimut 190°) caben 8. Girar 10°
-cuesta un 0,52 % de producción por kWp en febrero (PVWatts v8, misma consulta; clave
-`NREL_API_KEY` o la pública `DEMO_KEY`) y casi duplica la energía de la cubierta.
-T54 y T55 usan esa disposición
-(`T52_produccion_hora_az190.csv`, bloque `disposicion`).
-
-## T54 · Balance
-
-[T54](T54_balance.ipynb) cruza la demanda horaria de la estación de T51 con la producción
-de los 8 módulos. El [módulo](balance.py) hace el paso de una hora en el lado AC: sol a
-la demanda, excedente a la batería, descarga ante déficit y red para el resto. Se parte
-de batería vacía. Con 4 kWh no se importa nada en febrero y se vierten unos 292 kWh.
-Salidas: `T54_balance_hora.csv` y `T54_resumen.csv`. Las [pruebas](test_balance.py)
-cubren una hora sin sol, una con excedente, la batería llena, la descarga limitada por
-potencia y el cierre del mes.
-
-## T55 · Diseños
-
-[T55](T55_disenos.ipynb) barre de 0 a 8 módulos, las baterías de 0, 4, 8 y 12 kWh y la
-producción de referencia junto con un 40 % menos. La regla elige el de menos módulos y,
-a igualdad, el de menos batería, entre los que caben y llegan al 95 % de horas activas
-autónomas. Sale 1 módulo (0,445 kWp) y 4 kWh: el 100 % de las horas, también con poca
-producción. Sin batería no se llega al 90 %. Todos los diseños caben en los 26 m².
-PVWatts a 0,445 kWp da un 0,66 % más que escalar la serie de 1 kWp. Las
-[pruebas](test_disenos.py) comprueban la red sin solar, el tope sin batería y la elección.
-
-## T56 · Cuándo cargar
-
-[T56](T56_carga.ipynb) reutiliza el simulador acoplado con las políticas de carga al
-llegar, solo por debajo del 80 % y solo con sol, en la red de 128 estaciones. El
-criterio, escrito antes, admite perder un 1 % de los viajes atendidos. No se pierde
-ninguno. En la estación, con el diseño de T55, no se importa nada: las sesiones
-suman menos que los 10,44 kWh de T50 porque el patinete empieza lleno y puede irse
-antes. El pico de la red pasa de 3,85 kW a 13,63 kW si solo se carga con sol, y al
-cierre quedan 8,91 kWh sin cargar en la flota. Las [pruebas](test_carga.py)
-comprueban el reparto horario y que la tracción, en corriente alterna, cuadra con T50.
-
-## T57 · Previsión
-
-[T57](T57_prevision.ipynb) compara, en la semana del 22 al 28, la misma hora de ayer
-con la media de esa hora en los días ya vistos. La media se equivoca 16 Wh y ayer
-25 Wh; en las horas con demanda, 33 Wh. No cambia el diseño. Las
-[pruebas](test_prevision.py) comprueban que la media no usa el futuro.
-
-## T58 · Año
-
-[T58](T58_anual.ipynb) escala la serie archivada de 1 kWp a 190° hasta los 0,445 kWp
-de T55 y repite la demanda de febrero a lo largo del año típico. Produce 615 kWh y
-no importa nada. Febrero de 2021 tiene toque de queda: la repetición no es una
-previsión de la demanda. Las [pruebas](test_anual.py) comprueban que febrero cuadra
-con la serie versionada.
-
-## T59 · Coste
-
-[T59](T59_coste.ipynb) separa la inversión (1,62 €/Wp de ETIP PV y 400–1200 €/kWh de
-McKinsey) de la operación (0,3111 €/kWh de Eurostat y 10 €/kWp al año). En febrero
-se evitan 2,0 kg de CO₂ con el factor de consumo de ISPRA. Si febrero se repitiera,
-el ahorro anual sería de 38 € y la inversión tardaría entre 61 y 146 años. Las
-[pruebas](test_coste.py) separan la energía evitada de la inversión.
+eje a 100°: al sur caben 4 módulos y paralelos al eje (acimut 190°) caben 8, a cambio de un
+0,52 % menos de producción por kWp en febrero (PVWatts v8, misma consulta; clave
+`NREL_API_KEY` o la pública `DEMO_KEY`; `T52_produccion_hora_az190.csv`). Es solo un
+estudio: el diseño de T55 necesita un módulo y se queda al sur.
 
 Las [pruebas](test_solar.py) comprueban el paso a medias horarias, las 672 horas de febrero,
 el mediodía solar, que no se guarda ninguna clave y el modelo de pvlib en condiciones estándar.
@@ -168,3 +113,79 @@ archivada y pvlib.
 Para actualizar deliberadamente las fuentes, ejecuta `estacion_recarga/emplazamiento.py
 descargar --actualizar` y `estacion_recarga/solar.py descargar` con el Python del
 proyecto. Las fichas registran la procedencia de las nuevas respuestas.
+
+## T54 · Balance horario
+
+El [módulo de balance](balance.py) simula cada hora en el lado AC: la producción cubre primero
+la demanda, el excedente carga la batería y el déficit la descarga, con límites de potencia ×
+1 h, de capacidad útil y de energía disponible, y `B' = B + η_carga·E_in − E_out/η_descarga`.
+Lo que falta lo pone la red o, en un escenario aislado, queda sin servir. [T54](T54_balance.ipynb)
+lo aplica a la estación elegida (demanda de T50 y producción de T52 en las 672 horas de febrero)
+y entrega los cuatro casos de cierre del plan (`T54_pruebas_cierre.csv`), los casos de
+referencia (`T54_casos.csv`) y la serie horaria de un módulo con 4 kWh (`T54_hora.csv`). Las
+hipótesis de la batería están en el bloque `balance` de la [configuración](config.yaml) y las
+[pruebas](test_balance.py) repiten los cuatro casos y el cierre del mes.
+
+## T55 · Diseño
+
+[T55](T55_disenos.ipynb) barre desde 0 módulos hasta los que caben en la marquesina (T52) con las
+baterías de 0, 4, 8 y 12 kWh y con la producción de referencia y un 40 % menor, y elige para
+el 90 % y el 95 % de horas activas autónomas el diseño más pequeño que los cumple con
+producción baja (bloque `diseno` de la [configuración](config.yaml)). Añade capacidades
+útiles menores que las del enunciado, la sensibilidad a las hipótesis de la batería y la
+serie de PVWatts pedida con la potencia del diseño. Salidas: `T55_disenos.csv`,
+`T55_eleccion.csv`, `T55_capacidad_continua.csv`, `T55_capacidad_minima.csv`,
+`T55_sensibilidad.csv`, `T55_comprobacion_pvwatts.csv` y `T55_ficha_diseno.csv`.
+
+## T56 · Carga con el sol y reserva de patinetes listos
+
+[T56](T56_carga_solar.ipynb) repite la simulación acoplada de movilidad y baterías de T45 con
+tres políticas de carga ([módulo](carga_solar.py)): inmediata (la de T45), solo con sol y con
+sol manteniendo una reserva de patinetes listos (`sol_reserva`). Esta última es una política
+nueva de `movilidad/bateria.py`, con parámetros propios que por defecto no cambian las demás;
+el notebook comprueba que la carga inmediata reproduce T45. Los tramos de carga se pasan a kWh
+AC por hora y la estación elegida se lleva al balance de T54 con su diseño y sin batería.
+Hipótesis de la reserva y deterioro admisible en el bloque `carga_solar` de la
+[configuración](config.yaml). Salidas: `T56_politicas.csv`, `T56_dia_medio.csv` y
+`T56_control_t45.csv`. Las [pruebas](test_carga_solar.py) comprueban que sin reserva la política
+es la de sol, que la reserva y la espera máxima fuerzan la carga y el reparto horario.
+
+## T57 · Previsión de la demanda
+
+[T57](T57_prevision.ipynb) prevé la demanda horaria de la estación elegida y de toda la red
+(T50) con medias por tipo de día y franja u hora ([módulo](prevision.py)), con y sin el nivel
+de la última semana. Entrena con el periodo de ajuste (1–21 de febrero), valida con la semana
+reservada (22–28) y mide MAE, RMSE y el MASE de Hyndman y Koehler (2006) frente a repetir la
+semana anterior. Salidas: `T57_metricas.csv`, `T57_semana_reservada.csv` y `T57_perfiles.csv`.
+
+## T58 · Año completo
+
+[T58](T58_anual.ipynb) lleva el balance a las 8760 horas del año típico de PVWatts
+([módulo](anual.py)). La demanda repite los días reales de febrero con su día de la semana y su
+hora de reloj; la estacionalidad son escenarios sin fuente (bloque `anual` de la
+[configuración](config.yaml)). La batería empieza el año en su estado periódico. Salidas:
+`T58_mensual.csv`, `T58_resumen.csv` y `T58_capacidad_minima_mes.csv`.
+
+## T59 · Coste y CO₂
+
+[T59](T59_coste_co2.ipynb) valora el diseño con precios fechados y con fuente ([módulo](costes.py),
+respuestas en `datos/externos/eurostat/`, `bce/` y `nrel_atb/`; `python estacion_recarga/costes.py
+descargar`): inversión y operación de NREL/NLR ATB 2024, precio de la electricidad de Eurostat
+(Italia, 2021, sin IVA), cambio del BCE y factor de emisión de los consumos eléctricos de ISPRA
+(Rapporti 413/2025, tabla 1.3). Los parámetros están en el bloque `costes` de la
+[configuración](config.yaml). Salidas: `T59_partidas.csv` y `T59_opciones.csv`.
+
+## T60 · Días difíciles
+
+[T60](T60_estres.ipynb) prueba el diseño aislado de la red ([módulo](estres.py)) con la demanda
+un 25 % mayor (remuestreo de horas del mismo tipo de día y hora con semilla fija), la producción
+un 40 % menor y las dos juntas, en febrero, en el año típico (con diciembre y la peor racha de
+días sin sol) y con dos alternativas (un segundo módulo y la batería de 8 kWh). Parámetros en el
+bloque `estres` de la [configuración](config.yaml). Salidas: `T60_febrero.csv`, `T60_anual.csv`,
+`T60_dias.csv` y `T60_alternativas.csv`.
+
+## T61 · Conclusiones
+
+[T61](T61_conclusiones.ipynb) resume la fase con las cifras leídas de las tablas de T50–T60,
+las limitaciones y lo que queda por comprobar, y mide la parte de la producción de febrero que
+llega con el sol por debajo del umbral de 10° de T50 (`T61_cifras.csv`).
