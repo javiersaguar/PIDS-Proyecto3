@@ -88,6 +88,16 @@ cuesta un 0,52 % de producción por kWp en febrero (PVWatts v8, misma consulta; 
 T54 y T55 usan esa disposición
 (`T52_produccion_hora_az190.csv`, bloque `disposicion`).
 
+## T54 · Balance
+
+[T54](T54_balance.ipynb) cruza la demanda horaria de la estación de T51 con la producción
+de los 8 módulos. El [módulo](balance.py) hace el paso de una hora en el lado AC: sol a
+la demanda, excedente a la batería, descarga ante déficit y red para el resto. Se parte
+de batería vacía. Con 4 kWh no se importa nada en febrero y se vierten unos 292 kWh.
+Salidas: `T54_balance_hora.csv` y `T54_resumen.csv`. Las [pruebas](test_balance.py)
+cubren una hora sin sol, una con excedente, la batería llena, la descarga limitada por
+potencia y el cierre del mes.
+
 Las [pruebas](test_solar.py) comprueban el paso a medias horarias, las 672 horas de febrero,
 el mediodía solar, que no se guarda ninguna clave y el modelo de pvlib en condiciones estándar.
 

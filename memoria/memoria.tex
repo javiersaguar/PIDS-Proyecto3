@@ -37,7 +37,7 @@
 \setlist{itemsep=1pt,topsep=3pt}
 \setlength{\parskip}{4pt}
 \setlength{\parindent}{0pt}
-\graphicspath{{../resultados/figuras/exploracion/}{../resultados/figuras/movilidad/}{../resultados/figuras/consumo/}}
+\graphicspath{{../resultados/figuras/exploracion/}{../resultados/figuras/movilidad/}{../resultados/figuras/consumo/}{../resultados/figuras/estacion_recarga/}}
 \definecolor{tenue}{HTML}{526576}
 \definecolor{fondo}{HTML}{F2F5F8}
 \newcolumntype{Y}{>{\raggedright\arraybackslash}X}
@@ -1014,11 +1014,12 @@ la carga a las horas de sol es la alternativa.
 
 
 T50 simula la red de referencia con un cargador por anclaje y un rendimiento
-del 90\pc{}, hipótesis ensayada entre el 85\pc{} y el 95\pc{}.
+del 90\pc{} \cite{widmer2012}, ensayado entre el 85\pc{} y el 95\pc{}.
 Resultan \cifra{rec_red_kwh}~kWh AC en febrero y un pico agregado de
 \cifra{rec_red_pico}~kW AC. El \cifra{rec_red_sin_sol}\pc{} corresponde a
-intervalos con el sol por debajo del umbral geométrico de 10\textdegree{},
-una hipótesis para clasificar la demanda.
+intervalos con el sol por debajo de 10\textdegree{} \cite{marion1999}. Por debajo
+de esa elevación el límite de error del piranómetro se duplica, y la hora no
+cuenta como hora de sol.
 
 \subsection{Estación elegida}
 T50 coloca a \texttt{\cifra{rec_candidata_t50}} como primera candidata por
@@ -1053,7 +1054,33 @@ Con la misma meteorología que PVWatts, pvlib \cite{pvlib} da un
 \cifra{rec_pvlib_pct}\pc{} más en el mes. La comparación orienta la
 sensibilidad de generación. La serie de PVWatts sirve como referencia
 meteorológica de T54 y queda por incorporar la sombra horaria de los edificios.
-\pendiente{Balance horario de paneles, batería y red (T54).}
+
+Con el eje a \cifra{rec_eje}\textdegree{}, al sur caben \cifra{rec_modulos} módulos
+y paralelos a la marquesina (acimut 190\textdegree{}) caben \cifra{rec_disp_modulos}
+(\cifra{rec_disp_kwp}~kWp). Girar 10\textdegree{} resta un \cifra{rec_az_perdida}\pc{}
+de producción por kWp en febrero. T54 usa esa cubierta y deja la serie de 180\textdegree{}
+como estaba. El balance parte de batería vacía: febrero empieza a medianoche y no hay
+demanda de enero con la que calentar. BeePlanet no publica rendimiento ni profundidad
+de descarga \cite{ingeteam2020}; la capacidad útil es la nominal de 4~kWh y no se
+descuentan pérdidas de batería. En sistemas residenciales medidos, la profundidad de
+descarga ronda el 95\pc{} y los caminos de conversión parten del 90\pc{} \cite{orth2023}:
+es una sensibilidad, no la ficha de este equipo.
+
+Los \cifra{rec_disp_modulos} módulos producen \cifra{rec_t54_produccion}~kWh y la
+estación pide \cifra{rec_demanda}~kWh. No se importa nada. Se vierten
+\cifra{rec_t54_excedente}~kWh. La batería entrega \cifra{rec_t54_descarga}~kWh y el
+sol cubre en la hora \cifra{rec_t54_directa}~kWh. De la demanda, \cifra{rec_t54_noche}~kWh
+caen antes de las 8~h o desde las 17~h, y \cifra{rec_t54_noche_bat}~kWh de esa franja
+salen de la batería. Las \cifra{rec_t54_activas} horas con demanda son autónomas y
+ningún día pierde autonomía. Al cierre quedan \cifra{rec_t54_final}~kWh en la batería
+(figura~\ref{fig:t54}).
+
+\begin{figure}[!htb]
+  \centering
+  \includegraphics[width=\textwidth]{T54_jornadas}
+  \caption{Día medio y día de menos sol en Via del Colosseo, con 8 módulos y 4~kWh.
+  Producción y batería en el eje izquierdo; demanda y red en el derecho.}\label{fig:t54}
+\end{figure}
 
 \subsection{Diseños y criterio de autonomía}
 \pendiente{Barrido de número de paneles por batería (4, 8 o 12~kWh), tabla de diseños y

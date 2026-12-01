@@ -772,6 +772,25 @@ def cifras() -> dict[str, str]:
         "rec_pvgis_media": num(contraste.at["pvgis_largo_plazo", "feb_kwh_kwp"], 1),
         "rec_pvlib_pct": num(contraste.at["pvlib_clima_pvwatts", "feb_vs_pvwatts_pct"], 1),
     }
+    t54 = leer("estacion_recarga/T54_resumen.csv").iloc[0]
+    sur = leer("estacion_recarga/T52_produccion_hora.csv")["ac_w_kwp"].sum() / 1000
+    alineada = leer("estacion_recarga/T52_produccion_hora_az190.csv")["ac_w_kwp"].sum() / 1000
+    horas = pd.to_datetime(leer("estacion_recarga/T54_balance_hora.csv")["hora_roma"]).dt.hour
+    cuadro = leer("estacion_recarga/T54_balance_hora.csv")
+    noche = (horas < 8) | (horas >= 17)
+    c |= {
+        "rec_disp_modulos": num(t54.modulos),
+        "rec_disp_kwp": num(t54.kwp, 2),
+        "rec_az_perdida": num(100 * (sur - alineada) / sur, 2),
+        "rec_t54_produccion": num(t54.produccion_kwh, 1),
+        "rec_t54_excedente": num(t54.excedente_kwh, 1),
+        "rec_t54_descarga": num(t54.descarga_kwh, 2),
+        "rec_t54_directa": num(t54.solar_directa_kwh, 2),
+        "rec_t54_noche": num(cuadro.loc[noche.to_numpy(), "demanda_kwh"].sum(), 2),
+        "rec_t54_noche_bat": num(cuadro.loc[noche.to_numpy(), "descarga_kwh"].sum(), 2),
+        "rec_t54_activas": num(t54.horas_activas),
+        "rec_t54_final": num(t54.b_final_kwh, 2),
+    }
     return c
 
 
