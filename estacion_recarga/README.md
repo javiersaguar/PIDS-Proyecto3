@@ -38,3 +38,24 @@ Ejecutar `python ejecutar_todo.py --desde estacion_recarga/T50_demanda_estacione
 cuando ya existan los derivados de consumo. Las [pruebas](test_demanda.py) comprueban la
 cola, el reparto por solape, la altura solar y que el perfil ideal en batería coincide
 con T44.
+
+## T51 · Emplazamiento
+
+[T51](T51_emplazamientos.ipynb) compara las tres candidatas de T50 en su posición accesible
+de T28 con capas de OpenStreetMap descargadas alrededor de cada una (`python
+estacion_recarga/emplazamiento.py descargar`; respuestas y ficha de procedencia en
+`datos/externos/osm/estacion_recarga/`). El [módulo de emplazamiento](emplazamiento.py) mide:
+
+- el acceso a pie (espacio peatonal, vías peatonales a menos de 50 m, escaleras y la parada
+  más cercana de T28);
+- el suelo libre de edificios y calzada a menos de 25 m y el rectángulo más largo de 2,5 m
+  de fondo que cabe, para una marquesina de 0,8 m por anclaje;
+- la fracción de la irradiancia directa de febrero (cielo despejado, Meinel y Meinel) que
+  tapan los edificios vistos desde la cubierta, con sensibilidad a la altura por planta, a los
+  árboles y al punto más soleado del suelo libre.
+
+La regla de elección y las hipótesis están en el bloque `emplazamiento` de la
+[configuración](config.yaml). Salidas: `T51_emplazamientos.csv`, `T51_horizonte.csv` y
+`T51_ficha.csv` (posición, anclajes, patinetes, demanda y foto de la estación elegida).
+Las [pruebas](test_emplazamiento.py) comprueban la posición del sol, el horizonte de un muro,
+la pérdida por sombra y la búsqueda del rectángulo.

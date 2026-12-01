@@ -7,6 +7,7 @@ import { Seccion } from "../../componentes/Seccion";
 import { useDatos } from "../../datos";
 import { num, pc } from "../../formato";
 import { useRuta } from "../../ruta";
+import { T51 } from "./T51";
 
 // Un solo periodo: los 28 días de febrero.
 type Periodo = "mes";
@@ -37,6 +38,7 @@ type Datos = {
 
 const TAREAS = [
   { id: "t50", titulo: "Demanda por estación", objetivo: "Pasar de las llegadas con energía a curvas de potencia y energía de las estaciones de la red recomendada y elegir la estación que se dimensiona." },
+  { id: "t51", titulo: "Emplazamiento", objetivo: "Comparar las tres candidatas de T50 por acceso a pie, suelo libre para una marquesina y sombra de los edificios en febrero, y elegir la estación que se diseña." },
 ];
 const CASOS: Record<Caso, string> = {
   ideal: "Ideal (carga al llegar)", cargadores_100: "Un cargador por anclaje", cargadores_50: "Mitad de anclajes", cargadores_25: "Cuarta parte",
@@ -55,8 +57,9 @@ export function Fase3() {
     <nav className="indice" aria-label="Secciones de la estación de recarga">
       {TAREAS.map((t) => <a href={"#/fase3/" + t.id} key={t.id} aria-current={t.id === actual.id ? "page" : undefined}>
         <span className="id">{t.id.toUpperCase()}</span>{t.titulo}</a>)}
-      <a href="#/fase3/decisiones">Decisiones</a>
+      {actual.id === "t50" && <a href="#/fase3/decisiones">Decisiones</a>}
     </nav>
+    {actual.id === "t51" ? <T51 tarea={actual} /> : <>
     {datos && base && <Cifras cifras={[
       { valor: num(base.kwh_dia, 2) + " kWh/día", nombre: "Energía desde la red", detalle: datos.estaciones.filter((e) => e.periodo === periodo).length + " estaciones · cargador con η = " + num(datos.eta_cargador, 2) },
       { valor: num(base.pico_red_kw, 2) + " kW", nombre: "Pico de la red", detalle: "P95 de " + num(base.p95_red_kw, 2) + " kW en 15 min" },
@@ -86,6 +89,7 @@ export function Fase3() {
           ["Alternativa " + (datos.alternativa ?? "—"), "Siguiente en la suma de puestos, con energía parecida", "T54 repite el balance con ella"],
         ]} />}
     </section>
+    </>}
   </>;
 }
 

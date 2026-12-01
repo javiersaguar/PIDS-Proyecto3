@@ -58,6 +58,8 @@ PASOS = [
     # Fase 3. Estación de recarga
     "estacion_recarga/T50_demanda_estaciones.ipynb",
     "estacion_recarga/test_demanda.py",
+    "estacion_recarga/T51_emplazamientos.ipynb",
+    "estacion_recarga/test_emplazamiento.py",
     # Comparación de acogida. Requiere la red accesible archivada de T86.
     "movilidad/barrido_acogida.py",
     "movilidad/redes_acogida.py",

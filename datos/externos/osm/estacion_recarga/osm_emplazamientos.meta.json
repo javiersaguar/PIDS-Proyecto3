@@ -1,0 +1,31 @@
+{
+ "fuente": "OpenStreetMap, servida por la Overpass API",
+ "url": "https://overpass-api.de/api/interpreter",
+ "licencia": "Open Database License (ODbL) 1.0",
+ "atribucion": "© OpenStreetMap contributors",
+ "fecha_descarga": "2026-12-01",
+ "uso": "Acceso, superficie libre y sombra de las candidatas a estación de recarga (T51).",
+ "capas": {
+  "8b1e8050cd2bfff": {
+   "fichero": "osm_emplazamiento_8b1e8050cd2bfff.json.gz",
+   "consulta": "[out:json][timeout:180];\n(\n  way[\"building\"](around:150,41.8898322,12.4950847);\n  relation[\"building\"](around:150,41.8898322,12.4950847);\n  node[\"natural\"=\"tree\"](around:60,41.8898322,12.4950847);\n  way[\"natural\"=\"tree_row\"](around:60,41.8898322,12.4950847);\n  way[\"highway\"](around:60,41.8898322,12.4950847);\n  way[\"area:highway\"](around:60,41.8898322,12.4950847);\n  way[\"place\"=\"square\"](around:60,41.8898322,12.4950847);\n  nwr[\"heritage\"](around:60,41.8898322,12.4950847);\n  nwr[\"historic\"](around:60,41.8898322,12.4950847);\n  way[\"barrier\"=\"city_wall\"](around:150,41.8898322,12.4950847);\n)->.capas;\nis_in(41.8898322,12.4950847)->.dentro;\n(.capas; area.dentro[\"heritage\"]; area.dentro[\"boundary\"=\"protected_area\"];);\nout geom tags qt;",
+   "osm_base": "2026-12-01T12:10:25Z",
+   "elementos": 90,
+   "sha256": "636df0e508839fa6cbbda1e0486440bb92b8a5651e8604f07ad1c5bc414f293d"
+  },
+  "8b1e8052a6b4fff": {
+   "fichero": "osm_emplazamiento_8b1e8052a6b4fff.json.gz",
+   "consulta": "[out:json][timeout:180];\n(\n  way[\"building\"](around:150,41.8924675,12.4900480);\n  relation[\"building\"](around:150,41.8924675,12.4900480);\n  node[\"natural\"=\"tree\"](around:60,41.8924675,12.4900480);\n  way[\"natural\"=\"tree_row\"](around:60,41.8924675,12.4900480);\n  way[\"highway\"](around:60,41.8924675,12.4900480);\n  way[\"area:highway\"](around:60,41.8924675,12.4900480);\n  way[\"place\"=\"square\"](around:60,41.8924675,12.4900480);\n  nwr[\"heritage\"](around:60,41.8924675,12.4900480);\n  nwr[\"historic\"](around:60,41.8924675,12.4900480);\n  way[\"barrier\"=\"city_wall\"](around:150,41.8924675,12.4900480);\n)->.capas;\nis_in(41.8924675,12.4900480)->.dentro;\n(.capas; area.dentro[\"heritage\"]; area.dentro[\"boundary\"=\"protected_area\"];);\nout geom tags qt;",
+   "osm_base": "2026-12-01T12:14:26Z",
+   "elementos": 109,
+   "sha256": "5a79eadbb8b1e6b411e3b65136d112fa63199487fd9b80ac7dc65418242fa90e"
+  },
+  "8b1e8050c00bfff": {
+   "fichero": "osm_emplazamiento_8b1e8050c00bfff.json.gz",
+   "consulta": "[out:json][timeout:180];\n(\n  way[\"building\"](around:150,41.8843154,12.5099689);\n  relation[\"building\"](around:150,41.8843154,12.5099689);\n  node[\"natural\"=\"tree\"](around:60,41.8843154,12.5099689);\n  way[\"natural\"=\"tree_row\"](around:60,41.8843154,12.5099689);\n  way[\"highway\"](around:60,41.8843154,12.5099689);\n  way[\"area:highway\"](around:60,41.8843154,12.5099689);\n  way[\"place\"=\"square\"](around:60,41.8843154,12.5099689);\n  nwr[\"heritage\"](around:60,41.8843154,12.5099689);\n  nwr[\"historic\"](around:60,41.8843154,12.5099689);\n  way[\"barrier\"=\"city_wall\"](around:150,41.8843154,12.5099689);\n)->.capas;\nis_in(41.8843154,12.5099689)->.dentro;\n(.capas; area.dentro[\"heritage\"]; area.dentro[\"boundary\"=\"protected_area\"];);\nout geom tags qt;",
+   "osm_base": "2026-12-01T12:15:26Z",
+   "elementos": 80,
+   "sha256": "ec69aea51ea127b61c8bdcd6837b27c47d3e1ce17f77d12022d1ecc1db5d2da6"
+  }
+ }
+}

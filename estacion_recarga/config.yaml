@@ -18,3 +18,39 @@ demanda:
   # estación. Por debajo de 10° la producción de una marquesina es marginal.
   altura_solar_min_grados: 10
   candidatas_por_criterio: 1  # Estaciones que pasa cada criterio a la comparación de T51.
+
+emplazamiento:
+  radio_sombra_m: 150  # Edificios que pueden dar sombra (con el sol a 15°, un edificio de 40 m la proyecta a 150 m).
+  radio_suelo_m: 60  # Calles, zonas peatonales, árboles y patrimonio.
+  radio_superficie_m: 25  # Círculo en el que se busca sitio para la marquesina.
+  radio_acceso_m: 50  # Vías peatonales que se cuentan alrededor de la estación.
+  # Altura de los edificios sin `height` en OSM: plantas × altura por planta. 3,0 m es la
+  # mínima que permite la norma italiana (2,70 m libres, D.M. Sanità 5/7/1975, art. 1, más un
+  # forjado de unos 0,30 m, hipótesis). Los edificios históricos de Roma suelen ser más altos:
+  # 4,0 m como sensibilidad. Sin plantas ni altura: mediana de plantas del entorno (hipótesis).
+  altura_planta_m: 3.0
+  altura_planta_sensibilidad_m: 4.0
+  # Alturas conocidas de edificios sin etiqueta. Coliseo: 48,50 m (Platner y Ashby, 1929, p. 7).
+  alturas_conocidas_m: {Colosseo: 48.5}
+  # Calzada: `width` de OSM o carriles × anchura de carril. El D.M. 5/11/2001 (apartado 3.4.2)
+  # fija la anchura por tipo de vía: 2,75 m en calles locales y 3,00 m de barrio según fuentes
+  # secundarias (no comprobado en el texto original); 3,25 m en las principales, hipótesis.
+  # Dos carriles si OSM no dice `lanes` (hipótesis). Solo afecta al suelo libre, no a la sombra.
+  carril_m: {primary: 3.25, primary_link: 3.25, trunk: 3.25, secondary: 3.0, secondary_link: 3.0, tertiary: 3.0,
+             unclassified: 2.75, residential: 2.75, service: 2.75}
+  carriles_defecto: 2
+  # Marquesina (hipótesis de diseño, sin norma): cubierta a 2,5 m sobre los anclajes en fila,
+  # 2,5 m de fondo y 0,8 m de paso por anclaje.
+  altura_marquesina_m: 2.5
+  fondo_marquesina_m: 2.5
+  paso_anclaje_m: 0.8
+  # Árboles (solo sensibilidad, son de hoja caduca en su mayoría): 10 m de alto y 3 m de radio de copa.
+  arbol_altura_m: 10
+  arbol_radio_m: 3
+  # Sombra: posiciones del sol cada 10 minutos de febrero de 2021, ponderadas por la irradiancia
+  # directa de cielo despejado de Meinel y Meinel (1976) sobre un plano horizontal.
+  paso_sol_min: 10
+  # Regla de elección, fijada antes de comparar: entre las candidatas en espacio peatonal donde
+  # cabe la marquesina, la de menor pérdida por sombra de edificios (caso base). Si dos quedan a
+  # menos de `margen_sombra_pp` puntos, la de más energía en febrero (hipótesis de margen).
+  margen_sombra_pp: 5
