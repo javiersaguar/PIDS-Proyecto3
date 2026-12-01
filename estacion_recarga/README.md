@@ -177,3 +177,9 @@ un 40 % menor y las dos juntas, en febrero, en el año típico (con diciembre y 
 días sin sol) y con dos alternativas (un segundo módulo y la batería de 8 kWh). Parámetros en el
 bloque `estres` de la [configuración](config.yaml). Salidas: `T60_febrero.csv`, `T60_anual.csv`,
 `T60_dias.csv` y `T60_alternativas.csv`.
+
+## T61 · Conclusiones
+
+[T61](T61_conclusiones.ipynb) resume la fase con las cifras leídas de las tablas de T50–T60,
+las limitaciones y lo que queda por comprobar, y mide la parte de la producción de febrero que
+llega con el sol por debajo del umbral de 10° de T50 (`T61_cifras.csv`).
