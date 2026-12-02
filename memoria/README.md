@@ -45,15 +45,15 @@ y los paquetes `carlito`, `babel-spanish`, `biblatex-ieee`, `booktabs`, `makecel
 | `generado/` | Salida de `generar_cifras.py` (versionada para poder compilar sin Python) |
 | `G05-P3.pdf` | Última versión compilada |
 
-Formato: Calibri 11 (aquí Carlito, que tiene las mismas medidas), interlineado 1,15 y
-márgenes de 2 cm (la plantilla de la asignatura usa 2,5 cm; se cambia en la línea de
-`geometry` de `memoria.tex`).
+El PDF usa papel A4, Carlito 11, interlineado 1,15 y márgenes de 15 mm. La altura
+de las figuras grandes se limita conservando su proporción. En el anexo, las
+gráficas de salidas por hora y pausas entre viajes comparten una fila.
 
 Estructura, la de la plantilla de la asignatura con los apartados del cuerpo que pide el
 [plan](../docs/PLAN.md#9-memoria-y-entrega):
 
-- Portada, respuesta a la revisión anterior, reparto del trabajo, resumen, índice, índice de
-  figuras e índice de tablas.
+- Portada, índice general, índice de figuras e índice de tablas en páginas
+  independientes.
 - Cuerpo: introducción, datos y método, exploración orientada a decisiones, movilidad, consumo,
   estación de recarga, conclusiones y limitaciones y trabajo futuro.
 - Referencias y anexos: A, tablas; B, programas que producen cada resultado; C, figuras
@@ -88,5 +88,11 @@ a `resultados/` y las cifras están en [conclusiones_eda.md](../docs/conclusione
 | Estación | `figuras/exploracion/T16_perfil_horario` | Dos tercios de la energía llegan sin sol: carga inteligente |
 | Conclusiones | `tablas/exploracion/T17_tendencia.csv` y `T17_semanas.csv` | La última semana tiene un 18,4 % más de viajes que las tres primeras: el diseño usa el mes completo y se mide semana a semana |
 
-Antes de cerrar la memoria hay que volver a ejecutar `python ejecutar_todo.py` y comprobar
-que estas cifras no cambian.
+## Cotejo de la entrega
+
+La memoria, la presentación y la vista de estaciones de la web comparten la
+referencia de 128 estaciones, 400 patinetes, 978 anclajes y 18 861 viajes atendidos
+en febrero. La memoria y las diapositivas toman el diseño y los costes de recarga
+de las tablas de la fase 3. La [comparación de inventario](../docs/comparacion_acogida.md#t100-dimensionado-de-la-red-peatonal)
+añade el rediseño de 102 estaciones como alternativa, con los mismos 500 m a pie
+y objetivo de servicio que la red actual redimensionada.

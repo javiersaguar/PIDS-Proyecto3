@@ -843,11 +843,26 @@ def cifras() -> dict[str, str]:
         "peatonal_k_ref": num(peatonal.at[("r300", "T86"), "estaciones"]),
         "peatonal_300_base": num(peatonal.at[("r300", "T86"), "pct_cubiertas"], 2),
         "peatonal_300_nueva": num(peatonal.at[("r300", "128"), "pct_cubiertas"], 2),
+        "peatonal_ref_400_extremos": num(peatonal.at[("r400", "T86"), "pct_extremos_cubiertos"], 2),
         "peatonal_400_k": num(peatonal.at[("r400", "objetivo"), "estaciones"]),
         "peatonal_500_k": num(peatonal.at[("r500", "objetivo"), "estaciones"]),
         "peatonal_relativa_p90": num(peatonal.at[("x25", "objetivo"), "p90_pie_m"]),
         "peatonal_relativa_solo_misma": num(peatonal.at[("x25", "objetivo"), "cubiertas"]
                                            - peatonal.at[("x25", "objetivo"), "viajes_con_par_distinto"]),
+    }
+
+    operacion = leer("movilidad/T100_comparacion.csv").set_index("escenario")
+    red_actual = operacion.loc["actual_500_dimensionada"]
+    red_nueva = operacion.loc["t99_102_500_dimensionada"]
+    c |= {
+        "op_pie_k": num(red_nueva.estaciones),
+        "op_pie_atendidos": num(red_nueva.n_atendido),
+        "op_pie_flota": num(red_nueva.flota),
+        "op_pie_anclajes": num(red_nueva.anclajes),
+        "op_pie_pct": num(red_nueva.pct_atendidos_cubiertos, 2),
+        "op_pie_atendidos_mas": num(red_nueva.n_atendido - red_actual.n_atendido),
+        "op_pie_flota_menos": num(red_actual.flota - red_nueva.flota),
+        "op_pie_anclajes_menos": num(red_actual.anclajes - red_nueva.anclajes),
     }
     return c
 
@@ -915,6 +930,22 @@ def tabla_peatonal() -> str:
     return "\n".join(filas) + FIN_TABLA
 
 
+def tabla_operacion_peatonal() -> str:
+    filas = []
+    etiquetas = {
+        "actual_300_recta": "Actual, 300 m en recta",
+        "actual_500_pie": "Actual, 500 m a pie",
+        "actual_500_dimensionada": "Actual, 500 m a pie, redimensionada",
+        "t99_102_500_dimensionada": "Rediseño, 500 m a pie",
+    }
+    for f in leer("movilidad/T100_comparacion.csv").itertuples(index=False):
+        filas.append(
+            f"{etiquetas[f.escenario]} & {num(f.estaciones)} & {num(f.flota)} & {num(f.anclajes)}"
+            f" & {num(f.cubiertas)} & {num(f.n_atendido)} & {num(f.pct_atendidos_cubiertos, 2)}" + r" \\"
+        )
+    return "\n".join(filas) + FIN_TABLA
+
+
 def main() -> None:
     SALIDA.mkdir(exist_ok=True)
     lineas = ["% Generado por memoria/generar_cifras.py a partir de resultados/tablas. No editar a mano."]
@@ -925,6 +956,8 @@ def main() -> None:
     (SALIDA / "tabla_estaciones.tex").write_text(cabecera + tabla_estaciones(), encoding="utf-8", newline="\n")
     (SALIDA / "tabla_acogida.tex").write_text(cabecera + tabla_acogida(), encoding="utf-8", newline="\n")
     (SALIDA / "tabla_peatonal.tex").write_text(cabecera + tabla_peatonal(), encoding="utf-8", newline="\n")
+    (SALIDA / "tabla_operacion_peatonal.tex").write_text(
+        cabecera + tabla_operacion_peatonal(), encoding="utf-8", newline="\n")
     print(f"Cifras y tablas escritas en {SALIDA}")
 
 

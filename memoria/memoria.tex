@@ -6,11 +6,11 @@
 \documentclass[11pt,a4paper]{article}
 
 % --- Formato: Calibri 11 (aquí Carlito, con las mismas métricas), interlineado 1,15 y
-% márgenes de 2 cm.
+% márgenes de 15 mm.
 \usepackage[T1]{fontenc}
 \usepackage[sfdefault,lining]{carlito}
 \usepackage[spanish,es-tabla,es-noshorthands,es-nodecimaldot]{babel}
-\usepackage[a4paper,margin=2cm]{geometry}
+\usepackage[a4paper,margin=15mm,footskip=8mm]{geometry}
 \usepackage{setspace}
 \setstretch{1.15}
 \usepackage{microtype}
@@ -34,10 +34,17 @@
 \setlist{itemsep=1pt,topsep=3pt}
 \setlength{\parskip}{4pt}
 \setlength{\parindent}{0pt}
+\setlength{\textfloatsep}{12pt plus 3pt minus 3pt}
+\setlength{\intextsep}{10pt plus 2pt minus 2pt}
+\setlength{\floatsep}{9pt plus 2pt minus 2pt}
+\captionsetup{skip=5pt}
 \graphicspath{{../resultados/figuras/exploracion/}{../resultados/figuras/movilidad/}{../resultados/figuras/consumo/}{../resultados/figuras/estacion_recarga/}}
 \definecolor{tenue}{HTML}{526576}
 \definecolor{fondo}{HTML}{F2F5F8}
 \newcolumntype{Y}{>{\raggedright\arraybackslash}X}
+\newcommand{\graficaajustada}[3]{%
+  \includegraphics[width=#1\linewidth,height=#2,keepaspectratio]{#3}%
+}
 
 % Los tres índices comparten cabecera y conservan los vínculos a sus entradas.
 \definecolor{tintaindice}{HTML}{233F54}
@@ -229,9 +236,10 @@ de viajes y no cambia los indicadores clave.
 
 \subsection{Supuestos que afectan al resultado}
 \begin{itemize}
-  \item La cobertura se calcula en línea recta. El camino a pie se estima multiplicando por
+  \item El diseño de referencia calcula la cobertura en línea recta. El camino a pie se aproxima con
         un factor de rodeo de \cifra{rodeo} y andando a \cifra{velocidad_pie}~m/s
-        \cite{bohannon2011}; después se contrasta con rutas reales en dos zonas de la ciudad.
+        \cite{bohannon2011}. Primero se contrasta en dos sectores y después se evalúa
+        sobre la red peatonal de Roma (apartado~\ref{sec:red-peatonal}).
   \item La demanda con estaciones es la observada sin ellas: no se modela cuántos viajes se
         perderían por tener que andar.
   \item El rebalanceo (traslado de patinetes entre estaciones) es nocturno, con un máximo de
@@ -271,7 +279,7 @@ tipos de día y usan cinco franjas}: 0--7, 7--10, 10--16, 16--20 y 20--24~h.
 
 \begin{figure}[!htb]
   \centering
-  \includegraphics[width=0.82\textwidth]{T12_calor_dia_hora}
+  \graficaajustada{.79}{6.4cm}{T12_calor_dia_hora}
   \caption{Viajes medios por hora y día de la semana en febrero.}\label{fig:calor}
 \end{figure}
 
@@ -286,7 +294,7 @@ de resolución~9}; la resolución~8 queda para mapas, saldos y matrices.
 
 \begin{figure}[!htb]
   \centering
-  \includegraphics[width=0.72\textwidth]{T13_densidad_res8}
+  \graficaajustada{.70}{7.4cm}{T13_densidad_res8}
   \caption{Orígenes y destinos por celda H3 de resolución 8 en febrero.}\label{fig:densidad}
 \end{figure}
 
@@ -324,7 +332,7 @@ mes.
 
 \begin{figure}[!htb]
   \centering
-  \includegraphics[width=0.72\textwidth]{T17_viajes_lluvia}
+  \graficaajustada{.72}{6.9cm}{T17_viajes_lluvia}
   \caption{Viajes diarios y precipitación en febrero.}\label{fig:lluvia}
 \end{figure}
 
@@ -459,20 +467,20 @@ superar la optimización.
 
 \begin{figure}[!htb]
   \centering
-  \includegraphics[width=0.86\textwidth]{T25_cobertura}
+  \graficaajustada{.86}{8cm}{T25_cobertura}
   \caption[Cobertura de las redes de partida]{Cobertura geométrica de ambos extremos en febrero. La línea horizontal marca el objetivo del \cifra{objetivo_pct}\pc{}.}\label{fig:redes-base}
 \end{figure}
 \FloatBarrier
 
 \subsubsection{Objetivo de cobertura}\label{sec:objetivo}
-El objetivo no se fija a ojo: sale de una norma de servicio publicada. La de la
-Toronto Transit Commission pide que el 90\pc{} de la población y del empleo quede a
-menos de 400~m andando, unos 5 minutos, del servicio \cite{ttc2024}. Aquí la demanda
-son los orígenes y destinos de los viajes, y con el rodeo de \cifra{rodeo} esos
-400~m andando son \cifra{red_radio}~m en línea recta. La norma pide, por tanto, que el
-\cifra{norma_extremos_pct}\pc{} de los extremos tenga estación a menos del radio. El
-objetivo de cobertura OD es el menor porcentaje de viajes con los dos extremos cubiertos
-cuya red la cumple. Con las redes del apartado~\ref{sec:solape} a \cifra{red_radio}~m, el
+La Toronto Transit Commission fija como referencia que el 90\pc{} de la población
+y del empleo quede a menos de 400~m andando de su servicio \cite{ttc2024}. El estudio
+aplica ese porcentaje a los orígenes y destinos de los viajes. Para el diseño
+inicial, el factor de rodeo de \cifra{rodeo} aproxima 400~m a pie con
+\cifra{red_radio}~m en línea recta. El objetivo de cobertura OD es el menor
+porcentaje ensayado de viajes con ambos extremos cubiertos que deja al menos el
+\cifra{norma_extremos_pct}\pc{} de los extremos dentro de ese radio geométrico.
+Con las redes del apartado~\ref{sec:solape} a \cifra{red_radio}~m, el
 \cifra{objetivo_pct}\pc{} deja el \cifra{objetivo_extremos_pct}\pc{} de los extremos
 dentro del radio y el \cifra{objetivo_anterior_pct}\pc{} se queda en el
 \cifra{objetivo_anterior_extremos_pct}\pc{}. \textbf{El objetivo es el
@@ -541,8 +549,8 @@ iguales y 10\,000 juegos de pesos al azar. La red elegida tiene
 la mejor puntuación con pesos iguales (\cifra{ubic_topsis}) y es la primera en el
 \cifra{ubic_topsis_primera}\pc{} de los sorteos; entre las redes de \cifra{red_radio}~m lo es
 en el \cifra{ubic_topsis_r300_primera}\pc{}. La de \cifra{red_alternativa_radio}~m gana más
-sorteos (\cifra{ubic_topsis_r350_primera}\pc{}) por tener menos estaciones, pero no cumple
-la norma de acceso (apartado~\ref{sec:objetivo}): con ese rodeo, 350~m en recta son
+sorteos (\cifra{ubic_topsis_r350_primera}\pc{}) por tener menos estaciones. Su radio
+supera la referencia inicial de acceso (apartado~\ref{sec:objetivo}): con ese rodeo, 350~m en recta son
 unos 466~m andando, y en los sectores con barreras solo deja el \cifra{ubic_pie_r350}\pc{}
 de los viajes medidos a menos de 400~m a pie, frente al \cifra{ubic_pie_pct}\pc{} de la
 elegida. La de \cifra{red_radio_menor}~m llega al
@@ -550,7 +558,7 @@ elegida. La de \cifra{red_radio_menor}~m llega al
 
 \begin{figure}[!htb]
   \centering
-  \includegraphics[width=0.90\textwidth]{T28_pareto}
+  \graficaajustada{.90}{6.2cm}{T28_pareto}
   \caption[Frente de Pareto de las redes]{Redes de febrero por radio y frente no dominado en estaciones, cobertura y P90. La estrella señala la red elegida.}\label{fig:pareto}
 \end{figure}
 \FloatBarrier
@@ -587,15 +595,14 @@ En los \cifra{red_pie_comparables} viajes comparables se pasa del
 límite de \cifra{red_radio}~m (\cifra{red_pie_delta} puntos porcentuales). Entre quienes
 cumplían en recta, \cifra{red_pierde_o} pierden la cobertura solo en el origen,
 \cifra{red_pierde_d} solo en el destino y \cifra{red_pierde_ambos} en ambos. El P90 a pie de
-los extremos es de \cifra{red_ruta_p90}~m. Con el límite de la norma,
+los extremos es de \cifra{red_ruta_p90}~m. Con el límite de referencia de la TTC,
 \cifra{red_pie_umbral_max}~m andando, la cobertura sube al
-\cifra{red_pie_sensibilidad_pct}\pc{} en esos mismos viajes (figura~\ref{fig:validacion-red}):
-los \cifra{red_radio}~m en recta equivalen a unos 400~m a pie, como se supuso al fijar el
-objetivo.
+\cifra{red_pie_sensibilidad_pct}\pc{} en esos mismos viajes (figura~\ref{fig:validacion-red}).
+La diferencia frente a la medición en recta muestra el efecto de las barreras en los dos sectores.
 
 \begin{figure}[!htb]
   \centering
-  \includegraphics[width=0.80\textwidth]{T29_cobertura_peatonal}
+  \graficaajustada{.78}{6.1cm}{T29_cobertura_peatonal}
   \caption[Cobertura en línea recta y a pie]{Viajes comparables con los dos extremos a menos de \cifra{red_radio}~m de una estación, en línea recta y por la red peatonal, en los dos sectores con barreras.}\label{fig:validacion-red}
 \end{figure}
 
@@ -611,7 +618,7 @@ sitios y cubren algo menos. La franja peor cubierta es \cifra{red_franja_min}
 
 \begin{figure}[!htb]
   \centering
-  \includegraphics[width=0.90\textwidth]{T30_cobertura_semanal}
+  \graficaajustada{.86}{6.1cm}{T30_cobertura_semanal}
   \caption[Cobertura por semana]{Viajes con los dos extremos cubiertos por semana de febrero para las tres finalistas. La línea punteada marca el objetivo.}\label{fig:semanas}
 \end{figure}
 \FloatBarrier
@@ -655,7 +662,7 @@ estación, con \cifra{inv_desvio_m}~m de más de media; sin desvío se atenderí
 
 \begin{figure}[!htb]
   \centering
-  \includegraphics[width=0.80\textwidth]{T32_dimensionado}
+  \graficaajustada{.79}{6.4cm}{T32_dimensionado}
   \caption[Servicio según los anclajes]{Viajes cubiertos atendidos en febrero frente al total de anclajes, para cada cuantil de diseño y tres límites de rebalanceo nocturno. La estrella es el diseño elegido.}\label{fig:inventario}
 \end{figure}
 \FloatBarrier
@@ -683,7 +690,7 @@ la semana punta, y el diseño queda como alternativa con más margen si crece la
 
 \begin{figure}[!htb]
   \centering
-  \includegraphics[width=0.98\textwidth]{T34_curva_flota}
+  \graficaajustada{.98}{5.5cm}{T34_curva_flota}
   \caption[Curva de flota]{Viajes cubiertos atendidos, rechazos por causa y viajes por patinete y día según el tamaño de la flota. La línea vertical es la flota adoptada.}\label{fig:flota}
 \end{figure}
 \FloatBarrier
@@ -744,7 +751,7 @@ dan casi el mismo servicio (figura~\ref{fig:cierre-movilidad}): la elegida atien
 \cifra{cierre_atendidos} de \cifra{cierre_solicitudes} solicitudes, la de zonas peor servidas
 \cifra{cierre_equidad_atendidos} y la resistente a cierres \cifra{cierre_red_atendidos} (estas
 dos, sin el ajuste a lugares accesibles). La red de \cifra{red_alternativa_radio}~m atiende más
-(\cifra{cierre_r350_atendidos}), pero no cumple la norma de acceso a pie, y la de
+(\cifra{cierre_r350_atendidos}) con un radio superior a la referencia inicial de acceso. La de
 \cifra{red_radio_menor}~m atiende menos (\cifra{cierre_r250_atendidos}). \textbf{Se mantiene la
 red elegida}, fijada antes de medir el servicio.
 
@@ -768,7 +775,7 @@ es una alternativa viable.
 
 \begin{figure}[!htb]
   \centering
-  \includegraphics[width=0.9\textwidth]{T39_cierre_movilidad}
+  \graficaajustada{.90}{6.4cm}{T39_cierre_movilidad}
   \caption[Rebalanceo y comparación de redes]{Izquierda, rebalanceo y servicio en febrero. Derecha, potencia equivalente de recarga y servicio de las redes comparadas.}\label{fig:cierre-movilidad}
 \end{figure}
 \FloatBarrier
@@ -835,8 +842,29 @@ recogida y devolución en la misma estación. En su red de tamaño variable
 el P90 de acceso sube a \cifra{peatonal_relativa_p90}~m y
 \cifra{peatonal_relativa_solo_misma} viajes cubiertos solo disponen de pares
 en la misma estación. La búsqueda evalúa parejas en redes de partida separadas. Los tamaños de la tabla
-son soluciones de la búsqueda. La cobertura se mide para febrero y queda
-por comprobar la operación de los nuevos trazados.
+son soluciones de la búsqueda, ajustadas a la demanda observada de febrero.
+
+\paragraph{Operación del rediseño peatonal.}
+Con 500~m a pie y hasta 100 traslados por noche, dimensionamos ambas redes
+para atender al menos el 95\,\% de los viajes cubiertos.
+El rediseño necesita \cifra{op_pie_flota_menos} patinetes y
+\cifra{op_pie_anclajes_menos} anclajes menos que la red actual dimensionada
+con el mismo protocolo, y atiende \cifra{op_pie_atendidos_mas} viajes más
+(tabla~\ref{tab:operacion-peatonal}).
+
+\begin{table}[!htb]
+  \centering\small
+  \caption[Operación del rediseño peatonal]{Operación en febrero con un máximo
+  de 100 traslados por noche. El servicio se calcula sobre los viajes cubiertos.
+  Las dos primeras filas conservan el stock y los anclajes de la red actual.}
+  \label{tab:operacion-peatonal}
+  \begin{tabular}{@{}lrrrrrr@{}}
+    \toprule
+    Red & Estaciones & Patinetes & Anclajes & Cubiertos & Atendidos & Servicio (\%) \\
+    \midrule
+    \input{generado/tabla_operacion_peatonal}
+  \end{tabular}
+\end{table}
 
 % ------------------------------------------------------------------------------------------
 \section{Consumo}\label{sec:consumo}
@@ -913,7 +941,7 @@ de mayor pico de red.
 
 \begin{figure}[!htb]
   \centering
-  \includegraphics[width=0.91\textwidth]{T44_perfil_estacion}
+  \graficaajustada{.85}{6.7cm}{T44_perfil_estacion}
   \caption[Perfil de recarga de una estación]{Perfil de reposición en febrero en la estación de mayor energía con el modelo A.}\label{fig:consumo-estacion}
 \end{figure}
 
@@ -997,7 +1025,7 @@ día cubre la tarde (figura~\ref{fig:t54-semana}).
 
 \begin{figure}[!htb]
   \centering
-  \includegraphics[width=0.85\textwidth]{T54_semana}
+  \graficaajustada{.84}{6.3cm}{T54_semana}
   \caption[Balance de la primera semana]{Primera semana de febrero con un módulo y la batería de 4~kWh: producción, demanda, red y energía útil almacenada.}\label{fig:t54-semana}
 \end{figure}
 
@@ -1012,7 +1040,7 @@ coste marginal de pasar de un objetivo al siguiente es nulo.
 
 \begin{figure}[!htb]
   \centering
-  \includegraphics[width=0.9\textwidth]{T55_frente}
+  \graficaajustada{.88}{5.5cm}{T55_frente}
   \caption[Autonomía según módulos y batería]{Horas activas autónomas y energía de red en febrero según los módulos y la batería; línea continua con la producción de PVWatts y discontinua con un 40\pc{} menos.}\label{fig:t55-frente}
 \end{figure}
 
@@ -1068,8 +1096,9 @@ energía ni por el CO$_2$.
 \textbf{Movilidad.} La red propuesta tiene \cifra{red_estaciones} estaciones con radio de
 acceso de \cifra{red_radio}~m, separadas al menos \cifra{red_separacion}~m, con
 \cifra{cierre_anc} anclajes y \cifra{flota_min} patinetes. El \cifra{red_extremos_pct}\pc{} de
-los orígenes y destinos queda a menos de \cifra{red_radio}~m de una estación, como pide la norma
-de acceso. En febrero se atienden \cifra{cierre_atendidos} de \cifra{cierre_solicitudes}
+los orígenes y destinos queda a menos de \cifra{red_radio}~m en línea recta de una estación.
+Con rutas por toda la ciudad, el \cifra{peatonal_ref_400_extremos}\pc{} de los extremos
+queda a menos de 400~m a pie. En febrero se atienden \cifra{cierre_atendidos} de \cifra{cierre_solicitudes}
 solicitudes (\cifra{cierre_pct_total}\pc{} del total y \cifra{cierre_pct_cub}\pc{} de las
 cubiertas), y el \cifra{inv_peor_semana_pct}\pc{} de las cubiertas en la semana de menos
 servicio. El rebalanceo nocturno y la carga en el propio anclaje son imprescindibles.
@@ -1089,19 +1118,17 @@ más demanda y menos sol en el peor diciembre deja horas sin servir. La autonom�
 \cifra{rec_t61_eur_kg}~€ por kg de CO$_2$ evitado, así que se justifica si evita una acometida
 eléctrica, no por la energía ni por el CO$_2$.
 
-\subsection{Alternativa más económica: radio de 400 m}
-La propuesta anterior cumple la norma de acceso a pie. Si se acepta andar más, la red de 400~m es
-la primera alternativa a comprobar sobre el terreno (tabla~\ref{tab:acogida}): mantiene el
-objetivo de cobertura con \cifra{acogida_ahorro_estaciones} estaciones,
-\cifra{acogida_ahorro_flota} patinetes y \cifra{acogida_ahorro_anclajes} anclajes menos, y
-\cifra{acogida_ahorro_atendidos} viajes atendidos menos en el mes. El precio es la distancia: el
-percentil 90 hasta la estación más cercana, en línea recta, es de
-\cifra{acogida_recta_r400}~m a 400~m, \cifra{acogida_recta_r500}~m a 500~m y
-\cifra{acogida_recta_x25}~m con el criterio relativo. Las redes más pequeñas dejan además menos
-margen de batería: la carga mínima de un patinete baja del \cifra{acogida_soc_r400}\pc{} a 400~m
-al \cifra{acogida_soc_r500}\pc{} a 500~m y al \cifra{acogida_soc_x25}\pc{} en el relativo. Antes
-de adoptarla harían falta rutas a pie completas, la revisión de los emplazamientos y datos de
-otro periodo.
+\subsection{Alternativas con menor infraestructura}
+Con un radio geométrico de 400~m, la red de la tabla~\ref{tab:acogida} ahorra
+\cifra{acogida_ahorro_estaciones} estaciones, \cifra{acogida_ahorro_flota} patinetes
+y \cifra{acogida_ahorro_anclajes} anclajes, con
+\cifra{acogida_ahorro_atendidos} viajes atendidos menos en el mes.
+En la comparación de rutas a pie, la alternativa de
+\cifra{op_pie_k} estaciones a 500~m atiende \cifra{op_pie_atendidos}
+viajes con \cifra{op_pie_flota} patinetes y \cifra{op_pie_anclajes} anclajes.
+Su servicio es del \cifra{op_pie_pct}\pc{} sobre los viajes cubiertos. Si
+se adopta el límite de 400~m a pie, alcanzar el mismo objetivo de cobertura
+requiere \cifra{peatonal_400_k} estaciones entre los diseños ensayados.
 
 % ------------------------------------------------------------------------------------------
 \section{Limitaciones y trabajo futuro}
@@ -1123,11 +1150,12 @@ otro periodo.
 
 \textbf{Movilidad.}
 \begin{itemize}
-  \item Los trayectos peatonales se han medido con una instantánea de OpenStreetMap en dos
-        sectores; extenderlos a toda Roma requiere ampliar el grafo.
-  \item El simulador de inventario usa la duración observada de cada viaje y mide los desvíos
-        en línea recta; a pie son más largos. Las solicitudes rechazadas no se repiten
-        más tarde ni en otra estación fuera del radio.
+  \item La evaluación peatonal usa una instantánea de OpenStreetMap. Las rutas dependen
+        de cómo se cartografiaron accesos, cruces y barreras. Los emplazamientos requieren
+        comprobación sobre el terreno.
+  \item El inventario conserva la duración observada de cada viaje. El caso de referencia
+        mide los desvíos en recta y el rediseño usa rutas a pie. El simulador da por perdidas
+        las solicitudes rechazadas.
 \end{itemize}
 
 \textbf{Consumo y estación de recarga.}
@@ -1156,7 +1184,7 @@ siga la producción solar de cada momento en lugar de cargar todo al salir el so
 \printbibliography[heading=bibintoc,title={Referencias}]
 
 % ------------------------------------------------------------------------------------------
-\clearpage
+\FloatBarrier
 \appendix
 \section{Tablas de resultados y parámetros}\label{anx:tablas}
 
@@ -1193,6 +1221,7 @@ para que el óptimo no quede en el borde.
     Inventario y flota & \nb{movilidad/inventario.py}, \nb{T31_asignacion_estaciones.ipynb}, \nb{T32_inventario.ipynb} y \nb{T34_curva_flota.ipynb} \\
     Operación y despliegue & \nb{movilidad/T33_T39_cierre.ipynb} y \nb{movilidad/T80_T81_capacidad.ipynb} \\
     Criterios de acceso & \nb{movilidad/criterios.yaml}, \nb{acogida.py}, \nb{redes_acogida.py}, \nb{dimensionado_acogida.py} y \nb{barrido_acogida.py} \\
+    Red peatonal y operación & \nb{movilidad/red_peatonal.py} y \nb{movilidad/dimensionado_peatonal.py} \\
     Consumo & Carpeta \nb{consumo/} (hipótesis en \nb{consumo/config.yaml}) \\
     Estación de recarga & Carpeta \nb{estacion_recarga/}: \nb{T50_demanda_estaciones.ipynb} a \nb{T61_conclusiones.ipynb} \\
     \bottomrule
@@ -1201,21 +1230,21 @@ para que el óptimo no quede en el borde.
 
 \section{Figuras adicionales de exploración y movilidad}\label{anx:figuras}
 
-\begin{figure}[H]
+\begin{figure}[!htb]
   \centering
-  \includegraphics[width=\textwidth]{T21_od_administrativa}
+  \graficaajustada{.99}{7.8cm}{T21_od_administrativa}
   \caption[Matrices administrativas]{Matrices de febrero por municipios y por las zonas urbanísticas con más extremos. Cada panel tiene su propia escala.}\label{fig:od-administrativa}
 \end{figure}
 
-\begin{figure}[H]
+\begin{figure}[!htb]
   \centering
-  \includegraphics[width=0.88\textwidth]{T24_mapa_candidatos}
+  \graficaajustada{.88}{7.4cm}{T24_mapa_candidatos}
   \caption[Candidatos a estación]{Candidatos de resolución 9 en Roma y detalle de la celda desplazada con mayor demanda. La ampliación muestra el centro original y la posición utilizada. Cartografía de OpenStreetMap.}\label{fig:candidatos}
 \end{figure}
 
-\begin{figure}[H]
+\begin{figure}[!htb]
   \centering
-  \includegraphics[width=0.85\textwidth]{T10_umbrales}
+  \graficaajustada{.80}{6.4cm}{T10_umbrales}
   \caption[Umbrales de limpieza]{Histogramas de duración, distancia y velocidad con los umbrales de limpieza.}\label{fig:umbrales}
 \end{figure}
 
@@ -1223,9 +1252,9 @@ El pico de casi mil viajes a 0~km/h de la figura~\ref{fig:umbrales} son desbloqu
 que ya quitan la duración y la distancia mínimas. La regla de 2~km/h quita viajes cortos y
 muy lentos: patinetes que no se cerraron o que se llevaron a mano.
 
-\begin{figure}[H]
+\begin{figure}[!htb]
   \centering
-  \includegraphics[width=0.75\textwidth]{T10_viajes_con_paradas}
+  \graficaajustada{.75}{5.5cm}{T10_viajes_con_paradas}
   \caption[Viajes con paradas]{Viajes que solo incumplen la velocidad mínima o la duración máxima. En azul, los viajes con paradas que se mantienen.}\label{fig:paradas}
 \end{figure}
 
@@ -1242,7 +1271,7 @@ excepción se apoya en la distancia y en el desplazamiento entre origen y destin
 limpieza permisiva (30~s, 50~m, sin velocidad mínima, 30~km/h y 3~h) cambia las medianas
 menos de un 3\pc{} y deja la misma concentración espacial.
 
-\begin{figure}[H]
+\begin{figure}[!htb]
   \centering
   \includegraphics[width=0.55\textwidth]{T14_saldo_frente_operador}
   \caption[Entregas del operador y saldo]{Entregas netas del operador frente al saldo de los viajes por celda de resolución 8, mes completo.}\label{fig:operador}
@@ -1251,27 +1280,29 @@ menos de un 3\pc{} y deja la misma concentración espacial.
 Las entregas netas del operador por celda siguen al saldo de los viajes
 (figura~\ref{fig:operador}) y compensan el \cifra{operador_compensado_pct}\pc{} del saldo.
 
-\begin{figure}[H]
+\begin{figure}[!htb]
   \centering
   \includegraphics[width=0.65\textwidth]{T15_radios_acceso}
   \caption{Coste del acceso a pie según el radio de acceso, febrero.}\label{fig:radios}
 \end{figure}
 
-\begin{figure}[H]
+\begin{figure}[!htb]
   \centering
-  \includegraphics[width=0.80\textwidth]{T12_noche}
-  \caption[Salidas por hora y toque de queda]{Salidas por hora en febrero de 2021. En gris, las horas del toque de queda nacional \cite{dpcm2021}.}\label{fig:noche}
+  \begin{minipage}[t]{0.485\linewidth}
+    \centering\vspace{0pt}
+    \graficaajustada{1}{5.2cm}{T12_noche}
+    \caption[Salidas por hora y toque de queda]{Salidas por hora en febrero de 2021. En gris, el toque de queda. \cite{dpcm2021}}\label{fig:noche}
+  \end{minipage}\hfill
+  \begin{minipage}[t]{0.485\linewidth}
+    \centering\vspace{0pt}
+    \graficaajustada{1}{5.2cm}{T11_encadenados}
+    \caption[Viajes encadenados]{Pausa entre viajes del mismo patinete que vuelve a salir a menos de 50~m. La línea marca 5~min.}\label{fig:encadenados}
+  \end{minipage}
 \end{figure}
 
-\begin{figure}[H]
+\begin{figure}[!htb]
   \centering
-  \includegraphics[width=0.80\textwidth]{T11_encadenados}
-  \caption[Viajes encadenados]{Pausa entre dos viajes elegibles del mismo patinete que vuelve a salir a menos de 50~m. La línea discontinua marca los 5~min.}\label{fig:encadenados}
-\end{figure}
-
-\begin{figure}[H]
-  \centering
-  \includegraphics[width=0.85\textwidth]{T17_viento}
+  \graficaajustada{.82}{7.5cm}{T17_viento}
   \caption[Viento y viajes]{Viento y viajes. Izquierda: los 8 días de fin de semana (huecos, con lluvia). Derecha: efecto horario de 10~km/h más de viento descontada la lluvia, con su intervalo al 95\,\%.}\label{fig:viento}
 \end{figure}
 
@@ -1287,9 +1318,9 @@ tuvo \cifra{viajes_1402} viajes. Con lluvia y temperatura en el modelo, la pendi
 viajes en el mes baja de \cifra{pendiente_mes} a \cifra{pendiente_mes_tiempo} viajes al día
 por cada día: el tiempo seco de la segunda quincena explica parte del crecimiento, no todo.
 
-\begin{figure}[H]
+\begin{figure}[!htb]
   \centering
-  \includegraphics[width=0.80\textwidth]{T30_cobertura_diaria}
+  \graficaajustada{.78}{6.4cm}{T30_cobertura_diaria}
   \caption[Cobertura diaria]{Cobertura geométrica de la red elegida y viajes elegibles por día de salida. La línea punteada marca el objetivo de cobertura.}\label{fig:cobertura-diaria}
 \end{figure}
 

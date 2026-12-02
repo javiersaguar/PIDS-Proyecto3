@@ -315,7 +315,7 @@ export const DIAPOSITIVAS: Diapositiva[] = [
               retardo={1.4}
               items={[
                 <>Criterio fijado antes: <strong>el mínimo de estaciones que cubre el {d.objetivo} %</strong> de los viajes, con origen y destino cubiertos.</>,
-                <>El {d.objetivo} % sale de la norma de la TTC: <strong>el 90 % de los extremos a 400 m andando</strong>, unos 300 m en línea recta. La red elegida deja así el {pc(d.red.extremos)} y cubre el {pc(d.red.pct, 2)} de los viajes.</>,
+                <>La norma de la TTC inspira el objetivo del 90 % de extremos a 400 m andando. Con la aproximación de <strong>300 m en línea recta</strong>, la red cubre el {pc(d.red.extremos)} de los extremos y el {pc(d.red.pct, 2)} de los viajes.</>,
                 alt && <>Con {num(alt.radio)} m harían falta {num(alt.k)} estaciones ({num(alt.k - d.red.k)} más) para la misma cobertura.</>,
                 <>Las estaciones quedan a 375 m como mínimo para no pisarse. La red se contrasta con rutas a pie en dos sectores con barreras y día a día.</>,
               ].filter(Boolean)}
