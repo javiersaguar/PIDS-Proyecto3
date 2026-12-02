@@ -1,0 +1,113 @@
+.conclusiones .indice a[aria-current] {
+  color: var(--acento);
+  background: var(--acento-fondo);
+  border-color: var(--acento);
+}
+
+.conclusiones a:focus-visible,
+.conclusiones-tabla:focus-visible {
+  outline: 2px solid var(--acento);
+  outline-offset: 3px;
+}
+
+.conclusiones-recomendacion {
+  background: var(--acento-fondo);
+  border-left: 3px solid var(--acento);
+  padding: 16px 20px;
+  margin-bottom: 20px;
+}
+
+.conclusiones h3 + p {
+  margin-top: 8px;
+}
+
+.conclusiones-recomendacion p:last-child,
+.conclusiones-grid p:last-child {
+  margin-bottom: 0;
+}
+
+.conclusiones-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+  margin: 20px 0;
+}
+
+.conclusiones-grid article {
+  padding: 16px 20px;
+  border: 1px solid var(--linea);
+  border-radius: 8px;
+}
+
+.conclusiones-tabla table {
+  min-width: max-content;
+}
+
+.conclusiones-tabla caption {
+  text-align: left;
+  color: var(--tenue);
+  padding-bottom: 8px;
+}
+
+.conclusiones-tabla th,
+.conclusiones-tabla td {
+  padding: 9px 12px;
+}
+
+.conclusiones-barra {
+  display: block;
+  width: 68px;
+  height: 4px;
+  margin: 4px 0 0 auto;
+  border-radius: 4px;
+  background: var(--linea);
+  overflow: hidden;
+}
+
+.conclusiones-barra > span {
+  display: block;
+  height: 100%;
+  background: var(--acento);
+}
+
+.conclusiones details {
+  margin-bottom: 16px;
+}
+
+.conclusiones details summary {
+  color: var(--acento);
+  cursor: pointer;
+}
+
+.conclusiones details p {
+  margin-top: 8px;
+}
+
+.conclusiones-limites {
+  display: grid;
+  grid-template-columns: minmax(160px, 1fr) 3fr;
+  column-gap: 24px;
+}
+
+.conclusiones-limites dt,
+.conclusiones-limites dd {
+  margin: 0;
+  padding: 10px 0;
+  border-top: 1px solid var(--linea);
+}
+
+.conclusiones-limites dt {
+  font-weight: 600;
+}
+
+@media (max-width: 700px) {
+  .conclusiones-grid,
+  .conclusiones-limites {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .conclusiones-limites dd {
+    border-top: 0;
+    padding-top: 0;
+  }
+}

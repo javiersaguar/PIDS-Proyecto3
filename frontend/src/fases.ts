@@ -63,14 +63,10 @@ export const FASES: Fase[] = [
     pestana: "Fase 4 · Conclusiones",
     titulo: "Conclusiones",
     descripcion:
-      "Respuestas a las preguntas iniciales con cifras, límites del estudio y experimentos integrados de movilidad y recarga.",
+      "Qué red elegir según el acceso y la cobertura, cómo dimensionar la recarga y qué comprobar antes de implantarla.",
     fechas: "9–16/12",
     peso: "10 %",
     tareas: "T60–T66",
-    previsto: [
-      "Resumen de la red recomendada: estaciones, anclajes, patinetes, cobertura y energía.",
-      "Indisponibilidad de una estación y derivación de viajes.",
-      "Qué puede cambiar por falta de trayectorias, un único mes de datos o el cambio de comportamiento con estaciones.",
-    ],
+    previsto: [],
   },
 ];
