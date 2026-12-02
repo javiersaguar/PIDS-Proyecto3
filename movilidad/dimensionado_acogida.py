@@ -15,6 +15,29 @@ from redes import guardar, leer
 from ubicacion import CUANTILES, flota_minima, marginal, viajes_mes
 
 
+def ajustar_inventario(dem, red, diseno, limite):
+    """Ensaya cuantiles, reduce la flota y mejora su reparto por estación."""
+    ref = referencia(dem, red.n)
+    etapas = []
+    objetivo = diseno["servicio_cubiertos_pct"]
+    for q in CUANTILES:
+        stock, plazas = dimensionar(ref, q)
+        r = simular(dem, red, stock, plazas, limite)
+        etapas.append({"etapa": f"cuantil {q}", **r.resumen})
+        if r.resumen["pct_atendidos_cubiertos"] >= objetivo:
+            break
+    f = flota_minima(dem, red, stock, plazas, limite, int(stock.sum()), objetivo=objetivo) or int(stock.sum())
+    stock = repartir_flota(stock, plazas, f)
+    stock, plazas, cambios = marginal(dem, red, stock, plazas, limite, pasos=diseno["pasos_marginales"])
+    f = flota_minima(dem, red, stock, plazas, limite, int(stock.sum()), paso=1, objetivo=objetivo) or int(stock.sum())
+    stock = repartir_flota(stock, plazas, f)
+    base = simular(dem, red, stock, plazas, limite)
+    if base.resumen["pct_atendidos_cubiertos"] < objetivo:
+        raise ValueError(f"No se alcanza el {objetivo} % de servicio en la red de {red.n} estaciones")
+    etapas.append({"etapa": "dimensionado final", **base.resumen})
+    return base, stock, plazas, cambios, etapas
+
+
 def ejecutar(slug):
     conf = cargar_criterios()
     c, diseno = conf["criterios"][slug], conf["diseno"]
@@ -25,25 +48,9 @@ def ejecutar(slug):
     red = Red.de_tabla(est, c.get("radio_m", 300))
     dem = preparar(via, red)
     limite = mov["rebalanceo_base_patinetes_dia"]
-    ref = referencia(dem, red.n)
-    etapas = []
-    objetivo = diseno["servicio_cubiertos_pct"]
-    for q in CUANTILES:
-        stock, plazas = dimensionar(ref, q)
-        r = simular(dem, red, stock, plazas, limite)
-        etapas.append({"etapa": f"cuantil {q}", **r.resumen})
-        if r.resumen["pct_atendidos_cubiertos"] >= objetivo:
-            break
-    f = flota_minima(dem, red, stock, plazas, limite, int(stock.sum())) or int(stock.sum())
-    stock = repartir_flota(stock, plazas, f)
-    stock, plazas, cambios = marginal(dem, red, stock, plazas, limite, pasos=diseno["pasos_marginales"])
-    f = flota_minima(dem, red, stock, plazas, limite, int(stock.sum()), paso=1) or int(stock.sum())
-    stock = repartir_flota(stock, plazas, f)
-    base = simular(dem, red, stock, plazas, limite)
-    assert base.resumen["pct_atendidos_cubiertos"] >= objetivo, slug
+    base, stock, plazas, cambios, etapas = ajustar_inventario(dem, red, diseno, limite)
     assert base.resumen["cubiertas"] == leer(f"T88_red_{slug}").cubiertas.item()
     assert base.estaciones.salidas.sum() == base.estaciones.llegadas.sum() == base.resumen["n_atendido"]
-    etapas.append({"etapa": "dimensionado final", **base.resumen})
     guardar(pd.DataFrame(etapas), f"T89_dimensionado_{slug}")
     guardar(base.estaciones.merge(est[["station_id", "tipo", "via", "parada", "parada_m"]], on="station_id",
                                   validate="one_to_one"), f"T89_estaciones_{slug}")

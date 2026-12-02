@@ -33,7 +33,7 @@ for (const linea of texto.split("\n")) {
   const c = celdas(linea);
   if (seccion === "Bloques" && c[0] !== "Bloque") {
     bloques.push({ nombre: limpiar(c[0]), rangos: c[1], responsable: limpiar(c[2]), tareas: expandir(c[1]) });
-  } else if (/^T\d{2}$/.test(c[0])) {
+  } else if (/^T\d{2,}$/.test(c[0])) {
     const [id, titulo, tipo, responsable, estado] = c;
     if (!ESTADOS.includes(estado)) throw new Error(`${id}: estado «${estado}» no reconocido`);
     if (tareas[id]) throw new Error(`${id} aparece dos veces en TAREAS.md`);

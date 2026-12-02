@@ -1,0 +1,13 @@
+paso,tipo,sale,entra,atendidos,escenario
+1,anclaje,8b1e8052a70efff,8b1e8052a452fff,18594,actual_500_dimensionada
+2,anclaje,8b1e8050c303fff,8b1e80501ba2fff,18601,actual_500_dimensionada
+3,anclaje,8b1e805058a4fff,8b1e80518911fff,18608,actual_500_dimensionada
+4,anclaje,8b1e8050c149fff,8b1e80508b85fff,18612,actual_500_dimensionada
+5,anclaje,8b1e8050c00bfff,8b1e8052b5abfff,18615,actual_500_dimensionada
+6,anclaje,8b1e8052e515fff,8b1e8050072efff,18617,actual_500_dimensionada
+1,anclaje,8b1e80501da2fff,8b1e8050524dfff,18684,t99_102_500_dimensionada
+2,patinete,8b1e80503399fff,8b1e8050cd2afff,18688,t99_102_500_dimensionada
+3,anclaje,8b1e80503819fff,8b1e8052ab1bfff,18692,t99_102_500_dimensionada
+4,anclaje,8b1e8051d822fff,8b1e8050cd2afff,18695,t99_102_500_dimensionada
+5,anclaje,8b1e8052a21afff,8b1e8050cd2afff,18698,t99_102_500_dimensionada
+6,anclaje,8b1e8052b8f4fff,8b1e8052acc9fff,18701,t99_102_500_dimensionada

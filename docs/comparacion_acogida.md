@@ -348,8 +348,7 @@ cuánto cuesta limitar el acceso a pie a 400 m.
 La red relativa de 23 estaciones deja el P90 a 1 169 m. De sus 19 755
 viajes cubiertos, 6 563 solo tienen parejas válidas con la misma
 estación de salida y llegada. Es una sensibilidad a la definición de
-acogida. A todos los diseños les queda por comprobar flota, anclajes y
-servicio efectivo con las nuevas ubicaciones. Los cálculos de T94
+acogida. T100 compara la operación de la alternativa de 102 estaciones. Los cálculos de T94
 usan cartografía, y el análisis se ajusta y evalúa con el mismo febrero.
 
 El menú de comparación de la web incluye los cuatro criterios y permite
@@ -373,3 +372,54 @@ $env:PYTHONIOENCODING = "utf-8"
 
 La primera ejecución guarda dos matrices dispersas en `datos/procesados/`.
 Usa `--recalcular` tras un cambio de las capas de entrada, fechas o catálogo.
+
+## T100. Dimensionado de la red peatonal
+
+El simulador recorre las mismas 23 370 solicitudes de febrero. Para comparar
+ubicaciones se mantiene un límite estricto de 500 m por calles en los dos
+extremos y un máximo de 100 traslados por noche. Se conserva además la
+referencia oficial de 300 m en recta con sus recursos archivados.
+
+Se reproduce el stock de la red actual y se dimensionan ambas redes con el
+mismo protocolo. Se ensayan los cuantiles diarios de T32 a partir de las
+estaciones accesibles por cada extremo. Se escoge el primero que permite
+servir al menos el 95 % de los viajes cubiertos, se reduce la flota y se
+prueban hasta seis traslados marginales de recursos. Con el reparto final
+se reduce un patinete cada vez hasta el primer incumplimiento. El cuantil
+seleccionado fue 0,80 en la red actual y 0,85 en la nueva. Con una unidad
+menos se incumple el 95 % en las dos. Los anclajes son los del dimensionado
+ensayado y la flota depende de ese reparto.
+
+| Red y acceso | Estaciones | Patinetes | Anclajes | Cubiertos | Atendidos | % de cubiertos atendidos |
+|---|---:|---:|---:|---:|---:|---:|
+| Actual, 300 m en recta | 128 | 400 | 978 | 19 719 | 18 861 | 95,65 |
+| Actual, 500 m a pie, stock archivado | 128 | 400 | 978 | 19 549 | 18 896 | 96,66 |
+| Actual, 500 m a pie, redimensionada | 128 | 335 | 759 | 19 549 | 18 573 | 95,01 |
+| Rediseño de 102, 500 m a pie | 102 | 292 | 724 | 19 654 | 18 675 | 95,02 |
+
+A igual criterio y protocolo, el rediseño atiende 102 viajes adicionales,
+con 26 estaciones, 43 patinetes y 35 anclajes menos. La ganancia en
+cobertura evita 105 rechazos. Los rechazos por falta de patinete pasan
+de 652 a 774 y los de anclaje bajan de 324 a 205. Frente a la red actual
+con el stock archivado y el mismo acceso a pie, se atienden 221 viajes
+menos y se ahorran 108 patinetes y 254 anclajes.
+
+En la red de 102 estaciones se ejecutan 2 182 traslados nocturnos
+(3 776 km aproximados en recta). Sin rebalanceo se atienden 16 950 viajes,
+el 86,24 % de los cubiertos. Subir de 100 a 220 traslados máximos por
+noche conserva los 18 675 atendidos. La mejor red ensayada depende del
+objetivo de servicio, del rebalanceo y de la demanda de febrero. Se
+compara el inventario operativo; la energía y el coste de implantar este
+trazado requieren su propio análisis.
+
+[Comparación](../resultados/tablas/movilidad/T100_comparacion.csv) ·
+[Stock y anclajes de la red nueva](../resultados/tablas/movilidad/T100_estaciones.csv) ·
+[Sensibilidad al rebalanceo](../resultados/tablas/movilidad/T100_rebalanceo.csv)
+
+Para repetir el dimensionado desde la raíz, con las entradas de T99:
+
+```powershell
+$env:PYTHONPATH = ".;movilidad"
+$env:PYTHONIOENCODING = "utf-8"
+.venv/Scripts/python.exe movilidad/dimensionado_peatonal.py
+```

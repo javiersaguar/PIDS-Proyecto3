@@ -252,7 +252,7 @@ queda como referencia y sus resultados no se tocan.
 - **Entregable.** Tabla de los cuatro criterios, curvas frente al número de estaciones, vista web
   con los selectores y un apartado de la memoria con el criterio recomendado.
 
-### Estrategias de acogida, distancia a pie y carga en el mapa (T94–T99)
+### Estrategias de acogida, distancia a pie y carga en el mapa (T94–T100)
 
 Se añade el 01/12 para ver en el mapa 3D lo que se gana al relajar el criterio y lo que se
 puede recortar en la carga.
@@ -269,6 +269,10 @@ puede recortar en la carga.
   se rediseña: cambian los viajes aceptados. T99 vuelve a elegir las posiciones con ese grafo
   y compara el mismo tamaño de red y la ampliación sobre los cuatro criterios.
   [Rediseño con rutas a pie](comparacion_acogida.md#t99-rediseño-con-rutas-a-pie)
+- **Operación del rediseño.** T100 dimensiona la red de 102 estaciones con
+  umbral de 500 m a pie y la compara con la red actual en su configuración
+  original y redimensionada bajo el mismo criterio.
+  [Resultados de operación](comparacion_acogida.md#t100-dimensionado-de-la-red-peatonal)
 - **Carga y flota.** Las baterías de los patinetes no limitan (0 rechazos por batería, mínimo del
   41,2 %), pero la potencia instalada con un cargador por anclaje (≈ 80 kW) es unas 19 veces el
   pico de la red (4,2 kW). Se simulan cargadores compartidos (1 cada 2 y cada 4 anclajes), carga

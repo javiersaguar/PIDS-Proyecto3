@@ -33,7 +33,7 @@ El reparto y la revisión cruzada de cada bloque están en [PLAN.md, sección 10
 | Experimentos integrados | T80–T82 | Javier |
 | Revisión con los tutores · Red al 84 % con separación mínima | T83–T86 | Javier (T84 con Alejandro) |
 | Comparación de criterios de acogida y del número de estaciones | T87–T93 | Javier |
-| Estrategias de acogida, distancia a pie y carga en el mapa | T94–T99 | Javier |
+| Estrategias de acogida, distancia a pie y carga en el mapa | T94–T100 | Javier |
 
 ## Fase 0. Datos: puesta en marcha, limpieza y exploración (hasta el 23/11)
 
@@ -203,3 +203,4 @@ estrategias de carga y flotas menores, y la interfaz del mapa se rehace. Detalle
 | T97 | Controles de criterio, objetivo, distancia, carga y flota en `#/mapa` manteniendo día y hora, con diferencias frente a la referencia y comparación con las curvas de T91 | E | Javier | hecha | Web, `#/mapa` · [Controles](../frontend/src/mapa/Estrategia.tsx) |
 | T98 | Interfaz del mapa 3D: componentes accesibles, cifras animadas, barra de tiempo con el histograma del día, viajes con estela, ayuda y modo presentación | E | Javier | hecha | Web, `#/mapa` · [Mapa 3D](../frontend/src/mapa/Mapa3D.tsx) |
 | T99 | Rediseñar la red midiendo el acceso andando (candidatos, cobertura, separación y ubicación con distancias a pie) en lugar de en recta | E | Javier | hecha | [Método y resultados](comparacion_acogida.md#t99-rediseño-con-rutas-a-pie) · [Comparación](../resultados/tablas/movilidad/T99_comparacion.csv) · [Coordenadas](../resultados/tablas/movilidad/T99_estaciones.csv) · [Gráfica](../resultados/figuras/movilidad/T99_cobertura_peatonal.pdf) · Vista de comparación web y memoria |
+| T100 | Dimensionar y simular la red peatonal de 102 estaciones y compararla con la red actual | E | Javier | hecha | [Método y resultados](comparacion_acogida.md#t100-dimensionado-de-la-red-peatonal) · [Comparación](../resultados/tablas/movilidad/T100_comparacion.csv) · [Stock por estación](../resultados/tablas/movilidad/T100_estaciones.csv) · [Sensibilidad al rebalanceo](../resultados/tablas/movilidad/T100_rebalanceo.csv) |

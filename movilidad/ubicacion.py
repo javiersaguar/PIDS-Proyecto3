@@ -1364,13 +1364,13 @@ def marginal(dem, red, stock, anclajes, reb, pasos=PASOS_MARGINALES):
     return stock, anclajes, pd.DataFrame(historial)
 
 
-def flota_minima(dem, red, pesos, anclajes, reb, desde, paso=5):
+def flota_minima(dem, red, pesos, anclajes, reb, desde, paso=5, *, objetivo=SERVICIO_OBJETIVO):
     """Reduce la flota según el reparto dado hasta el primer incumplimiento del objetivo."""
     from inventario import repartir_flota, simular
     elegida = None
     for flota in range(desde, 0, -paso):
         r = simular(dem, red, repartir_flota(pesos, anclajes, flota), anclajes, reb).resumen
-        if r["pct_atendidos_cubiertos"] < SERVICIO_OBJETIVO:
+        if r["pct_atendidos_cubiertos"] < objetivo:
             break
         elegida = flota
     return elegida
