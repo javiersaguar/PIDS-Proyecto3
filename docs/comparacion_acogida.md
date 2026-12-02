@@ -561,3 +561,93 @@ margen. Si solo variase el coste por emplazamiento, el cruce sería
 .venv/Scripts/python.exe -X utf8 movilidad/dimensionado_soluciones.py
 .venv/Scripts/python.exe -X utf8 movilidad/beneficio_soluciones.py
 ```
+
+## T102. Cargadores por estación y aprovechamiento solar
+
+Se mantiene la flota, el stock y los anclajes de tres redes de T101: la
+referencia de 128 estaciones y las redes peatonales de 102 y 158. Se
+ensayan carga inmediata con un cargador por anclaje, uno por cada dos y
+cuatro anclajes y un reparto por estación. Se reduce primero a un
+cargador por estación. Si se pierden viajes o aumentan los rechazos por
+batería, el ajuste ensaya refuerzos en las estaciones de salida de los
+viajes afectados. Se valida en febrero y con las solicitudes reforzadas.
+
+Las políticas por nivel, solo con sol y con sol más reserva de patinetes
+listos usan el pico simultáneo observado en las dos demandas para
+dimensionar el hardware de cada estación. Esos cupos permiten reproducir
+las sesiones calculadas. Las proporciones y el reparto ajustado sí
+simulan la cola de cargadores compartidos. Las tablas por estación
+publican la disponibilidad media, las horas sin patinetes listos por
+franja y la espera observada al comienzo de cada hora. En las estrategias
+por nivel o solares, una espera puede ser deliberada.
+
+| Red | Cargadores, por anclaje → ajustados | Potencia instalada, kW | Pico horario de carga, kW | Viajes atendidos en febrero | Atendidos con demanda reforzada |
+|---|---:|---:|---:|---:|---:|
+| Oficial, 128 estaciones | 978 → 128 | 89,42 → 11,70 | 3,48 → 2,97 | 18 861 | 21 891 |
+| 84 % a pie, 102 estaciones | 724 → 102 | 66,19 → 9,33 | 3,27 → 3,01 | 18 675 | 21 951 |
+| 95 % a pie, 158 estaciones | 918 → 158 | 83,93 → 14,45 | 3,98 → 3,32 | 21 099 | 24 774 |
+
+Con un cargador por estación se conservan los viajes atendidos y hay cero
+rechazos por batería en ambas demandas. Las tres redes alcanzan en febrero
+el objetivo del 95 % de los viajes cubiertos. Con un 25 % de solicitudes
+adicionales, el servicio baja al 88,90–89,43 % aun con un cargador por
+anclaje: el cuello de botella observado es el inventario, no los
+cargadores. El contraste usa los factores de T60: se remuestrean viajes
+completos con el mismo origen, destino y duración y se ubican dentro de
+su hora observada. Se aplica también el 40 % de reducción solar, por
+separado y en combinación. Es un ensayo de febrero, distinto del estrés
+anual de T60.
+
+La prioridad solar en toda la red concentra la demanda. En la de
+102 estaciones, la carga con sol y reserva necesita 425 cargadores y
+eleva el pico horario de 3,01 a 8,82 kW. Con alta demanda, la carga solo
+con sol registra dos rechazos por batería; la política con reserva registra
+cero. En la operación ajustada de 102 estaciones el nivel mínimo bajo
+estrés es del 20,13 %, cerca de la reserva del 20 %. En esta red la
+mayor espera observada al comienzo de una hora fue de seis patinetes
+en una estación en febrero y ocho con el refuerzo. Conviene comprobar
+la holgura en otros meses antes de adoptar este dimensionado en campo.
+
+### Balance de red y solar
+
+Se usa el perfil horario AC de T52 y el módulo de 445 W y la batería
+estacionaria de 4 kWh de T55. En la red de referencia se aplica en
+Via del Colosseo. Para las finalistas se elige el punto con mayor
+solape horario entre carga y generación, suponiendo la exposición de T52.
+En ambas es `8b1e8052ac02fff`. Faltan la comprobación de sombras,
+superficie y conexión en ese punto. El panel abastece solo el sitio
+evaluado y las demás estaciones mantienen su suministro de red.
+
+| Red con cargadores ajustados | Red sin solar, kWh en el sitio | Red con solar directa | Red con solar y batería | Red con batería y ambos estreses |
+|---|---:|---:|---:|---:|
+| Oficial, Via del Colosseo | 7,68 | 5,03 | 0,00 | 0,00 |
+| 102 estaciones, punto candidato | 13,61 | 6,36 | 0,00 | 0,83 |
+| 158 estaciones, punto candidato | 11,10 | 4,87 | 0,00 | 0,20 |
+
+La energía solar útil de febrero con batería es de 7,68, 13,61 y
+11,10 kWh, respectivamente. Con el precio de T59, equivale a unos
+2,09, 3,70 y 3,02 € de red evitada en febrero. En la red de 102
+estaciones, por ejemplo, el ahorro eléctrico cubriría como máximo
+unos 48 €/año de coste adicional del equipo si se repitiera febrero,
+o unos 26 €/año con solar directa. El balance es horario: hay que
+comprobar el pico instantáneo y el respaldo antes de dimensionar la
+acometida.
+
+A igualdad de coste anual por cargador, el paso de 102 a 158 estaciones
+añadiría 56 cargadores compartidos, frente a los 194 que presupone el
+comparador económico de T101 con un cargador por anclaje. El término
+incremental de cargadores del equilibrio disminuye en 138 veces ese
+coste unitario. Quedan por presupuestar la electrónica de reparto,
+la maniobra si se requiere, la instalación y la vida útil. Sin ese
+presupuesto, la comparación de red, solar y batería se expresa en
+servicio, energía y umbrales de amortización.
+
+[Comparación de carga](../resultados/tablas/movilidad/T102_comparacion.csv) ·
+[Cargadores y disponibilidad por estación](../resultados/tablas/movilidad/T102_estaciones.csv) ·
+[Balances solares](../resultados/tablas/movilidad/T102_solar.csv)
+
+```powershell
+$env:PYTHONPATH = ".;movilidad;estacion_recarga"
+$env:PYTHONIOENCODING = "utf-8"
+.venv/Scripts/python.exe -X utf8 movilidad/optimizacion_carga.py
+```

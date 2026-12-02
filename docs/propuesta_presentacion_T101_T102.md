@@ -58,7 +58,27 @@ de uno cada dos y uno cada cuatro, y la asignación por estación. Comparar
 viajes atendidos, rechazos por batería, potencia instalada y pico horario.
 Presentar el contraste con demanda reforzada y producción solar reducida.
 
+| Red | Cargadores por anclaje | Uno cada dos | Uno cada cuatro | Ajustados | Atendidos en febrero |
+|---|---:|---:|---:|---:|---:|
+| Oficial, 128 estaciones | 978 | 518 | 287 | 128 | 18 861 |
+| 102 estaciones | 724 | 389 | 211 | 102 | 18 675 |
+| 158 estaciones | 918 | 503 | 284 | 158 | 21 099 |
+
+Guion breve. «En las tres redes, compartir un cargador por estación
+conserva los atendidos y deja cero rechazos por batería. Con un 25 %
+más de solicitudes, la falta de patinetes y plazas reduce el servicio
+incluso con un cargador por anclaje. En la de 102, concentrar la carga
+en horas de sol con reserva sube el pico de 3,01 a 8,82 kW».
+
 En un segundo gráfico, comparar electricidad de red, solar directa y solar
 con batería estacionaria para un emplazamiento por red. El perfil publicado
 se refiere a Via del Colosseo. Para otros puntos es un escenario de exposición
 equivalente que debe contrastarse sobre el terreno.
+En el punto candidato de la red de 102 estaciones, la compra de energía
+en febrero pasa de 13,61 a 6,36 kWh con solar directa y a 0,00 kWh con
+batería. Con un 25 % más de solicitudes y un 40 % menos de sol, la batería
+necesita 0,83 kWh de respaldo. Mostrar que el ahorro eléctrico por sí solo
+marca un coste máximo de unos 48 €/año para el equipo si se repite febrero.
+
+[Comparación](../resultados/tablas/movilidad/T102_comparacion.csv) ·
+[Balance solar](../resultados/tablas/movilidad/T102_solar.csv)
