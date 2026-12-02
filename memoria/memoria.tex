@@ -866,6 +866,30 @@ con el mismo protocolo, y atiende \cifra{op_pie_atendidos_mas} viajes más
   \end{tabular}
 \end{table}
 
+\paragraph{Stock de laborables y fines de semana.}
+Dimensionamos dos repartos de la misma flota con anclajes compartidos. Cada corte
+nocturno intenta alcanzar el perfil del día entrante, con el mismo límite de
+traslados. La tabla~\ref{tab:stock-dia} compara esta política con el stock fijo
+dimensionado al mismo objetivo mensual. La red de \cifra{op_pie_k} estaciones
+atiende el \cifra{stock_dia_pct}\pc{} de los viajes cubiertos en el mes
+(\cifra{stock_dia_fds_pct}\pc{} en fines de semana) y realiza
+\cifra{stock_dia_cambio_mov} traslados (\cifra{stock_dia_cambio_km}~km estimados)
+en las noches que cambian de tipo de día.
+
+\begin{table}[!htb]
+  \centering\small
+  \caption[Inventario por tipo de día]{Recursos y servicio al pasar de un stock
+  objetivo fijo a uno por tipo de día. Los kilómetros estiman la suma de las
+  distancias de cada traslado con el factor de rodeo del simulador.}
+  \label{tab:stock-dia}
+  \begin{tabular}{@{}lrrrrr@{}}
+    \toprule
+    Red & Patinetes & Anclajes & Atendidos & Traslados & km \\
+    \midrule
+    \input{generado/tabla_stock_dia}
+  \end{tabular}
+\end{table}
+
 % ------------------------------------------------------------------------------------------
 \section{Consumo}\label{sec:consumo}
 
@@ -1221,7 +1245,7 @@ para que el óptimo no quede en el borde.
     Inventario y flota & \nb{movilidad/inventario.py}, \nb{T31_asignacion_estaciones.ipynb}, \nb{T32_inventario.ipynb} y \nb{T34_curva_flota.ipynb} \\
     Operación y despliegue & \nb{movilidad/T33_T39_cierre.ipynb} y \nb{movilidad/T80_T81_capacidad.ipynb} \\
     Criterios de acceso & \nb{movilidad/criterios.yaml}, \nb{acogida.py}, \nb{redes_acogida.py}, \nb{dimensionado_acogida.py} y \nb{barrido_acogida.py} \\
-    Red peatonal y operación & \nb{movilidad/red_peatonal.py} y \nb{movilidad/dimensionado_peatonal.py} \\
+    Red peatonal y operación & \nb{movilidad/red_peatonal.py}, \nb{movilidad/dimensionado_peatonal.py} y \nb{movilidad/dimensionado_dia.py} \\
     Consumo & Carpeta \nb{consumo/} (hipótesis en \nb{consumo/config.yaml}) \\
     Estación de recarga & Carpeta \nb{estacion_recarga/}: \nb{T50_demanda_estaciones.ipynb} a \nb{T61_conclusiones.ipynb} \\
     \bottomrule

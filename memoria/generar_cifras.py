@@ -864,6 +864,18 @@ def cifras() -> dict[str, str]:
         "op_pie_flota_menos": num(red_actual.flota - red_nueva.flota),
         "op_pie_anclajes_menos": num(red_actual.anclajes - red_nueva.anclajes),
     }
+    dias = leer("movilidad/T85_comparacion.csv").set_index(["escenario", "politica"])
+    nueva_dias = dias.loc[("t99_102_500_dimensionada", "por_tipo")]
+    transiciones = leer("movilidad/T85_rebalanceo.csv").query(
+        "escenario == 't99_102_500_dimensionada' and transicion != 'mismo_tipo'")
+    servicio_dia = leer("movilidad/T85_tipo_dia.csv").set_index(["escenario", "tipo"])
+    c |= {
+        "stock_dia_pct": num(nueva_dias.pct_atendidos_cubiertos, 2),
+        "stock_dia_fds_pct": num(servicio_dia.at[("t99_102_500_dimensionada", "fin_de_semana"),
+                                                 "pct_atendidos_cubiertos"], 2),
+        "stock_dia_cambio_mov": num(transiciones.patinetes_movidos.sum()),
+        "stock_dia_cambio_km": num(transiciones.km.sum()),
+    }
     return c
 
 
@@ -946,6 +958,22 @@ def tabla_operacion_peatonal() -> str:
     return "\n".join(filas) + FIN_TABLA
 
 
+def tabla_stock_dia() -> str:
+    etiquetas = {
+        "actual_300_recta": "Actual, 300 m en recta",
+        "actual_500_dimensionada": "Actual, 500 m a pie",
+        "t99_102_500_dimensionada": "Rediseño, 500 m a pie",
+    }
+    datos = leer("movilidad/T85_comparacion.csv").set_index(["escenario", "politica"])
+    filas = []
+    for escenario, etiqueta in etiquetas.items():
+        fijo, doble = (datos.loc[(escenario, p)] for p in ("unico", "por_tipo"))
+        valores = [f"{num(fijo[k])} $\\to$ {num(doble[k])}" for k in (
+            "flota", "anclajes", "n_atendido", "patinetes_movidos", "km_rebalanceo")]
+        filas.append(" & ".join([etiqueta, *valores]) + r" \\")
+    return "\n".join(filas) + FIN_TABLA
+
+
 def main() -> None:
     SALIDA.mkdir(exist_ok=True)
     lineas = ["% Generado por memoria/generar_cifras.py a partir de resultados/tablas. No editar a mano."]
@@ -958,6 +986,7 @@ def main() -> None:
     (SALIDA / "tabla_peatonal.tex").write_text(cabecera + tabla_peatonal(), encoding="utf-8", newline="\n")
     (SALIDA / "tabla_operacion_peatonal.tex").write_text(
         cabecera + tabla_operacion_peatonal(), encoding="utf-8", newline="\n")
+    (SALIDA / "tabla_stock_dia.tex").write_text(cabecera + tabla_stock_dia(), encoding="utf-8", newline="\n")
     print(f"Cifras y tablas escritas en {SALIDA}")
 
 
