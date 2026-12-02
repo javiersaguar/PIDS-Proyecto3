@@ -104,6 +104,79 @@ deben contabilizarse cuando haya evidencia del uso circular y guardarse como sen
 cuando solo sean admisibles por la geometría. Esta decisión separa la limpieza de la
 aceptación y se puede reevaluar con otras ubicaciones o límites de acceso.
 
+## Qué cambia si el objetivo es económico
+
+El informe de T18 reproduce los 25 186 valores de `price` con **1 € más 0,15 € por
+minuto de reserva**. El CSV permite calcular importes nominales. Para conocer el ingreso
+real habría que conciliar esos importes con los cobros y devoluciones del operador.
+Una sesión corta, circular o con paradas puede generar ingresos si se cobró.
+Una reserva de varios días también puede estar registrada como incidencia y requerir
+una devolución. Por ello, la elegibilidad de un viaje para dimensionar una red y su saldo
+económico son dos campos independientes.
+
+Los **1 816 excluidos** suman **13 213,90 €** nominales, el **17,29 %** de todo el
+CSV. Los **112 excluidos de más de dos horas** concentran **10 143,81 €**. Los
+10 de un día o más suponen **4 528,53 €** por sí solos. La concentración indica que
+aplicar el filtro de movilidad a una cuenta de ingresos puede omitir importes relevantes.
+Sumar todos los importes como cobros produciría una estimación igualmente dependiente
+de cierres y cargos sin validar.
+
+| Grupo de alquileres largos excluidos | Viajes | Importe nominal | Uso en la revisión |
+|---|---:|---:|---|
+| Exclusiones con evidencia suficiente para sensibilidad OD | 15 | 603,71 € | Candidatos al escenario económico |
+| Otros con uno o dos extremos corroborados | 15 | 634,73 € | Añadir al escenario económico, incluso si son cortos o pueden ser circulares |
+| Sin apoyos y con cierre en menos de un día | 72 | 4 376,84 € | Mantener el importe nominal y ensayar el efecto de incluirlos |
+| Cierres de uno o más días | 10 | 4 528,53 € | Prioridad de conciliación. Ensayo de estrés |
+
+Los **15 adicionales** a los que ya seleccionó el análisis OD son los `trip_id`
+**1358, 3589, 4897, 5008, 6986, 8117, 9043, 9711, 13715, 14355, 16037, 17028, 17448,
+19005 y 23068**. Para este escenario se conserva un largo de menos de un día si al
+menos un extremo está corroborado. Por ejemplo, el `14355` tiene dos apoyos, 861 m
+de recorrido, 54 m entre extremos y **23,68 €** nominales. Es candidato al escenario
+económico aunque el desplazamiento recto se quede por debajo del umbral usado en OD.
+
+### Ensayo con el inventario de la red de referencia
+
+Se añaden alquileres largos a la serie de T10 y se simulan las 128 estaciones con radio de 300 m,
+400 patinetes, 978 anclajes y el mismo rebalanceo. Se mantiene la ocupación durante el
+tiempo de reserva, como hipótesis de que el patinete no estuvo disponible hasta el
+cierre. Se comparan el importe nominal de las reservas atendidas y un escenario
+que aplica un **tope hipotético de 19 € solo a los largos añadidos** (la tarifa
+nominal hasta dos horas). El cambio incluye los viajes previamente elegibles que
+se ganan o pierden al variar el inventario. Los importes son brutos y se presentan
+antes de costes, impuestos y devoluciones.
+
+| Largos añadidos a T10 | Largos atendidos | Cambio neto de viajes atendidos | Cambio de importe nominal | Cambio con tope hipotético |
+|---|---:|---:|---:|---:|
+| 15 de la sensibilidad OD | 14 | +7 | +563,65 € | +245,01 € |
+| **30 con al menos un extremo corroborado** | **27** | **+23** | **+1 035,07 €** | **+503,58 €** |
+| 102 con cierre antes de un día | 83 | +73 | +4 196,19 € | +1 538,52 € |
+| 112, incluidos los multidía | 87 | +76 | +5 877,07 € | +1 615,64 € |
+
+En el escenario de 30, los 27 largos atendidos suman **1 044,49 €** nominales y
+ocupan **113,05 horas de patinete** acumuladas. Los demás viajes atendidos pasan de
+18 861 a 18 857, con un saldo de **−9,42 €** de importe nominal. `9043` queda sin
+patinete, y `17028` y `23253` quedan fuera de cobertura. El CSV de sensibilidad
+incluye el resultado de cada largo. El salto del escenario de 102 al de 112 añade
+cuatro largos atendidos y aumenta el importe nominal en **1 680,88 €**. Con el tope
+hipotético el incremento es de **77,13 €**. Conviene comprobar el cobro efectivo
+de los cierres de varios días antes de usarlos para escoger una red por beneficio.
+
+### Decisión para el proyecto
+
+- **Ingresos de la operación histórica.** Conservar en el inventario de importes todos
+  los registros y sus motivos. Incluir como ingreso cobrado cualquier importe liquidado
+  que confirme el operador, independientemente de la duración y la utilidad del viaje
+  para la red. Con el CSV actual, el indicador disponible es el importe nominal.
+- **Demanda e inventario de una red futura.** Usar los 30 como primera sensibilidad
+  económica con respaldo, y los 102 y 112 como pruebas de amplitud. Para elegir una red
+  por rentabilidad hay que comparar el importe esperado de los viajes que atendería,
+  el coste de ocupar el patinete y los demás costes de operación. La prueba usa una red
+  fija de 128 estaciones, y el umbral geométrico estima cobertura en esa red.
+- **Energía.** La duración de reserva sirve para una hipótesis de indisponibilidad.
+  Los Wh de tracción requieren distancia utilizable. Las horas de parada requieren
+  un tratamiento propio si hay detalle de telemetría.
+
 ## Reproducir
 
 Desde la raíz del proyecto:
@@ -120,3 +193,7 @@ contiene únicamente los 229 `trip_id` seleccionados. Con `--pie` también escri
 se generan en `datos/procesados/`, fuera de Git. La ejecución sin `--pie` prescinde
 del grafo peatonal. La columna `dictamen_amplio` del expediente completo localiza el
 siguiente grupo de cortos para sensibilidad.
+
+Con el mismo entorno, `.venv/Scripts/python.exe -X utf8 exploracion/auditoria_ingresos.py`
+genera `datos/procesados/T18_largos_revision_importes.csv`, que tiene los 112 IDs, y
+`datos/procesados/T18_largos_impacto_economico.csv`, con los escenarios y sus saldos.

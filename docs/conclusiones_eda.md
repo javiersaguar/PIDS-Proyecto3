@@ -325,6 +325,12 @@ En febrero el importe elegible es de **2 257,35 €/día**. Para comparar escena
 viajes elegibles atendidos. Los cobros, descuentos y costes quedan fuera de este cálculo.
 [Notebook](../exploracion/T18_tarifa_ingresos.ipynb) · [Resumen](../resultados/tablas/exploracion/T18_resumen.csv)
 
+La [auditoría económica posterior](auditoria_limpieza.md#qué-cambia-si-el-objetivo-es-económico)
+conserva los importes nominales descartados para conciliación. El escenario de 30 alquileres
+largos con respaldo añade 23 atendidos netos y 503,58 € de importe nominal tras aplicar
+un tope hipotético de dos horas a los alquileres incorporados. El importe cobrado no está
+registrado en los datos.
+
 ## T19. Cierre de la exploración
 
 La fase de diseño usa la limpieza principal y los 28 días de febrero. No se reserva
