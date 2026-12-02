@@ -1,5 +1,26 @@
 // Forma de public/datos.json (lo genera scripts/datos.mjs).
+export type Operacion = {
+  estaciones: number; flota: number; anclajes: number; cubiertas: number; atendidos: number; pct: number;
+  sin_patinete: number; sin_anclaje: number; traslados: number; km: number;
+};
+export type Red99 = { estaciones: number; pct: number; extremos: number; cumple: boolean };
+export type Solucion = {
+  distancia: string; umbral: number; meta: number; estado: string; estaciones: number | null; pct: number | null;
+  flota: number | null; anclajes: number | null;
+};
+
 export type Datos = {
+  peatonal: {
+    actual: Red99;
+    redisenos: { criterio: string; radio: number; mismo: Red99; variable: Red99 }[];
+    recta: Operacion;
+    actual_pie: Operacion;
+    nueva: Operacion;
+    stock_fijo: Operacion;
+    stock_tipo: Operacion;
+  };
+  soluciones: Solucion[] | null;
+  conclusiones: string[];
   consumo: { a_wh_km: number; a_kwh_dia: number; b_kwh_dia: number; cambia_estacion: boolean };
   recarga: {
     horas: number[];

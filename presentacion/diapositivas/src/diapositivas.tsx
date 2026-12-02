@@ -3,7 +3,7 @@ import type { CSSProperties, ReactNode } from "react";
 import { motion } from "motion/react";
 import { Aparece, Contador, Palabras, SUAVE, useEstatico } from "./animacion";
 import { Conciliacion, CurvaFlota, DemandaRecarga, Embudo, MapaRed, Pareto, PerfilHorario } from "./graficos";
-import type { Datos } from "./tipos";
+import type { Datos, Solucion } from "./tipos";
 import { num, pc } from "./tipos";
 
 export type Diapositiva = { id: string; titulo: string; contenido: (d: Datos) => ReactNode; portada?: boolean };
@@ -112,6 +112,32 @@ function Marcador({ items, retardo }: { items: [string, string][]; retardo: numb
         </motion.div>
       ))}
     </div>
+  );
+}
+
+// Texto con **negritas** (las conclusiones de la fase 3 vienen así).
+function Negritas({ texto }: { texto: string }) {
+  return <>{texto.split("**").map((t, i) => (i % 2 ? <strong key={i}>{t}</strong> : t))}</>;
+}
+
+// Título en negrita y la primera frase que lo sigue.
+function primeraFrase(t: string) {
+  const fin = t.lastIndexOf("**") + 2;
+  const resto = t.slice(fin);
+  const punto = resto.search(/[.;:](\s|$)/);
+  return t.slice(0, fin) + (punto >= 0 ? resto.slice(0, punto) + "." : resto);
+}
+
+// Celda de la matriz de T101: estaciones y estado de la meta.
+const MARCA_ESTADO: Record<string, string> = { cumple: "✓", "inviable demostrada": "✕", "búsqueda sin solución": "—" };
+function CeldaSolucion({ s }: { s?: Solucion }) {
+  if (!s) return <td className="vacia">·</td>;
+  return (
+    <td className={`estado-${s.estado === "cumple" ? "ok" : "no"}`} title={s.estado}>
+      <span className="marca-estado" aria-hidden="true">{MARCA_ESTADO[s.estado] ?? "?"}</span>{" "}
+      {s.estado === "cumple" ? num(s.estaciones ?? 0) : s.pct !== null ? pc(s.pct, 0) : "—"}
+      <span className="lector">{` ${s.estado}`}</span>
+    </td>
   );
 }
 
@@ -445,6 +471,29 @@ export const DIAPOSITIVAS: Diapositiva[] = [
     ),
   },
   {
+    id: "consumo",
+    titulo: "Consumo de la flota",
+    contenido: (d) => (
+      <>
+        <Cabecera
+          etiqueta="Fase 2 · Consumo"
+          titulo={`${num(d.consumo.a_kwh_dia, 0)} kWh al día para toda la red`}
+          entradilla="La energía de cada viaje atendido se reparte en la estación donde se deja el patinete. Dos modelos: el de referencia del enunciado (A) y uno físico con el desnivel (B)."
+        />
+        <div className="cuerpo" style={{ alignContent: "center" }}>
+          <Cifras
+            retardo={0.7}
+            cifras={[
+              { valor: `${num(d.consumo.a_wh_km, 1)} Wh/km`, nombre: "modelo de referencia (A)", detalle: "con el que se dimensiona la recarga" },
+              { valor: `${num(d.consumo.a_kwh_dia, 1)} kWh`, nombre: "al día en toda la red con A", detalle: "febrero, viajes atendidos" },
+              { valor: `${num(d.consumo.b_kwh_dia, 1)} kWh`, nombre: "al día con el modelo físico (B)", detalle: d.consumo.cambia_estacion ? "cambia la estación de mayor energía, no el orden general" : "misma estación de mayor energía" },
+            ]}
+          />
+        </div>
+      </>
+    ),
+  },
+  {
     id: "recarga",
     titulo: "Demanda de recarga",
     contenido: (d) => {
@@ -578,21 +627,164 @@ export const DIAPOSITIVAS: Diapositiva[] = [
     },
   },
   {
-    id: "siguiente",
-    titulo: "Lo que queda",
+    id: "peatonal",
+    titulo: "Rediseño a pie",
+    contenido: ({ peatonal: p }) => (
+      <>
+        <Cabecera
+          etiqueta="Movilidad · Rutas a pie (T99)"
+          titulo="Medido andando por las calles de Roma"
+          entradilla="Se vuelve a elegir la red con la distancia a pie en los dos extremos, el mismo catálogo y 375 m de separación. Meta: 84 % de los viajes y 90 % de los extremos."
+        />
+        <div className="comparacion-acogida">
+          <table aria-label="Rediseño con rutas a pie">
+            <thead>
+              <tr>
+                <th scope="col">Acceso a pie</th>
+                <th scope="col">Red actual, 128</th>
+                <th scope="col">Rediseño, 128</th>
+                <th scope="col">Menor red</th>
+                <th scope="col">Su cobertura</th>
+                <th scope="col">Meta</th>
+              </tr>
+            </thead>
+            <tbody>
+              {p.redisenos.map((r) => (
+                <tr key={r.criterio} className={r.variable.estaciones < 128 && r.variable.cumple ? "recomendada" : undefined}>
+                  <th scope="row">{r.radio} m</th>
+                  <td>{r.radio === 500 ? pc(p.actual.pct) : "—"}</td>
+                  <td>{pc(r.mismo.pct)}</td>
+                  <td>{num(r.variable.estaciones)}</td>
+                  <td>{pc(r.variable.pct)}</td>
+                  <td>{r.variable.cumple ? "Sí" : "No"}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+          <div className="comparacion-acogida-notas">
+            <p><strong>A 300 m andando no se llega.</strong> Ni con {num(p.redisenos[0].variable.estaciones)} estaciones pasa del {pc(p.redisenos[0].variable.pct, 0)} de los viajes.</p>
+            <p><strong>A 500 m bastan {num(p.nueva.estaciones)} estaciones</strong> para la meta; con las mismas 128, el rediseño cubre el {pc(p.redisenos[2].mismo.pct, 0)} frente al {pc(p.actual.pct, 0)} de la red actual.</p>
+          </div>
+        </div>
+      </>
+    ),
+  },
+  {
+    id: "operacion-peatonal",
+    titulo: "Operación del rediseño",
+    contenido: ({ peatonal: p }) => (
+      <>
+        <Cabecera
+          etiqueta="Movilidad · Dimensionado a pie (T100 y T85)"
+          titulo={`${num(p.nueva.estaciones)} estaciones, ${num(p.actual_pie.flota - p.nueva.flota)} patinetes menos`}
+          entradilla="Mismas solicitudes de febrero, 500 m a pie en los dos extremos, 100 traslados por noche y el mismo protocolo: la flota más pequeña que atiende el 95 % de los viajes cubiertos."
+        />
+        <div className="comparacion-acogida">
+          <table aria-label="Operación de la red actual y del rediseño">
+            <thead>
+              <tr>
+                <th scope="col">Red</th>
+                <th scope="col">Estaciones</th>
+                <th scope="col">Patinetes</th>
+                <th scope="col">Anclajes</th>
+                <th scope="col">Atendidos</th>
+                <th scope="col">De los cubiertos</th>
+              </tr>
+            </thead>
+            <tbody>
+              {([
+                ["Actual, 300 m en recta", p.recta, false],
+                ["Actual, 500 m a pie", p.actual_pie, false],
+                ["Rediseño, 500 m a pie", p.nueva, true],
+              ] as const).map(([nombre, o, destacada]) => (
+                <tr key={nombre} className={destacada ? "recomendada" : undefined}>
+                  <th scope="row">{nombre}</th>
+                  <td>{num(o.estaciones)}</td>
+                  <td>{num(o.flota)}</td>
+                  <td>{num(o.anclajes)}</td>
+                  <td>{num(o.atendidos)}</td>
+                  <td>{pc(o.pct, 2)}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+          <div className="comparacion-acogida-notas">
+            <p><strong>Mismo criterio, menos recursos.</strong> Frente a la red actual medida a pie, el rediseño atiende {num(p.nueva.atendidos - p.actual_pie.atendidos)} viajes más con {num(p.actual_pie.anclajes - p.nueva.anclajes)} anclajes menos.</p>
+            <p><strong>Stock por tipo de día.</strong> Un perfil laborable y otro de fin de semana ahorran {num(p.stock_fijo.anclajes - p.stock_tipo.anclajes)} anclajes a cambio de {num(p.stock_tipo.flota - p.stock_fijo.flota)} patinetes más, con el mismo servicio.</p>
+          </div>
+        </div>
+      </>
+    ),
+  },
+  {
+    id: "soluciones",
+    titulo: "Una red para cada meta",
+    contenido: ({ soluciones }) => {
+      const columnas = (["recta", "pie"] as const).flatMap((distancia) => [300, 400, 500].map((umbral) => ({ distancia, umbral })));
+      const metas = [84, 90, 95];
+      const celda = (distancia: string, umbral: number, meta: number) =>
+        soluciones?.find((s) => s.distancia === distancia && s.umbral === umbral && s.meta === meta);
+      return (
+        <>
+          <Cabecera
+            etiqueta="Soluciones finales (T101)"
+            titulo="Cuántas estaciones pide cada meta"
+            entradilla="Menor red encontrada que cubre el porcentaje de viajes y el 90 % de los extremos, con el acceso medido en línea recta o andando."
+          />
+          {soluciones ? (
+            <div className="comparacion-acogida matriz-soluciones">
+              <table aria-label="Estaciones necesarias por meta y criterio de acceso">
+                <thead>
+                  <tr>
+                    <th scope="col" rowSpan={2}>Viajes cubiertos</th>
+                    <th scope="colgroup" colSpan={3}>En línea recta</th>
+                    <th scope="colgroup" colSpan={3}>Andando</th>
+                  </tr>
+                  <tr>
+                    {columnas.map((c) => <th scope="col" key={c.distancia + c.umbral}>{c.umbral} m</th>)}
+                  </tr>
+                </thead>
+                <tbody>
+                  {metas.map((m) => (
+                    <tr key={m}>
+                      <th scope="row">≥ {m} %</th>
+                      {columnas.map((c) => <CeldaSolucion key={c.distancia + c.umbral} s={celda(c.distancia, c.umbral, m)} />)}
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+              <div className="comparacion-acogida-notas">
+                <p><strong>✓ número de estaciones</strong> cuando se cumple la meta; <strong>—</strong> con la mejor cobertura encontrada si la búsqueda no llega; <strong>✕</strong> si ni abriendo todo el catálogo se alcanza.</p>
+                <p><strong>Medir andando cambia la respuesta:</strong> el mismo umbral exige más estaciones a pie que en línea recta, porque las calles alargan el acceso.</p>
+              </div>
+            </div>
+          ) : (
+            <Aparece retardo={0.6} className="tarjeta destacada">
+              <h3>Resultados en preparación</h3>
+              <p>La matriz de 24 casos se publica cuando se congelen los resultados.</p>
+            </Aparece>
+          )}
+        </>
+      );
+    },
+  },
+  {
+    id: "conclusiones",
+    titulo: "Conclusiones",
     contenido: (d) => (
       <>
-        <Cabecera etiqueta="Siguientes pasos" titulo="De la movilidad a la energía" />
-        <Tarjetas
-          retardo={0.5}
-          items={[
-            ["Flota decidida", <>{num(d.flota.minima)} patinetes (criterio del {d.flota.objetivo} %). La de {num(d.flota.diseno)} queda como alternativa con más margen si crece la demanda.</>],
-            ["Consumo (10 %)", <>En febrero, {num(d.consumo.a_kwh_dia, 2)} kWh/día con A y {num(d.consumo.b_kwh_dia, 2)} con B.
-              {d.consumo.cambia_estacion && " La estación de mayor energía cambia por el desnivel."} Recarga parte de A ({num(d.consumo.a_wh_km, 1)} Wh/km), contrasta cada estación con B y prueba un ±20 % de demanda (T46).</>],
-            ["Estación de recarga (20 %)", <>{d.emplazamiento.direccion}: {d.diseno.modulos} módulo y {num(d.diseno.bateria)} kWh. Falta la visita al sitio, la ficha de la batería y el coste de la acometida.</>],
-            ["Demo 3D", "Un día de operación sobre el mapa de Roma, con las estaciones, los flujos y la maqueta de una estación."],
-          ]}
-        />
+        <Cabecera etiqueta="Conclusiones" titulo="Qué respondemos" />
+        <div className="cuerpo dos-iguales conclusiones-breves">
+          <Puntos
+            retardo={0.5}
+            items={[
+              <><strong>Movilidad.</strong> {num(d.red.k)} estaciones a {num(d.red.radio)} m, {num(d.inventario.anclajes)} anclajes y {num(d.inventario.flota)} patinetes atienden el {pc(d.inventario.pct)} de los viajes cubiertos; el rebalanceo nocturno es imprescindible.</>,
+              <><strong>Con menos infraestructura.</strong> Medido andando, {num(d.peatonal.nueva.estaciones)} estaciones a 500 m y {num(d.peatonal.nueva.flota)} patinetes alcanzan el mismo objetivo.</>,
+              <><strong>Consumo.</strong> {num(d.consumo.a_kwh_dia, 1)} kWh al día en toda la red: la energía no condiciona la red.</>,
+            ]}
+          />
+          <Puntos retardo={1.1} items={[3, 4, 7].map((i) => d.conclusiones[i]).filter(Boolean).map((t, i) => <Negritas key={i} texto={primeraFrase(t)} />)} />
+        </div>
       </>
     ),
   },

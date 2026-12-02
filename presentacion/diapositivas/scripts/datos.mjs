@@ -1,6 +1,6 @@
 // Reúne en src/datos.json las cifras de las diapositivas (van dentro del HTML). Lee solo lo
 // que generan los notebooks (resultados/tablas y frontend/public/datos), así que se regenera con ellos.
-import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
+import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 
@@ -81,8 +81,40 @@ const reb = (politica, limite) => busca(cierre.rebalanceo, { periodo: "mes", pol
 // Tramo de horas de sol del día medio (inicio y fin en horas).
 const conSol = t50.minutos.filter((_, i) => t50.sol[i]);
 
+// Rediseño con rutas a pie (T99), su operación (T100) y el stock por tipo de día (T85).
+const t99 = csv(join(TABLAS, "movilidad", "T99_comparacion.csv"));
+const t100 = Object.fromEntries(csv(join(TABLAS, "movilidad", "T100_comparacion.csv")).map((f) => [f.escenario, f]));
+const t85 = csv(join(TABLAS, "movilidad", "T85_comparacion.csv"));
+const operacion = (f) => ({ estaciones: f.estaciones, flota: f.flota, anclajes: f.anclajes, cubiertas: f.cubiertas,
+  atendidos: f.n_atendido, pct: f.pct_atendidos_cubiertos, sin_patinete: f.n_sin_patinete, sin_anclaje: f.n_sin_anclaje,
+  traslados: f.patinetes_movidos, km: f.km_rebalanceo });
+const red99 = (criterio, escenario) => {
+  const f = busca(t99, { criterio, escenario });
+  return { estaciones: f.estaciones, pct: f.pct_cubiertas, extremos: f.pct_extremos_cubiertos, cumple: f.cumple_objetivo };
+};
+const stock85 = (politica) => operacion(busca(t85, { politica, escenario: "t99_102_500_dimensionada" }));
+// Matriz de T101 si ya existe (los resultados se congelan el 10/12); si no, la diapositiva lo indica.
+const ruta101 = ["T101_matriz", "T101_cobertura"].map((n) => join(TABLAS, "movilidad", `${n}.csv`)).find(existsSync);
+const t101 = ruta101 ? csv(ruta101).filter((f) => f.meta_viajes_pct !== "" && f.meta_viajes_pct !== undefined).map((f) => ({
+  distancia: f.distancia, umbral: f.umbral_m, meta: f.meta_viajes_pct, estado: f.estado,
+  estaciones: f.estaciones === "" ? null : f.estaciones, pct: f.pct_cubiertas === "" ? null : f.pct_cubiertas,
+  flota: f.flota === "" || f.flota === undefined ? null : f.flota, anclajes: f.anclajes === "" || f.anclajes === undefined ? null : f.anclajes,
+})) : null;
+
 const datos = {
   acogida: json("fase1/t92_comparacion.json"),
+  peatonal: {
+    actual: red99("r500", "T86"),
+    redisenos: ["r300", "r400", "r500"].map((c) => ({ criterio: c, radio: Number(c.slice(1)), mismo: red99(c, 128),
+      variable: red99(c, t99.some((f) => f.criterio === c && f.escenario === "objetivo") ? "objetivo" : "ampliada") })),
+    recta: operacion(t100.actual_300_recta),
+    actual_pie: operacion(t100.actual_500_dimensionada),
+    nueva: operacion(t100.t99_102_500_dimensionada),
+    stock_fijo: stock85("unico"),
+    stock_tipo: stock85("por_tipo"),
+  },
+  soluciones: t101,
+  conclusiones: json("fase3/t61_conclusiones.json").conclusiones.map((t) => t.replace(/\s*\(T\d+(–T\d+)?\)/g, "")),
   consumo: {
     a_wh_km: busca(consumo.fisico, { periodo: "mes" }).a_wh_km,
     a_kwh_dia: consumoA.kwh_dia,
