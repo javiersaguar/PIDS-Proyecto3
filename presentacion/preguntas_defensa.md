@@ -1,0 +1,143 @@
+# Preguntas probables en la defensa (T66)
+
+Respuestas cortas (dos o tres frases) para ensayar, con la tabla o el documento que las
+respalda. Las cifras son las de la memoria y la presentación: febrero de 2021, red de referencia
+de 128 estaciones con radio de 300 m en línea recta.
+
+## Datos
+
+**¿Por qué fiarse de un solo mes, y además en pandemia?**
+Es el único mes del dataset. Lo decimos como limitación: rigió el toque de queda de 22 a 5 h y
+las dos últimas semanas tienen más demanda. La variación entre días y semanas acota la
+estabilidad del diseño, pero no hay prueba fuera de muestra.
+*Respaldo:* memoria, «Limitaciones y trabajo futuro»; `docs/conclusiones_eda.md`.
+
+**¿Qué viajes se quitaron en la limpieza?**
+De 25 186 registros quedan 23 370 viajes elegibles; cada regla de exclusión está contada por
+separado en el embudo de limpieza.
+*Respaldo:* T10, `memoria/generado/tabla_embudo.tex`; diapositiva «Datos».
+
+**La demanda es la de un servicio sin estaciones. ¿Vale para diseñar uno con estaciones?**
+En parte no, y lo cuantificamos: hay viajes circulares y, con 300 m, en cuatro de cada diez
+andar hasta las estaciones cuesta más que el propio viaje. Por eso el objetivo es de cobertura y
+no del 100 %.
+*Respaldo:* memoria, «Limitaciones y trabajo futuro».
+
+## Red y cobertura
+
+**¿De dónde sale el 84 %?**
+De una norma publicada: la TTC (Toronto) pide el 90 % de la población a menos de 400 m andando.
+Pasamos 400 m a pie a 300 m en recta con el factor de rodeo medido en Roma (1,331) y aplicamos
+el 90 % a los orígenes y destinos. El 84 % de viajes con los dos extremos cubiertos es el menor
+objetivo cuya red deja el 90,5 % de los extremos dentro de 300 m.
+*Respaldo:* `docs/objetivo_cobertura.md`; `resultados/tablas/movilidad/T28_ubicacion_objetivo.csv`.
+
+**¿Cómo se colocan las estaciones?**
+Con un modelo de optimización entera (MILP) sobre candidatos hexagonales H3 de nivel 11, con una
+separación mínima de 375 m, que busca el menor número de estaciones que cubre el objetivo. Salen
+128 estaciones.
+*Respaldo:* `docs/estudio_ubicacion.md`; T27–T28.
+
+**¿Y si la distancia se mide andando por las calles?**
+Con la red actual, el 90,5 % de los extremos queda a menos de 400 m a pie. Si se exige el
+objetivo con distancias a pie, a 300 m no encontramos ninguna red que llegue al 84 % (la mejor
+cubre el 74 % con 256 estaciones); a 400 m bastan 155 y a 500 m, 102.
+*Respaldo:* T99 y T101, `resultados/tablas/movilidad/T101_matriz.csv`; diapositivas
+«peatonal» y «soluciones».
+
+**¿Por qué no más estaciones?**
+Cada estación más acoge menos viajes que la anterior: de 160 a 200 estaciones con 300 m se ganan
+903 viajes atendidos en el mes, y la ganancia cae con radios mayores. Como no hay costes con
+fuente, T101 da el punto de equilibrio: cuánto puede costar al año cada estación, anclaje o
+patinete de más para que compense.
+*Respaldo:* T87–T93 y T101, `docs/comparacion_acogida.md`.
+
+## Flota y operación
+
+**¿Cuántos patinetes y anclajes, y por qué?**
+400 patinetes y 978 anclajes. Atienden 18 861 de las 23 370 solicitudes (80,7 %), que es el
+95,6 % de las cubiertas por la red. Los anclajes de cada estación salen de su ocupación en el
+mes (percentil 90).
+*Respaldo:* T31–T34; diapositivas «Inventario» y «Flota».
+
+**¿Por qué se pierden solicitudes?**
+Sobre todo por cobertura: 3 651 no tienen estación cerca (15,6 %). Faltan patinetes en 688
+(2,9 %) y anclaje libre en 170 (0,7 %). Ninguna se pierde por batería.
+*Respaldo:* diapositiva «Asignación»; capítulo Jornada del mapa.
+
+**¿Hace falta el rebalanceo?**
+Sí. Con 100 traslados por noche el servicio sobre las cubiertas es del 95,6 %; sin rebalanceo
+baja al 83,2 %.
+*Respaldo:* T33; diapositiva «Inventario».
+
+**¿Qué pasa si se cierra una estación?**
+Cerrando de 16 a 20 h la estación de la que más viajes dependen en la punta de tarde, de 454
+solicitudes en la franja se pierden 19 y solo una se desvía a otra estación. En el mes son 18
+viajes; con la red redundante, 17. La red apenas tiene solape: casi nadie tiene otra estación a
+menos de 300 m.
+*Respaldo:* T38 y T73, `resultados/tablas/movilidad/T73_cierre.csv`; capítulo Cierre del mapa.
+
+## Consumo
+
+**¿Cuánta energía pide la red?**
+Con el modelo de referencia (13,5 Wh/km), unos 18,6 kWh al día en batería; 578 kWh en febrero
+desde la red, con un pico de 4,22 kW. Más de la mitad (53 %) llega sin sol.
+*Respaldo:* T40, T50; diapositivas «Consumo» y «Recarga».
+
+**¿Por qué dos modelos de consumo?**
+El de referencia es el del enunciado; el físico añade el desnivel y la velocidad. Cambia cuál es
+la estación de más energía, pero no el orden de las demás, así que la estación se dimensiona con
+el de referencia.
+*Respaldo:* fase 2, memoria «Consumo».
+
+**¿El rendimiento del cargador del 90 % no es optimista?**
+Sí, y lo decimos: las pérdidas medidas en cargadores de vehículo eléctrico van del 12 al 36 %.
+Con 0,85 la demanda sube un 6 %, dentro del margen que se prueba en el análisis de estrés.
+*Respaldo:* memoria, «Limitaciones»; T60.
+
+## Estación de recarga
+
+**¿Por qué Via del Colosseo y no la estación de más energía?**
+Por la sombra. La de más energía pierde casi todo el sol de invierno por los edificios; la
+elegida, junto al metro Colosseo, pierde un 1,5 % frente al 52 % o más de las otras candidatas.
+*Respaldo:* T51, `frontend/public/datos/fase3/t51_emplazamientos.json`; diapositiva
+«Emplazamiento».
+
+**¿Por qué un solo módulo?**
+Con un módulo de 445 W y la batería de 4 kWh (3,6 útiles) se sirven sin red el 100 % de las
+horas con demanda de febrero, también con un 40 % menos de sol. Más módulos solo aumentan el
+vertido.
+*Respaldo:* T54–T55; diapositiva «Diseño».
+
+**¿Para qué la batería si el sol sobra?**
+Porque la demanda es de tarde. Sin batería no se pasa de la mitad de las horas sin red; la
+batería guarda el sol del mediodía para la tarde. Diciembre pide 2,5 kWh útiles y fija su tamaño.
+*Respaldo:* T54, T58; ficha de la estación en el capítulo Energía del mapa.
+
+**¿Falla alguna vez?**
+Solo en el peor caso combinado de más demanda y menos sol: el 7 de diciembre quedan 0,10 kWh
+sin servir.
+*Respaldo:* T60; diapositiva «Robustez».
+
+**¿Compensa económicamente?**
+No por la energía: 5 649 € de inversión y 466 € al año, frente a 37 € al año cargando de la red.
+Evita 35 kg de CO₂ al año, a 12,2 € por kg. Se justifica si evita una acometida eléctrica en el
+centro histórico.
+*Respaldo:* T59, precios del ATB de NREL 2024.
+
+**¿Cómo se prevé la demanda?**
+Con medias por tipo de día y hora, que mejoran a repetir la semana anterior (MASE de 0,73 en la
+red). Solo hay tres semanas para ajustar.
+*Respaldo:* T57.
+
+## Método y herramientas
+
+**¿Cómo se reproduce todo?**
+`ejecutar_todo.py` ejecuta los notebooks en orden y regenera tablas, figuras y los datos de la
+web; los parámetros están en `config.yaml`. La memoria toma sus cifras de las tablas generadas.
+*Respaldo:* `README.md`, «Cómo ejecutar».
+
+**¿Qué limitaciones reconocéis?**
+Un mes de invierno en pandemia, una instantánea de OpenStreetMap para las rutas a pie, hipótesis
+de batería sin ficha del fabricante, sombras con alturas estimadas y precios de EE. UU.
+*Respaldo:* memoria, «Limitaciones y trabajo futuro».

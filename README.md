@@ -85,12 +85,13 @@ el inventario por tipo de día y la cartografía. Sin WebGL se pueden consultar
 las coordenadas, las fichas y los viajes con los selectores y las tablas. Las
 fotos externas se cargan al abrirlas.
 
-El mapa 3D de la defensa está en `#/mapa` (deck.gl). Es un relato por capítulos (demanda,
-horas, saldo, radios de acceso, estaciones, flota, jornada, flujos y energía) que lee los
-datos que exporta `movilidad/T36_capas_mapa.ipynb` a `frontend/public/demo/`, con el mapa
-base de OpenStreetMap guardado en `datos/externos/osm/`. Funciona sin conexión. Teclas:
-← → capítulos, espacio reloj, H oculta el panel, T cambia de tema y F pantalla completa;
-`?tema=claro` en la URL lo abre con el tema claro.
+El mapa 3D de la defensa está en `#/mapa` (deck.gl). Es un relato en seis capítulos
+(demanda, red, jornada, energía, comparación y cierre de una estación) con el mapa base de
+`movilidad/T36_capas_mapa.ipynb` y los escenarios simulados de `movilidad/estaciones_web.py` y
+`movilidad/demo_cierre.py` (`frontend/public/estaciones/`). Funciona sin conexión; para la
+defensa se usa la compilación, que va más fluida que `npm run dev`. Teclas: ← → capítulos,
+espacio reloj, H oculta el panel, T cambia de tema, P modo presentación y ? ayuda; `?tema=claro`
+y `?sin-ayuda` en la URL. Guion: [presentacion/guion_demo.md](presentacion/guion_demo.md).
 
 ## Paquete de entrega
 

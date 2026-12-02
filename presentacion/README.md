@@ -13,6 +13,11 @@
 - Las diapositivas deben mostrar la red propuesta, los anclajes y la flota, el consumo estimado y el diseño fotovoltaico y de batería de la estación elegida. Usar las [figuras generadas](../resultados/figuras/README.md).
 - El guion, las instrucciones para abrir la compilación local de la demo y un vídeo breve de respaldo. Usar el mismo escenario y los mismos resultados en las diapositivas y en la demo.
 
+## Defensa
+
+- [guion_demo.md](guion_demo.md): los tres minutos del mapa 3D, cómo abrirlo sin conexión, qué hacer si falla y los planos del vídeo de respaldo (T75).
+- [preguntas_defensa.md](preguntas_defensa.md): preguntas probables con respuesta corta y la tabla que la respalda (T66).
+
 ## Diapositivas
 
 Las diapositivas están en [diapositivas/](diapositivas/): una aplicación React + Vite con animaciones de Motion (antes Framer Motion) que lee las mismas tablas y datos que exportan los notebooks, así que sus cifras cambian con ellos. Se publica con la web en https://javiersaguar.github.io/PIDS-Proyecto3/presentacion/ (enlace «Presentación» de la cabecera).
