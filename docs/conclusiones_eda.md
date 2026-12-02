@@ -17,6 +17,11 @@ limitaciones y qué cambia en el [plan](PLAN.md).
 De 25 186 viajes quedan **23 370 elegibles (92,8 %)**. Ningún viaje se borra; los demás
 llevan sus marcas en `motivo`.
 
+La [auditoría posterior de las exclusiones](auditoria_limpieza.md) encuentra 229 viajes
+cortos plausibles y 67 casos adicionales aprovechables para sensibilidad OD.
+En la red fija, el rescate mantiene el 84,38 % de cobertura y suma 190 viajes atendidos
+netos en la simulación. La serie de referencia conserva la limpieza publicada.
+
 - **Datos estructuralmente limpios.** No hay nulos, duplicados ni solapes del mismo
   patinete. La duración, la velocidad y el precio cuadran en todos los viajes: el precio
   es exactamente `1 € + 0,15 €/min` y la velocidad `3,6 · dis / tt`. Ningún extremo cae
@@ -27,7 +32,9 @@ llevan sus marcas en `motivo`.
   - 949 de menos de 60 s;
   - 596 más de menos de 100 m;
   - 157 más de menos de 2 km/h.
-- **El pico de ~1 000 viajes a casi 0 km/h** del histograma son desbloqueos sin viaje.
+- **El pico de ~1 000 viajes a casi 0 km/h** del histograma es compatible con desbloqueos
+  con poco o ningún movimiento. La auditoría posterior contrasta el desplazamiento
+  entre extremos, la distancia recorrida y el historial de cada patinete.
   Ya los quitan las reglas de duración y distancia: de los 976 viajes por debajo de
   1 km/h, 894 caen por ellas y 22 son viajes con paradas (punto siguiente). Los 157 que
   añade la regla `vel_baja` recorren poco (mediana de 318 m) y duran mucho para esa
@@ -59,7 +66,7 @@ llevan sus marcas en `motivo`.
 | Excepción para viajes con paradas | Con al menos 1 km, un viaje puede incumplir 2 km/h o 2 h (hasta 2,5 h), no las dos: 78 viajes vuelven a ser elegibles | `tablas/exploracion/T10_viajes_con_paradas.csv`, `figuras/exploracion/T10_viajes_con_paradas` | Mes completo | 1 km es un criterio prudente, no un corte natural; con 500 m entrarían 49 viajes lentos más (+0,2 %). Sin trayectorias no se ven las paradas | Entra en el contrato de limpieza; todas las fases parten de 23 370 viajes |
 | Velocidad máxima | 25 km/h | `T10_sensibilidad_umbrales` | Mes completo | Solo 2 viajes; límite del patinete | Ninguno |
 | Duración máxima | 2 h | `T10_sensibilidad_umbrales` | Mes completo | La curva se aplana a partir de 2 h (0,29 % por encima) | Ninguno |
-| ¿Dependen las conclusiones de los umbrales? | No: se usa la limpieza principal | `tablas/exploracion/T10_comparacion_limpiezas.csv`, `figuras/exploracion/T10_comparacion_limpiezas` | Mes completo | La variante permisiva (30 s, 50 m, sin velocidad mínima, 30 km/h, 3 h) deja un 2,5 % más de viajes (23 965 frente a 23 370); las medianas cambian menos del 3 %, los km un 0,3 % y la concentración espacial (56,6 % de los extremos en el 20 % de celdas H3 de resolución 8) es la misma | Repetir esta comparación con los indicadores de la red elegida |
+| Sensibilidad a los umbrales | La cobertura de la red fija es estable | `tablas/exploracion/T10_comparacion_limpiezas.csv`, [auditoría por viaje](auditoria_limpieza.md#efecto-en-la-red-publicada) | Mes completo | La variante permisiva añade 595 solicitudes y deja la cobertura en el 84,42 %. El rescate con evidencia de movimiento añade 229 y deja la cobertura en el 84,38 %. Los escenarios tienen distintos grados de incertidumbre en las solicitudes añadidas | Comparar antes de cambiar la demanda de diseño |
 
 ## T11. Solapes y recolocaciones (Javier)
 
