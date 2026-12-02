@@ -9,6 +9,7 @@ import { cargarBaseRoma, type Base } from "../mapa/datos";
 import { TEMAS } from "../mapa/tema";
 import VistaEstaciones from "./VistaEstaciones";
 import StockDia, { type DatosStockDia } from "./StockDia";
+import SolucionesRed, { type DatosSolucionesRed } from "./SolucionesRed";
 import { admiteMapa } from "./webgl";
 import "./acogida.css";
 
@@ -336,6 +337,7 @@ function ComparacionPeatonal() {
 export function CompararAcogida() {
   const datos = useDatos<Comparacion>("t92_comparacion");
   const stock = useDatos<DatosStockDia>("t85_stock_dia");
+  const soluciones = useDatos<DatosSolucionesRed>("t101_soluciones");
   if (datos?.error) return <p role="alert">{datos.error}</p>;
   if (!datos?.dato) return <p role="status">Cargando la comparación…</p>;
   const { criterios, disenos } = datos.dato;
@@ -352,6 +354,8 @@ export function CompararAcogida() {
         </tr>)}</tbody>
       </table></div>
       <ComparacionPeatonal />
+      {soluciones?.error ? <p role="alert">{soluciones.error}</p> : soluciones?.dato
+        ? <SolucionesRed datos={soluciones.dato} /> : <p role="status">Cargando las soluciones de red…</p>}
       {stock?.error ? <p role="alert">{stock.error}</p> : stock?.dato ? <StockDia datos={stock.dato} /> : <p role="status">Cargando la comparación de stock…</p>}
       <Curvas criterios={criterios} />
     </section>

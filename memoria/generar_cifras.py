@@ -876,6 +876,18 @@ def cifras() -> dict[str, str]:
         "stock_dia_cambio_mov": num(transiciones.patinetes_movidos.sum()),
         "stock_dia_cambio_km": num(transiciones.km.sum()),
     }
+    metas = leer("movilidad/T101_cobertura.csv").set_index(["distancia", "criterio", "meta_viajes_pct"])
+    dimensionado = leer("movilidad/T101_dimensionado.csv").query("politica == 'fijo'").set_index("escenario")
+    for meta in (90, 95):
+        red_meta = metas.loc[("pie", "r500", meta)]
+        diseno_meta = dimensionado.loc[red_meta.red_id]
+        c |= {
+            f"metas_pie_{meta}_k": num(red_meta.estaciones),
+            f"metas_pie_{meta}_viajes": num(diseno_meta.n_atendido),
+            f"metas_pie_{meta}_flota": num(diseno_meta.flota),
+            f"metas_pie_{meta}_anclajes": num(diseno_meta.anclajes),
+        }
+    c["metas_pie_300_max"] = num(metas.at[("pie", "r300", 95), "pct_cubiertas"], 2)
     return c
 
 

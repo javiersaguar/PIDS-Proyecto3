@@ -15,6 +15,7 @@
 .acogida-tabla caption { text-align: left; font-weight: 650; margin-bottom: .5rem; }
 .acogida-tabla :is(td, th) { padding: .65rem; border-bottom: 1px solid var(--linea); text-align: right; white-space: nowrap; }
 .acogida-tabla th:first-child { text-align: left; white-space: normal; }
+.acogida-metas td { white-space: normal; }
 .acogida-stock-mensual thead th { white-space: normal; }
 .acogida-peatonal { margin: 2rem 0; }
 .acogida-desglose { margin: 1rem 0; }

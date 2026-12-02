@@ -3,6 +3,7 @@
 import numpy as np
 from scipy.sparse import csr_array
 
+from beneficio_soluciones import alternativas_optimas
 from soluciones_red import CUMPLE, INVIABLE, SIN_SOLUCION, cota_catalogo, estado_meta, mascara_pie, umbral_estricto
 from acogida import radio_efectivo
 
@@ -24,6 +25,10 @@ def test_estados_separan_las_dos_cotas_y_la_busqueda():
     assert estado_meta((95, 190), (90, 180)) == SIN_SOLUCION
     assert estado_meta((95, 190), (90, 180), (90, 179)) == SIN_SOLUCION
     assert estado_meta((95, 190), (90, 180), (90, 180)) == CUMPLE
+
+
+def test_equilibrio_excluye_red_dominada():
+    assert alternativas_optimas([[1], [2], [3]], [10, 11, 9]) == [True, True, False]
 
 
 if __name__ == "__main__":

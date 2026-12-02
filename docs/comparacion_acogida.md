@@ -447,14 +447,14 @@ de viajes y extremos. Si ninguna red ensayada cumple las dos, el estado
 **búsqueda sin solución** conserva el mejor resultado obtenido. Esta búsqueda
 heurística no certifica el mínimo ni la inviabilidad con separación.
 
-| Acceso | Cota de viajes | Cota de extremos | 84 % de viajes | 90 % de viajes | 95 % de viajes |
-|---|---:|---:|---:|---:|---:|
-| 300 m en recta | 100,00 % | 100,00 % | 127 | 155 | 194 |
-| 400 m en recta | 100,00 % | 100,00 % | 85 | 100 | 125 |
-| 500 m en recta | 100,00 % | 100,00 % | 56 | 68 | 83 |
-| 300 m a pie | 99,52 % | 99,76 % | Sin solución | Sin solución | Sin solución |
-| 400 m a pie | 99,54 % | 99,77 % | 155 | 200 | Sin solución |
-| 500 m a pie | 99,55 % | 99,77 % | 102 | 124 | 158 |
+| Acceso | Cota de viajes | Cota de extremos | 84 % de viajes | 90 % de viajes | 95 % de viajes | Máximo beneficio |
+|---|---:|---:|---:|---:|---:|---|
+| 300 m en recta | 100,00 % | 100,00 % | 127 | 155 | 194 | Condicionado a costes (6 opciones) |
+| 400 m en recta | 100,00 % | 100,00 % | 85 | 100 | 125 | Condicionado a costes (5 opciones) |
+| 500 m en recta | 100,00 % | 100,00 % | 56 | 68 | 83 | Condicionado a costes (5 opciones) |
+| 300 m a pie | 99,52 % | 99,76 % | Sin solución | Sin solución | Sin solución | Condicionado a costes (2 opciones) |
+| 400 m a pie | 99,54 % | 99,77 % | 155 | 200 | Sin solución | Condicionado a costes (4 opciones) |
+| 500 m a pie | 99,55 % | 99,77 % | 102 | 124 | 158 | Condicionado a costes (6 opciones) |
 
 Las celdas numéricas indican estaciones y cumplen también el 90 % de
 extremos. A 300 m a pie, la mejor red ensayada tiene 256 estaciones y
@@ -470,4 +470,94 @@ de todas las metas.
 $env:PYTHONPATH = ".;movilidad;estacion_recarga"
 $env:PYTHONIOENCODING = "utf-8"
 .venv/Scripts/python.exe -X utf8 movilidad/soluciones_red.py
+```
+
+### Operación y beneficio
+
+El inventario usa el 95 % de los viajes cubiertos como objetivo y hasta
+100 traslados por noche. Se simulan las metas encontradas, las 128
+estaciones con su inventario archivado y una red reducida por criterio.
+En recta a 300 m también se redimensiona la referencia al mismo objetivo
+para separar el efecto de cambiar el stock del de cambiar la ubicación.
+En las finalistas peatonales se comparan los perfiles de T85 con el stock fijo.
+Los porcentajes de cobertura y de viajes atendidos sobre el total usan
+las mismas 23 370 solicitudes.
+
+| Red y acceso | Estaciones | Patinetes | Anclajes | Cubiertos | Atendidos |
+|---|---:|---:|---:|---:|---:|
+| Oficial, 300 m en recta, stock archivado | 128 | 400 | 978 | 19 719 | 18 861 |
+| Actual, 500 m a pie, stock archivado | 128 | 400 | 978 | 19 549 | 18 896 |
+| Meta 84 %, 400 m a pie | 155 | 396 | 1 056 | 19 654 | 18 672 |
+| Meta 90 %, 400 m a pie | 200 | 517 | 1 248 | 21 050 | 20 000 |
+| Meta 84 %, 500 m a pie | 102 | 292 | 724 | 19 654 | 18 675 |
+| Meta 90 %, 500 m a pie | 124 | 338 | 805 | 21 049 | 20 007 |
+| Meta 95 %, 500 m a pie | 158 | 381 | 918 | 22 202 | 21 099 |
+
+Con 500 m a pie, pasar del 84 % al 90 % añade 22 estaciones, 46 patinetes,
+81 anclajes y 1 332 viajes atendidos. Del 90 % al 95 % añade 34 estaciones,
+43 patinetes, 113 anclajes y 1 092 atendidos. A 400 m a pie, del 84 % al 90 %
+se añaden 45 estaciones, 121 patinetes, 192 anclajes y 1 328 atendidos.
+A 158 estaciones, los dos perfiles requieren 7 patinetes más y 30 anclajes
+menos y atienden 7 viajes menos. A 200 estaciones y 400 m requieren 37
+patinetes menos y 174 anclajes más, y atienden 7 viajes más.
+
+El ingreso se calcula por viaje realmente atendido con la tarifa nominal
+de T18 y se reproduce el total de T18 antes de seleccionar esos viajes.
+Se resta la electricidad de la energía de tracción, convertida al lado AC
+con el rendimiento de T50 y valorada al precio de T59. El horizonte anual
+escala los flujos de febrero por `365/28`. Representa un febrero repetido,
+sin estacionalidad ni respuesta de la demanda al precio.
+
+Para cada criterio se prueba qué redes pueden maximizar el margen parcial
+menos los costes desconocidos con un vector de costes no negativos.
+Cada par de alternativas del frente tiene una desigualdad de equilibrio.
+Si el multiplicador de tarifa es `t` y el de demanda servida es `d`,
+la alternativa supera a la base cuando
+
+```text
+d × (t × Δingreso − Δelectricidad − Δtraslados × coste/traslado − Δkm × coste/km)
+  ≥ Δestaciones × coste anual/estación + Δanclajes × coste anual/anclaje
+    + Δflota × coste anual/patinete + Δcargadores × coste anual/cargador
+```
+
+El coste anual por patinete incluye su mantenimiento. Cada partida se
+define sin solapar las demás. Los cortes de una sola variable de la tabla
+de equilibrio suponen nulos los otros costes desconocidos y mantienen
+la tarifa y demanda de febrero. Un corte negativo puede indicar que esa
+variable no invierte por sí sola el orden para precios no negativos.
+Variar `d` escala los flujos observados a capacidad fija. Para evaluar
+congestión o elasticidad se necesitaría volver a simular las solicitudes.
+Para la comparación económica inicial se cuenta un cargador por anclaje,
+por lo que ambas partidas se mueven juntas.
+
+- **Electricidad.** T59 usa 0,2719 €/kWh para Italia en 2021, sin IVA, a partir
+  de Eurostat. [Ficha y huella](../datos/externos/eurostat/eurostat_nrg_pc_205_IT_2021.meta.json)
+- **Equipo.** La guía de Clean Mobility Options de California publica rangos
+  en USD para patinetes, estaciones de anclaje y cables de carga. Es un
+  contraste para presupuestos de otro mercado, sin desglose de electrónica,
+  instalación y anclaje ni vidas útiles para este diseño. [Guía de costes](https://cleanmobilityoptions.org/wp-content/uploads/2023/06/Calculate-Cost-Guide_Project-Implementation-Toolkit_2023.pdf) · [Ficha y huella](../datos/externos/micromovilidad/california_calculate_costs_2023.meta.json)
+- **Canon.** El aviso de Roma publicado en 2026 fija un mínimo de 1 € por
+  vehículo autorizado y mes (apartado 6.2). Se conserva aparte del caso
+  de febrero de 2021. [Aviso público de Roma](https://www.comune.roma.it/web-resources/cms/documents/QG20260047132AvvisoPubblico.pdf) · [Ficha y huella](../datos/externos/micromovilidad/roma_avviso_qg1803_2026.meta.json)
+
+Quedan sin precio local comparable el emplazamiento, los anclajes, los
+patinetes, los cargadores, el mantenimiento y el rebalanceo. Se necesitan
+también sus vidas útiles y un presupuesto de instalación. Se publica la
+fila económica como decisión condicionada a esos costes.
+
+Por ejemplo, a 500 m a pie la red de 124 estaciones gana 47 320 €/año de
+margen parcial sobre la de 102 con febrero repetido. Compensa si la suma
+del coste anual de los recursos y traslados adicionales es menor que ese
+margen. Si solo variase el coste por emplazamiento, el cruce sería
+2 151 €/estación·año. Es un umbral derivado de los viajes atendidos.
+
+[Matriz de 24 casos](../resultados/tablas/movilidad/T101_matriz.csv) ·
+[Dimensionado](../resultados/tablas/movilidad/T101_dimensionado.csv) ·
+[Recursos por estación](../resultados/tablas/movilidad/T101_operacion_estaciones.csv) ·
+[Alternativas económicas](../resultados/tablas/movilidad/T101_beneficio.csv) ·
+[Puntos de equilibrio](../resultados/tablas/movilidad/T101_equilibrio.csv)
+
+```powershell
+.venv/Scripts/python.exe -X utf8 movilidad/dimensionado_soluciones.py
+.venv/Scripts/python.exe -X utf8 movilidad/beneficio_soluciones.py
 ```
