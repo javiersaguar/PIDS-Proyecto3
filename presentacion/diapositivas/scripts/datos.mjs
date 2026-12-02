@@ -124,7 +124,22 @@ const cargadores = t102c && t102s ? {
     peor: solar102("poco_sol", "solar_bateria_red", "alta_demanda") },
 } : null;
 
+// Sombra de invierno de las tres candidatas (T51) y día medio de la estación elegida (T54).
+const candidatas = json("fase3/t51_emplazamientos.json").emplazamientos.map((e) => ({
+  direccion: e.direccion, sombra: e.sombra_base_pct, elegida: e.papel === "elegida" }));
+const t54h = json("fase3/t54_balance.json").hora;
+const diasT54 = t54h.t.length / 24;
+const mediaHora = (k) => Array.from({ length: 24 }, (_, h) => {
+  let s = 0;
+  for (let d = 0; d < diasT54; d++) s += t54h[k][d * 24 + h];
+  return s / diasT54;
+});
+const dia = { solar: mediaHora("solar"), demanda: mediaHora("demanda"), bateria: mediaHora("b_fin"),
+  util: json("fase3/t54_balance.json").bateria.util_kwh };
+
 const datos = {
+  candidatas,
+  dia,
   cargadores,
   acogida: json("fase1/t92_comparacion.json"),
   peatonal: {

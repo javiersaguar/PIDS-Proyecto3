@@ -17,6 +17,8 @@ export type Cargadores = {
 };
 
 export type Datos = {
+  candidatas: { direccion: string; sombra: number; elegida: boolean }[];
+  dia: { solar: number[]; demanda: number[]; bateria: number[]; util: number };
   cargadores: Cargadores | null;
   peatonal: {
     actual: Red99;

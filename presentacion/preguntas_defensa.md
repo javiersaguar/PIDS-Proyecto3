@@ -15,7 +15,7 @@ estabilidad del diseño, pero no hay prueba fuera de muestra.
 **¿Qué viajes se quitaron en la limpieza?**
 De 25 186 registros quedan 23 370 viajes elegibles; cada regla de exclusión está contada por
 separado en el embudo de limpieza.
-*Respaldo:* T10, `memoria/generado/tabla_embudo.tex`; diapositiva «Datos».
+*Respaldo:* T10, `memoria/generado/tabla_embudo.tex`; diapositiva «Los datos».
 
 **La demanda es la de un servicio sin estaciones. ¿Vale para diseñar uno con estaciones?**
 En parte no, y lo cuantificamos: hay viajes circulares y, con 300 m, en cuatro de cada diez
@@ -42,8 +42,7 @@ separación mínima de 375 m, que busca el menor número de estaciones que cubre
 Con la red actual, el 90,5 % de los extremos queda a menos de 400 m a pie. Si se exige el
 objetivo con distancias a pie, a 300 m no encontramos ninguna red que llegue al 84 % (la mejor
 cubre el 74 % con 256 estaciones); a 400 m bastan 155 y a 500 m, 102.
-*Respaldo:* T99 y T101, `resultados/tablas/movilidad/T101_matriz.csv`; diapositivas
-«peatonal» y «soluciones».
+*Respaldo:* T99 y T101, `resultados/tablas/movilidad/T101_matriz.csv`; diapositiva «Andando».
 
 **¿Por qué no más estaciones?**
 Cada estación más acoge menos viajes que la anterior: de 160 a 200 estaciones con 300 m se ganan
@@ -58,17 +57,17 @@ patinete de más para que compense.
 400 patinetes y 978 anclajes. Atienden 18 861 de las 23 370 solicitudes (80,7 %), que es el
 95,6 % de las cubiertas por la red. Los anclajes de cada estación salen de su ocupación en el
 mes (percentil 90).
-*Respaldo:* T31–T34; diapositivas «Inventario» y «Flota».
+*Respaldo:* T31–T34; diapositiva «Flota y anclajes».
 
 **¿Por qué se pierden solicitudes?**
 Sobre todo por cobertura: 3 651 no tienen estación cerca (15,6 %). Faltan patinetes en 688
 (2,9 %) y anclaje libre en 170 (0,7 %). Ninguna se pierde por batería.
-*Respaldo:* diapositiva «Asignación»; capítulo Jornada del mapa.
+*Respaldo:* diapositiva «Qué se pierde»; capítulo Jornada del mapa.
 
 **¿Hace falta el rebalanceo?**
 Sí. Con 100 traslados por noche el servicio sobre las cubiertas es del 95,6 %; sin rebalanceo
 baja al 83,2 %.
-*Respaldo:* T33; diapositiva «Inventario».
+*Respaldo:* T33; diapositiva «Flota y anclajes».
 
 **¿Qué pasa si se cierra una estación?**
 Cerrando de 16 a 20 h la estación de la que más viajes dependen en la punta de tarde, de 454
@@ -82,7 +81,7 @@ menos de 300 m.
 **¿Cuánta energía pide la red?**
 Con el modelo de referencia (13,5 Wh/km), unos 18,6 kWh al día en batería; 578 kWh en febrero
 desde la red, con un pico de 4,22 kW. Más de la mitad (53 %) llega sin sol.
-*Respaldo:* T40, T50; diapositivas «Consumo» y «Recarga».
+*Respaldo:* T40, T50; diapositiva «La energía de la red».
 
 **¿Por qué dos modelos de consumo?**
 El de referencia es el del enunciado; el físico añade el desnivel y la velocidad. Cambia cuál es
@@ -100,22 +99,20 @@ No. Un cargador compartido por estación atiende los mismos viajes, sin rechazos
 las redes de 128, 102 y 158 estaciones, también con un 25 % más de solicitudes. La potencia
 instalada baja unas siete veces (de 89 a 11,7 kW en la red oficial). Falta comprobar que se pueda
 compartir físicamente.
-*Respaldo:* T102, `resultados/tablas/movilidad/T102_comparacion.csv`; diapositiva «Un cargador
-por estación».
+*Respaldo:* T102, `resultados/tablas/movilidad/T102_comparacion.csv`; diapositiva «Los cargadores».
 
 ## Estación de recarga
 
 **¿Por qué Via del Colosseo y no la estación de más energía?**
 Por la sombra. La de más energía pierde casi todo el sol de invierno por los edificios; la
 elegida, junto al metro Colosseo, pierde un 1,5 % frente al 52 % o más de las otras candidatas.
-*Respaldo:* T51, `frontend/public/datos/fase3/t51_emplazamientos.json`; diapositiva
-«Emplazamiento».
+*Respaldo:* T51, `frontend/public/datos/fase3/t51_emplazamientos.json`; diapositiva «El emplazamiento».
 
 **¿Por qué un solo módulo?**
 Con un módulo de 445 W y la batería de 4 kWh (3,6 útiles) se sirven sin red el 100 % de las
 horas con demanda de febrero, también con un 40 % menos de sol. Más módulos solo aumentan el
 vertido.
-*Respaldo:* T54–T55; diapositiva «Diseño».
+*Respaldo:* T54–T55; diapositiva «El diseño de la estación».
 
 **¿Para qué la batería si el sol sobra?**
 Porque la demanda es de tarde. Sin batería no se pasa de la mitad de las horas sin red; la
@@ -125,13 +122,13 @@ batería guarda el sol del mediodía para la tarde. Diciembre pide 2,5 kWh útil
 **¿Falla alguna vez?**
 Solo en el peor caso combinado de más demanda y menos sol: el 7 de diciembre quedan 0,10 kWh
 sin servir.
-*Respaldo:* T60; diapositiva «Robustez».
+*Respaldo:* T60, `resultados/tablas/estacion_recarga/T60_dias.csv` (análisis de estrés).
 
 **¿Compensa económicamente?**
 No por la energía: 5 649 € de inversión y 466 € al año, frente a 37 € al año cargando de la red.
 Evita 35 kg de CO₂ al año, a 12,2 € por kg. Se justifica si evita una acometida eléctrica en el
 centro histórico.
-*Respaldo:* T59, precios del ATB de NREL 2024.
+*Respaldo:* T59, precios del ATB de NREL 2024; diapositiva «El coste».
 
 **¿Cómo se prevé la demanda?**
 Con medias por tipo de día y hora, que mejoran a repetir la semana anterior (MASE de 0,73 en la

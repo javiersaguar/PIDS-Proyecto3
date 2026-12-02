@@ -1,10 +1,10 @@
-// Presentación: una diapositiva a pantalla completa con flechas, espacio, clic o deslizando.
+// Presentación: una lámina a pantalla completa con flechas, espacio, clic o deslizando.
 // Con ?imprimir se dibujan todas seguidas y sin animación (para imprimir desde el navegador).
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
 import { AnimatePresence, MotionConfig, motion } from "motion/react";
-import { Estatico, SUAVE } from "./animacion";
+import { Estatico } from "./animacion";
 import DATOS from "./datos.json";
-import { DIAPOSITIVAS } from "./diapositivas";
+import { CAPITULOS, DIAPOSITIVAS } from "./diapositivas";
 import type { Datos } from "./tipos";
 
 // Las cifras van dentro de la compilación (las reúne scripts/datos.mjs), así el HTML se abre sin servidor.
@@ -26,45 +26,43 @@ function useEscala() {
   return escala;
 }
 
-// Fondo de cada diapositiva: rejilla tenue y manchas de luz que se desplazan despacio.
-function Fondo({ portada }: { portada?: boolean }) {
+// Barra de capítulos: el activo se marca y su pista se llena según la lámina dentro del capítulo.
+function BarraCapitulos({ i }: { i: number }) {
+  const actual = DIAPOSITIVAS[i].capitulo;
   return (
-    <div className={`fondo${portada ? " fondo-portada" : ""}`} aria-hidden>
-      <div className="mancha m1" />
-      <div className="mancha m2" />
-      <div className="mancha m3" />
-      <div className="rejilla" />
-    </div>
+    <nav className="capitulos" aria-label="Capítulos">
+      {CAPITULOS.map((c) => {
+        const laminas = DIAPOSITIVAS.map((x, j) => [x, j] as const).filter(([x]) => x.capitulo === c);
+        const k = laminas.findIndex(([, j]) => j === i);
+        const hecho = laminas.length && laminas[laminas.length - 1][1] < i;
+        const llenado = hecho ? 1 : k >= 0 ? (k + 1) / laminas.length : 0;
+        return (
+          <div key={c} className={`capitulo${c === actual ? " activo" : ""}`}>
+            <span>{c}</span>
+            <div className="pista"><i style={{ transform: `scaleX(${llenado})` }} /></div>
+          </div>
+        );
+      })}
+    </nav>
   );
 }
 
-function Lienzo({ d, i, escala }: { d: Datos; i: number; escala: number }) {
+function Lienzo({ i, escala }: { i: number; escala: number }) {
   const diapo = DIAPOSITIVAS[i];
   return (
     <div className="lienzo" style={{ transform: `translate(-50%, -50%) scale(${escala})` }}>
-      <Fondo portada={diapo.portada} />
-      <section className={`diapositiva${diapo.portada ? " portada" : ""}`} aria-label={diapo.titulo}>
-        {diapo.contenido(d)}
-        <footer className="pie">
-          <span>PIDS · Proyecto 3 · Grupo 05</span>
-          <span>
-            {String(i + 1).padStart(2, "0")} / {String(N).padStart(2, "0")}
-          </span>
-        </footer>
+      <section className={`lamina${diapo.portada ? " es-portada" : ""}`} aria-label={diapo.titulo}>
+        <div className="marca">PIDS · Proyecto 3 · <b>Patinetes en Roma</b></div>
+        <div className="numero">{String(i + 1).padStart(2, "0")} / {String(N).padStart(2, "0")}</div>
+        <div className="contenido">{diapo.contenido(d)}</div>
+        <BarraCapitulos i={i} />
       </section>
     </div>
   );
 }
 
-// La diapositiva que sale se aleja y se desenfoca; la que entra llega desde el lado del avance.
-const paso = {
-  entra: (dir: number) => ({ opacity: 0, x: dir * 160, scale: 1.04, filter: "blur(14px)" }),
-  centro: { opacity: 1, x: 0, scale: 1, filter: "blur(0px)" },
-  sale: (dir: number) => ({ opacity: 0, x: dir * -160, scale: 0.94, filter: "blur(14px)" }),
-};
-
 export function App() {
-  const [[i, dir], setPaso] = useState<[number, number]>([indiceDeRuta(), 0]);
+  const [i, setI] = useState(indiceDeRuta());
   const escala = useEscala();
   const toque = useRef<number | null>(null);
 
@@ -73,7 +71,7 @@ export function App() {
       const j = Math.min(Math.max(n, 0), N - 1);
       if (j === i) return;
       history.replaceState(null, "", `#/${j + 1}`);
-      setPaso([j, j > i ? 1 : -1]);
+      setI(j);
     },
     [i],
   );
@@ -87,10 +85,7 @@ export function App() {
       else if (e.key === "End") ir(N - 1);
       else if (e.key === "f") document.documentElement.requestFullscreen?.();
     };
-    const ruta = () => {
-      const j = indiceDeRuta();
-      setPaso(([k]) => [j, j >= k ? 1 : -1]);
-    };
+    const ruta = () => setI(indiceDeRuta());
     addEventListener("keydown", tecla);
     addEventListener("hashchange", ruta);
     return () => {
@@ -108,7 +103,7 @@ export function App() {
       <Estatico.Provider value>
         <div className="escenario">
           {DIAPOSITIVAS.map((_, j) => (
-            <Lienzo key={j} d={d} i={j} escala={1} />
+            <Lienzo key={j} i={j} escala={1} />
           ))}
         </div>
       </Estatico.Provider>
@@ -127,32 +122,12 @@ export function App() {
           if (Math.abs(dx) > 50) ir(dx < 0 ? i + 1 : i - 1);
         }}
       >
-        <AnimatePresence mode="wait" custom={dir} initial={false}>
-          <motion.div key={i} className="capa" custom={dir} variants={paso} initial="entra" animate="centro" exit="sale" transition={{ duration: 0.45, ease: SUAVE }}>
-            <Lienzo d={d} i={i} escala={escala} />
+        {/* Cambio de lámina: un fundido corto, sin desplazamientos; lo que se mueve es el contenido. */}
+        <AnimatePresence mode="wait" initial={false}>
+          <motion.div key={i} className="capa" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={{ duration: 0.3, ease: "easeOut" }}>
+            <Lienzo i={i} escala={escala} />
           </motion.div>
         </AnimatePresence>
-
-        {/* Barrido de color que cruza la pantalla en cada cambio de diapositiva. */}
-        {dir !== 0 && (
-          <motion.div
-            key={`barrido-${i}`}
-            className="barrido"
-            initial={{ x: dir > 0 ? "-120%" : "120%" }}
-            animate={{ x: dir > 0 ? "120%" : "-120%" }}
-            transition={{ duration: 0.95, ease: [0.65, 0, 0.35, 1] }}
-          />
-        )}
-
-        <motion.div className="progreso" initial={false} animate={{ scaleX: (i + 1) / N }} transition={{ type: "spring", stiffness: 120, damping: 22 }} />
-
-        <nav className="navegacion" onClick={(e) => e.stopPropagation()} aria-label="Diapositivas">
-          {DIAPOSITIVAS.map((dp, j) => (
-            <button key={dp.id} className="punto" onClick={() => ir(j)} aria-label={`${j + 1}. ${dp.titulo}`} aria-current={j === i}>
-              {j === i && <motion.span layoutId="activo" className="activo" transition={{ type: "spring", stiffness: 400, damping: 30 }} />}
-            </button>
-          ))}
-        </nav>
       </div>
     </MotionConfig>
   );
