@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useState, type ReactNode } from "react";
 import type { Layer, MapViewState } from "@deck.gl/core";
 import { ScatterplotLayer } from "@deck.gl/layers";
 import DeckGL from "@deck.gl/react";
@@ -8,6 +8,8 @@ import { fondoLocalizacion } from "../localizacion/capas";
 import { cargarBaseRoma, type Base } from "../mapa/datos";
 import { TEMAS } from "../mapa/tema";
 import VistaEstaciones from "./VistaEstaciones";
+import StockDia, { type DatosStockDia } from "./StockDia";
+import { admiteMapa } from "./webgl";
 import "./acogida.css";
 
 type Criterio = { id: string; etiqueta: string };
@@ -49,37 +51,55 @@ function useDatos<T>(nombre: string) {
   return estado?.nombre === nombre ? estado : undefined;
 }
 
-function MapaRed({ red }: { red: Red }) {
+function MapaOpcional({ children }: { children: ReactNode }) {
+  const [mostrar, setMostrar] = useState(false);
+  if (!admiteMapa()) return <p role="status">Mapa no disponible. Las ubicaciones se pueden consultar en la lista.</p>;
+  return <details className="acogida-desglose" onToggle={(e) => setMostrar(e.currentTarget.open)}>
+    <summary>Mapa de ubicaciones</summary>
+    {mostrar && <div className="acogida-mapa" role="region" aria-label="Mapa de estaciones en Roma">
+      {children}
+      <a className="est-atribucion" href="https://www.openstreetmap.org/copyright">© OpenStreetMap contributors</a>
+    </div>}
+  </details>;
+}
+
+function MapaRedDibujado({ red, id, elegir }: { red: Red; id: string; elegir: (id: string) => void }) {
   const [base, setBase] = useState<Base | null>(null);
-  const [id, setId] = useState("");
-  useEffect(() => { cargarBaseRoma().then(setBase).catch(() => setBase(null)); }, []);
-  const foco = red.estaciones.find((s) => s.station_id === id) ?? red.estaciones[0];
+  const [error, setError] = useState(false);
+  useEffect(() => { cargarBaseRoma().then(setBase).catch(() => setError(true)); }, []);
   const capas = useMemo((): Layer[] => [
     ...(base ? fondoLocalizacion(base, TEMA, true) : []),
     new ScatterplotLayer<Estacion>({
       id: "acogida-estaciones", data: red.estaciones,
-      getPosition: (e) => [e.lon, e.lat], getRadius: (e) => e.station_id === foco.station_id ? 9 : 5,
-      radiusUnits: "pixels", getFillColor: (e) => e.station_id === foco.station_id ? [156, 66, 31] : [0, 112, 161],
+      getPosition: (e) => [e.lon, e.lat], getRadius: (e) => e.station_id === id ? 9 : 5,
+      radiusUnits: "pixels", getFillColor: (e) => e.station_id === id ? [156, 66, 31] : [0, 112, 161],
       pickable: true, stroked: true, getLineColor: [255, 255, 255], lineWidthUnits: "pixels", getLineWidth: 1,
-      onClick: ({ object }) => { if (object) setId(object.station_id); },
-      updateTriggers: { getRadius: foco.station_id, getFillColor: foco.station_id },
+      onClick: ({ object }) => { if (object) elegir(object.station_id); },
+      updateTriggers: { getRadius: id, getFillColor: id },
     }),
-  ], [base, red, foco.station_id]);
+  ], [base, red, id, elegir]);
+  if (error) return <p className="est-aviso" role="status">Mapa no disponible. Consulta las coordenadas bajo el selector.</p>;
+  if (!base) return <p className="est-aviso" role="status">Cargando cartografía de Roma…</p>;
+  return <DeckGL initialViewState={ROMA} controller={{ scrollZoom: false, keyboard: false }} layers={capas}
+    onError={() => setError(true)}
+    getTooltip={({ object }) => object && `${object.station_id} · ${object.anclajes} anclajes`} />;
+}
+
+function MapaRed({ red }: { red: Red }) {
+  const [id, setId] = useState("");
+  const foco = red.estaciones.find((s) => s.station_id === id) ?? red.estaciones[0];
   return (
     <>
-      <div className="acogida-mapa">
-        <DeckGL initialViewState={ROMA} controller layers={capas}
-          getTooltip={({ object }) => object && `${object.station_id} · ${object.anclajes} anclajes`} />
-      </div>
       <div className="est-controles">
         <label>Estación
           <select value={foco.station_id} onChange={(e) => setId(e.target.value)}>
             {red.estaciones.map((e) => <option key={e.station_id} value={e.station_id}>{e.via || e.station_id}</option>)}
           </select>
         </label>
-        <div><strong>{foco.via || foco.station_id}</strong> · {num(foco.stock_inicial)} patinetes iniciales · {num(foco.anclajes)} anclajes
-          <br />{num(foco.salidas)} salidas y {num(foco.llegadas)} llegadas en febrero{foco.parada ? ` · ${foco.parada}` : ""}</div>
+        <div aria-live="polite"><strong>{foco.via || foco.station_id}</strong> · {num(foco.stock_inicial)} patinetes iniciales · {num(foco.anclajes)} anclajes
+          <br />{foco.lat.toFixed(5)}, {foco.lon.toFixed(5)} · {num(foco.salidas)} salidas y {num(foco.llegadas)} llegadas en febrero{foco.parada ? ` · ${foco.parada}` : ""}</div>
       </div>
+      <MapaOpcional><MapaRedDibujado red={red} id={foco.station_id} elegir={setId} /></MapaOpcional>
     </>
   );
 }
@@ -133,11 +153,14 @@ const METRICAS = [
 ] as const;
 const COLORES = ["#0072B2", "#008663", "#BC4D00", "#7B4AAA"];
 const SIMBOLOS = ["circle", "square", "triangle-up", "x"] as const;
+const TRAZOS = ["solid", "dash", "dot", "dashdot"] as const;
 type Serie = { criterio: string; etiqueta: string; serie: (Resumen & { p90_pie_origen_m: number })[] };
 
 function Curvas({ criterios }: { criterios: Criterio[] }) {
   const [series, setSeries] = useState<Serie[]>([]);
   const [error, setError] = useState("");
+  const [clave, setClave] = useState<typeof METRICAS[number][0]>("pct_atendidos_total");
+  const [grafica, setGrafica] = useState(false);
   useEffect(() => {
     const ctrl = new AbortController();
     Promise.all(criterios.map((c) => leer<Serie>(`t91_barrido_${c.id}`, ctrl.signal))).then(setSeries)
@@ -146,21 +169,44 @@ function Curvas({ criterios }: { criterios: Criterio[] }) {
   }, [criterios]);
   if (error) return <p role="alert">{error}</p>;
   if (!series.length) return <p role="status">Cargando curvas…</p>;
+  const nombre = METRICAS.find(([id]) => id === clave)?.[1] ?? clave;
+  const tamanos = [...new Set(series.flatMap((s) => s.serie.map((f) => f.estaciones)))].sort((a, b) => a - b);
   return (
-    <div className="acogida-curvas">
-      {METRICAS.map(([clave, nombre]) => (
-        <section key={clave}>
-          <h2>{nombre}</h2>
+    <section className="acogida-peatonal" aria-labelledby="curvas-titulo">
+      <h2 id="curvas-titulo">Efecto del número de estaciones</h2>
+      <div className="est-controles">
+        <label>Métrica del barrido
+          <select value={clave} onChange={(e) => setClave(e.target.value as typeof clave)}>
+            {METRICAS.map(([id, etiqueta]) => <option key={id} value={id}>{etiqueta}</option>)}
+          </select>
+        </label>
+      </div>
+      <details className="acogida-desglose" onToggle={(e) => setGrafica(e.currentTarget.open)}>
+        <summary>Gráfica del barrido</summary>
+        {grafica && (
           <Grafica descripcion={`${nombre} por tamaño de red`} alto={342}
             capa={{ xaxis: { title: { text: "Estaciones" } }, legend: { orientation: "h" } }}
             trazas={series.map((s, i) => ({
               type: "scatter", mode: "lines+markers", name: s.etiqueta,
               x: s.serie.map((f) => f.estaciones), y: s.serie.map((f) => f[clave]),
-              line: { color: COLORES[i] }, marker: { symbol: SIMBOLOS[i], size: 6 },
+              line: { color: COLORES[i], dash: TRAZOS[i] }, marker: { symbol: SIMBOLOS[i], size: 6 },
             }))} />
-        </section>
-      ))}
-    </div>
+        )}
+      </details>
+      <div className="acogida-tabla" role="region" aria-label="Valores del barrido" tabIndex={0}>
+        <table>
+          <caption>{nombre} por número de estaciones</caption>
+          <thead><tr><th scope="col">Estaciones</th>{series.map((s) => <th scope="col" key={s.criterio}>{s.etiqueta}</th>)}</tr></thead>
+          <tbody>{tamanos.map((n) => <tr key={n}>
+            <th scope="row">{num(n)}</th>
+            {series.map((s) => {
+              const v = s.serie.find((f) => f.estaciones === n)?.[clave];
+              return <td key={s.criterio}>{v == null ? "—" : num(v, ["flota", "anclajes", "p90_pie_origen_m"].includes(clave) ? 0 : 2)}</td>;
+            })}
+          </tr>)}</tbody>
+        </table>
+      </div>
+    </section>
   );
 }
 
@@ -185,10 +231,11 @@ const ESCENARIOS_PIE = {
   objetivo: "Menor red encontrada para el objetivo", ampliada: "Red ampliada",
 } as const;
 
-function MapaPeatonal({ red, referencia }: { red: PuntoPeatonal[]; referencia: PuntoPeatonal[] }) {
+function MapaPeatonalDibujado({ red, referencia }: { red: PuntoPeatonal[]; referencia: PuntoPeatonal[] }) {
   const [base, setBase] = useState<Base | null>(null);
   const [superponer, setSuperponer] = useState(true);
-  useEffect(() => { cargarBaseRoma().then(setBase).catch(() => setBase(null)); }, []);
+  const [error, setError] = useState(false);
+  useEffect(() => { cargarBaseRoma().then(setBase).catch(() => setError(true)); }, []);
   const capas = useMemo((): Layer[] => [
     ...(base ? fondoLocalizacion(base, TEMA, true) : []),
     new ScatterplotLayer<PuntoPeatonal>({
@@ -203,20 +250,38 @@ function MapaPeatonal({ red, referencia }: { red: PuntoPeatonal[]; referencia: P
       getLineWidth: 1, lineWidthUnits: "pixels", pickable: true,
     }),
   ], [base, red, referencia, superponer]);
+  if (error) return <p className="est-aviso" role="status">Mapa no disponible. Puedes consultar la ubicación en la lista.</p>;
+  if (!base) return <p className="est-aviso" role="status">Cargando cartografía de Roma…</p>;
   return <>
-    <p className="acogida-leyenda-pie">
+    <div className="acogida-leyenda-pie">
       <label><input type="checkbox" checked={superponer} onChange={(e) => setSuperponer(e.target.checked)} />
         Superponer red actual (círculos huecos)
       </label>
-    </p>
-    <div className="acogida-mapa" aria-label="Mapa del rediseño peatonal y de la red actual">
-      <DeckGL initialViewState={ROMA} controller layers={capas}
+    </div>
+      <DeckGL initialViewState={ROMA} controller={{ scrollZoom: false, keyboard: false }} layers={capas}
+        onError={() => setError(true)}
         getTooltip={({ object }) => {
           const e = object as PuntoPeatonal | undefined;
           return e ? [e.candidate_id, e.tipo, e.parada,
             e.lat.toFixed(5) + ", " + e.lon.toFixed(5)].filter(Boolean).join(" · ") : null;
         }} />
-    </div>
+  </>;
+}
+
+function MapaPeatonal({ red, referencia }: { red: PuntoPeatonal[]; referencia: PuntoPeatonal[] }) {
+  const [id, cambiar] = useState("");
+  const coincidencia = red.find((p) => p.candidate_id === id) ?? red[0];
+  return <>
+    {coincidencia && <div className="est-controles">
+      <label>Ubicación del rediseño
+        <select value={coincidencia.candidate_id} onChange={(e) => cambiar(e.target.value)}>
+          {red.map((p) => <option key={p.candidate_id}>{p.candidate_id}</option>)}
+        </select>
+      </label>
+      <p aria-live="polite">{[coincidencia.lat.toFixed(5) + ", " + coincidencia.lon.toFixed(5),
+        coincidencia.tipo, coincidencia.parada].filter(Boolean).join(" · ")}</p>
+    </div>}
+    <MapaOpcional><MapaPeatonalDibujado red={red} referencia={referencia} /></MapaOpcional>
   </>;
 }
 
@@ -250,7 +315,7 @@ function ComparacionPeatonal() {
         </select>
       </label>
     </div>
-    <div className="acogida-tabla"><table>
+    <div className="acogida-tabla" role="region" aria-label="Comparación peatonal" tabIndex={0}><table>
       <caption>Comparación con el mismo criterio</caption>
       <thead><tr>{["Red", "Estaciones", "Viajes cubiertos", "Cobertura", "Extremos cubiertos", "P90 a pie", "Alcanza el objetivo"].map(
         (x) => <th key={x} scope="col">{x}</th>)}</tr></thead>
@@ -270,6 +335,7 @@ function ComparacionPeatonal() {
 
 export function CompararAcogida() {
   const datos = useDatos<Comparacion>("t92_comparacion");
+  const stock = useDatos<DatosStockDia>("t85_stock_dia");
   if (datos?.error) return <p role="alert">{datos.error}</p>;
   if (!datos?.dato) return <p role="status">Cargando la comparación…</p>;
   const { criterios, disenos } = datos.dato;
@@ -277,7 +343,7 @@ export function CompararAcogida() {
     <section className="acogida-red">
       <h1>Comparación de criterios de acogida</h1>
       <p>Redes de diseño en febrero. Las curvas inferiores cambian el número de estaciones sobre emplazamientos comunes.</p>
-      <div className="acogida-tabla"><table>
+      <div className="acogida-tabla" role="region" aria-label="Redes de diseño" tabIndex={0}><table>
         <caption>Redes de diseño y referencia de 300 m</caption>
         <thead><tr>{["Criterio", "Estaciones", "Cubiertos", "Atendidos", "Patinetes", "Anclajes", "kWh/día"].map((x) => <th scope="col" key={x}>{x}</th>)}</tr></thead>
         <tbody>{disenos.map((r) => <tr key={r.criterio}>
@@ -286,6 +352,7 @@ export function CompararAcogida() {
         </tr>)}</tbody>
       </table></div>
       <ComparacionPeatonal />
+      {stock?.error ? <p role="alert">{stock.error}</p> : stock?.dato ? <StockDia datos={stock.dato} /> : <p role="status">Cargando la comparación de stock…</p>}
       <Curvas criterios={criterios} />
     </section>
   );

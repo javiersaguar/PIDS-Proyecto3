@@ -15,9 +15,51 @@
 .acogida-tabla caption { text-align: left; font-weight: 650; margin-bottom: .5rem; }
 .acogida-tabla :is(td, th) { padding: .65rem; border-bottom: 1px solid var(--linea); text-align: right; white-space: nowrap; }
 .acogida-tabla th:first-child { text-align: left; white-space: normal; }
-.acogida-curvas { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 390px), 1fr)); gap: 1rem; }
-.acogida-curvas > section { min-width: 0; padding: 1rem; border: 1px solid var(--linea); border-radius: 8px; }
-.acogida-curvas h2 { font-size: 1.13rem; }
-
+.acogida-stock-mensual thead th { white-space: normal; }
 .acogida-peatonal { margin: 2rem 0; }
+.acogida-desglose { margin: 1rem 0; }
+.acogida-desglose summary, .est-foto-opcional summary {
+  width: fit-content;
+  padding: .35rem .25rem;
+  cursor: pointer;
+  color: var(--acento);
+  font-weight: 650;
+}
+.acogida-desglose-tablas {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 25rem), 1fr));
+  column-gap: 1.25rem;
+}
+.acogida-red .est-controles p { margin: 0; }
+.acogida-mapa .acogida-leyenda-pie {
+  position: absolute;
+  z-index: 1;
+  margin: .55rem;
+  padding: .3rem .6rem;
+  color: var(--texto);
+  background: #fff;
+  border: 1px solid var(--linea-fuerte);
+  border-radius: 6px;
+}
 .acogida-leyenda-pie label { display: inline-flex; gap: .55rem; align-items: center; }
+
+:is(.acogida-red, .acogida-selector, .est-estaciones) :focus-visible {
+  outline: 2px solid var(--acento);
+  outline-offset: 3px;
+}
+.acogida-tabla:focus-visible { outline-offset: -2px; }
+:is(.acogida-red, .acogida-selector, .est-estaciones) .est-controles :is(label, select) { max-width: 100%; }
+:is(.acogida-red, .acogida-selector) select {
+  min-height: 36px;
+  color: var(--texto);
+  background: var(--fondo);
+  border: 1px solid #718092;
+  border-radius: 6px;
+  padding: .3rem .45rem;
+  font: inherit;
+}
+
+@media (max-width: 600px) {
+  .acogida-selector a { margin-left: 0; }
+  .acogida-tabla :is(td, th) { padding: .55rem .45rem; }
+}

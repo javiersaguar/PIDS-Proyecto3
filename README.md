@@ -72,6 +72,19 @@ npm run dev
 Al hacer push a `main`, el flujo `.github/workflows/pages.yml` la compila y la publica
 en GitHub Pages.
 
+Con las dependencias disponibles, prepara la versión local para consultar
+`#/estaciones` y `#/comparacion` sin acceso a Internet:
+
+```powershell
+npm --prefix frontend run build
+npm --prefix frontend run preview -- --host 127.0.0.1
+```
+
+Abre la dirección local que muestra Vite. El build incluye los datos de febrero,
+el inventario por tipo de día y la cartografía. Sin WebGL se pueden consultar
+las coordenadas, las fichas y los viajes con los selectores y las tablas. Las
+fotos externas se cargan al abrirlas.
+
 El mapa 3D de la defensa está en `#/mapa` (deck.gl). Es un relato por capítulos (demanda,
 horas, saldo, radios de acceso, estaciones, flota, jornada, flujos y energía) que lee los
 datos que exporta `movilidad/T36_capas_mapa.ipynb` a `frontend/public/demo/`, con el mapa

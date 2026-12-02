@@ -6,6 +6,7 @@ import { num } from "../formato";
 import { fondoLocalizacion, rotulosLocalizacion } from "../localizacion/capas";
 import { cargarBaseRoma, type Base } from "../mapa/datos";
 import { TEMAS, conAlfa, css, type RGBA } from "../mapa/tema";
+import { admiteMapa } from "./webgl";
 import "./estaciones.css";
 import {
   LLEGADA, REBALANCEO, SALIDA, SIN_ANCLAJE, SIN_BATERIA, SIN_COBERTURA, SIN_PATINETE, Simulacion, cargarDia,
@@ -62,6 +63,9 @@ export default function VistaEstaciones() {
   const [red, setRed] = useState<RedWeb | null>(null);
   const [base, setBase] = useState<Base | null>(null);
   const [error, setError] = useState<string | null>(null);
+  const [mapaError, setMapaError] = useState(false);
+  const [mostrarMapa, setMostrarMapa] = useState(admiteMapa);
+  const [errorDia, setErrorDia] = useState<string | null>(null);
   const [fecha, setFecha] = useState<string>("");
   const [dia, setDia] = useState<DiaWeb | null>(null);
   const [t, setT] = useState(8 * 3600);
@@ -77,15 +81,22 @@ export default function VistaEstaciones() {
       setRed(r);
       setFecha(r.dias.find((d) => d.fecha === "2021-02-11")?.fecha ?? r.dias[0].fecha);
     }).catch((e) => setError(String(e)));
-    cargarBaseRoma().then(setBase).catch(() => setBase(null));
   }, []);
+
+  useEffect(() => {
+    if (!mostrarMapa) return;
+    let activo = true;
+    cargarBaseRoma().then((b) => { if (activo) setBase(b); }).catch(() => { if (activo) setMapaError(true); });
+    return () => { activo = false; };
+  }, [mostrarMapa]);
 
   useEffect(() => {
     if (!fecha) return;
     let activo = true;
     setDia(null);
+    setErrorDia(null);
     setSeleccion(null);
-    cargarDia(fecha).then((d) => activo && setDia(d)).catch((e) => setError(String(e)));
+    cargarDia(fecha).then((d) => activo && setDia(d)).catch((e) => { if (activo) setErrorDia(String(e)); });
     return () => { activo = false; };
   }, [fecha]);
 
@@ -96,6 +107,8 @@ export default function VistaEstaciones() {
     let id = 0;
     const paso = (ahora: number) => {
       const dt = (ahora - previo) / 1000;
+      id = requestAnimationFrame(paso);
+      if (dt < 0.1) return;
       previo = ahora;
       setT((x) => {
         const y = x + dt * velocidad;
@@ -105,7 +118,6 @@ export default function VistaEstaciones() {
         }
         return y;
       });
-      id = requestAnimationFrame(paso);
     };
     id = requestAnimationFrame(paso);
     return () => cancelAnimationFrame(id);
@@ -127,7 +139,7 @@ export default function VistaEstaciones() {
     setVista({ ...ROMA, longitude: v.longitude, latitude: v.latitude, zoom: v.zoom });
   };
   // eslint-disable-next-line react-hooks/exhaustive-deps
-  useEffect(encuadrar, [red, base]);
+  useEffect(encuadrar, [red, base, mostrarMapa]);
 
   const elegir = (i: number | null, acercar = false) => {
     setElegida(i);
@@ -138,10 +150,14 @@ export default function VistaEstaciones() {
     }
   };
 
+  const detalle = vista.zoom >= 14;
+  const barrios = vista.zoom >= 12.9;
+  const fondo = useMemo(() => base ? fondoLocalizacion(base, TEMA, detalle) : [], [base, detalle]);
+  const rotulos = useMemo(() => base ? rotulosLocalizacion(base, TEMA, barrios) : null, [base, barrios]);
+  const recientes = useMemo(() => sim?.rechazos.filter((r) => r.t <= t && t - r.t < VENTANA_RECHAZO_S) ?? [], [sim, t]);
   const capas = useMemo(() => {
-    if (!red || !base) return [];
-    const detalle = vista.zoom >= 14;
-    const lista: Layer[] = [...fondoLocalizacion(base, TEMA, detalle)];
+    if (!red || !base || !mostrarMapa || mapaError) return [];
+    const lista: (Layer | null)[] = [...fondo];
     const est = red.estaciones;
     const e = elegida !== null ? est[elegida] : null;
     if (e) {
@@ -172,7 +188,6 @@ export default function VistaEstaciones() {
     }));
     if (estado && sim) {
       // Solicitudes no atendidas de los últimos minutos, en su origen real.
-      const recientes = sim.rechazos.filter((r) => r.t <= t && t - r.t < VENTANA_RECHAZO_S);
       lista.push(new ScatterplotLayer<Rechazo>({
         id: "est-rechazos", data: recientes, pickable: true, radiusUnits: "pixels",
         getPosition: (r) => r.desde, getRadius: (r) => (rechazoSel?.k === r.k ? 7 : 5),
@@ -224,24 +239,25 @@ export default function VistaEstaciones() {
         updateTriggers: { getPosition: [t], getRadius: [viajeSel], getLineColor: [viajeSel], getLineWidth: [viajeSel] },
       }));
     }
-    lista.push(rotulosLocalizacion(base, TEMA, vista.zoom >= 12.9));
+    lista.push(rotulos);
     return lista;
-  }, [red, base, vista.zoom, elegida, estado, sim, t, viajeSel, rechazoSel]);
+  }, [red, base, mostrarMapa, mapaError, fondo, rotulos, elegida, estado, sim, t, recientes, viajeSel, rechazoSel]);
 
   const verViaje = (k: number) => setSeleccion({ tipo: "viaje", k });
   const verEstacion = (i: number) => elegir(i, true);
 
-  if (error) return <p className="est-aviso">No se han podido cargar los datos de las estaciones ({error}).</p>;
-  if (!red) return <p className="est-aviso">Cargando estaciones…</p>;
+  if (error) return <p className="est-aviso" role="alert">No se han podido cargar los datos de las estaciones ({error}).</p>;
+  if (!red) return <p className="est-aviso" role="status">Cargando estaciones…</p>;
 
   const resumenDia = red.dias.find((d) => d.fecha === fecha);
   const e = elegida !== null ? red.estaciones[elegida] : null;
   const anclados = estado ? estado.unidades.length - estado.enViaje.length : red.flota;
   const enCurso = estado?.enViaje.length ?? 0;
+  const mapaVisible = mostrarMapa && !mapaError;
   const zoom = (d: number) => setVista((v) => ({ ...v, zoom: Math.max(10, Math.min(19, v.zoom + d)) }));
 
   return (
-    <div className="est">
+    <div className="est est-estaciones">
       <header className="est-cabecera">
         <h1>Estaciones de la red</h1>
         <p>
@@ -283,6 +299,7 @@ export default function VistaEstaciones() {
         </label>
         <div className="est-barra">
           <input type="range" min={0} max={86399} step={60} value={Math.floor(t)} aria-label="Hora del día"
+            aria-valuetext={hora(t)}
             onChange={(ev) => setT(Number(ev.target.value))} />
           <div className="est-marcas" aria-hidden="true">
             {[0, 3, 6, 9, 12, 15, 18, 21, 24].map((h) => <span key={h}>{String(h).padStart(2, "0")}</span>)}
@@ -290,6 +307,8 @@ export default function VistaEstaciones() {
         </div>
       </section>
 
+      {errorDia && <p role="alert">No se pudo cargar ese día. Puedes seguir consultando la red o elegir otra fecha. ({errorDia})</p>}
+      {!dia && !errorDia && <p role="status">Cargando datos del día…</p>}
       <div className="est-cifras">
         <div><strong>{num(anclados)}</strong> patinetes en estaciones</div>
         <div><strong>{num(enCurso)}</strong> en viaje ahora</div>
@@ -306,14 +325,19 @@ export default function VistaEstaciones() {
 
       {demanda && <GraficoHoras demanda={demanda} t={t} irA={(h) => setT(h * 3600)} />}
 
-      <div className="est-explorador">
-        <div>
+      {admiteMapa() && !mapaError && <p>
+        <button type="button" onClick={() => setMostrarMapa((v) => !v)}>{mostrarMapa ? "Ocultar mapa" : "Mostrar mapa"}</button>
+      </p>}
+      {(!admiteMapa() || mapaError) && <p role="status">Mapa no disponible. Puedes explorar las estaciones y los viajes con los selectores.</p>}
+      <div className={mapaVisible ? "est-explorador" : "est-explorador est-explorador-sin-mapa"}>
+        {mapaVisible && <div>
           <div ref={contenedor} className="est-mapa" role="region" aria-label="Mapa de estaciones">
             {base ? (
               <DeckGL
                 viewState={vista}
                 controller={{ scrollZoom: false, dragRotate: false, touchRotate: false, keyboard: false }}
                 onViewStateChange={({ viewState }) => setVista(viewState as MapViewState)}
+                onError={() => setMapaError(true)}
                 layers={capas}
                 pickingRadius={6}
                 onClick={(i) => {
@@ -348,11 +372,11 @@ export default function VistaEstaciones() {
             ) : (
               <p className="est-aviso">Cargando cartografía de Roma…</p>
             )}
-            <div className="est-zoom">
+            {base && <div className="est-zoom">
               <button type="button" aria-label="Ampliar mapa" onClick={() => zoom(1)}>+</button>
               <button type="button" aria-label="Reducir mapa" onClick={() => zoom(-1)}>−</button>
               <button type="button" onClick={encuadrar}>Vista general</button>
-            </div>
+            </div>}
             <a className="est-atribucion" href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener noreferrer">
               © OpenStreetMap contributors
             </a>
@@ -367,7 +391,7 @@ export default function VistaEstaciones() {
             ))}
             <li><i className="est-leyenda-original" /> Posición antes del ajuste</li>
           </ul>
-        </div>
+        </div>}
 
         <aside className="est-inspector" aria-label="Ficha de la estación">
           <label className="est-buscar">
@@ -379,13 +403,34 @@ export default function VistaEstaciones() {
               ))}
             </select>
           </label>
+          <div className="est-inspector-listas">
+            <label className="est-buscar">Viaje en curso
+              <select value={viajeSel?.k ?? ""} onChange={(ev) => ev.target.value === "" ? setSeleccion(null) : verViaje(Number(ev.target.value))}>
+                <option value=""> {enCurso ? "Elige un viaje…" : "Sin viajes en curso"}</option>
+                {viajeSel && !estado?.enViaje.some((x) => x.viaje?.k === viajeSel.k) && <option value={viajeSel.k}>Viaje seleccionado</option>}
+                {estado?.enViaje.map((x) => {
+                  const viaje = x.viaje && sim?.viajes[x.viaje.k];
+                  return viaje && <option key={viaje.k} value={viaje.k}>
+                    {idPatinete(x.u)} · {red.estaciones[viaje.o].nombre} → {red.estaciones[viaje.d].nombre}
+                  </option>;
+                })}
+              </select>
+            </label>
+            <label className="est-buscar">Solicitud perdida reciente
+              <select value={rechazoSel?.k ?? ""} onChange={(ev) => setSeleccion(ev.target.value === "" ? null : { tipo: "rechazo", k: Number(ev.target.value) })}>
+                <option value="">{recientes.length ? "Elige una solicitud…" : "Sin solicitudes perdidas recientes"}</option>
+                {rechazoSel && !recientes.some((x) => x.k === rechazoSel.k) && <option value={rechazoSel.k}>Solicitud seleccionada</option>}
+                {recientes.map((r) => <option key={r.k} value={r.k}>{hora(r.t)} · {RECHAZO[r.tipo].nombre}</option>)}
+              </select>
+            </label>
+          </div>
           {viajeSel ? (
             <FichaViaje v={viajeSel} red={red} t={t} cerrar={() => setSeleccion(null)} verEstacion={verEstacion} />
           ) : rechazoSel ? (
             <FichaRechazo r={rechazoSel} red={red} cerrar={() => setSeleccion(null)} verEstacion={verEstacion} />
           ) : e && sim && estado ? (
-            <Ficha e={e} sim={sim} t={t} unidades={estado.porEstacion[e.i]} llegando={estado.enViaje.filter((x) => x.viaje?.destino === e.i)}
-              reserva={red.reserva_pct} acercar={() => elegir(e.i, true)} verViaje={verViaje} />
+            <Ficha key={e.id} e={e} sim={sim} t={t} unidades={estado.porEstacion[e.i]} llegando={estado.enViaje.filter((x) => x.viaje?.destino === e.i)}
+              reserva={red.reserva_pct} acercar={mapaVisible ? () => elegir(e.i, true) : undefined} fotoBajoDemanda verViaje={verViaje} />
           ) : (
             <p className="est-nota">Pulsa una estación, un patinete en viaje o una solicitud perdida en el mapa, o elige una estación en la lista.</p>
           )}
@@ -438,17 +483,28 @@ type FichaProps = {
   unidades: Unidad[];
   llegando: Unidad[];
   reserva: number;
-  acercar: () => void;
+  acercar?: () => void;
+  fotoBajoDemanda?: boolean;
   verViaje: (k: number) => void;
 };
 
-export function Ficha({ e, sim, t, unidades, llegando, reserva, acercar, verViaje }: FichaProps) {
+export function Ficha({ e, sim, t, unidades, llegando, reserva, acercar, fotoBajoDemanda = false, verViaje }: FichaProps) {
+  const [mostrarFoto, setMostrarFoto] = useState(false);
+  const [fotoFallida, setFotoFallida] = useState(false);
   const lista = [...unidades].sort((a, b) => sim.nivel(b, t) - sim.nivel(a, t) || a.u - b.u);
   const historial = sim.historial(e.i, t);
   const hoy = sim.resumenEstacion(e.i, t);
   const libres = e.anclajes - unidades.length;
   const streetView = `https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=${e.lat},${e.lon}`;
   const osm = `https://www.openstreetmap.org/?mlat=${e.lat}&mlon=${e.lon}#map=19/${e.lat}/${e.lon}`;
+  const foto = e.foto && <figure className="est-foto">
+    <a href={e.foto.pagina} target="_blank" rel="noopener noreferrer">
+      {fotoBajoDemanda && fotoFallida ? "Abrir foto en Commons o Wikipedia" :
+        <img src={e.foto.url} alt={`Foto de la zona: ${e.foto.titulo}`} loading="lazy"
+          onError={fotoBajoDemanda ? () => setFotoFallida(true) : undefined} />}
+    </a>
+    <figcaption>{e.foto.autor || "Autor en Commons"} · {e.foto.licencia || "ver licencia"} · a {num(e.foto.m ?? 0)} m del punto</figcaption>
+  </figure>;
   return (
     <div className="est-ficha">
       <h2>{e.nombre}</h2>
@@ -458,19 +514,13 @@ export function Ficha({ e, sim, t, unidades, llegando, reserva, acercar, verViaj
       </p>
       <p className="est-coordenadas">
         {e.lat.toFixed(6)}, {e.lon.toFixed(6)}
-        <button type="button" onClick={acercar}>Acercar</button>
+        {acercar && <button type="button" onClick={acercar}>Acercar</button>}
       </p>
 
-      {e.foto ? (
-        <figure className="est-foto">
-          <a href={e.foto.pagina} target="_blank" rel="noopener noreferrer">
-            <img src={e.foto.url} alt={`Foto de la zona: ${e.foto.titulo}`} loading="lazy" />
-          </a>
-          <figcaption>
-            {e.foto.autor || "Autor en Commons"} · {e.foto.licencia || "ver licencia"} · a {num(e.foto.m ?? 0)} m del punto
-          </figcaption>
-        </figure>
-      ) : (
+      {foto ? (fotoBajoDemanda ? <details className="est-foto-opcional" onToggle={(ev) => setMostrarFoto(ev.currentTarget.open)}>
+        <summary>Foto de la zona (requiere conexión)</summary>
+        {mostrarFoto && foto}
+      </details> : foto) : (
         <p className="est-nota">No hay fotos geolocalizadas en Commons ni en la Wikipedia a menos de 300 m.</p>
       )}
       <p className="est-enlaces">

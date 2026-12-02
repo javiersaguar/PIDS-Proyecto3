@@ -455,3 +455,21 @@
 .est-leyenda-grafico {
   margin-top: 0.3rem;
 }
+
+.est-estaciones {
+  --suave: #556777;
+  --linea-fuerte: #718092;
+}
+
+.est-estaciones :is(button, select, summary) { min-height: 32px; }
+.est-estaciones .est-enlace { min-height: 24px; }
+.est-estaciones .est-mapa { height: clamp(320px, 62vw, 640px); }
+.est-estaciones .est-inspector-listas {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: .55rem;
+  margin-top: .55rem;
+}
+.est-estaciones .est-explorador-sin-mapa { grid-template-columns: minmax(0, 1fr); }
+.est-explorador-sin-mapa .est-inspector { padding-left: 0; border-left: 0; max-height: none; }
+.est-estaciones .est-foto-opcional { margin: .5rem 0; }
