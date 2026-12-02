@@ -4,6 +4,8 @@ Ejecutar desde la raíz con PYTHONPATH=".;movilidad;estacion_recarga".
 Las filas con coordenadas se guardan en datos/procesados, fuera de Git.
 """
 
+import argparse
+
 import numpy as np
 import pandas as pd
 
@@ -13,7 +15,7 @@ from comun.encadenados import pares_consecutivos
 from comun.geo import haversine_m
 from comun.limpieza import leer_bruto, limpiar
 from inventario import Demanda, Red, simular
-from redes import distancias, extremos
+from redes import distancias, extremos, leer
 
 
 INTEGRIDAD = (
@@ -103,11 +105,24 @@ RESCATE = {"corto_autonomo", "corto_corroborado"}
 SOLO_OD = {"velocidad_limite", "lento_od", "largo_od"}
 
 
+def estaciones_referencia():
+    return leer("T39_estaciones").query("red == 'habitual' and periodo == 'mes'").sort_values("station_id")
+
+
+def pares_distintos(demanda_relativa):
+    return [
+        any(
+            origen != destinos[k]
+            for j, origen in enumerate(origenes)
+            for k in demanda_relativa.destinos_compatibles(i, j, range(len(destinos)))
+        )
+        for i, (origenes, destinos) in enumerate(zip(demanda_relativa.opc_o, demanda_relativa.opc_d))
+    ]
+
+
 def sensibilidad(viajes, excluidos, permisivos):
     cfg = cargar_config()
-    estaciones = pd.read_csv(ruta("tablas") / "movilidad" / "T39_estaciones.csv")
-    estaciones = estaciones.loc[estaciones.red.eq("habitual") & estaciones.periodo.eq("mes")]
-    estaciones = estaciones.sort_values("station_id")
+    estaciones = estaciones_referencia()
     red = Red.de_tabla(estaciones, 300)
     dist = distancias(extremos(viajes), estaciones[["lon", "lat"]])
     o, d = np.split(dist.min(axis=1) <= red.radio, 2)
@@ -164,20 +179,47 @@ def sensibilidad(viajes, excluidos, permisivos):
     excluidos["misma_estacion_mas_cercana"] = (o & d & (cercana_o == cercana_d))[~base]
     recuperados = viajes.loc[rescate].reset_index()
     relativo = demanda(recuperados, red, cargar_criterios()["criterios"]["x25"], cfg["movilidad"]["factor_rodeo"])
-    pares_distintos = [
-        any(
-            origen != destinos[k]
-            for j, origen in enumerate(origenes)
-            for k in relativo.destinos_compatibles(i, j, range(len(destinos)))
-        )
-        for i, (origenes, destinos) in enumerate(zip(relativo.opc_o, relativo.opc_d))
-    ]
-    for campo, valores in (("entra_x25", relativo.cubierto), ("entra_x25_estaciones_distintas", pares_distintos)):
+    for campo, valores in (("entra_x25", relativo.cubierto), ("entra_x25_estaciones_distintas", pares_distintos(relativo))):
         excluidos[campo] = pd.Series(valores, index=recuperados.trip_id, dtype="boolean")
     return datos
 
 
+def acogida_rescate_a_pie(recuperados, carpeta):
+    from distancias_a_pie import CORTE_M, denso
+    from red_peatonal import cargar_matriz
+
+    conf = cargar_criterios()["criterios"]
+    factor = cargar_config()["movilidad"]["factor_rodeo"]
+    redes = (("128", estaciones_referencia()), ("102", leer("T100_estaciones").sort_values("station_id")))
+    catalogo = pd.concat(
+        [e.assign(candidate_id=nombre + ":" + e.station_id) for nombre, e in redes], ignore_index=True,
+    )
+    pie, _ = cargar_matriz(
+        recuperados, catalogo, CORTE_M, carpeta / "T10_auditoria_distancias_pie.npz", recalcular=True,
+    )
+    resultados = pd.DataFrame(index=pd.Index(recuperados.trip_id, name="trip_id"))
+    offset = 0
+    for nombre, estaciones in redes:
+        medida = denso(pie, range(offset, offset + len(estaciones)))
+        offset += len(estaciones)
+        red = Red.de_tabla(estaciones, conf["r500"]["radio_m"])
+        radial = demanda(recuperados, red, conf["r500"], factor, pie=medida)
+        relativo = demanda(recuperados, red, conf["x25"], factor, pie=medida)
+        ida, vuelta = np.split(medida, 2)
+        # Si se conserva el recorrido observado completo como circuito, su
+        # longitud se suma a la caminata de acceso y salida de la estación.
+        presupuesto_pie = (conf["x25"]["multiplicador"] - 1) * recuperados.dis_m.to_numpy()
+        resultados[f"r500_pie_{nombre}"] = radial.cubierto
+        resultados[f"x25_pie_{nombre}"] = relativo.cubierto
+        resultados[f"x25_pie_estaciones_distintas_{nombre}"] = pares_distintos(relativo)
+        resultados[f"x25_pie_circuito_presupuestado_{nombre}"] = ((ida + vuelta) < presupuesto_pie[:, None]).any(axis=1)
+    return resultados
+
+
 def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--pie", action="store_true", help="Contrastar también el acceso por el grafo peatonal de T94.")
+    args = parser.parse_args()
     bruto = leer_bruto(ruta("csv_bruto"))
     viajes, embudo, _ = limpiar(bruto)
     permisivos = limpiar(bruto, "permisiva")[0].set_index("trip_id").elegible
@@ -209,10 +251,15 @@ def main():
     ]
     destino = ruta("viajes_limpios").parent
     destino.mkdir(parents=True, exist_ok=True)
-    excluidos[columnas].to_csv(destino / "T10_auditoria_excluidos.csv", encoding="utf-8-sig",
-                             sep=";", decimal=",", float_format="%.6f", lineterminator="\n")
-    impacto.to_csv(destino / "T10_auditoria_impacto.csv", index=False, encoding="utf-8-sig",
-                   sep=";", decimal=",", float_format="%.6f", lineterminator="\n")
+    opciones_csv = {"encoding": "utf-8-sig", "sep": ";", "decimal": ",", "float_format": "%.6f", "lineterminator": "\n"}
+    excluidos[columnas].to_csv(destino / "T10_auditoria_excluidos.csv", **opciones_csv)
+    impacto.to_csv(destino / "T10_auditoria_impacto.csv", index=False, **opciones_csv)
+    rescate = excluidos.loc[excluidos.dictamen.isin(RESCATE), columnas]
+    rescate.to_csv(destino / "T10_viajes_a_recuperar.csv", **opciones_csv)
+    if args.pie:
+        a_pie = acogida_rescate_a_pie(viajes.loc[rescate.index].reset_index(), destino)
+        rescate.join(a_pie, validate="one_to_one").to_csv(destino / "T10_rescate_acogida_a_pie.csv", **opciones_csv)
+        print("\nAcogida a pie de los rescatados:", a_pie.sum().to_dict())
     print(pd.crosstab(excluidos.motivo, excluidos.dictamen).to_string())
     print("\n" + impacto.round(4).to_string(index=False))
     print("\nAcogida relativa de los rescatados:", excluidos[["entra_x25", "entra_x25_estaciones_distintas"]].sum().to_dict())

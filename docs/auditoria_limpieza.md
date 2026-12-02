@@ -47,12 +47,17 @@ Entre los **229** rescates, **152** incumplían solo el minuto, **33** solo los 
 | 13504 | 3,54 km registrados en 209 s a 61,03 km/h. Incluso en recta exige 49,03 km/h de media. | Excluir del escenario de demanda de patinetes hasta aclarar el registro. |
 | 22425 | Reserva de casi seis días. Se registran 1,29 km, pero el origen y el destino distan 11 m. | Incidencia. Su tiempo de cierre desvirtuaría inventario e importe. |
 
-## Criterios propuestos
+## Criterios finales recomendados
+
+Para este CSV, la serie de demanda observada revisada suma los **229** rescates a los
+**23 370** viajes publicados. La selección de **23 599** solicitudes puede usarse para
+describir la demanda sin anclajes. Los 67 casos de sensibilidad OD, las sesiones casi
+inmóviles y las incidencias se conservan con sus etiquetas, fuera de esa serie.
 
 1. **Validar los campos que necesita cada análisis.** Comprobar duplicados, orden temporal, solapes y coordenadas. En febrero ninguno de estos controles estructurales provoca una exclusión. Comprobar que la velocidad coincide con distancia dividida por duración, o que el precio coincide con la tarifa, verifica la coherencia interna. El modo de movimiento, la trayectoria y el cobro efectivo requieren evidencia independiente. Si en otros datos solo falla el importe, conservar los extremos y revisar el registro para análisis económicos.
-2. **Usar el minuto y los 100 m como alertas.** Para el rescate propuesto, cuando la sesión dura al menos 20 s y su velocidad media está entre 2 y 25 km/h, admitir si la distancia registrada es de al menos 100 m y los extremos se separan al menos 75 m. También puede entrar con **60 m en recta y un enlace discriminante**, o **45 m y dos enlaces**. En sensibilidad, se suben o bajan estos tres cortes 15 m en bloque. Son umbrales definidos para esta muestra.
+2. **Usar el minuto y los 100 m como alertas.** Para rescatar un corto, exigir de 20 a 7 200 s y de 2 a 25 km/h, límites incluidos. Admitir si la distancia registrada es de al menos 100 m y los extremos se separan al menos 75 m. También puede entrar con **60 m en recta y un enlace discriminante**, o **45 m y dos enlaces**. En sensibilidad, se suben o bajan estos tres cortes 15 m en bloque. Son umbrales definidos para esta muestra.
 3. **Conservar los registros casi inmóviles como señal de servicio.** Para los casos cortos y lentos, si la distancia registrada baja de 25 m y el desplazamiento de 15 m, la evidencia de viaje útil es débil. Entre ellos hay 138 casos seguidos de otro viaje elegible del mismo equipo en cinco minutos y a menos de 30 m. Es una señal de posible reintento. El patinete es el mismo, la identidad del usuario se desconoce.
-4. **Separar cobertura OD de ocupación y consumo en cierres o velocidades anómalos.** Hasta dos horas, un lento entra en la sensibilidad OD con 100 m en recta y dos apoyos, o 150 m y un apoyo. Para cierres de más de dos horas y menos de un día se piden 150 m y dos apoyos, o 500 m y un apoyo. La regla de paradas de T10 recuperó 78 viajes con al menos 1 km. El kilómetro por sí solo deja fuera desplazamientos lentos más cortos corroborados. Usar sus duraciones observadas para dimensionar el inventario podría exagerar la ocupación. Usar sus velocidades en el modelo físico podría sesgar el consumo.
+4. **Separar cobertura OD de ocupación y consumo en cierres o velocidades anómalos.** Hasta dos horas, un lento entra en la sensibilidad OD con 100 m en recta y dos apoyos, o 150 m y un apoyo. Para cierres de más de dos horas y menos de un día se piden 150 m y dos apoyos, o 500 m y un apoyo. Entre más de 25 y hasta 26 km/h, se conserva para sensibilidad OD si el desplazamiento recto mide al menos 100 m, su velocidad en recta es de hasta 25 km/h y hay un apoyo. La serie revisada conserva los 78 casos con paradas ya admitidos por T10. Conviene mantenerlos marcados al estimar ocupación y consumo, porque el tiempo de reserva puede incluir paradas.
 5. **Tratar por separado los circulares y las reaperturas.** Una distancia pequeña entre extremos también se observa al volver al punto de inicio. Conviene conservar ese caso si la trayectoria o la descarga de batería corroboran la circulación. Con los totales actuales queda incierto. Para una serie de viajes enlazados, el análisis puede ensayar la unión, manteniendo el identificador de cada reserva. El enlace por tiempo y espacio por sí solo tampoco identifica al usuario.
 6. **Validar si el viaje plausible sigue interesando con estaciones.** La limpieza comprueba el movimiento observado. La acogida de la red debe considerar el acceso a pie, el par de estaciones y el rodeo en una decisión posterior. En particular, simular una salida con retorno a la misma estación presupone un viaje circular, aunque los extremos observados de la reserva sean dos puntos distintos.
 
@@ -75,6 +80,30 @@ El rescate propuesto suma **190 atendidos netos**. De los 229 registros nuevos, 
 
 De esos 194 viajes cubiertos, **163** tienen la misma estación más próxima en los dos extremos. Una prueba separada aplica el criterio de recorrido inferior a 2,5 veces la distancia original con el factor de rodeo de T15, sobre las mismas 128 ubicaciones. Solo **60 de 229** cumplen y **ninguno** con un par de estaciones distintas. Esto explica por qué conviene **recuperar los 229 para caracterizar el uso observado** y, para proyectar la demanda del sistema con anclajes, contrastar si el viaje sigue siendo útil después de caminar hasta las estaciones.
 
+### Qué recuperados aportan desplazamientos entre estaciones
+
+Se vuelven a medir los 229 por el grafo peatonal de T94 en las redes existentes de
+128 y 102 estaciones. Las pruebas de radio y de rodeo se evalúan por separado.
+
+| Red | Ambos extremos a menos de 500 m a pie | Cumplen el rodeo de 2,5 veces | Cumplen el rodeo con estaciones distintas | Cumplirían al incluir el circuito completo |
+|---|---:|---:|---:|---:|
+| 128 estaciones de referencia | 194 | 49 | 0 | 15 |
+| 102 estaciones de T100 | 203 | 44 | 0 | 23 |
+
+El criterio relativo publicado mide el tramo entre estaciones en recta. Si se usa la misma
+estación, ese tramo vale cero y solo se cuenta la caminata de los extremos. Para la
+última columna se ensaya una vuelta en patinete de la longitud observada completa y se
+añade la caminata de los dos extremos. Los 15 y 23 son sensibilidades de ida y vuelta,
+sin confirmación de que el usuario elegiría hacer un circuito.
+
+Ninguno de los 229 cumple la definición exploratoria de circular de T15
+(extremos a menos de 100 m y recorrido de al menos 500 m). Por tanto, en estas dos redes
+se propone **recuperar los 229 como demanda observada** e **incorporar cero como viajes
+adicionales entre estaciones** si se aplica el límite de rodeo de 2,5 veces. Los circuitos
+deben contabilizarse cuando haya evidencia del uso circular y guardarse como sensibilidad
+cuando solo sean admisibles por la geometría. Esta decisión separa la limpieza de la
+aceptación y se puede reevaluar con otras ubicaciones o límites de acceso.
+
 ## Reproducir
 
 Desde la raíz del proyecto:
@@ -82,7 +111,12 @@ Desde la raíz del proyecto:
 ```powershell
 $env:PYTHONPATH = ".;movilidad;estacion_recarga"
 $env:PYTHONIOENCODING = "utf-8"
-.venv/Scripts/python.exe -X utf8 exploracion/auditoria_limpieza.py
+.venv/Scripts/python.exe -X utf8 exploracion/auditoria_limpieza.py --pie
 ```
 
-El programa escribe `datos/procesados/T10_auditoria_excluidos.csv` y `datos/procesados/T10_auditoria_impacto.csv`, que quedan fuera de Git. Para ver los IDs propuestos, filtrar `uso_propuesto` por `rescate`. La columna `dictamen_amplio` permite localizar el siguiente grupo de cortos para revisión. Los campos `entra_x25` se calculan para el grupo de rescate.
+El programa exporta la auditoría completa y el impacto. `T10_viajes_a_recuperar.csv`
+contiene únicamente los 229 `trip_id` seleccionados. Con `--pie` también escribe
+`T10_rescate_acogida_a_pie.csv` con las comprobaciones por viaje y red. Todas las salidas
+se generan en `datos/procesados/`, fuera de Git. La ejecución sin `--pie` prescinde
+del grafo peatonal. La columna `dictamen_amplio` del expediente completo localiza el
+siguiente grupo de cortos para sensibilidad.
