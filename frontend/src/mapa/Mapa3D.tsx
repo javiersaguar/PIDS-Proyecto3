@@ -1,4 +1,4 @@
-// Mapa 3D de Roma para la defensa. Cinco capítulos: demanda, red, jornada, energía y comparación.
+// Mapa 3D de Roma para la defensa. Seis capítulos: demanda, red, jornada, energía, comparación y cierre de una estación (T73).
 // Red, jornada y energía se ven con la estrategia elegida (criterio de acogida, objetivo, distancia
 // de acceso, carga y flota); cada estrategia es un escenario simulado con la demanda real. Los
 // datos los exportan movilidad/estaciones_web.py (escenarios, red y días) y
@@ -30,14 +30,31 @@ import { conAlfa, css, rampa, TEMAS, type RGBA, type Tema } from "./tema";
 
 type Vista = MapViewState & { padding?: { left: number; right: number; top: number; bottom: number } };
 
-type IdCapitulo = "demanda" | "red" | "jornada" | "energia" | "comparar";
+type IdCapitulo = "demanda" | "red" | "jornada" | "energia" | "comparar" | "cierre";
 const CAPITULOS: { id: IdCapitulo; corto: string; titulo: string; vista: Omit<MapViewState, "longitude" | "latitude"> }[] = [
   { id: "demanda", corto: "Demanda", titulo: "Dónde empiezan y acaban los viajes", vista: { zoom: 12.35, pitch: 48, bearing: 12 } },
   { id: "red", corto: "Red", titulo: "Estaciones, patinetes y anclajes", vista: { zoom: 12.3, pitch: 45, bearing: -10 } },
   { id: "jornada", corto: "Jornada", titulo: "Un día de operación con la demanda real", vista: { zoom: 12.45, pitch: 50, bearing: -16 } },
   { id: "energia", corto: "Energía", titulo: "Energía que hay que reponer en cada estación", vista: { zoom: 12.35, pitch: 52, bearing: 18 } },
   { id: "comparar", corto: "Comparar", titulo: "Qué se gana y qué se pierde con cada estrategia", vista: { zoom: 11.9, pitch: 35, bearing: 0 } },
+  { id: "cierre", corto: "Cierre", titulo: "Una estación cerrada en la punta de tarde", vista: { zoom: 13.7, pitch: 48, bearing: -8 } },
 ];
+
+// Cierre de T38 que exporta movilidad/demo_cierre.py (T73): misma demanda, flota y anclajes.
+type RedCierre = "habitual" | "redundante";
+type CasoCierre = "normal" | "cierre";
+type CifrasCierre = {
+  estacion: string; indice: number; solicitudes_franja: number; atendidos_normal_franja: number;
+  atendidos_cierre_franja: number; perdidos: number; recuperados: number; desviados: number;
+  metros_adicionales: number; sin_cobertura_franja: number; perdida_mes: number;
+  atendidos_mes_normal: number; atendidos_mes_cierre: number;
+};
+type InfoCierre = {
+  fecha: string; inicio_s: number; fin_s: number; station_id: string; exposicion: number;
+  escenarios: Record<RedCierre, Record<CasoCierre, string>>;
+  redes: Record<RedCierre, CifrasCierre>;
+};
+const NOMBRE_RED_CIERRE: Record<RedCierre, string> = { habitual: "Red habitual", redundante: "Red redundante" };
 const CON_ESTRATEGIA: IdCapitulo[] = ["red", "jornada", "energia", "comparar"];
 const ROMA = { longitude: 12.4905, latitude: 41.8885 };
 const VELOCIDADES = [
@@ -174,9 +191,37 @@ function Escena({ datos, nombreTema, setTema }: { datos: Datos; nombreTema: Tema
   }, [fecha, red.escenario.id]);
   useEffect(() => { if (!ayuda) guardar("mapa-ayuda-vista", "1"); }, [ayuda]);
 
-  const sim = useMemo(() => (dia && dia.escenario === red.escenario.id ? new Simulacion(dia.d, red) : null), [dia, red]);
+  const simBase = useMemo(() => (dia && dia.escenario === red.escenario.id ? new Simulacion(dia.d, red) : null), [dia, red]);
+
+  // Capítulo «Cierre»: su propia red y su propio día, sin tocar el escenario de los demás capítulos.
+  const enCierre = capitulo.id === "cierre";
+  const [infoCierre, setInfoCierre] = useState<InfoCierre | null>(null);
+  const [errorCierre, setErrorCierre] = useState<string | null>(null);
+  const [redCierre, setRedCierre] = useState<RedCierre>("habitual");
+  const [casoCierre, setCasoCierre] = useState<CasoCierre>("cierre");
+  const [datosCierre, setDatosCierre] = useState<{ id: string; red: RedWeb; dia: DiaWeb } | null>(null);
+  useEffect(() => {
+    if (!enCierre || infoCierre) return;
+    pedir<InfoCierre>("estaciones/cierre.json").then(setInfoCierre).catch((e: Error) => setErrorCierre(e.message));
+  }, [enCierre, infoCierre]);
+  useEffect(() => {
+    if (!infoCierre || !enCierre) return;
+    const id = infoCierre.escenarios[redCierre][casoCierre];
+    if (datosCierre?.id === id) return;
+    let activo = true;
+    Promise.all([cargarRed(id), cargarDia(infoCierre.fecha, id)])
+      .then(([r, d]) => activo && setDatosCierre({ id, red: r, dia: d }))
+      .catch((e: Error) => activo && setErrorCierre(e.message));
+    return () => { activo = false; };
+  }, [infoCierre, enCierre, redCierre, casoCierre, datosCierre?.id]);
+  const simCierre = useMemo(() => (datosCierre ? new Simulacion(datosCierre.dia, datosCierre.red) : null), [datosCierre]);
+
+  const sim = enCierre ? simCierre : simBase;
+  const redVista = enCierre && datosCierre ? datosCierre.red : red;
   const estado = useMemo(() => sim?.estado(t) ?? null, [sim, t]);
   const demandaDia = useMemo(() => sim?.demanda(t) ?? null, [sim, t]);
+  const cerrada = enCierre && infoCierre && casoCierre === "cierre" ? infoCierre.redes[redCierre].indice : -1;
+  const cerradaAhora = cerrada >= 0 && infoCierre !== null && t >= infoCierre.inicio_s && t < infoCierre.fin_s;
 
   // Cámara: cada capítulo vuela a su vista; el usuario la mueve libremente.
   const conPanel = panelVisible && !presentacion;
@@ -194,6 +239,17 @@ function Escena({ datos, nombreTema, setTema }: { datos: Datos; nombreTema: Tema
     // Solo al cambiar de capítulo.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [capitulo.id]);
+  // Al llegar al cierre: la cámara va a la estación y el reloj, a media hora antes de cerrarla.
+  const centradoCierre = useRef(false);
+  useEffect(() => {
+    if (!enCierre) { centradoCierre.current = false; return; }
+    if (!infoCierre || !datosCierre || centradoCierre.current) return;
+    centradoCierre.current = true;
+    const e = datosCierre.red.estaciones[infoCierre.redes[redCierre].indice];
+    setT(infoCierre.inicio_s - 1800);
+    setJugando(false);
+    setVista({ ...vistaCapitulo(true), longitude: e.lon, latitude: e.lat });
+  }, [enCierre, infoCierre, datosCierre, redCierre, vistaCapitulo]);
 
   // Reloj de la jornada.
   const refs = useRef({ jugando, velocidad });
@@ -225,7 +281,7 @@ function Escena({ datos, nombreTema, setTema }: { datos: Datos; nombreTema: Tema
       else if (e.key === "Escape") {
         if (seleccion) setSeleccion(null);
         else setPresentacion(false);
-      } else if (!enControl && e.key === " " && capitulo.id === "jornada") {
+      } else if (!enControl && e.key === " " && (capitulo.id === "jornada" || capitulo.id === "cierre")) {
         e.preventDefault();
         setJugando((j) => !j);
       } else if (!enControl && k === "h") setPanelVisible((p) => !p);
@@ -237,8 +293,8 @@ function Escena({ datos, nombreTema, setTema }: { datos: Datos; nombreTema: Tema
     return () => window.removeEventListener("keydown", tecla);
   }, [indice, ir, capitulo.id, nombreTema, setTema, seleccion, ayuda]);
 
-  const est = red.estaciones;
-  const radio = radioDe(red.escenario.criterio);
+  const est = redVista.estaciones;
+  const radio = radioDe(redVista.escenario.criterio);
   const maxDemanda = useMemo(() => Math.max(...demanda.celdas.map((c) => c.extremos)) / demanda.dias_total, [demanda]);
   // Escala de energía fija en todos los escenarios para que las alturas se puedan comparar.
   const maxEnergia = useMemo(() => Math.max(0.001, ...est.map((e) => e.kwh_dia)), [est]);
@@ -248,7 +304,7 @@ function Escena({ datos, nombreTema, setTema }: { datos: Datos; nombreTema: Tema
 
   const capasMapa = useMemo(() => {
     const lista: Layer[] = [...capasBase(base, tema)];
-    const enJornada = capitulo.id === "jornada";
+    const enJornada = capitulo.id === "jornada" || capitulo.id === "cierre";
     if (capitulo.id === "demanda") {
       lista.push(new H3HexagonLayer<CeldaDemanda>({
         id: "demanda", data: demanda.celdas, getHexagon: (c) => c.h3, extruded: true, coverage: 0.9,
@@ -257,8 +313,27 @@ function Escena({ datos, nombreTema, setTema }: { datos: Datos; nombreTema: Tema
         material: MATERIAL, pickable: true, updateTriggers: { getFillColor: tema.nombre },
       }));
     }
+    if (cerrada >= 0 && est[cerrada]) {
+      // La estación cerrada: anillo de 300 m (los viajes que solo la tenían a ella se pierden) y rótulo.
+      const s = est[cerrada];
+      lista.push(new ScatterplotLayer<EstacionWeb>({
+        id: "cierre-radio", data: [s], getPosition: (x) => [x.lon, x.lat], getRadius: radio || 300, radiusUnits: "meters",
+        stroked: true, filled: true, getFillColor: conAlfa(RECHAZO[SIN_COBERTURA].color, cerradaAhora ? 40 : 12),
+        getLineColor: conAlfa(RECHAZO[SIN_COBERTURA].color, cerradaAhora ? 230 : 110), lineWidthUnits: "pixels", getLineWidth: 2,
+        parameters: ENCIMA, updateTriggers: { getFillColor: cerradaAhora, getLineColor: cerradaAhora },
+      }));
+      lista.push(new TextLayer<EstacionWeb>({
+        id: "cierre-rotulo", data: [s], getPosition: (x) => [x.lon, x.lat, x.anclajes * ALTURA_ANCLAJE + 40],
+        getText: () => (cerradaAhora ? "Cerrada" : `Cierra de ${hora(infoCierre!.inicio_s)} a ${hora(infoCierre!.fin_s)}`),
+        getPixelOffset: [0, -14],
+        getSize: 14, getColor: tema.monumento, outlineWidth: 4, outlineColor: tema.halo,
+        fontFamily: 'system-ui, -apple-system, "Segoe UI", sans-serif', fontWeight: 650,
+        fontSettings: { sdf: true, fontSize: 64, buffer: 6 }, characterSet: "auto", billboard: true, parameters: ENCIMA,
+        updateTriggers: { getText: cerradaAhora, getColor: tema.nombre },
+      }));
+    }
     if (capitulo.id === "red" || capitulo.id === "comparar" || enJornada) {
-      if (capitulo.id !== "jornada" && radio) {
+      if (!enJornada && radio) {
         lista.push(new ScatterplotLayer<EstacionWeb>({
           id: "radios", data: est, getPosition: (s) => [s.lon, s.lat], getRadius: radio, radiusUnits: "meters",
           stroked: true, getFillColor: conAlfa(tema.estacion, 26), getLineColor: conAlfa(tema.estacion, 150),
@@ -274,7 +349,7 @@ function Escena({ datos, nombreTema, setTema }: { datos: Datos; nombreTema: Tema
         return conAlfa(tema.normal, 235);
       };
       lista.push(...columnas<EstacionWeb>("estaciones", est, (s) => [s.lon, s.lat], (s) => s.anclajes, ahora, color,
-        enJornada ? tema.hueco : conAlfa(tema.estacion, 60), [enJornada, estado, tema.nombre, red.escenario.id]));
+        enJornada ? tema.hueco : conAlfa(tema.estacion, 60), [enJornada, estado, tema.nombre, redVista.escenario.id]));
     }
     if (enJornada && sim && estado) {
       const recientes = sim.rechazos.filter((r) => r.t <= t && t - r.t < VENTANA_RECHAZO_S);
@@ -348,8 +423,8 @@ function Escena({ datos, nombreTema, setTema }: { datos: Datos; nombreTema: Tema
     }
     lista.push(capaEtiquetas(base.etiquetas, tema, vista.zoom));
     return lista;
-  }, [base, tema, capitulo.id, demanda, maxDemanda, est, radio, red.escenario.id, estado, sim, t, viajeSel, rechazoSel,
-      maxEnergia, elegida, vista.zoom]);
+  }, [base, tema, capitulo.id, demanda, maxDemanda, est, radio, red.escenario.id, redVista.escenario.id, estado, sim, t,
+      viajeSel, rechazoSel, maxEnergia, elegida, vista.zoom, cerrada, cerradaAhora, infoCierre]);
 
   const alPulsar = (info: PickingInfo) => {
     const id = info.layer?.id ?? "";
@@ -372,7 +447,7 @@ function Escena({ datos, nombreTema, setTema }: { datos: Datos; nombreTema: Tema
       html = `<b>${num(c.extremos / demanda.dias_total, 1)}</b> orígenes y destinos al día<br><span>${num(c.extremos)} en febrero</span>`;
     } else if (id.startsWith("estaciones") || id === "energia") {
       const s = o as EstacionWeb;
-      const n = capitulo.id === "jornada" && estado ? estado.porEstacion[s.i].length : s.patinetes;
+      const n = (capitulo.id === "jornada" || enCierre) && estado ? estado.porEstacion[s.i].length : s.patinetes;
       html = `<b>${s.nombre}</b> · ${lugarDe(s)}<br><span>${n} patinetes de ${s.anclajes} anclajes · ${num(s.kwh_dia * 1000)} Wh/día · pulsa para ver la ficha</span>`;
     } else if (id === "viajes" && sim) {
       const v = sim.viajes[(o as Unidad).viaje?.k ?? -1];
@@ -399,7 +474,7 @@ function Escena({ datos, nombreTema, setTema }: { datos: Datos; nombreTema: Tema
     setVista((v) => ({ ...v, longitude: e.lon, latitude: e.lat, zoom: Math.max(v.zoom, 15), padding, transitionDuration: 0 } as Vista));
   };
   const verViaje = (k: number) => setSeleccion({ tipo: "viaje", k });
-  const resumenDia = red.dias.find((d) => d.fecha === fecha);
+  const resumenDia = enCierre && infoCierre ? { fecha: infoCierre.fecha } : red.dias.find((d) => d.fecha === fecha);
   const solicitudesMes = red.dias.reduce((a, d) => a + d.solicitudes, 0);
   const fase3 = escenario.fase3;
   const regla = radio
@@ -455,6 +530,29 @@ function Escena({ datos, nombreTema, setTema }: { datos: Datos; nombreTema: Tema
         {fase3 && <> La estación de la fase 3, {fase3.estacion}, pide {num(fase3.kwh_dia_ac, 2)} kWh al día de la red, {num(fase3.kwh_dia_fuera_sol_ac, 2)} sin sol.</>}
       </p>
     );
+  } else if (capitulo.id === "cierre") {
+    const c = infoCierre?.redes[redCierre];
+    const otra = infoCierre?.redes[redCierre === "habitual" ? "redundante" : "habitual"];
+    cuerpo = infoCierre && c && otra ? (
+      <>
+        <p>
+          <b>{fmtFecha(infoCierre.fecha)}, de {hora(infoCierre.inicio_s)} a {hora(infoCierre.fin_s)}.</b> Se cierra {c.estacion}: de las
+          cinco estaciones de las que más viajes dependen en la punta de tarde, la que más viajes cuesta cerrar. Mismas solicitudes,
+          patinetes y anclajes; el anillo marca sus {radio || 300} m.
+        </p>
+        <p>
+          <b>{NOMBRE_RED_CIERRE[redCierre]}:</b> de {num(c.solicitudes_franja)} solicitudes en la franja se pierden {num(c.perdidos)}
+          {c.recuperados > 0 && <> y se recuperan {num(c.recuperados)}</>}; solo {num(c.desviados)} se desvía a otra estación. En el mes
+          cuesta {num(c.perdida_mes)} viajes, frente a {num(otra.perdida_mes)} en la {NOMBRE_RED_CIERRE[redCierre === "habitual" ? "redundante" : "habitual"].toLowerCase()}:
+          {" "}casi nadie tiene otra estación a menos de {radio || 300} m.
+        </p>
+      </>
+    ) : <p>{errorCierre ? `No se pudo cargar el cierre: ${errorCierre}` : "Cargando el cierre…"}</p>;
+    cifras = c && estado && demandaDia ? [
+      { valor: `${num(demandaDia.atendidas)} / ${num(demandaDia.solicitudes)}`, nombre: `atendidas hasta las ${hora(t)}` },
+      { valor: num(demandaDia.porTipo[SIN_COBERTURA]), nombre: "sin estación al alcance hasta ahora" },
+      { valor: num(casoCierre === "cierre" ? c.atendidos_mes_cierre : c.atendidos_mes_normal), nombre: "viajes atendidos en el mes" },
+    ] : [];
   } else {
     cuerpo = (
       <>
@@ -469,13 +567,13 @@ function Escena({ datos, nombreTema, setTema }: { datos: Datos; nombreTema: Tema
   }
 
   const ficha = viajeSel ? (
-    <FichaViaje v={viajeSel} red={red} t={t} cerrar={() => setSeleccion(null)} verEstacion={verEstacion} />
+    <FichaViaje v={viajeSel} red={redVista} t={t} cerrar={() => setSeleccion(null)} verEstacion={verEstacion} />
   ) : rechazoSel ? (
-    <FichaRechazo r={rechazoSel} red={red} cerrar={() => setSeleccion(null)} verEstacion={verEstacion} />
+    <FichaRechazo r={rechazoSel} red={redVista} cerrar={() => setSeleccion(null)} verEstacion={verEstacion} />
   ) : elegida && sim && estado ? (
     <Ficha e={elegida} sim={sim} t={t} unidades={estado.porEstacion[elegida.i]}
       llegando={estado.enViaje.filter((x) => x.viaje?.destino === elegida.i)} reserva={red.reserva_pct}
-      acercar={() => verEstacion(elegida.i)} verViaje={(k) => { verViaje(k); if (capitulo.id !== "jornada") ir(2); }} />
+      acercar={() => verEstacion(elegida.i)} verViaje={(k) => { verViaje(k); if (capitulo.id !== "jornada" && !enCierre) ir(2); }} />
   ) : null;
 
   const conEstrategia = CON_ESTRATEGIA.includes(capitulo.id);
@@ -563,7 +661,34 @@ function Escena({ datos, nombreTema, setTema }: { datos: Datos; nombreTema: Tema
                 ))}
               </div>
             )}
-            {capitulo.id === "jornada" && demandaDia && (
+            {enCierre && infoCierre && (
+              <>
+                <div className="mapa-control">
+                  <div className="mapa-control-titulo" id="cierre-red">Red (mismos patinetes y anclajes)</div>
+                  <div className="mapa-segmentado" role="group" aria-labelledby="cierre-red">
+                    {(["habitual", "redundante"] as const).map((r) => (
+                      <button key={r} type="button" aria-pressed={redCierre === r} onClick={() => { setRedCierre(r); setSeleccion(null); }}>
+                        {NOMBRE_RED_CIERRE[r]}<small>pierde {num(infoCierre.redes[r].perdida_mes)} en el mes</small>
+                      </button>
+                    ))}
+                  </div>
+                </div>
+                <div className="mapa-control">
+                  <div className="mapa-control-titulo" id="cierre-caso">Estación</div>
+                  <div className="mapa-segmentado" role="group" aria-labelledby="cierre-caso">
+                    {(["normal", "cierre"] as const).map((k) => (
+                      <button key={k} type="button" aria-pressed={casoCierre === k} onClick={() => { setCasoCierre(k); setSeleccion(null); }}>
+                        {k === "normal" ? "Abierta" : "Cerrada"}<small>{k === "normal" ? "operación normal" : `${hora(infoCierre.inicio_s)}–${hora(infoCierre.fin_s)}`}</small>
+                      </button>
+                    ))}
+                  </div>
+                </div>
+                <button type="button" className="boton-texto" onClick={() => { setT(infoCierre.inicio_s); setJugando(true); }}>
+                  Ir al cierre ({hora(infoCierre.inicio_s)})
+                </button>
+              </>
+            )}
+            {(capitulo.id === "jornada" || enCierre) && demandaDia && (
               <div className="est est-en-mapa"><GraficoHoras demanda={demandaDia} t={t} irA={(h) => setT(h * 3600)} /></div>
             )}
             {capitulo.id === "comparar" && (
@@ -597,7 +722,7 @@ function Escena({ datos, nombreTema, setTema }: { datos: Datos; nombreTema: Tema
         </div>
       )}
 
-      {capitulo.id === "jornada" && (
+      {(capitulo.id === "jornada" || enCierre) && (
         <div className="mapa-reloj">
           <button type="button" className="boton-reproducir" onClick={() => setJugando((j) => !j)}
             aria-label={jugando ? "Pausar" : "Reproducir"} title="Barra espaciadora">
@@ -714,7 +839,7 @@ function Leyenda({ capitulo, tema, maxDemanda, maxEnergia, radio }: {
           {radio > 0 && <div className="fila">{muestra(css(tema.estacion), "anillo")} {radio} m alrededor de cada estación</div>}
         </>
       )}
-      {capitulo === "jornada" && (
+      {(capitulo === "jornada" || capitulo === "cierre") && (
         <>
           <div className="fila">{muestra(css(tema.normal), "barra")} Con patinetes y anclajes libres</div>
           <div className="fila">{muestra(css(tema.vacia), "barra")} Vacía · {muestra(css(tema.llena), "barra")} Llena</div>

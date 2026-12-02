@@ -1,0 +1,3 @@
+red,station_id,estacion,indice,solicitudes_franja,atendidos_normal_franja,atendidos_cierre_franja,perdidos,recuperados,desviados,recogidas_desviadas,devoluciones_desviadas,metros_adicionales,sin_patinete_franja,sin_anclaje_franja,sin_cobertura_franja,atendidos_mes_normal,atendidos_mes_cierre,perdida_mes,vecina_mas_usada,llegadas_desviadas_vecina,inicio,fin
+habitual,8b1e8050cd2bfff,E062,61,454,344,325,19,0,1,0,1,72.061711447,28,5,96,18861,18843,18,8b1e8052a6b4fff,1,2021-02-27T16:00:00,2021-02-27T20:00:00
+redundante,8b1e8050cd2bfff,E062,61,454,349,329,21,1,1,0,1,34.686392216,23,6,96,18764,18747,17,8b1e8052a6b4fff,1,2021-02-27T16:00:00,2021-02-27T20:00:00
