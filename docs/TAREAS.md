@@ -34,6 +34,7 @@ El reparto y la revisión cruzada de cada bloque están en [PLAN.md, sección 10
 | Revisión con los tutores · Red al 84 % con separación mínima | T83–T86 | Javier (T84 con Alejandro) |
 | Comparación de criterios de acogida y del número de estaciones | T87–T93 | Javier |
 | Estrategias de acogida, distancia a pie y carga en el mapa | T94–T100 | Javier |
+| Soluciones finales de red y recarga | T101–T102 | Javier (revisión de recarga con Alejandro) |
 
 ## Fase 0. Datos: puesta en marcha, limpieza y exploración (hasta el 23/11)
 
@@ -204,3 +205,10 @@ estrategias de carga y flotas menores, y la interfaz del mapa se rehace. Detalle
 | T98 | Interfaz del mapa 3D: componentes accesibles, cifras animadas, barra de tiempo con el histograma del día, viajes con estela, ayuda y modo presentación | E | Javier | hecha | Web, `#/mapa` · [Mapa 3D](../frontend/src/mapa/Mapa3D.tsx) |
 | T99 | Rediseñar la red midiendo el acceso andando (candidatos, cobertura, separación y ubicación con distancias a pie) en lugar de en recta | E | Javier | hecha | [Método y resultados](comparacion_acogida.md#t99-rediseño-con-rutas-a-pie) · [Comparación](../resultados/tablas/movilidad/T99_comparacion.csv) · [Coordenadas](../resultados/tablas/movilidad/T99_estaciones.csv) · [Gráfica](../resultados/figuras/movilidad/T99_cobertura_peatonal.pdf) · Vista de comparación web y memoria |
 | T100 | Dimensionar y simular la red peatonal de 102 estaciones y compararla con la red actual | E | Javier | hecha | [Método y resultados](comparacion_acogida.md#t100-dimensionado-de-la-red-peatonal) · [Comparación](../resultados/tablas/movilidad/T100_comparacion.csv) · [Stock por estación](../resultados/tablas/movilidad/T100_estaciones.csv) · [Sensibilidad al rebalanceo](../resultados/tablas/movilidad/T100_rebalanceo.csv) |
+
+## Soluciones finales de red y recarga
+
+| ID | Tarea | Tipo | Responsable | Estado | Entrega |
+|---|---|---|---|---|---|
+| T101 | Diseñar redes para maximizar beneficio o cubrir al menos el 84 %, 90 % y 95 % de los viajes, con acceso inferior a 300, 400 y 500 m en ambos extremos, en recta y a pie | E | Javier | pendiente | [Plan](PLAN.md#t101-una-red-para-cada-objetivo-de-cobertura-o-beneficio) · Matriz de 24 casos con estaciones, patinetes, plazas de estacionamiento, cobertura, servicio y resultado económico. Mostrar en la presentación las soluciones y las metas que queden sin alcanzar |
+| T102 | Optimizar los cargadores por estación y ajustar con ellos la generación solar, la batería estacionaria y la política de carga | E | Javier | pendiente | [Plan](PLAN.md#t102-cargadores-por-estación-y-aprovechamiento-solar) · Comparar con T96 y un cargador por anclaje. Cotejar servicio, potencia, energía y coste en la referencia y las finalistas de T101. Incorporar el resultado a la presentación |

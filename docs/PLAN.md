@@ -282,6 +282,71 @@ puede recortar en la carga.
   interfaz se rehace con componentes accesibles, cifras animadas, barra de tiempo con el
   histograma del día, viajes con estela y un modo presentación.
 
+### Soluciones finales de red y recarga (T101–T102)
+
+#### T101. Una red para cada objetivo de cobertura o beneficio
+
+Construir una matriz de **24 casos**. Las cuatro filas son **maximizar el beneficio** y
+**cubrir al menos el 84 %, el 90 % o el 95 % de los viajes elegibles de febrero**.
+Las seis columnas cruzan los umbrales de **menos de 300, 400 y 500 m** con la medición
+**en línea recta o a pie por la red de calles**. El umbral debe cumplirse en el origen
+y en el destino. Comparar cada caso con la red archivada de 128 estaciones e indicar la
+convención del límite de 300 m que usa esa referencia.
+
+1. **Buscar y dimensionar cada red.** Reusar el barrido geométrico de T91 y el catálogo,
+   las rutas y el rediseño de T99. Cambiar el número y la ubicación de las estaciones
+   según el objetivo y la distancia, con el mismo catálogo de candidatos y las mismas
+   restricciones de emplazamiento y separación. Para cada meta, buscar el menor número
+   de estaciones que la alcanza y ajustar patinetes, plazas de estacionamiento (anclajes)
+   y rebalanceo con T100. Entre alternativas del mismo tamaño y cobertura suficiente,
+   comparar coste y servicio. Si una meta queda sin solución, publicar la mayor cobertura
+   encontrada y distinguir una inviabilidad demostrada de una búsqueda sin solución.
+2. **Medir cobertura y servicio.** La meta de cobertura cuenta los viajes con ambos
+   extremos cubiertos sobre todos los elegibles. La simulación mide cuántos se atienden
+   realmente y por qué se pierden los demás. Aplicar también el objetivo operativo de
+   T100 sobre los viajes cubiertos y mostrar si se alcanza. Usar la misma demanda y
+   política de rebalanceo de partida. Para las finalistas, contrastar el stock fijo con
+   los perfiles de T85 y medir la variación semanal.
+3. **Estimar el beneficio.** Aplicar la tarifa de T18 a los viajes atendidos. Restar los
+   costes de estaciones, patinetes, anclajes y cargadores en el mismo horizonte que los
+   ingresos, además de recarga, mantenimiento y rebalanceo. Usar costes con fuente y
+   explicitar las vidas útiles. Elegir la alternativa más rentable de las evaluadas e
+   indicar su cobertura y su sensibilidad a tarifa, demanda y costes. Si faltan precios
+   decisivos, publicar los puntos de equilibrio y las condiciones bajo las que cambia la
+   elección.
+4. **Preparar la defensa.** Publicar cada caso con cobertura lograda, viajes atendidos,
+   estaciones, patinetes, anclajes, beneficio estimado o su condición de equilibrio y
+   estado de la meta. Conservar los emplazamientos y los resultados de simulación para
+   reproducir cada fila. Llevar a la presentación la matriz, destacar las soluciones
+   que cambian la decisión y mostrar qué se gana y qué recursos añade pasar del 84 %
+   al 90 % o al 95 %.
+
+#### T102. Cargadores por estación y aprovechamiento solar
+
+Partir del simulador de baterías y de los cargadores compartidos de T96, con los perfiles
+solares y el balance de la fase 3. Estimar cuántos cargadores simultáneos necesita
+**cada estación** en la red actual y en las finalistas de T101. La batería disponible
+en T96 orienta la reducción. Medir cuántos patinetes quedan listos por estación y franja.
+
+1. **Dimensionar cargadores y política de carga.** Comparar un cargador por anclaje,
+   las proporciones fijas de T96 y una asignación ajustada a cada estación, manteniendo
+   registradas las plazas de estacionamiento. Simular carga inmediata, carga por nivel
+   de batería y carga con prioridad solar. Aplicar la reserva de batería y el objetivo
+   operativo existentes. Explicar cómo acceden los patinetes a los cargadores compartidos
+   y qué operación extra requieren.
+2. **Ajustar conjuntamente cargadores y energía.** Comparar suministro de red, solar
+   con respaldo de red y solar con batería estacionaria cuando lo justifique el balance.
+   Elegir emplazamientos para los paneles según demanda horaria, generación, espacio y
+   sombras. Si concentrar la carga en horas de sol reduce la disponibilidad o eleva
+   el pico de potencia, ajustar el horario, la potencia disponible o el número de
+   cargadores y repetir la simulación. Contrastar las finalistas con alta demanda y
+   baja producción y cotejar la energía pendiente al cierre.
+3. **Decidir con servicio, potencia y coste.** Entregar cargadores por estación y red,
+   potencia instalada y pico, batería mínima y colas, rechazos por batería, kWh de red,
+   energía solar aprovechada y coste con fuentes. Mostrar en la presentación cuántos
+   cargadores se pueden ahorrar, dónde compensa instalar solar y cuánto cambia el
+   resultado económico de las finalistas de T101 al actualizar el coste de recarga.
+
 ### Resultado preliminar y comparaciones
 
 En una comprobación exploratoria con la red T36 de 162 estaciones y radio de 300 m se hicieron cinco sustituciones entre los 508 emplazamientos distintos del barrido exportado. Se eligió cada cambio con los viajes del 1 al 21 de febrero, buscando más viajes con al menos dos estaciones accesibles en cada extremo por distancia geométrica y conservando la cobertura OD ordinaria del ajuste. En la semana del 22 al 28 subieron de **704 a 929** los viajes con esa redundancia, y de **4 982 a 4 993** los viajes con ambos extremos cubiertos. Regenerar la comparación con el código del proyecto y verificar cuánto se conserva al introducir distancias a pie, inventario y reservas. [Candidatos y red preliminar de T36](../frontend/public/demo/networks/barrido.json)
@@ -375,7 +440,7 @@ Cada escenario apunta a una sola red y a sus propias series. Guardar en el manif
 - **Consumo.** Comparar intensidad y kWh agregados de los modelos. Explicar los efectos de las hipótesis de velocidad y pendiente sobre los escenarios de energía.
 - **Estación.** Mostrar la demanda de las estaciones, la ficha de la elegida y una jornada de generación, consumo, batería y red. Incluir la tabla de diseños y el criterio de autonomía.
 - **Conclusiones.** Responder a las preguntas iniciales con cifras y exponer qué puede cambiar por falta de trayectorias, un único mes de datos, cambios de comportamiento con estaciones, meteorología típica o viabilidad urbana pendiente.
-- **Defensa.** Preparar las diapositivas y una demo que compartan cifras, escenario e identificador de ejecución. Ambos miembros ensayan una explicación de cada parte y el cambio al respaldo grabado. [Guía de la presentación](../presentacion/README.md)
+- **Defensa.** Preparar las diapositivas y una demo que compartan cifras, escenario e identificador de ejecución. Incluir la comparación de soluciones de red por objetivo y criterio de acceso (T101) y la decisión sobre cargadores y solar (T102). Ambos miembros ensayan una explicación de cada parte y el cambio al respaldo grabado. [Guía de la presentación](../presentacion/README.md)
 - **Entrega.** Probar en una copia limpia el comando que regenera resultados y empaquetar `GZZ-P3.pdf` y `GZZ-P3_code/` en el comprimido de Moodle. Mantener accesible la demo y su respaldo para la defensa. [Formato oficial](enunciado.md#entregable)
 
 ## 10. Calendario y reparto
