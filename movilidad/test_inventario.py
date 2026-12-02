@@ -157,6 +157,43 @@ def test_referencia_y_dimensionado():
     assert r.resumen["n_atendido"] == 3
 
 
+def test_stock_se_ajusta_a_ambos_cambios_de_tipo():
+    # 2 de enero de 1970 es viernes. El corte del sábado y del lunes cambia el objetivo.
+    viernes = DIA + 8 * 3600
+    dem = demanda([(viernes, viernes + 60, [0], [0]),
+                   (viernes + DIA, viernes + DIA + 60, [1], [1]),
+                   (viernes + 3 * DIA, viernes + 3 * DIA + 60, [0], [0])])
+    r = sim(dem, red(2), [[1, 0], [0, 1]], [1, 1], rebalanceo=1)
+    assert r.viajes.resultado.tolist() == ["atendido"] * 3
+    assert list(zip(r.noches.tipo_saliente, r.noches.tipo_entrante)) == [(0, 1), (1, 1), (1, 0)]
+    assert r.noches.patinetes_movidos.tolist() == [1, 0, 1]
+    np.testing.assert_allclose(r.noches.km, [.1, 0, .1])
+    assert r.estaciones.stock_final.sum() == r.resumen["flota"] == 1
+
+
+def test_stock_fin_de_semana_respeta_reserva_y_limite():
+    sabado = 2 * DIA + 8 * 3600
+    corte_lunes = 4 * DIA + 4 * 3600
+    dem = demanda([(sabado, sabado + 60, [1], [1]),
+                   (corte_lunes - 60, corte_lunes + 60, [1], [0]),
+                   (corte_lunes, corte_lunes + 30, [0], [0])])
+    stock = [[2, 0], [0, 2]]
+    r = sim(dem, red(2), stock, [2, 2], rebalanceo=1)
+    assert r.estaciones.stock_inicial.tolist() == [0, 2]
+    assert r.noches.en_viaje.tolist() == [0, 1]
+    assert r.noches.patinetes_movidos.tolist() == [0, 1]
+    assert r.viajes.resultado.tolist() == ["atendido"] * 3
+    assert r.estaciones.stock_final.tolist() == [2, 0]
+    sin = sim(dem, red(2), stock, [2, 2])
+    assert sin.viajes.resultado.iloc[-1] == "sin_patinete"
+
+
+def test_perfiles_incompatibles_no_se_simulan():
+    dem = demanda([(T0, T0 + 60, [0], [0])])
+    for stock in ([[1, 0], [0, 2]], [[1, 1], [0, 2]]):
+        np.testing.assert_raises(ValueError, sim, dem, red(2), stock, [1, 1])
+
+
 def test_repartir():
     assert repartir([1, 1, 2], 7).tolist() == [2, 2, 3]
     assert repartir([5, 0, 5], 3).sum() == 3

@@ -1,0 +1,10 @@
+escenario,transicion,noches,patinetes_movidos,km,deficit_despues
+actual_300_recta,mismo_tipo,20,1936,2822.792174732,91
+actual_300_recta,viernes_sabado,4,400,623.887159628,71
+actual_300_recta,domingo_lunes,3,291,414.366212454,37
+actual_500_dimensionada,mismo_tipo,20,1839,2916.209544940,22
+actual_500_dimensionada,viernes_sabado,4,396,637.648810157,4
+actual_500_dimensionada,domingo_lunes,3,277,421.845648748,5
+t99_102_500_dimensionada,mismo_tipo,20,1570,2686.002777325,0
+t99_102_500_dimensionada,viernes_sabado,4,367,660.372469988,0
+t99_102_500_dimensionada,domingo_lunes,3,236,447.690371200,0

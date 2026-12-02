@@ -16,12 +16,8 @@ from redes import guardar, leer
 from ubicacion import RED_RECOMENDADA, viajes_mes
 
 
-def comparar():
-    conf = cargar_criterios()
-    criterios, diseno = conf["criterios"], conf["diseno"]
-    mov = cargar_config()["movilidad"]
-    limite = mov["rebalanceo_base_patinetes_dia"]
-    factor = mov["factor_rodeo"]
+def escenarios(criterios, factor):
+    """Redes y demandas comparables, con las mismas distancias de T99."""
     viajes = viajes_mes()
     cat = candidatos()
     corte = max(criterios[c]["radio_m"] for c in RADIOS)
@@ -38,14 +34,29 @@ def comparar():
         np.testing.assert_array_equal(est[["lon", "lat"]], cat.iloc[columnas][["lon", "lat"]])
 
     actual_red = Red.de_tabla(actual, 300)
-    stock_actual = actual.stock_inicial.to_numpy(int)
-    anclajes_actual = actual.anclajes.to_numpy(int)
-    r_recta = simular(demanda(viajes, actual_red, criterios["r300"], factor),
-                      actual_red, stock_actual, anclajes_actual, limite)
+    dem_recta = demanda(viajes, actual_red, criterios["r300"], factor)
     dem_actual = demanda(viajes, actual_red, criterios["r500"], factor, pie=denso(m, columnas_actual))
-    r_actual = simular(dem_actual, actual_red, stock_actual, anclajes_actual, limite)
     red_nueva = Red.de_tabla(nueva, 500)
     dem_nueva = demanda(viajes, red_nueva, criterios["r500"], factor, pie=denso(m, columnas_nueva))
+    return {
+        "actual_300_recta": (actual, actual_red, dem_recta, "recta", 300),
+        "actual_500_dimensionada": (actual, actual_red, dem_actual, "a pie", 500),
+        "t99_102_500_dimensionada": (nueva, red_nueva, dem_nueva, "a pie", 500),
+    }
+
+
+def comparar():
+    conf = cargar_criterios()
+    mov = cargar_config()["movilidad"]
+    limite = mov["rebalanceo_base_patinetes_dia"]
+    diseno = conf["diseno"]
+    casos = escenarios(conf["criterios"], mov["factor_rodeo"])
+    actual, actual_red, dem_recta, _, _ = casos["actual_300_recta"]
+    _, _, dem_actual, _, _ = casos["actual_500_dimensionada"]
+    stock_actual = actual.stock_inicial.to_numpy(int)
+    anclajes_actual = actual.anclajes.to_numpy(int)
+    r_recta = simular(dem_recta, actual_red, stock_actual, anclajes_actual, limite)
+    r_actual = simular(dem_actual, actual_red, stock_actual, anclajes_actual, limite)
 
     t95 = leer("T95_red_actual").set_index(["criterio", "distancia"])
     for r, k in ((r_recta, ("r300", "recta")), (r_actual, ("r500", "pie"))):
@@ -57,11 +68,11 @@ def comparar():
     comparacion = [resumir("actual_300_recta", r_recta, "recta", 300),
                    resumir("actual_500_pie", r_actual, "a pie", 500)]
     etapas, traslados, rebalanceo = [], [], []
-    for nombre, est, red, dem in (("actual_500_dimensionada", actual, actual_red, dem_actual),
-                                   ("t99_102_500_dimensionada", nueva, red_nueva, dem_nueva)):
+    for nombre in ("actual_500_dimensionada", "t99_102_500_dimensionada"):
+        est, red, dem, distancia, metros = casos[nombre]
         print(f"Dimensionando {nombre} ({red.n} estaciones)", flush=True)
         r, stock, anclajes, cambios, proceso = ajustar_inventario(dem, red, diseno, limite)
-        comparacion.append(resumir(nombre, r, "a pie", 500))
+        comparacion.append(resumir(nombre, r, distancia, metros))
         etapas.extend({"escenario": nombre, **f} for f in proceso)
         traslados.append(cambios.reindex(columns=["paso", "tipo", "sale", "entra", "atendidos"])
                          .assign(escenario=nombre))
@@ -70,7 +81,7 @@ def comparar():
         etapas.append({"escenario": nombre, "etapa": "un patinete menos", **ant.resumen})
         for tope in sorted({limite, *mov["rebalanceo_sensibilidad_patinetes_dia"]}):
             resultado = r if tope == limite else simular(dem, red, stock, anclajes, tope)
-            rebalanceo.append(resumir(nombre, resultado, "a pie", 500))
+            rebalanceo.append(resumir(nombre, resultado, distancia, metros))
         if nombre.startswith("t99_"):
             t99 = leer("T99_comparacion").query("criterio == 'r500' and escenario == 'objetivo'").iloc[0]
             assert red.n == t99.estaciones and r.resumen["cubiertas"] == t99.cubiertas

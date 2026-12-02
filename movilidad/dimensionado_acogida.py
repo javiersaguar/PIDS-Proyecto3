@@ -10,28 +10,52 @@ from acogida import cargar_criterios, demanda
 from capacidad import Base, MODULO, MINIMO_ANCLAJES, anclajes_t80, despliegue_t81
 from comun.config import cargar_config
 from comun.figuras import guardar_figura, plt
-from inventario import Red, dimensionar, referencia, repartir_flota, simular
+from inventario import Red, dias_naturales, dimensionar, referencia, repartir_flota, simular, tipo_dia
 from redes import guardar, leer
 from ubicacion import CUANTILES, flota_minima, marginal, viajes_mes
 
 
-def ajustar_inventario(dem, red, diseno, limite):
+def dimensionar_por_tipo(ref, cuantil, tipos):
+    """Dimensiona cada perfil y usa la mayor flota y capacidad necesarias."""
+    stocks, anclajes = zip(*(dimensionar({k: ref[k][:, tipos == i] for k in ("necesidad", "excedente")},
+                                        cuantil) for i in range(2)))
+    plazas = np.maximum(*anclajes)
+    flota = max(s.sum() for s in stocks)
+    return repartir_flota(stocks, plazas, flota), plazas
+
+
+def ajustar_inventario(dem, red, diseno, limite, *, por_tipo=False):
     """Ensaya cuantiles, reduce la flota y mejora su reparto por estación."""
     ref = referencia(dem, red.n)
     etapas = []
     objetivo = diseno["servicio_cubiertos_pct"]
+    if por_tipo:
+        primero, ultimo = dias_naturales(dem)
+        tipos = tipo_dia(np.arange(primero, ultimo + 1))
+        if len(np.unique(tipos)) != 2:
+            raise ValueError("El periodo de dimensionado debe incluir ambos tipos de día.")
     for q in CUANTILES:
-        stock, plazas = dimensionar(ref, q)
+        stock, plazas = dimensionar_por_tipo(ref, q, tipos) if por_tipo else dimensionar(ref, q)
         r = simular(dem, red, stock, plazas, limite)
         etapas.append({"etapa": f"cuantil {q}", **r.resumen})
         if r.resumen["pct_atendidos_cubiertos"] >= objetivo:
             break
-    f = flota_minima(dem, red, stock, plazas, limite, int(stock.sum()), objetivo=objetivo) or int(stock.sum())
+    flota = int(stock.sum(axis=-1).max())
+    f = flota_minima(dem, red, stock, plazas, limite, flota, objetivo=objetivo) or flota
     stock = repartir_flota(stock, plazas, f)
     stock, plazas, cambios = marginal(dem, red, stock, plazas, limite, pasos=diseno["pasos_marginales"])
-    f = flota_minima(dem, red, stock, plazas, limite, int(stock.sum()), paso=1, objetivo=objetivo) or int(stock.sum())
+    f = flota_minima(dem, red, stock, plazas, limite, f, paso=1, objetivo=objetivo) or f
     stock = repartir_flota(stock, plazas, f)
     base = simular(dem, red, stock, plazas, limite)
+    if por_tipo:
+        # El redondeo puede cambiar qué estación pierde la siguiente unidad.
+        # Comprobar la reducción desde los dos perfiles que se entregan.
+        while f > 1:
+            menor = repartir_flota(stock, plazas, f - 1)
+            prueba = simular(dem, red, menor, plazas, limite)
+            if prueba.resumen["pct_atendidos_cubiertos"] < objetivo:
+                break
+            f, stock, base = f - 1, menor, prueba
     if base.resumen["pct_atendidos_cubiertos"] < objetivo:
         raise ValueError(f"No se alcanza el {objetivo} % de servicio en la red de {red.n} estaciones")
     etapas.append({"etapa": "dimensionado final", **base.resumen})

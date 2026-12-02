@@ -122,6 +122,11 @@ def dias(t, dem, hora_corte=HORA_CORTE):
     return np.clip((np.asarray(t) - hora_corte * 3600) // DIA_S, d0, d1)
 
 
+def tipo_dia(dia):
+    """0 para lunes a viernes, 1 para sábado y domingo (día 0: jueves)."""
+    return (((np.asarray(dia) + 3) % 7) >= 5).astype(int)
+
+
 def horizonte(dem, hora_corte=HORA_CORTE):
     """Inicio y fin del periodo simulado (días naturales) y cortes nocturnos intermedios."""
     d0, d1 = dias_naturales(dem)
@@ -198,14 +203,16 @@ def repartir_flota(stock_diseno, anclajes, flota):
     anclajes de cada una (T34). Con la flota del diseño devuelve el stock de diseño."""
     stock_diseno = np.asarray(stock_diseno, int)
     anclajes = np.asarray(anclajes, int)
+    if stock_diseno.ndim == 2:
+        return np.stack([repartir_flota(perfil, anclajes, flota) for perfil in stock_diseno])
     if flota > anclajes.sum():
         raise ValueError("La flota no cabe en los anclajes.")
     stock = np.zeros_like(anclajes)
-    libres = np.ones(len(anclajes), bool)
     while (falta := flota - stock.sum()) > 0:
-        extra = repartir(np.where(libres, stock_diseno, 0), falta)
-        stock = np.minimum(stock + extra, anclajes)
         libres = stock < anclajes
+        pesos = np.where(libres, stock_diseno, 0)
+        extra = repartir(pesos if pesos.any() else libres, falta)
+        stock = np.minimum(stock + extra, anclajes)
     return stock
 
 
@@ -230,7 +237,10 @@ def simular(dem, red, stock, anclajes, rebalanceo_max, *, desvio=True, hora_cort
     """Simula el mes con patinetes y anclajes limitados.
 
     `stock` es el inventario de arranque y el objetivo del rebalanceo nocturno (salvo que
-    se dé `objetivo`). `rebalanceo_max` es el máximo de patinetes que se mueven cada noche.
+    se dé `objetivo`). Con dos filas, contiene los stocks laborable y de fin de semana:
+    se inicia con el perfil del primer día y se usa el del día entrante en cada corte.
+    Ambos perfiles suman la misma flota y comparten anclajes. `rebalanceo_max` es el
+    máximo de patinetes que se mueven cada noche, también al cambiar de tipo.
     `prioridad[s, stock]` da el beneficio marginal estimado de añadir una unidad.
     `cierre` es (índice de estación, inicio incluido, fin excluido) en segundos locales.
     Durante el cierre se suspenden nuevas asignaciones y se mantienen las reservas.
@@ -238,14 +248,23 @@ def simular(dem, red, stock, anclajes, rebalanceo_max, *, desvio=True, hora_cort
     """
     if factor_rodeo is None:
         factor_rodeo = cargar_config()["movilidad"]["factor_rodeo"]
-    stock = np.asarray(stock, int).copy()
+    perfiles = np.asarray(stock, int).copy()
     cap = np.asarray(anclajes, int).copy()
+    por_tipo = perfiles.ndim == 2
+    t_ini, t_fin, cortes = horizonte(dem, hora_corte)
+    if por_tipo:
+        if perfiles.shape != (2, red.n) or perfiles[0].sum() != perfiles[1].sum():
+            raise ValueError("Los dos perfiles deben tener una sola flota y cubrir toda la red.")
+        if objetivo is not None:
+            raise ValueError("Los dos perfiles ya fijan el objetivo de cada noche.")
+        stock = perfiles[int(tipo_dia(t_ini // DIA_S))]
+    else:
+        stock = perfiles
     objetivo = stock.copy() if objetivo is None else np.asarray(objetivo, int)
-    if np.any(stock > cap) or np.any(stock < 0):
+    if np.any(perfiles > cap) or np.any(perfiles < 0):
         raise ValueError("El stock inicial no cabe en los anclajes.")
     n_est, flota = red.n, int(stock.sum())
     inv, res = stock.copy(), np.zeros(n_est, int)
-    t_ini, t_fin, cortes = horizonte(dem, hora_corte)
     if cierre is not None and not 0 <= cierre[0] < n_est:
         raise ValueError("La estación cerrada no pertenece a la red.")
     ventana = observacion if observacion is not None else cierre[1:] if cierre is not None else None
@@ -254,7 +273,8 @@ def simular(dem, red, stock, anclajes, rebalanceo_max, *, desvio=True, hora_cort
     electrica = FlotaElectrica(carga, stock, t_ini, dem.n) if carga is not None else None
     if prioridad is not None:
         prioridad = np.asarray(prioridad, float)
-        if prioridad.ndim != 2 or prioridad.shape[0] != n_est or prioridad.shape[1] <= objetivo.max():
+        objetivo_max = perfiles.max() if por_tipo else objetivo.max()
+        if prioridad.ndim != 2 or prioridad.shape[0] != n_est or prioridad.shape[1] <= objetivo_max:
             raise ValueError("La prioridad debe cubrir todas las estaciones y el stock objetivo.")
 
     # Acumuladores de ocupación ponderados por tiempo.
@@ -300,8 +320,10 @@ def simular(dem, red, stock, anclajes, rebalanceo_max, *, desvio=True, hora_cort
         for s in range(n_est):
             tocar(s, t)
         movidos, metros = 0, 0.0
-        sobra = np.maximum(inv - objetivo, 0)
-        falta = np.minimum(np.maximum(objetivo - inv, 0), cap - inv - res)
+        dia = t // DIA_S
+        meta = perfiles[int(tipo_dia(dia))] if por_tipo else objetivo
+        sobra = np.maximum(inv - meta, 0)
+        falta = np.minimum(np.maximum(meta - inv, 0), cap - inv - res)
         antes = int(falta.sum())
         if cierre is not None and cierre[1] <= t < cierre[2]:
             sobra[cierre[0]] = 0
@@ -444,6 +466,10 @@ def simular(dem, red, stock, anclajes, rebalanceo_max, *, desvio=True, hora_cort
     horas_viaje = float((dem.t_d[atendido] - dem.t_o[atendido]).sum()) / 3600
     noches = pd.DataFrame(noches, columns=["corte", "patinetes_movidos", "km", "deficit_antes",
                                            "deficit_despues", "en_viaje"])
+    if por_tipo:
+        dias_corte = noches["corte"].to_numpy(dtype=np.int64) // DIA_S
+        noches["tipo_saliente"] = tipo_dia(dias_corte - 1)
+        noches["tipo_entrante"] = tipo_dia(dias_corte)
     resumen = {
         "flota": flota, "anclajes": int(cap.sum()), "rebalanceo_max": rebalanceo_max, "desvio": desvio,
         "solicitudes": dem.n, "cubiertas": cubiertos,

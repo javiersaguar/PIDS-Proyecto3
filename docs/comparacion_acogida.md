@@ -405,12 +405,15 @@ con el stock archivado y el mismo acceso a pie, se atienden 221 viajes
 menos y se ahorran 108 patinetes y 254 anclajes.
 
 En la red de 102 estaciones se ejecutan 2 182 traslados nocturnos
-(3 776 km aproximados en recta). Sin rebalanceo se atienden 16 950 viajes,
+(3 776 km aproximados con el factor de rodeo). Sin rebalanceo se atienden 16 950 viajes,
 el 86,24 % de los cubiertos. Subir de 100 a 220 traslados máximos por
 noche conserva los 18 675 atendidos. La mejor red ensayada depende del
 objetivo de servicio, del rebalanceo y de la demanda de febrero. Se
 compara el inventario operativo; la energía y el coste de implantar este
 trazado requieren su propio análisis.
+
+[T85](estudio_ubicacion.md#8-t85-stock-por-tipo-de-día) compara este stock fijo con dos
+repartos de la misma flota para laborables y fines de semana.
 
 [Comparación](../resultados/tablas/movilidad/T100_comparacion.csv) ·
 [Stock y anclajes de la red nueva](../resultados/tablas/movilidad/T100_estaciones.csv) ·

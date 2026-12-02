@@ -246,11 +246,81 @@ y la presentación, todo con febrero completo:
 - El diseño mide el acceso en línea recta. T94 lo mide andando en toda Roma: con la regla de
   300 m solo el 54,0 % de los extremos tiene estación (90,7 % en recta) y la red atiende
   6 874 viajes en lugar de 18 861 ([comparación de criterios](comparacion_acogida.md)).
-  Rediseñar la red con distancias a pie queda como T99.
+  El rediseño y su dimensionado se recogen en [T99 y T100](comparacion_acogida.md#t99-rediseño-con-rutas-a-pie).
 
-## 8. Pendiente
+## 8. T85. Stock por tipo de día
 
-- **T85.** Patinetes por estación según el tipo de día (laborable y fin de semana), con
-  anclajes únicos, una sola flota y rebalanceo al cambiar de tipo.
+Se comparan dos objetivos de stock por estación, de lunes a viernes y de sábado
+a domingo. El día de servicio cambia a las 04:00, el corte ya utilizado por el
+simulador de inventario. Se parte del perfil del primer día. Los viajes que
+cruzan el corte mantienen su reserva de anclaje y los patinetes en ruta no se
+pueden trasladar. Cada noche se intenta alcanzar el perfil del día entrante
+con el mismo máximo de 100 traslados, usando la regla de déficit. El inventario
+que no se consigue reponer pasa al día siguiente.
+
+El protocolo de T100 se aplica primero a cada grupo de días: cuantil del stock
+necesario y cuantil del aumento sobre el stock de arranque. Se instalan en
+cada estación los anclajes del mayor de ambos dimensionados, pues se usan en
+momentos distintos. Se toma la mayor de las dos flotas iniciales y se reparte
+esa misma cantidad con los pesos de cada perfil. Así los dos repartos usan
+todos los patinetes y no requieren una flota de reserva entre semana.
+El resto del ajuste se evalúa sobre todo febrero, con el objetivo del 95 %
+de los viajes cubiertos y los pasos marginales de `criterios.yaml`. Los
+traslados marginales de stock se proponen según los rechazos del tipo
+de día y se aceptan si mejoran el servicio mensual. Los de anclajes
+respetan los dos perfiles. Se comprueba que quitar otro patinete con el
+reparto entregado deja cada caso por debajo del objetivo. Es un resultado
+del dimensionado ensayado, sujeto a la distribución de plazas y a la demanda.
+
+| Red y acceso | Patinetes, fijo → por tipo | Anclajes, fijo → por tipo | Atendidos, fijo → por tipo | Traslados, fijo → por tipo | km estimados, fijo → por tipo |
+|---|---:|---:|---:|---:|---:|
+| Actual, 300 m en recta | 375 → 370 | 978 → 926 | 18 734 → 18 736 | 2 605 → 2 627 | 3 547 → 3 861 |
+| Actual, 500 m a pie | 335 → 316 | 759 → 797 | 18 573 → 18 582 | 2 425 → 2 512 | 3 896 → 3 976 |
+| Rediseño de 102, 500 m a pie | 292 → 300 | 724 → 684 | 18 675 → 18 674 | 2 182 → 2 173 | 3 776 → 3 794 |
+
+Para aislar el efecto de los perfiles, el stock fijo de 300 m también se
+dimensiona al 95 % con el mismo protocolo. El stock oficial archivado
+(400 patinetes, 978 anclajes y 18 861 atendidos) se conserva como referencia.
+Los dos casos de 500 m se comparan directamente con el stock fijo de T100.
+
+| Red y acceso | Viernes a sábado, traslados / km | Domingo a lunes, traslados / km | Mismo tipo, traslados / km |
+|---|---:|---:|---:|
+| Actual, 300 m en recta | 400 / 624 | 291 / 414 | 1 936 / 2 823 |
+| Actual, 500 m a pie | 396 / 638 | 277 / 422 | 1 839 / 2 916 |
+| Rediseño de 102, 500 m a pie | 367 / 660 | 236 / 448 | 1 570 / 2 686 |
+
+Febrero incluye cuatro cortes de viernes a sábado y tres de domingo a lunes
+dentro del horizonte. Los kilómetros suman las distancias geodésicas de las
+parejas origen–destino de cada traslado, con el `factor_rodeo` del simulador.
+Sirven para comparar el esfuerzo. La ruta de un vehículo que agrupa varias
+recogidas y entregas requiere otra planificación.
+
+En la red de 102 estaciones se ahorran 40 anclajes a cambio de 8 patinetes
+más, 1 viaje atendido menos y 18 km estimados más en todo febrero. El servicio
+es del 95,01 % de los viajes cubiertos en el mes, 95,15 % en laborables y
+94,66 % en fines de semana. El 95 % se aplica al mes; cada grupo se publica
+por separado para que esa diferencia quede visible. Si se prioriza reducir
+flota, el stock fijo de T100 sigue siendo preferible en el rediseño. Si la
+restricción principal es el espacio para anclajes, los dos perfiles ofrecen
+una alternativa. Para escoger por coste harían falta precios de ambas
+capacidades y del rebalanceo, y para validar los perfiles harían falta
+observaciones de otros meses.
+
+[Comparación mensual](../resultados/tablas/movilidad/T85_comparacion.csv) ·
+[Stock por estación](../resultados/tablas/movilidad/T85_estaciones.csv) ·
+[Noche a noche](../resultados/tablas/movilidad/T85_noches.csv) ·
+[Transiciones](../resultados/tablas/movilidad/T85_rebalanceo.csv) ·
+[Servicio por tipo](../resultados/tablas/movilidad/T85_tipo_dia.csv) ·
+[Dimensionado](../resultados/tablas/movilidad/T85_dimensionado.csv)
+
+Desde la raíz, tras regenerar las entradas de T99 y T100 si cambian:
+
+```powershell
+$env:PYTHONPATH = ".;movilidad;estacion_recarga"
+.venv/Scripts/python.exe -X utf8 movilidad/dimensionado_dia.py
+```
+
+## 9. Pendiente
+
 - Acordar con Alejandro el `factor_rodeo` de `config.yaml` (1,329 frente al 1,331 de T15) y
   los periodos que aún describe.

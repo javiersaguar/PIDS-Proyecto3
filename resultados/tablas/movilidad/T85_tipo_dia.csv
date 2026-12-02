@@ -1,0 +1,7 @@
+escenario,tipo,solicitudes,cubiertas,atendidos,pct_atendidos_cubiertos,sin_patinete,sin_anclaje
+actual_300_recta,laborable,16741,14146,13544,95.744380037,491,111
+actual_300_recta,fin_de_semana,6629,5573,5192,93.163466715,291,90
+actual_500_dimensionada,laborable,16741,14047,13370,95.180465580,535,142
+actual_500_dimensionada,fin_de_semana,6629,5502,5212,94.729189386,229,61
+t99_102_500_dimensionada,laborable,16741,14128,13443,95.151472254,437,248
+t99_102_500_dimensionada,fin_de_semana,6629,5526,5231,94.661599710,185,110

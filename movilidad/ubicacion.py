@@ -1311,12 +1311,12 @@ PASOS_MARGINALES = 80
 RECEPTORAS = 8
 
 
-def rechazos(dem, r, n):
+def rechazos(dem, r, n, seleccion=True):
     """Rechazos por falta de patinete (estación más cercana al origen) y de anclaje (al destino)."""
     o, d = dem.mas_cercana()
     res = r.viajes["resultado"].to_numpy()
-    sin_p = np.bincount(o[(res == "sin_patinete") & (o >= 0)], minlength=n)
-    sin_a = np.bincount(d[(res == "sin_anclaje") & (d >= 0)], minlength=n)
+    sin_p = np.bincount(o[(res == "sin_patinete") & (o >= 0) & seleccion], minlength=n)
+    sin_a = np.bincount(d[(res == "sin_anclaje") & (d >= 0) & seleccion], minlength=n)
     return sin_p, sin_a
 
 
@@ -1327,40 +1327,47 @@ def marginal(dem, red, stock, anclajes, reb, pasos=PASOS_MARGINALES):
     llena, sin rechazos de ese tipo) y se prueban las que más rechazan. Se acepta el mejor
     traslado si atiende más viajes del mes.
     """
-    from inventario import ANCLAJES_MIN, STOCK_MIN, simular
+    from inventario import ANCLAJES_MIN, STOCK_MIN, dias, simular, tipo_dia
     stock, anclajes = stock.copy(), anclajes.copy()
     actual = simular(dem, red, stock, anclajes, reb)
+    por_tipo = stock.ndim == 2
+    tipos = tipo_dia(dias(dem.t_o, dem)) if por_tipo else None
     historial = []
     for paso in range(pasos):
         e = actual.estaciones
         sin_p, sin_a = rechazos(dem, actual, red.n)
         pruebas = []
-        cede_p = np.flatnonzero((stock > STOCK_MIN) & (sin_p == 0))
-        if len(cede_p):
-            s = cede_p[np.lexsort((cede_p, e["pct_tiempo_vacia"].to_numpy()[cede_p]))][0]
-            for c in np.argsort(-sin_p, kind="stable")[:RECEPTORAS]:
-                if sin_p[c] > 0 and stock[c] + 1 <= anclajes[c]:
-                    pruebas.append(("patinete", s, c))
-        cede_a = np.flatnonzero((anclajes - 1 >= np.maximum(stock, ANCLAJES_MIN)) & (sin_a == 0))
+        for i, perfil in enumerate(np.atleast_2d(stock)):
+            faltas = rechazos(dem, actual, red.n, tipos == i)[0] if por_tipo else sin_p
+            cede_p = np.flatnonzero((perfil > STOCK_MIN) & (faltas == 0))
+            if len(cede_p):
+                s = cede_p[np.lexsort((cede_p, e["pct_tiempo_vacia"].to_numpy()[cede_p]))][0]
+                for c in np.argsort(-faltas, kind="stable")[:RECEPTORAS]:
+                    if faltas[c] > 0 and perfil[c] + 1 <= anclajes[c]:
+                        pruebas.append(("patinete", s, c, i))
+        cede_a = np.flatnonzero((anclajes - 1 >= np.maximum(stock.max(axis=0) if por_tipo else stock,
+                                                         ANCLAJES_MIN)) & (sin_a == 0))
         if len(cede_a):
             s = cede_a[np.lexsort((cede_a, e["pct_tiempo_llena"].to_numpy()[cede_a]))][0]
             for c in np.argsort(-sin_a, kind="stable")[:RECEPTORAS]:
                 if sin_a[c] > 0:
-                    pruebas.append(("anclaje", s, c))
+                    pruebas.append(("anclaje", s, c, None))
         mejor = None
-        for tipo, s, c in pruebas:
+        for tipo, s, c, perfil in pruebas:
             st, an = stock.copy(), anclajes.copy()
-            v = st if tipo == "patinete" else an
+            v = np.atleast_2d(st)[perfil] if tipo == "patinete" else an
             v[s] -= 1
             v[c] += 1
             r = simular(dem, red, st, an, reb)
             if mejor is None or r.resumen["n_atendido"] > mejor[0].resumen["n_atendido"]:
-                mejor = (r, st, an, tipo, s, c)
+                mejor = (r, st, an, tipo, s, c, perfil)
         if mejor is None or mejor[0].resumen["n_atendido"] <= actual.resumen["n_atendido"]:
             break
-        actual, stock, anclajes = mejor[0], mejor[1], mejor[2]
-        historial.append({"paso": paso + 1, "tipo": mejor[3], "sale": red.ids[mejor[4]], "entra": red.ids[mejor[5]],
+        actual, stock, anclajes, tipo, s, c, perfil = mejor
+        historial.append({"paso": paso + 1, "tipo": tipo, "sale": red.ids[s], "entra": red.ids[c],
                           "atendidos": actual.resumen["n_atendido"]})
+        if por_tipo:
+            historial[-1]["perfil"] = ("laborable", "fin_de_semana")[perfil] if perfil is not None else "comun"
     return stock, anclajes, pd.DataFrame(historial)
 
 
