@@ -293,33 +293,56 @@ Las seis columnas cruzan los umbrales de **menos de 300, 400 y 500 m** con la me
 y en el destino. Comparar cada caso con la red archivada de 128 estaciones e indicar la
 convención del límite de 300 m que usa esa referencia.
 
-1. **Buscar y dimensionar cada red.** Reusar el barrido geométrico de T91 y el catálogo,
-   las rutas y el rediseño de T99. Cambiar el número y la ubicación de las estaciones
-   según el objetivo y la distancia, con el mismo catálogo de candidatos y las mismas
-   restricciones de emplazamiento y separación. Para cada meta, buscar el menor número
-   de estaciones que la alcanza y ajustar patinetes, plazas de estacionamiento (anclajes)
-   y rebalanceo con T100. Entre alternativas del mismo tamaño y cobertura suficiente,
-   comparar coste y servicio. Si una meta queda sin solución, publicar la mayor cobertura
-   encontrada y distinguir una inviabilidad demostrada de una búsqueda sin solución.
-2. **Medir cobertura y servicio.** La meta de cobertura cuenta los viajes con ambos
-   extremos cubiertos sobre todos los elegibles. La simulación mide cuántos se atienden
-   realmente y por qué se pierden los demás. Aplicar también el objetivo operativo de
-   T100 sobre los viajes cubiertos y mostrar si se alcanza. Usar la misma demanda y
-   política de rebalanceo de partida. Para las finalistas, contrastar el stock fijo con
-   los perfiles de T85 y medir la variación semanal.
-3. **Estimar el beneficio.** Aplicar la tarifa de T18 a los viajes atendidos. Restar los
-   costes de estaciones, patinetes, anclajes y cargadores en el mismo horizonte que los
-   ingresos, además de recarga, mantenimiento y rebalanceo. Usar costes con fuente y
-   explicitar las vidas útiles. Elegir la alternativa más rentable de las evaluadas e
-   indicar su cobertura y su sensibilidad a tarifa, demanda y costes. Si faltan precios
-   decisivos, publicar los puntos de equilibrio y las condiciones bajo las que cambia la
-   elección.
-4. **Preparar la defensa.** Publicar cada caso con cobertura lograda, viajes atendidos,
-   estaciones, patinetes, anclajes, beneficio estimado o su condición de equilibrio y
-   estado de la meta. Conservar los emplazamientos y los resultados de simulación para
-   reproducir cada fila. Llevar a la presentación la matriz, destacar las soluciones
-   que cambian la decisión y mostrar qué se gana y qué recursos añade pasar del 84 %
-   al 90 % o al 95 %.
+**Definición de la meta.** Se mantiene la de T99 para que las redes sean comparables con
+la de 102 estaciones: un caso cumple si cubre al menos el porcentaje de viajes de la fila
+**y** al menos el 90 % de los extremos dentro del umbral (objetivo inspirado en la norma
+de la TTC de T86). Se publica también la cobertura de viajes sola, para ver qué casos
+fallan solo por la condición de extremos.
+
+**Alcance y orden.** Los resultados se congelan el **10/12** para llevarlos a la memoria
+y a la presentación en la semana del 14 al 16/12. Se trabaja por fases y cada fase
+deja tablas publicables:
+
+- **Fase A (imprescindible).** Cotas y búsqueda de cobertura de los 18 casos de cobertura
+  (3 metas × 3 umbrales × 2 mediciones), reutilizando las matrices de T99 (a pie) y de
+  T91 (en recta). Solo geometría, sin simulación.
+- **Fase B (imprescindible).** Dimensionado con el protocolo de T100 de los casos a pie
+  alcanzables y de la referencia de 300 m en recta. Los casos en recta se dimensionan
+  si queda tiempo, empezando por los que cambian la decisión.
+- **Fase C.** Beneficio de los casos dimensionados (fila "maximizar el beneficio"),
+  con puntos de equilibrio como salida principal.
+
+1. **Acotar y buscar cada red.** Antes de buscar, calcular para cada umbral y medición la
+   **cota superior** de cobertura: todo el catálogo abierto sin la separación mínima. Si
+   la cota queda por debajo de la meta, la meta es **inviable demostrada** y no se busca.
+   Si la cota la supera pero la búsqueda no la alcanza (por ejemplo, con la separación
+   de 375 m o con el tope de tamaño), publicar la mayor cobertura encontrada como
+   **búsqueda sin solución**, con el tamaño ensayado. Reusar el barrido geométrico de T91
+   y el catálogo, las rutas y el rediseño de T99, con el mismo catálogo de candidatos y
+   las mismas restricciones de emplazamiento y separación. Para cada meta alcanzable,
+   buscar el menor número de estaciones que la cumple. Con 300 m a pie, T99 llegó al
+   74 % de los viajes con 256 estaciones: es probable que el 90 % y el 95 % queden
+   fuera, y la cota debe confirmarlo o desmentirlo.
+2. **Dimensionar y medir el servicio.** Ajustar patinetes, plazas de estacionamiento
+   (anclajes) y rebalanceo con el protocolo de T100. La simulación mide cuántos viajes se
+   atienden y por qué se pierden los demás. Aplicar el objetivo operativo de T100 (95 % de
+   los cubiertos) y mostrar si se alcanza. Usar la misma demanda y política de rebalanceo.
+   Para las finalistas, contrastar el stock fijo con los perfiles de T85.
+3. **Estimar el beneficio.** Aplicar la tarifa de T18 a los viajes atendidos. Los costes
+   de estaciones, anclajes, patinetes, cargadores, mantenimiento y rebalanceo solo entran
+   con **fuente publicada y citable** (fabricante, licitación pública, informe sectorial o
+   artículo) y con su vida útil explícita; la recarga usa los precios de T59. No se usan
+   estimaciones propias. Con los precios que falten, la salida principal es el **punto de
+   equilibrio**: qué coste por anclaje, por patinete o por traslado hace preferible cada
+   red, y bajo qué condiciones de tarifa y demanda cambia la elección. Registrar cada
+   fuente en `datos/externos/` con su ficha.
+4. **Preparar la defensa.** Publicar cada caso con cobertura de viajes y de extremos,
+   cota superior, viajes atendidos, estaciones, patinetes, anclajes, beneficio o su
+   condición de equilibrio y estado de la meta (cumple, inviable demostrada o búsqueda
+   sin solución). Conservar los emplazamientos y los resultados de simulación para
+   reproducir cada fila. Proponer a Alejandro la diapositiva de la matriz (la presentación
+   es suya, T63) con las soluciones que cambian la decisión y qué recursos añade pasar
+   del 84 % al 90 % o al 95 %.
 
 #### T102. Cargadores por estación y aprovechamiento solar
 
@@ -327,6 +350,14 @@ Partir del simulador de baterías y de los cargadores compartidos de T96, con lo
 solares y el balance de la fase 3. Estimar cuántos cargadores simultáneos necesita
 **cada estación** en la red actual y en las finalistas de T101. La batería disponible
 en T96 orienta la reducción. Medir cuántos patinetes quedan listos por estación y franja.
+
+**Coordinación.** El balance, la reserva de batería (T56) y los costes de la fase 3
+(T50–T61) son de Alejandro. T102 reutiliza sus funciones y tablas sin cambiar sus
+resultados publicados; cualquier cambio en `estacion_recarga/` que altere una tabla de
+T50–T61 se acuerda antes con él y se anota en su fila de `TAREAS.md`. Los perfiles
+solares salen de las tablas versionadas de T52 y T55: el fichero PVWatts de 0,445 kW no
+está en todas las copias. **Alcance mínimo:** cargadores por estación en la red actual y
+en una o dos finalistas de T101; el emplazamiento de paneles por estación, si da tiempo.
 
 1. **Dimensionar cargadores y política de carga.** Comparar un cargador por anclaje,
    las proporciones fijas de T96 y una asignación ajustada a cada estación, manteniendo
@@ -336,16 +367,18 @@ en T96 orienta la reducción. Medir cuántos patinetes quedan listos por estaci�
    y qué operación extra requieren.
 2. **Ajustar conjuntamente cargadores y energía.** Comparar suministro de red, solar
    con respaldo de red y solar con batería estacionaria cuando lo justifique el balance.
-   Elegir emplazamientos para los paneles según demanda horaria, generación, espacio y
-   sombras. Si concentrar la carga en horas de sol reduce la disponibilidad o eleva
-   el pico de potencia, ajustar el horario, la potencia disponible o el número de
+   Elegir emplazamientos para los paneles según demanda horaria, generación y espacio.
+   Las sombras solo se modelan si hay una fuente cartográfica citable; si no, quedan como
+   límite declarado. Si concentrar la carga en horas de sol reduce la disponibilidad o
+   eleva el pico de potencia, ajustar el horario, la potencia disponible o el número de
    cargadores y repetir la simulación. Contrastar las finalistas con alta demanda y
-   baja producción y cotejar la energía pendiente al cierre.
+   baja producción (escenarios de T60) y cotejar la energía pendiente al cierre.
 3. **Decidir con servicio, potencia y coste.** Entregar cargadores por estación y red,
    potencia instalada y pico, batería mínima y colas, rechazos por batería, kWh de red,
-   energía solar aprovechada y coste con fuentes. Mostrar en la presentación cuántos
-   cargadores se pueden ahorrar, dónde compensa instalar solar y cuánto cambia el
-   resultado económico de las finalistas de T101 al actualizar el coste de recarga.
+   energía solar aprovechada y coste con fuentes (cargadores incluidos, con la misma regla
+   que T101). Proponer a Alejandro qué llevar a la presentación: cuántos cargadores se
+   pueden ahorrar, dónde compensa instalar solar y cuánto cambia el resultado económico
+   de las finalistas de T101 al actualizar el coste de recarga.
 
 ### Resultado preliminar y comparaciones
 
