@@ -95,6 +95,14 @@ Sí, y lo decimos: las pérdidas medidas en cargadores de vehículo eléctrico v
 Con 0,85 la demanda sube un 6 %, dentro del margen que se prueba en el análisis de estrés.
 *Respaldo:* memoria, «Limitaciones»; T60.
 
+**¿Hace falta un cargador en cada anclaje?**
+No. Un cargador compartido por estación atiende los mismos viajes, sin rechazos por batería, en
+las redes de 128, 102 y 158 estaciones, también con un 25 % más de solicitudes. La potencia
+instalada baja unas siete veces (de 89 a 11,7 kW en la red oficial). Falta comprobar que se pueda
+compartir físicamente.
+*Respaldo:* T102, `resultados/tablas/movilidad/T102_comparacion.csv`; diapositiva «Un cargador
+por estación».
+
 ## Estación de recarga
 
 **¿Por qué Via del Colosseo y no la estación de más energía?**
