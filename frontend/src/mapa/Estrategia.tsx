@@ -80,7 +80,7 @@ function Grupo<T extends string>({ titulo, ayuda, valor, opciones, elegir, desac
     <div className="estrategia-grupo" data-desactivado={desactivado ? "" : undefined}>
       <div className="estrategia-titulo">
         {titulo}
-        {ayuda && <Pista texto={ayuda}><Info size={12} aria-label="Más información" /></Pista>}
+        {ayuda && <Pista texto={ayuda} etiqueta={`Qué significa «${titulo}»`}><Info size={12} aria-hidden /></Pista>}
       </div>
       <ToggleGroup.Root type="single" className="estrategia-opciones" value={valor} aria-label={titulo}
         onValueChange={(v) => v && elegir(v as T)} disabled={!!desactivado}>
@@ -93,10 +93,10 @@ function Grupo<T extends string>({ titulo, ayuda, valor, opciones, elegir, desac
   );
 }
 
-export function Pista({ texto, children }: { texto: ReactNode; children: ReactNode }) {
+export function Pista({ texto, etiqueta, children }: { texto: ReactNode; etiqueta?: string; children: ReactNode }) {
   return (
     <Tooltip.Root delayDuration={250}>
-      <Tooltip.Trigger asChild><button type="button" className="pista-boton">{children}</button></Tooltip.Trigger>
+      <Tooltip.Trigger asChild><button type="button" className="pista-boton" aria-label={etiqueta}>{children}</button></Tooltip.Trigger>
       <Tooltip.Portal container={contenedor()}>
         <Tooltip.Content className="pista" side="top" sideOffset={6} collisionPadding={12}>{texto}</Tooltip.Content>
       </Tooltip.Portal>

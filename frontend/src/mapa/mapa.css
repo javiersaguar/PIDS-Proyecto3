@@ -1414,3 +1414,48 @@ small.peor {
   position: relative;
   margin: 0;
 }
+
+/* Ficha esquemática de la estación de la fase 3 (T72). */
+.fase3-ficha {
+  margin-top: 14px;
+  padding: 12px 12px 4px;
+  border: 1px solid var(--m-linea);
+  border-radius: 10px;
+}
+.fase3-cabecera { display: flex; flex-direction: column; gap: 2px; margin-bottom: 6px; }
+.fase3-cabecera span { font-size: 11px; color: var(--m-tenue); text-transform: uppercase; letter-spacing: 0.06em; }
+.fase3-cabecera b { font-size: 14px; }
+.fase3-esquema, .fase3-balance svg { display: block; width: 100%; height: auto; }
+.fase3-sol { fill: var(--m-energia); transition: opacity 200ms ease; }
+.fase3-poste { stroke: var(--m-tinta-2); stroke-width: 3; stroke-linecap: round; }
+.fase3-techo { fill: var(--m-tinta-2); }
+.fase3-modulo { fill: var(--m-serie-1); stroke: var(--m-superficie-solida); stroke-width: 1.5; transition: opacity 200ms ease; }
+.fase3-anclaje { fill: none; stroke: var(--m-tenue); stroke-width: 1; }
+.fase3-anclaje.lleno { fill: var(--m-tinta-2); stroke: none; }
+.fase3-bateria { fill: none; stroke: var(--m-tinta-2); stroke-width: 1.5; }
+.fase3-carga { fill: var(--m-mejor); transition: y 200ms ease, height 200ms ease; }
+.fase3-flujo { stroke: var(--m-linea-fuerte); stroke-width: 2; stroke-dasharray: 4 4; fill: none; }
+.fase3-flujo.activo { stroke: var(--m-energia); }
+.fase3-suelo { stroke: var(--m-linea-fuerte); stroke-width: 1; }
+.fase3-rotulo { fill: var(--m-tinta-2); font-size: 10.5px; font-variant-numeric: tabular-nums; }
+.fase3-datos { display: grid; gap: 3px; margin: 8px 0 10px; font-size: 12px; }
+.fase3-datos div { display: grid; grid-template-columns: 92px 1fr; gap: 8px; }
+.fase3-datos dt { color: var(--m-tenue); }
+.fase3-datos dd { margin: 0; color: var(--m-tinta); font-variant-numeric: tabular-nums; }
+.fase3-leyenda { display: flex; flex-wrap: wrap; gap: 4px 12px; font-size: 11px; color: var(--m-tinta-2); margin-bottom: 4px; }
+.fase3-leyenda i { display: inline-block; width: 9px; height: 9px; border-radius: 2px; margin-right: 5px; vertical-align: -1px; }
+.fase3-leyenda .m-sol { background: var(--m-energia); }
+.fase3-leyenda .m-demanda { background: var(--m-serie-1); }
+.fase3-leyenda .m-bateria { background: var(--m-mejor); height: 2px; vertical-align: 3px; }
+.fase3-eje { fill: var(--m-tenue); font-size: 9.5px; font-variant-numeric: tabular-nums; }
+.fase3-base { stroke: var(--m-rejilla); stroke-width: 1; }
+.fase3-hora { cursor: pointer; }
+.fase3-zona { fill: transparent; }
+.fase3-hora:hover .fase3-zona { fill: var(--m-boton); }
+.fase3-b-sol { fill: var(--m-energia); }
+.fase3-b-demanda { fill: var(--m-serie-1); }
+.fase3-linea { fill: none; stroke: var(--m-mejor); stroke-width: 2; stroke-linejoin: round; }
+.fase3-cursor { stroke: var(--m-acento); stroke-width: 1.5; }
+@media (prefers-reduced-motion: reduce) {
+  .fase3-sol, .fase3-modulo, .fase3-carga { transition: none; }
+}

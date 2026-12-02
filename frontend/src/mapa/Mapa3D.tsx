@@ -10,6 +10,7 @@ import DeckGL from "@deck.gl/react";
 import * as Tooltip from "@radix-ui/react-tooltip";
 import { Crosshair, HelpCircle, Moon, PanelLeftClose, PanelLeftOpen, Pause, Play, Presentation, Sun } from "lucide-react";
 import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
+import { useDatos } from "../datos";
 import { num, pc } from "../formato";
 import { useRuta } from "../ruta";
 import "../estaciones/estaciones.css";
@@ -21,6 +22,7 @@ import {
   type Catalogo, type Demanda as DemandaDia, type DiaWeb, type EstacionWeb, type Rechazo, type RedWeb, type Unidad, type ViajeReal,
 } from "../estaciones/simulacion";
 import { ENCIMA, MATERIAL, capaEtiquetas, capasBase, luces } from "./capas";
+import { FichaFase3 } from "./FichaFase3";
 import { cargarBaseRoma, type Base, type CeldaDemanda, type Demanda, type Punto } from "./datos";
 import {
   Ayuda, CurvasT91, INDICADORES_ENERGIA, INDICADORES_RED, Indicadores, PanelEstrategia, TablaEscenarios, TablaRedActual, nombreEscenario,
@@ -168,6 +170,10 @@ function Escena({ datos, nombreTema, setTema }: { datos: Datos; nombreTema: Tema
   const [velocidad, setVelocidad] = useState(VELOCIDADES[0].valor);
   const [seleccion, setSeleccion] = useState<Seleccion>(null);
   const [errorWebgl, setErrorWebgl] = useState<string | null>(null);
+  // Estación definitiva de la fase 3: la de T51-T55. El papel de cada red (T50) marca la de más energía,
+  // que T51 descartó por la sombra de los edificios.
+  const t55 = useDatos<{ ficha: { station_id: string } }>("fase3/t55_disenos");
+  const idFase3 = t55.datos?.ficha.station_id ?? null;
 
   const escenario = catalogo.escenarios.find((x) => x.id === red.escenario.id)!;
   const referencia = catalogo.escenarios.find((x) => x.id === catalogo.por_defecto)!;
@@ -272,8 +278,10 @@ function Escena({ datos, nombreTema, setTema }: { datos: Datos; nombreTema: Tema
   }, []);
   useEffect(() => {
     const tecla = (e: KeyboardEvent) => {
-      const objetivo = e.target as HTMLElement;
-      const enControl = ["INPUT", "SELECT", "TEXTAREA", "BUTTON"].includes(objetivo.tagName) || objetivo.getAttribute("role") === "radio";
+      const objetivo = e.target instanceof HTMLElement ? e.target : document.body;
+      // Con el foco en el mapa, las flechas lo mueven (deck.gl) y no cambian de capítulo.
+      const enControl = ["INPUT", "SELECT", "TEXTAREA", "BUTTON"].includes(objetivo.tagName) || objetivo.getAttribute("role") === "radio"
+        || objetivo.classList.contains("deck-events-root");
       if (e.altKey || e.ctrlKey || e.metaKey || ayuda) return;
       const k = e.key.toLowerCase();
       if (!enControl && (e.key === "ArrowRight" || e.key === "PageDown")) ir(indice + 1);
@@ -281,7 +289,7 @@ function Escena({ datos, nombreTema, setTema }: { datos: Datos; nombreTema: Tema
       else if (e.key === "Escape") {
         if (seleccion) setSeleccion(null);
         else setPresentacion(false);
-      } else if (!enControl && e.key === " " && (capitulo.id === "jornada" || capitulo.id === "cierre")) {
+      } else if (!enControl && e.key === " " && (capitulo.id === "jornada" || capitulo.id === "cierre" || capitulo.id === "energia")) {
         e.preventDefault();
         setJugando((j) => !j);
       } else if (!enControl && k === "h") setPanelVisible((p) => !p);
@@ -402,16 +410,17 @@ function Escena({ datos, nombreTema, setTema }: { datos: Datos; nombreTema: Tema
         getFillColor: (s) => rampa(tema.energia, 0.15 + (0.85 * s.kwh_dia) / maxEnergia, 250),
         material: MATERIAL, pickable: true, updateTriggers: { getFillColor: [tema.nombre, red.escenario.id], getElevation: red.escenario.id },
       }));
-      const fase3 = est.filter((s) => s.recarga === "elegida" || s.recarga === "alternativa");
+      const rotuladas = est.filter((s) => s.id === idFase3 || s.recarga === "elegida");
+      const esFase3 = (s: EstacionWeb) => s.id === idFase3;
       lista.push(new TextLayer<EstacionWeb>({
-        id: "energia-rotulos", data: fase3, getPosition: (s) => [s.lon, s.lat, (s.kwh_dia / maxEnergia) * ALTURA_ENERGIA + 60],
-        getText: (s) => `${s.nombre} · ${s.recarga === "elegida" ? "estación de la fase 3" : "alternativa"}`,
-        getTextAnchor: (s) => (s.recarga === "elegida" ? "start" : "end"),
-        getPixelOffset: (s) => (s.recarga === "elegida" ? [10, 0] : [-10, 0]),
+        id: "energia-rotulos", data: rotuladas, getPosition: (s) => [s.lon, s.lat, (s.kwh_dia / maxEnergia) * ALTURA_ENERGIA + 60],
+        getText: (s) => `${s.nombre} · ${esFase3(s) ? "estación de la fase 3" : "más energía, con sombra"}`,
+        getTextAnchor: (s) => (esFase3(s) ? "end" : "start"),
+        getPixelOffset: (s) => (esFase3(s) ? [-10, 0] : [10, 0]),
         getSize: 13, getColor: tema.monumento, outlineWidth: 4, outlineColor: tema.halo,
         fontFamily: 'system-ui, -apple-system, "Segoe UI", sans-serif', fontWeight: 650,
         fontSettings: { sdf: true, fontSize: 64, buffer: 6 }, characterSet: "auto", billboard: true, parameters: ENCIMA,
-        updateTriggers: { getColor: tema.nombre, getPosition: red.escenario.id },
+        updateTriggers: { getColor: tema.nombre, getPosition: red.escenario.id, getText: idFase3 },
       }));
     }
     if (elegida) {
@@ -423,7 +432,7 @@ function Escena({ datos, nombreTema, setTema }: { datos: Datos; nombreTema: Tema
     }
     lista.push(capaEtiquetas(base.etiquetas, tema, vista.zoom));
     return lista;
-  }, [base, tema, capitulo.id, demanda, maxDemanda, est, radio, red.escenario.id, redVista.escenario.id, estado, sim, t,
+  }, [base, tema, capitulo.id, idFase3, demanda, maxDemanda, est, radio, red.escenario.id, redVista.escenario.id, estado, sim, t,
       viajeSel, rechazoSel, maxEnergia, elegida, vista.zoom, cerrada, cerradaAhora, infoCierre]);
 
   const alPulsar = (info: PickingInfo) => {
@@ -476,7 +485,7 @@ function Escena({ datos, nombreTema, setTema }: { datos: Datos; nombreTema: Tema
   const verViaje = (k: number) => setSeleccion({ tipo: "viaje", k });
   const resumenDia = enCierre && infoCierre ? { fecha: infoCierre.fecha } : red.dias.find((d) => d.fecha === fecha);
   const solicitudesMes = red.dias.reduce((a, d) => a + d.solicitudes, 0);
-  const fase3 = escenario.fase3;
+  const fase3 = idFase3 ? est.find((s) => s.id === idFase3) ?? null : null;
   const regla = radio
     ? `una estación a menos de ${radio} m ${red.escenario.distancia === "pie" ? "andando por las calles" : "en línea recta"} de su origen y de su destino`
     : `un recorrido andando y en patinete menor que 2,5 veces el del viaje${red.escenario.distancia === "pie" ? " (lo andado, por las calles)" : ""}`;
@@ -527,7 +536,7 @@ function Escena({ datos, nombreTema, setTema }: { datos: Datos; nombreTema: Tema
         Altura y color: energía que cargan al día los patinetes en cada estación (modelo de consumo A, en batería), con la
         política «{red.escenario.etiqueta_carga.toLowerCase()}». La batería más baja al llegar es del
         {" "}{pc(escenario.soc_min_pct, 0)} y la reserva, del {pc(red.reserva_pct, 0)}.
-        {fase3 && <> La estación de la fase 3, {fase3.estacion}, pide {num(fase3.kwh_dia_ac, 2)} kWh al día de la red, {num(fase3.kwh_dia_fuera_sol_ac, 2)} sin sol.</>}
+        {fase3 && <> La estación de la fase 3, {fase3.nombre}, carga {num(fase3.kwh_dia, 2)} kWh al día en este escenario; abajo, su diseño y su balance hora a hora.</>}
       </p>
     );
   } else if (capitulo.id === "cierre") {
@@ -577,6 +586,11 @@ function Escena({ datos, nombreTema, setTema }: { datos: Datos; nombreTema: Tema
   ) : null;
 
   const conEstrategia = CON_ESTRATEGIA.includes(capitulo.id);
+  useEffect(() => {
+    const superficie = document.querySelector(".mapa3d .deck-events-root");
+    superficie?.setAttribute("role", "application");
+    superficie?.setAttribute("aria-label", "Mapa 3D de Roma. Flechas para moverlo, + y − para acercar; Tab para seguir por el panel.");
+  });
   return (
     <div className={`mapa3d tema-${nombreTema}${conPanel ? "" : " sin-panel"}${presentacion ? " presentacion" : ""}`} style={{ background: tema.fondo }}>
       <DeckGL
@@ -592,8 +606,8 @@ function Escena({ datos, nombreTema, setTema }: { datos: Datos; nombreTema: Tema
         getCursor={({ isHovering, isDragging }) => (isDragging ? "grabbing" : isHovering ? "pointer" : "grab")}
       />
       {errorWebgl && (
-        <div className="mapa-aviso" role="alert">
-          El navegador no pudo dibujar el mapa 3D ({errorWebgl}). Las mismas estaciones están en <a href="#/estaciones">la vista de estaciones</a>.
+        <div className="mapa-aviso" role="alert" title={errorWebgl}>
+          Este navegador no puede dibujar el mapa 3D (no tiene WebGL o lo tiene desactivado). Las mismas estaciones están en <a href="#/estaciones">la vista de estaciones</a>.
         </div>
       )}
 
@@ -641,7 +655,7 @@ function Escena({ datos, nombreTema, setTema }: { datos: Datos; nombreTema: Tema
             {conEstrategia && capitulo.id !== "comparar" && (
               <PanelEstrategia catalogo={catalogo} actual={escenario} elegir={elegirEscenario} compacto={capitulo.id === "jornada"} />
             )}
-            {capitulo.id === "jornada" && (
+            {(capitulo.id === "jornada" || capitulo.id === "energia") && (
               <div className="mapa-control">
                 <label className="mapa-control-titulo" htmlFor="mapa-dia">Día de febrero de 2021</label>
                 <select id="mapa-dia" className="mapa-select" value={fecha} onChange={(e) => { setFecha(e.target.value); setSeleccion(null); }}>
@@ -651,6 +665,7 @@ function Escena({ datos, nombreTema, setTema }: { datos: Datos; nombreTema: Tema
                 </select>
               </div>
             )}
+            {capitulo.id === "energia" && <FichaFase3 fecha={fecha} t={t} irA={setT} />}
             {cifras.length > 0 && (
               <div className="mapa-cifras">
                 {cifras.map((c) => (
@@ -722,7 +737,7 @@ function Escena({ datos, nombreTema, setTema }: { datos: Datos; nombreTema: Tema
         </div>
       )}
 
-      {(capitulo.id === "jornada" || enCierre) && (
+      {(capitulo.id === "jornada" || capitulo.id === "energia" || enCierre) && (
         <div className="mapa-reloj">
           <button type="button" className="boton-reproducir" onClick={() => setJugando((j) => !j)}
             aria-label={jugando ? "Pausar" : "Reproducir"} title="Barra espaciadora">
