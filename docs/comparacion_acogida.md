@@ -426,3 +426,48 @@ $env:PYTHONPATH = ".;movilidad"
 $env:PYTHONIOENCODING = "utf-8"
 .venv/Scripts/python.exe movilidad/dimensionado_peatonal.py
 ```
+
+## T101. Soluciones finales de red
+
+Se evalúan los 23 370 viajes elegibles de febrero en el mismo catálogo de
+8 570 emplazamientos de T99. La cobertura exige acceso en el origen y en el
+destino. El límite es estricto en los seis escenarios; el archivo de la red
+actual incluye los 300 m exactos. El recuento de la red actual coincide con
+T95 en los seis casos. Las posiciones de T99 a 400 m y 500 m a pie
+reproducen los 19 654 viajes cubiertos con 155 y 102 estaciones.
+
+La cota superior abre todo el catálogo y omite la separación. Si es menor
+que la meta de viajes o la de extremos, el resultado es **inviable demostrada
+para el catálogo**. Si la cota permite la meta, la búsqueda reutiliza los
+prefijos, intercambios y recortes de T99. En recta también prueba como semilla
+el extremo del barrido de T91 ajustado al catálogo común y reparado para
+respetar la separación. Se mantiene la separación geodésica de 375 m y el tope
+de 256 estaciones de T99. Se publica la menor red encontrada, con su cobertura
+de viajes y extremos. Si ninguna red ensayada cumple las dos, el estado
+**búsqueda sin solución** conserva el mejor resultado obtenido. Esta búsqueda
+heurística no certifica el mínimo ni la inviabilidad con separación.
+
+| Acceso | Cota de viajes | Cota de extremos | 84 % de viajes | 90 % de viajes | 95 % de viajes |
+|---|---:|---:|---:|---:|---:|
+| 300 m en recta | 100,00 % | 100,00 % | 127 | 155 | 194 |
+| 400 m en recta | 100,00 % | 100,00 % | 85 | 100 | 125 |
+| 500 m en recta | 100,00 % | 100,00 % | 56 | 68 | 83 |
+| 300 m a pie | 99,52 % | 99,76 % | Sin solución | Sin solución | Sin solución |
+| 400 m a pie | 99,54 % | 99,77 % | 155 | 200 | Sin solución |
+| 500 m a pie | 99,55 % | 99,77 % | 102 | 124 | 158 |
+
+Las celdas numéricas indican estaciones y cumplen también el 90 % de
+extremos. A 300 m a pie, la mejor red ensayada tiene 256 estaciones y
+cubre el 74,38 % de los viajes y el 85,85 % de los extremos. A 400 m a pie,
+la mejor red para el 95 % cubre el 93,17 % de los viajes y el 96,48 % de los
+extremos con 256 estaciones. Las seis cotas superan las dos condiciones
+de todas las metas.
+
+[Cobertura y cotas](../resultados/tablas/movilidad/T101_cobertura.csv) ·
+[Emplazamientos](../resultados/tablas/movilidad/T101_estaciones.csv)
+
+```powershell
+$env:PYTHONPATH = ".;movilidad;estacion_recarga"
+$env:PYTHONIOENCODING = "utf-8"
+.venv/Scripts/python.exe -X utf8 movilidad/soluciones_red.py
+```
