@@ -9,7 +9,15 @@ export type Solucion = {
   flota: number | null; anclajes: number | null;
 };
 
+export type Carga102 = { cargadores: number; potencia_kw: number; pico_kw: number; atendidos: number; sin_bateria: number };
+export type Cargadores = {
+  redes: { nombre: string; estaciones: number; anclaje: Carga102; ajustada: Carga102; alta: Carga102 }[];
+  sol_pico: { antes: number; despues: number };
+  solar: { red: number; directa: number; bateria: number; peor: number };
+};
+
 export type Datos = {
+  cargadores: Cargadores | null;
   peatonal: {
     actual: Red99;
     redisenos: { criterio: string; radio: number; mismo: Red99; variable: Red99 }[];

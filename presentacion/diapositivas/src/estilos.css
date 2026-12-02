@@ -187,3 +187,12 @@ h2 { font-size: 66px; line-height: 1.08; margin: 16px 0 0; font-weight: 700; let
 .matriz-soluciones .estado-no { color: var(--tenue); }
 .matriz-soluciones .estado-ok .marca-estado { color: var(--cian); }
 .conclusiones-breves .puntos { font-size: 27px; gap: 22px; }
+
+/* Diapositiva de cargadores (T102). */
+.tabla-cargadores td, .tabla-cargadores th[scope="row"] { white-space: nowrap; }
+.tabla-cargadores td, .tabla-cargadores th { padding-left: 10px; padding-right: 10px; }
+.tabla-cargadores th[scope="col"] { font-size: 19px; }
+.tarjeta-solar .cifras { margin: 14px 0; }
+.tarjeta-solar .cifra { padding: 14px 12px; }
+.tarjeta-solar .cifra .valor { font-size: 30px; white-space: nowrap; }
+.tarjeta-solar .cifra .nombre { font-size: 18px; margin-top: 8px; }

@@ -769,6 +769,70 @@ export const DIAPOSITIVAS: Diapositiva[] = [
     },
   },
   {
+    id: "cargadores",
+    titulo: "Un cargador por estación",
+    contenido: ({ cargadores: c }) => (
+      <>
+        <Cabecera
+          etiqueta="Cargadores y sol (T102)"
+          titulo="Basta un cargador por estación"
+          entradilla="Un cargador compartido en cada estación atiende los mismos viajes que uno en cada anclaje, con unas siete veces menos potencia instalada."
+        />
+        {c ? (
+          <div className="cuerpo dos">
+            <div className="comparacion-acogida tabla-cargadores">
+              <table aria-label="Cargadores por anclaje frente a uno por estación">
+                <thead>
+                  <tr>
+                    <th scope="col">Red (febrero)</th>
+                    <th scope="col">Cargadores</th>
+                    <th scope="col">Potencia instalada</th>
+                    <th scope="col">Atendidos</th>
+                    <th scope="col">Sin batería</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {c.redes.map((r) => (
+                    <tr key={r.nombre}>
+                      <th scope="row">{r.nombre}</th>
+                      <td>{num(r.anclaje.cargadores)} → <strong>{num(r.ajustada.cargadores)}</strong></td>
+                      <td>{num(r.anclaje.potencia_kw, 0)} → <strong>{num(r.ajustada.potencia_kw, 1)} kW</strong></td>
+                      <td>{num(r.ajustada.atendidos)}</td>
+                      <td>{num(r.ajustada.sin_bateria)}</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+              <div className="comparacion-acogida-notas">
+                <p><strong>Con un 25 % más de solicitudes</strong> tampoco hay rechazos por batería: lo que limita entonces son los patinetes y las plazas, también con un cargador en cada anclaje.</p>
+                <p><strong>Cargar solo con sol sube el pico:</strong> en la red de {num(c.redes[1].estaciones)} estaciones, concentrar la carga en horas solares sube el pico de {num(c.sol_pico.antes, 2)} a {num(c.sol_pico.despues, 2)} kW.</p>
+              </div>
+            </div>
+            <Aparece retardo={0.8} className="tarjeta destacada tarjeta-solar">
+              <h3>Electricidad de la red en una estación solar</h3>
+              <p>Red de {num(c.redes[1].estaciones)} estaciones, febrero, con el módulo de 445 W y la batería de 4 kWh de la fase 3:</p>
+              <Cifras
+                retardo={1}
+                columnas={3}
+                cifras={[
+                  { valor: `${num(c.solar.red, 2)} kWh`, nombre: "solo de la red" },
+                  { valor: `${num(c.solar.directa, 2)} kWh`, nombre: "con sol directo" },
+                  { valor: `${num(c.solar.bateria, 2)} kWh`, nombre: "con sol y batería" },
+                ]}
+              />
+              <p>Con más demanda y menos sol hacen falta {num(c.solar.peor, 2)} kWh de la red. La sombra del sitio está sin comprobar.</p>
+            </Aparece>
+          </div>
+        ) : (
+          <Aparece retardo={0.6} className="tarjeta destacada">
+            <h3>Resultados en preparación</h3>
+            <p>La comparación de cargadores se publica cuando se congelen los resultados.</p>
+          </Aparece>
+        )}
+      </>
+    ),
+  },
+  {
     id: "conclusiones",
     titulo: "Conclusiones",
     contenido: (d) => (

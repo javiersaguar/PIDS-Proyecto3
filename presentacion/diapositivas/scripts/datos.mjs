@@ -100,8 +100,32 @@ const t101 = ruta101 ? csv(ruta101).filter((f) => f.meta_viajes_pct !== "" && f.
   estaciones: f.estaciones === "" ? null : f.estaciones, pct: f.pct_cubiertas === "" ? null : f.pct_cubiertas,
   flota: f.flota === "" || f.flota === undefined ? null : f.flota, anclajes: f.anclajes === "" || f.anclajes === undefined ? null : f.anclajes,
 })) : null;
+// T102: cargadores compartidos por estación y aporte solar en la red de 102 estaciones.
+const ruta102 = join(TABLAS, "movilidad", "T102_comparacion.csv");
+const t102c = existsSync(ruta102) ? csv(ruta102) : null;
+const t102s = existsSync(join(TABLAS, "movilidad", "T102_solar.csv")) ? csv(join(TABLAS, "movilidad", "T102_solar.csv")) : null;
+const fila102 = (escenario, politica, periodo = "febrero") => {
+  const f = busca(t102c, { escenario, politica, periodo });
+  return { cargadores: f.cargadores, potencia_kw: f.potencia_instalada_kw, pico_kw: f.pico_carga_kw_horario,
+    atendidos: f.n_atendido, sin_bateria: f.sin_bateria };
+};
+const red102 = (escenario, nombre) => ({
+  nombre, estaciones: busca(t102c, { escenario, politica: "ajustada", periodo: "febrero" }).estaciones,
+  anclaje: fila102(escenario, "por_anclaje"), ajustada: fila102(escenario, "ajustada"),
+  alta: fila102(escenario, "ajustada", "alta_demanda"),
+});
+const solar102 = (clima, suministro, periodo = "febrero") =>
+  busca(t102s, { escenario: "pie_r500_84", politica: "ajustada", periodo, clima, suministro }).red_sitio_kwh;
+const cargadores = t102c && t102s ? {
+  redes: [red102("recta_r300_referencia", "Oficial, 300 m en recta"), red102("pie_r500_84", "84 % a 500 m a pie"),
+    red102("pie_r500_95", "95 % a 500 m a pie")],
+  sol_pico: { antes: fila102("pie_r500_84", "ajustada").pico_kw, despues: fila102("pie_r500_84", "sol_reserva").pico_kw },
+  solar: { red: solar102("normal", "red"), directa: solar102("normal", "solar_red"), bateria: solar102("normal", "solar_bateria_red"),
+    peor: solar102("poco_sol", "solar_bateria_red", "alta_demanda") },
+} : null;
 
 const datos = {
+  cargadores,
   acogida: json("fase1/t92_comparacion.json"),
   peatonal: {
     actual: red99("r500", "T86"),
