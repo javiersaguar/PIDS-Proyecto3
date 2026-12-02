@@ -164,6 +164,110 @@ function Curvas({ criterios }: { criterios: Criterio[] }) {
   );
 }
 
+
+
+type FilaPeatonal = {
+  criterio: string; escenario: "T86" | "128" | "objetivo" | "ampliada";
+  estaciones: number; cubiertas: number; pct_cubiertas: number;
+  pct_extremos_cubiertos: number | null; p90_pie_m: number | null;
+  cumple_objetivo: boolean; corte_m: number;
+};
+type PuntoPeatonal = {
+  candidate_id: string; lon: number; lat: number; tipo: string | null; parada: string | null;
+  criterio: string; escenario: FilaPeatonal["escenario"];
+};
+type DatosPeatonales = {
+  criterios: Criterio[]; comparacion: FilaPeatonal[]; estaciones: PuntoPeatonal[];
+  catalogo: { separacion_min_m: number }; objetivo_viajes: number; objetivo_extremos: number;
+};
+const ESCENARIOS_PIE = {
+  T86: "Red actual", "128": "Rediseño con 128 estaciones",
+  objetivo: "Menor red encontrada para el objetivo", ampliada: "Red ampliada",
+} as const;
+
+function MapaPeatonal({ red, referencia }: { red: PuntoPeatonal[]; referencia: PuntoPeatonal[] }) {
+  const [base, setBase] = useState<Base | null>(null);
+  const [superponer, setSuperponer] = useState(true);
+  useEffect(() => { cargarBaseRoma().then(setBase).catch(() => setBase(null)); }, []);
+  const capas = useMemo((): Layer[] => [
+    ...(base ? fondoLocalizacion(base, TEMA, true) : []),
+    new ScatterplotLayer<PuntoPeatonal>({
+      id: "red-peatonal-referencia", data: referencia, visible: superponer,
+      getPosition: (e) => [e.lon, e.lat], getRadius: 7, radiusUnits: "pixels",
+      filled: false, stroked: true, getLineColor: [100, 116, 128], getLineWidth: 1.6, lineWidthUnits: "pixels",
+    }),
+    new ScatterplotLayer<PuntoPeatonal>({
+      id: "red-peatonal-diseno", data: red,
+      getPosition: (e) => [e.lon, e.lat], getRadius: 5, radiusUnits: "pixels",
+      getFillColor: [0, 112, 161], stroked: true, getLineColor: [255, 255, 255],
+      getLineWidth: 1, lineWidthUnits: "pixels", pickable: true,
+    }),
+  ], [base, red, referencia, superponer]);
+  return <>
+    <p className="acogida-leyenda-pie">
+      <label><input type="checkbox" checked={superponer} onChange={(e) => setSuperponer(e.target.checked)} />
+        Superponer red actual (círculos huecos)
+      </label>
+    </p>
+    <div className="acogida-mapa" aria-label="Mapa del rediseño peatonal y de la red actual">
+      <DeckGL initialViewState={ROMA} controller layers={capas}
+        getTooltip={({ object }) => {
+          const e = object as PuntoPeatonal | undefined;
+          return e ? [e.candidate_id, e.tipo, e.parada,
+            e.lat.toFixed(5) + ", " + e.lon.toFixed(5)].filter(Boolean).join(" · ") : null;
+        }} />
+    </div>
+  </>;
+}
+
+function ComparacionPeatonal() {
+  const estado = useDatos<DatosPeatonales>("t99_red_peatonal");
+  const [criterio, setCriterio] = useState("r500");
+  const [escenario, setEscenario] = useState<"128" | "variable">("128");
+  const datos = estado?.dato;
+  const filas = useMemo(() => datos?.comparacion.filter((f) => f.criterio === criterio) ?? [], [criterio, datos]);
+  const actual = filas.find((f) => f.escenario === "T86");
+  const red = filas.find((f) => escenario === "128" ? f.escenario === "128" : f.escenario === "objetivo" || f.escenario === "ampliada");
+  const puntos = useMemo(() => datos?.estaciones.filter((e) => e.criterio === criterio) ?? [], [criterio, datos]);
+  const diseno = useMemo(() => puntos.filter((e) => e.escenario === red?.escenario), [puntos, red]);
+  const referencia = useMemo(() => puntos.filter((e) => e.escenario === "T86"), [puntos]);
+  if (estado?.error) return <p role="alert">{estado.error}</p>;
+  if (!datos || !actual || !red) return <p role="status">Cargando el rediseño peatonal…</p>;
+  return <section className="acogida-peatonal" aria-labelledby="titulo-red-peatonal">
+    <h2 id="titulo-red-peatonal">Rediseño por calles de Roma</h2>
+    <p>Acceso medido andando en los dos extremos. La separación mínima entre estaciones es de {num(datos.catalogo.separacion_min_m)} m.
+      El objetivo es cubrir el {datos.objetivo_viajes} % de los viajes y, para los radios, el {datos.objetivo_extremos} % de los extremos.</p>
+    <div className="est-controles acogida-selector">
+      <label>Criterio a pie
+        <select value={criterio} onChange={(e) => setCriterio(e.target.value)}>
+          {datos.criterios.map((c) => <option key={c.id} value={c.id}>{c.etiqueta}</option>)}
+        </select>
+      </label>
+      <label>Red del mapa
+        <select value={escenario} onChange={(e) => setEscenario(e.target.value === "variable" ? "variable" : "128")}>
+          <option value="128">Rediseño con 128 estaciones</option>
+          <option value="variable">Rediseño de tamaño variable</option>
+        </select>
+      </label>
+    </div>
+    <div className="acogida-tabla"><table>
+      <caption>Comparación con el mismo criterio</caption>
+      <thead><tr>{["Red", "Estaciones", "Viajes cubiertos", "Cobertura", "Extremos cubiertos", "P90 a pie", "Alcanza el objetivo"].map(
+        (x) => <th key={x} scope="col">{x}</th>)}</tr></thead>
+      <tbody>{filas.map((f) => <tr key={f.escenario}>
+        <th scope="row">{ESCENARIOS_PIE[f.escenario]}</th><td>{num(f.estaciones)}</td><td>{num(f.cubiertas)}</td>
+        <td>{pc(f.pct_cubiertas, 2)}</td><td>{f.pct_extremos_cubiertos == null ? "—" : pc(f.pct_extremos_cubiertos, 2)}</td>
+        <td>{f.p90_pie_m == null ? ">" + num(f.corte_m) + " m" : num(f.p90_pie_m) + " m"}</td>
+        <td>{f.cumple_objetivo ? "Sí" : "No"}</td>
+      </tr>)}</tbody>
+    </table></div>
+    <p aria-live="polite"><strong>{ESCENARIOS_PIE[red.escenario]}</strong> · {pc(red.pct_cubiertas, 2)} de cobertura
+      · {num(red.cubiertas - actual.cubiertas)} viajes de diferencia frente a la red actual.</p>
+    <MapaPeatonal red={diseno} referencia={referencia} />
+  </section>;
+}
+
+
 export function CompararAcogida() {
   const datos = useDatos<Comparacion>("t92_comparacion");
   if (datos?.error) return <p role="alert">{datos.error}</p>;
@@ -181,6 +285,7 @@ export function CompararAcogida() {
           <td>{num(r.atendidos)}</td><td>{num(r.flota)}</td><td>{num(r.anclajes)}</td><td>{num(r.kwh_dia_bateria, 2)}</td>
         </tr>)}</tbody>
       </table></div>
+      <ComparacionPeatonal />
       <Curvas criterios={criterios} />
     </section>
   );

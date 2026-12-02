@@ -838,6 +838,17 @@ def cifras() -> dict[str, str]:
         "rec_t57_corto_red": num(-t57.at[("red", "tipo_dia_hora"), "error_energia_pct"]),
         "rec_t61_eur_kg": num(t61.eur_kg, 1),
     }
+    peatonal = leer("movilidad/T99_comparacion.csv").set_index(["criterio", "escenario"])
+    c |= {
+        "peatonal_k_ref": num(peatonal.at[("r300", "T86"), "estaciones"]),
+        "peatonal_300_base": num(peatonal.at[("r300", "T86"), "pct_cubiertas"], 2),
+        "peatonal_300_nueva": num(peatonal.at[("r300", "128"), "pct_cubiertas"], 2),
+        "peatonal_400_k": num(peatonal.at[("r400", "objetivo"), "estaciones"]),
+        "peatonal_500_k": num(peatonal.at[("r500", "objetivo"), "estaciones"]),
+        "peatonal_relativa_p90": num(peatonal.at[("x25", "objetivo"), "p90_pie_m"]),
+        "peatonal_relativa_solo_misma": num(peatonal.at[("x25", "objetivo"), "cubiertas"]
+                                           - peatonal.at[("x25", "objetivo"), "viajes_con_par_distinto"]),
+    }
     return c
 
 
@@ -890,6 +901,20 @@ def tabla_acogida() -> str:
     return "\n".join(filas) + FIN_TABLA
 
 
+def tabla_peatonal() -> str:
+    filas = []
+    etiquetas = {"r300": "300 m", "r400": "400 m", "r500": "500 m", "x25": "Relativo (2,5 veces)"}
+    for criterio, t in leer("movilidad/T99_comparacion.csv").groupby("criterio", sort=False):
+        g = t.set_index("escenario")
+        v = g.drop(index=["T86", "128"]).iloc[0]
+        filas.append(
+            f"{etiquetas[criterio]} & {num(g.at['T86', 'pct_cubiertas'], 2)}"
+            f" & {num(g.at['128', 'pct_cubiertas'], 2)} & {num(v.estaciones)}"
+            f" & {num(v.pct_cubiertas, 2)} & {'Sí' if v.cumple_objetivo else 'No'}" + r" \\"
+        )
+    return "\n".join(filas) + FIN_TABLA
+
+
 def main() -> None:
     SALIDA.mkdir(exist_ok=True)
     lineas = ["% Generado por memoria/generar_cifras.py a partir de resultados/tablas. No editar a mano."]
@@ -899,6 +924,7 @@ def main() -> None:
     (SALIDA / "tabla_embudo.tex").write_text(cabecera + tabla_embudo(), encoding="utf-8", newline="\n")
     (SALIDA / "tabla_estaciones.tex").write_text(cabecera + tabla_estaciones(), encoding="utf-8", newline="\n")
     (SALIDA / "tabla_acogida.tex").write_text(cabecera + tabla_acogida(), encoding="utf-8", newline="\n")
+    (SALIDA / "tabla_peatonal.tex").write_text(cabecera + tabla_peatonal(), encoding="utf-8", newline="\n")
     print(f"Cifras y tablas escritas en {SALIDA}")
 
 

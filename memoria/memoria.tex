@@ -803,6 +803,42 @@ Variando el número de estaciones, cada estación nueva aporta cada vez menos. A
 \cifra{acogida_x25_160_200}.
 
 % ------------------------------------------------------------------------------------------
+\subsubsection{Rediseño con rutas a pie}\label{sec:red-peatonal}
+
+Volvemos a seleccionar los emplazamientos a partir de las rutas a pie por
+OpenStreetMap. Conservamos 375~m de separación geométrica y exigimos acceso
+en los dos extremos de cada viaje. A 300~m caminando, la red de referencia
+cubre el \cifra{peatonal_300_base}\pc{} de los viajes. Al cambiar las ubicaciones
+con las mismas \cifra{peatonal_k_ref} estaciones, se llega al
+\cifra{peatonal_300_nueva}\pc{}.
+
+\begin{table}[!htb]
+  \centering\small
+  \caption[Rediseño por rutas a pie]{Viajes cubiertos (\%) con la red actual, el
+  rediseño con \cifra{peatonal_k_ref} estaciones y el rediseño de tamaño variable.
+  La meta exige el 84\,\% de viajes y, para los radios, el 90\,\% de extremos.}
+  \label{tab:red-peatonal}
+  \begin{tabular}{@{}lrrrrc@{}}
+    \toprule
+    & \multicolumn{2}{c}{Mismo número de estaciones} & \multicolumn{3}{c}{Tamaño variable} \\
+    \cmidrule(lr){2-3}\cmidrule(lr){4-6}
+    Criterio & Actual (\%) & Rediseño (\%) & Estaciones & Cobertura (\%) & Meta \\
+    \midrule
+    \input{generado/tabla_peatonal}
+  \end{tabular}
+\end{table}
+
+La búsqueda encuentra configuraciones que alcanzan la meta con
+\cifra{peatonal_400_k} estaciones a 400~m y \cifra{peatonal_500_k} a 500~m.
+El criterio relativo admite accesos más largos en viajes largos y permite
+recogida y devolución en la misma estación. En su red de tamaño variable
+el P90 de acceso sube a \cifra{peatonal_relativa_p90}~m y
+\cifra{peatonal_relativa_solo_misma} viajes cubiertos solo disponen de pares
+en la misma estación. La búsqueda evalúa parejas en redes de partida separadas. Los tamaños de la tabla
+son soluciones de la búsqueda. La cobertura se mide para febrero y queda
+por comprobar la operación de los nuevos trazados.
+
+% ------------------------------------------------------------------------------------------
 \section{Consumo}\label{sec:consumo}
 
 \subsection{Energía de referencia}

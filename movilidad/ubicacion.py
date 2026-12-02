@@ -49,7 +49,6 @@ from concurrent.futures import ProcessPoolExecutor
 from math import ceil, pi, sqrt
 from time import perf_counter
 
-import h3
 import numpy as np
 import pandas as pd
 import shapely
@@ -100,6 +99,8 @@ def guardar_union(tabla, nombre, clave="network_id"):
 
 def catalogo_fino(viajes, res):
     """Un candidato por celda H3 con demanda, en el extremo observado más central."""
+    import h3
+
     lonlat = extremos(viajes)
     x, y = proyectar(lonlat).T
     celdas = np.array([h3.latlng_to_cell(lat, lon, res) for lon, lat in lonlat])
@@ -193,14 +194,15 @@ class CoberturaSeparada:
         return (self.Ot @ (~o & d).astype(float) + self.Dt @ (o & ~d).astype(float)
                 + self.At @ (~o & ~d).astype(float))
 
-    def voraz(self, objetivo, inicial=(), peso_extremos=0.25):
+    def voraz(self, objetivo, inicial=(), peso_extremos=0.25, *, max_estaciones=None):
         """Añade el candidato con más viajes nuevos (más un peso por extremos) que respete S."""
         red = list(inicial)
         co, cd = self.cuentas(red)
         o, d = co > 0, cd > 0
         libre = (self.bloqueados(red) == 0) if red else np.ones(self.m, bool)
         libre[red] = False
-        while (o & d).sum() < objetivo:
+        limite = self.m if max_estaciones is None else max_estaciones
+        while len(red) < limite and (o & d).sum() < objetivo:
             g = self.ganancia(o, d) + peso_extremos * (self.Ot @ (~o).astype(float) + self.Dt @ (~d).astype(float))
             g[~libre] = -1
             j = int(np.argmax(g))
@@ -211,7 +213,7 @@ class CoberturaSeparada:
             libre[self.conf[[j]].indices] = False
             o |= self.O[:, [j]].toarray().ravel() > 0
             d |= self.D[:, [j]].toarray().ravel() > 0
-        return red, True
+        return red, int((o & d).sum()) >= objetivo
 
     def intercambiar(self, red, candidatas=25, max_pasos=400):
         """Intercambios de una estación que suben los viajes cubiertos sin romper S."""

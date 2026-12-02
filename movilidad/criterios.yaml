@@ -30,3 +30,10 @@ diseno:
   servicio_cubiertos_pct: 95
   pasos_marginales: 6
   reserva_bateria_pct: 20
+
+t99:
+  # Conservar las 128 estaciones de la comparación y ensayar como ampliación hasta duplicarlas.
+  max_factor_tamano: 2
+  pesos_extremos: [0.25, 0.75, 1.5]
+  candidatos_intercambio: 8
+  pasos_intercambio: 20

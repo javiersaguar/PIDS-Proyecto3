@@ -18,3 +18,6 @@
 .acogida-curvas { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 390px), 1fr)); gap: 1rem; }
 .acogida-curvas > section { min-width: 0; padding: 1rem; border: 1px solid var(--linea); border-radius: 8px; }
 .acogida-curvas h2 { font-size: 1.13rem; }
+
+.acogida-peatonal { margin: 2rem 0; }
+.acogida-leyenda-pie label { display: inline-flex; gap: .55rem; align-items: center; }

@@ -178,7 +178,10 @@ class Grafo:
         proyeccion = a[segmentos] + f[:, None] * delta[segmentos]
         separacion = np.linalg.norm(entrada[p] - proyeccion, axis=1)
         conectores = shapely.linestrings(np.stack((entrada[p], proyeccion), axis=1))
-        ok = ~shapely.crosses(conectores, barreras)
+        # Solo puede cruzar una barrera un conector que toca alguno de sus trazos.
+        cercanos = np.unique(STRtree(shapely.get_parts(barreras)).query(conectores, predicate="intersects")[0])
+        ok = np.ones(len(conectores), dtype=bool)
+        ok[cercanos] = ~shapely.crosses(conectores[cercanos], barreras)
         p, segmentos, f, separacion = p[ok], segmentos[ok], f[ok], separacion[ok]
         orden = np.lexsort((segmentos, separacion, p))
         _, primeras = np.unique(p[orden], return_index=True)

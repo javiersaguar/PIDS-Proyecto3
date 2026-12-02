@@ -266,7 +266,9 @@ puede recortar en la carga.
   [la comparación de criterios](comparacion_acogida.md#t94t98-acceso-a-pie-carga-y-escenarios-en-el-mapa).
 - **Distancia a pie.** Distancia por las calles de OpenStreetMap de cada extremo a las estaciones
   de todas las redes, en toda Roma (T29 solo la midió en Tíber y Termini). En modo a pie la red no
-  se rediseña: cambian los viajes aceptados. Rediseñar midiendo andando queda en T99.
+  se rediseña: cambian los viajes aceptados. T99 vuelve a elegir las posiciones con ese grafo
+  y compara el mismo tamaño de red y la ampliación sobre los cuatro criterios.
+  [Rediseño con rutas a pie](comparacion_acogida.md#t99-rediseño-con-rutas-a-pie)
 - **Carga y flota.** Las baterías de los patinetes no limitan (0 rechazos por batería, mínimo del
   41,2 %), pero la potencia instalada con un cargador por anclaje (≈ 80 kW) es unas 19 veces el
   pico de la red (4,2 kW). Se simulan cargadores compartidos (1 cada 2 y cada 4 anclajes), carga

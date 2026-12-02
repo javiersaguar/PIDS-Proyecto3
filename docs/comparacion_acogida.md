@@ -286,3 +286,90 @@ $env:PYTHONIOENCODING = "utf-8"
 ```
 
 [Memoria](../memoria/G05-P3.pdf) · [Presentación](../presentacion/presentacion.html)
+
+## T99. Rediseño con rutas a pie
+
+Se vuelve a elegir la ubicación a partir de las rutas a pie del grafo de
+T94. Sobre los 23 370 viajes de febrero se miden 3 967 772 pares
+extremo–candidato de hasta 500 m. El catálogo conserva las 128 posiciones
+exactas de T86 y aporta 8 442 emplazamientos distintos de T88. Todos los
+candidatos enlazan al grafo. Los 18 extremos sin enganche se mantienen
+en el denominador. Se conservan las reglas de paso, los sentidos de
+marcha y las barreras de T94. Al reevaluar la red actual, los cuatro
+recuentos de viajes cubiertos coinciden con T95.
+
+### Selección
+
+- Para 300, 400 y 500 m se aprovecha la máscara dispersa de orígenes y
+  destinos alcanzables. Se exige al menos 375 m de separación geodésica
+  entre dos estaciones. Las tres búsquedas voraces ponderan de forma
+  distinta los extremos sin cubrir para salir del mismo punto de partida
+  con distintas distribuciones. Se reutilizan los intercambios de T83
+  para mejorar la red de 128 posiciones.
+- Se fija el tamaño de comparación en 128 y se deja ampliar hasta 256
+  para medir cuánto servicio puede ganar el radio más estricto con
+  infraestructura adicional. Cuando una red alcanza el 84 % de viajes
+  cubiertos y el 90 % de extremos, se retiran emplazamientos mientras se
+  mantienen ambos objetivos. El número publicado es el menor encontrado
+  en las búsquedas ensayadas. La tabla indica si cumple la meta.
+- Con la regla relativa se miden accesos de hasta 1 500 m, como en T94.
+  Se prueban las cuatro redes separadas de 128 posiciones: referencia y
+  tres rediseños. Se usa el coste de caminar hasta la salida, la longitud
+  geodésica entre estaciones y el coste de caminar hasta el destino. Un
+  viaje cuenta una vez si existe una pareja que suma menos de 2,5 veces
+  su distancia observada. La búsqueda elimina la estación que invalida
+  menos viajes, considerando todos los pares válidos de cada semilla.
+  En este escenario se mantiene solo el objetivo del 84 % de viajes.
+
+### Resultados
+
+| Acceso a pie | Actual, 128 estaciones | Rediseño, 128 estaciones | Estaciones, tamaño variable | Cobertura, tamaño variable | Cumple la meta |
+|---|---:|---:|---:|---:|:---:|
+| 300 m | 30,12 % | 56,25 % | 256 | 74,38 % | No |
+| 400 m | 69,40 % | 78,15 % | 155 | 84,10 % | Sí |
+| 500 m | 83,65 % | 90,98 % | 102 | 84,10 % | Sí |
+| Relativo ×2,5 | 94,69 % | 95,92 % | 23 | 84,53 % | Sí |
+
+Con 128 estaciones, el rediseño de 300 m añade 6 107 viajes cubiertos y
+lleva los extremos a menos del umbral del 53,98 % al 72,98 %. El percentil
+90 de acceso a cualquier estación pasa de 489 m a más de 500 m. La
+prioridad por cubrir viajes dentro del radio admite que empeore el
+acceso de los extremos más alejados. El diseño de
+256 estaciones alcanza 85,85 % de extremos, por debajo de la meta.
+
+Las redes de 400 y 500 m de tamaño variable cubren ambas 19 654 viajes.
+La primera da acceso a pie en 400 m a un 91,23 % de los extremos y deja
+el P90 en 392 m. La segunda utiliza 53 estaciones menos, cubre un 90,89 %
+de extremos dentro de 500 m y deja el P90 en 491 m. Para estudiar un
+rediseño con menos infraestructura, la red de 102 estaciones es una
+candidata para el dimensionado operativo; la de 155 permite comparar
+cuánto cuesta limitar el acceso a pie a 400 m.
+
+La red relativa de 23 estaciones deja el P90 a 1 169 m. De sus 19 755
+viajes cubiertos, 6 563 solo tienen parejas válidas con la misma
+estación de salida y llegada. Es una sensibilidad a la definición de
+acogida. A todos los diseños les queda por comprobar flota, anclajes y
+servicio efectivo con las nuevas ubicaciones. Los cálculos de T94
+usan cartografía, y el análisis se ajusta y evalúa con el mismo febrero.
+
+El menú de comparación de la web incluye los cuatro criterios y permite
+superponer la red actual a cada red rediseñada sobre el mapa de Roma.
+Los valores de P90 que superan el límite explorado se muestran como
+mayores que ese límite. El CSV conserva el valor vacío en esos casos.
+
+[Comparación](../resultados/tablas/movilidad/T99_comparacion.csv) ·
+[Coordenadas](../resultados/tablas/movilidad/T99_estaciones.csv) ·
+[Catálogo](../resultados/tablas/movilidad/T99_catalogo.csv) ·
+[Gráfica de cobertura](../resultados/figuras/movilidad/T99_cobertura_peatonal.pdf) ·
+[Mapas de 128 estaciones](../resultados/figuras/movilidad/T99_mapas_128.pdf)
+
+Desde la raíz, con las capas locales de T94 y las tablas de T86 y T88:
+
+```powershell
+$env:PYTHONPATH = ".;movilidad"
+$env:PYTHONIOENCODING = "utf-8"
+.venv/Scripts/python.exe movilidad/red_peatonal.py
+```
+
+La primera ejecución guarda dos matrices dispersas en `datos/procesados/`.
+Usa `--recalcular` tras un cambio de las capas de entrada, fechas o catálogo.

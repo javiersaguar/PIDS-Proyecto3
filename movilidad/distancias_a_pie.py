@@ -96,8 +96,8 @@ def estaciones():
     return unicas[["station_id", "lon", "lat"]], todas
 
 
-def medir(grafo_enlazado, n_extremos, n_viajes):
-    """Distancias a pie de hasta CORTE_M entre cada estación y cada extremo (formato COO).
+def medir(grafo_enlazado, n_extremos, n_viajes, *, corte_m=CORTE_M):
+    """Distancias a pie de hasta corte_m entre cada estación y cada extremo (formato COO).
 
     Origen → estación se mide en el grafo traspuesto (el peatón va hacia la estación) y
     estación → destino en el original; casi todo el grafo es de doble sentido.
@@ -114,12 +114,14 @@ def medir(grafo_enlazado, n_extremos, n_viajes):
         nodo_ext = nodos[con_nodo]
         for inicio in range(0, len(validas), 24):
             bloque = validas[inicio:inicio + 24]
-            d = dijkstra(grafo, indices=est_nodo[bloque], limit=CORTE_M)
+            d = dijkstra(grafo, indices=est_nodo[bloque], limit=corte_m)
             dist = d[:, nodo_ext] + enlace[con_nodo][None, :] + enlace[n_extremos + bloque][:, None]
-            b, e = np.nonzero(dist <= CORTE_M)
+            b, e = np.nonzero(dist <= corte_m)
             filas.append(con_nodo[e])
             cols.append(bloque[b])
             valores.append(dist[b, e].astype(np.float32))
+    if not filas:
+        return np.empty(0, dtype=int), np.empty(0, dtype=int), np.empty(0, dtype=np.float32)
     return np.concatenate(filas), np.concatenate(cols), np.concatenate(valores)
 
 
