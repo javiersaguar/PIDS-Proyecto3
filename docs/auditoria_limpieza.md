@@ -104,6 +104,30 @@ deben contabilizarse cuando haya evidencia del uso circular y guardarse como sen
 cuando solo sean admisibles por la geometría. Esta decisión separa la limpieza de la
 aceptación y se puede reevaluar con otras ubicaciones o límites de acceso.
 
+## Decisión sobre los viajes de menos de 2 km/h
+
+Se revisan uno a uno los **157** viajes que incumplen solo la velocidad mínima. Se mira cuánto
+se separan el principio y el final y si el viaje anterior y el siguiente del mismo patinete
+encajan con esos puntos.
+
+| Grupo | Criterio | Viajes | Decisión |
+|---|---|---:|---|
+| A | Menos de 100 m en recta | 62 | Fuera: no se puede saber si hubo viaje |
+| B | Al menos 100 m y confirmado por los dos vecinos | 20 | **Cuentan para la ubicación (cobertura)** |
+| C | Al menos 100 m y un solo vecino | 38 | Fuera |
+| D | Al menos 100 m y ningún vecino | 37 | Fuera |
+
+- Los 20 del grupo B **no** entran en inventario, flota, anclajes ni consumo: duran una mediana
+  de 25 minutos y no se sabe cuánto estuvieron en marcha.
+- Para la ubicación quedan 23 390 viajes (23 370 elegibles más 20). 19 de los 20 tienen
+  estación a 300 m en los dos extremos y la cobertura pasa del 84,38 % al 84,39 %.
+- La red de 128 estaciones sigue cumpliendo el 84 %. No se ha vuelto a optimizar.
+- No cambian `config.yaml` ni la columna `elegible`: las demás fases usan los mismos viajes.
+
+Detalle por viaje: [T10_lentos_revisados.csv](../resultados/tablas/exploracion/T10_lentos_revisados.csv).
+Resumen: [T10_lentos_resumen.csv](../resultados/tablas/exploracion/T10_lentos_resumen.csv).
+Se reproduce con `python exploracion/rescate_lentos.py`.
+
 ## Qué cambia si el objetivo es económico
 
 El informe de T18 reproduce los 25 186 valores de `price` con **1 € más 0,15 € por

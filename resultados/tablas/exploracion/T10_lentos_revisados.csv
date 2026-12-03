@@ -1,0 +1,158 @@
+trip_id,grupo,decision,tsO,tsD,duracion_min,dis_m,recta_m,vel_kmh,anterior_apoya,siguiente_apoya,cubierto_300m
+171,A,Acaba a menos de 100 m de donde empezó: no se puede saber si fue un viaje,2021-02-27 16:32:43+01:00,2021-02-27 16:40:14+01:00,7.52,194.45,11.19,1.55,False,False,True
+801,A,Acaba a menos de 100 m de donde empezó: no se puede saber si fue un viaje,2021-02-20 10:56:43+01:00,2021-02-20 11:43:24+01:00,46.68,300.32,18.11,0.39,False,False,True
+1040,A,Acaba a menos de 100 m de donde empezó: no se puede saber si fue un viaje,2021-02-26 12:32:13+01:00,2021-02-26 12:52:43+01:00,20.50,109.34,4.94,0.32,False,False,False
+1397,A,Acaba a menos de 100 m de donde empezó: no se puede saber si fue un viaje,2021-02-12 14:55:03+01:00,2021-02-12 15:55:53+01:00,60.83,418.25,23.77,0.41,False,False,True
+2161,A,Acaba a menos de 100 m de donde empezó: no se puede saber si fue un viaje,2021-02-10 21:25:03+01:00,2021-02-10 21:40:05+01:00,15.03,399.19,9.71,1.59,False,False,True
+2906,A,Acaba a menos de 100 m de donde empezó: no se puede saber si fue un viaje,2021-02-01 09:27:47+01:00,2021-02-01 10:40:33+01:00,72.77,106.31,17.26,0.09,False,False,True
+3010,A,Acaba a menos de 100 m de donde empezó: no se puede saber si fue un viaje,2021-02-11 19:21:13+01:00,2021-02-11 19:26:43+01:00,5.50,164.26,48.47,1.79,False,False,True
+3301,A,Acaba a menos de 100 m de donde empezó: no se puede saber si fue un viaje,2021-02-26 19:09:03+01:00,2021-02-26 19:18:33+01:00,9.50,202.16,43.54,1.28,False,False,False
+3539,A,Acaba a menos de 100 m de donde empezó: no se puede saber si fue un viaje,2021-02-16 15:09:43+01:00,2021-02-16 15:15:33+01:00,5.83,145.97,37.27,1.50,False,False,True
+3753,A,Acaba a menos de 100 m de donde empezó: no se puede saber si fue un viaje,2021-02-05 16:30:33+01:00,2021-02-05 16:38:52+01:00,8.32,183.45,14.08,1.32,False,False,True
+3901,A,Acaba a menos de 100 m de donde empezó: no se puede saber si fue un viaje,2021-02-02 11:00:44+01:00,2021-02-02 11:10:13+01:00,9.48,222.63,29.84,1.41,False,False,True
+4180,A,Acaba a menos de 100 m de donde empezó: no se puede saber si fue un viaje,2021-02-15 21:54:04+01:00,2021-02-15 22:01:44+01:00,7.67,230.74,76.59,1.81,False,False,True
+4269,A,Acaba a menos de 100 m de donde empezó: no se puede saber si fue un viaje,2021-02-05 18:00:43+01:00,2021-02-05 18:13:14+01:00,12.52,211.59,25.16,1.01,True,True,True
+4570,A,Acaba a menos de 100 m de donde empezó: no se puede saber si fue un viaje,2021-02-09 21:30:33+01:00,2021-02-09 22:00:04+01:00,29.52,782.86,1.76,1.59,False,False,True
+4729,A,Acaba a menos de 100 m de donde empezó: no se puede saber si fue un viaje,2021-02-09 17:28:03+01:00,2021-02-09 17:38:26+01:00,10.38,222.83,63.03,1.29,False,False,True
+4731,A,Acaba a menos de 100 m de donde empezó: no se puede saber si fue un viaje,2021-02-10 17:30:03+01:00,2021-02-10 17:37:24+01:00,7.35,105.03,73.63,0.86,False,False,True
+5021,A,Acaba a menos de 100 m de donde empezó: no se puede saber si fue un viaje,2021-02-22 11:12:54+01:00,2021-02-22 11:52:03+01:00,39.15,626.04,64.89,0.96,False,False,True
+5284,A,Acaba a menos de 100 m de donde empezó: no se puede saber si fue un viaje,2021-02-14 13:28:33+01:00,2021-02-14 13:40:54+01:00,12.35,335.24,17.99,1.63,False,False,True
+5550,A,Acaba a menos de 100 m de donde empezó: no se puede saber si fue un viaje,2021-02-19 21:39:53+01:00,2021-02-19 22:07:13+01:00,27.33,477.20,28.71,1.05,False,False,True
+5962,A,Acaba a menos de 100 m de donde empezó: no se puede saber si fue un viaje,2021-02-09 22:01:13+01:00,2021-02-09 22:09:13+01:00,8.00,117.05,69.05,0.88,False,False,True
+6290,A,Acaba a menos de 100 m de donde empezó: no se puede saber si fue un viaje,2021-02-23 15:01:23+01:00,2021-02-23 15:27:53+01:00,26.50,861.81,5.81,1.95,False,False,True
+7156,A,Acaba a menos de 100 m de donde empezó: no se puede saber si fue un viaje,2021-02-24 12:58:23+01:00,2021-02-24 14:58:04+01:00,119.68,125.08,20.11,0.06,False,False,True
+7262,A,Acaba a menos de 100 m de donde empezó: no se puede saber si fue un viaje,2021-02-27 15:59:13+01:00,2021-02-27 16:05:03+01:00,5.83,185.92,35.37,1.91,False,False,False
+7508,A,Acaba a menos de 100 m de donde empezó: no se puede saber si fue un viaje,2021-02-16 14:12:44+01:00,2021-02-16 16:12:34+01:00,119.83,216.31,2.30,0.11,False,False,False
+8427,A,Acaba a menos de 100 m de donde empezó: no se puede saber si fue un viaje,2021-02-20 10:48:43+01:00,2021-02-20 10:54:13+01:00,5.50,181.89,74.93,1.98,True,True,False
+8678,A,Acaba a menos de 100 m de donde empezó: no se puede saber si fue un viaje,2021-02-26 20:45:23+01:00,2021-02-26 22:21:24+01:00,96.02,602.28,97.39,0.38,False,False,True
+9563,A,Acaba a menos de 100 m de donde empezó: no se puede saber si fue un viaje,2021-02-16 10:45:53+01:00,2021-02-16 10:59:23+01:00,13.50,331.73,22.88,1.47,False,False,True
+10652,A,Acaba a menos de 100 m de donde empezó: no se puede saber si fue un viaje,2021-02-28 09:44:34+01:00,2021-02-28 10:01:05+01:00,16.52,499.74,5.38,1.82,False,False,True
+11082,A,Acaba a menos de 100 m de donde empezó: no se puede saber si fue un viaje,2021-02-14 16:35:04+01:00,2021-02-14 16:41:23+01:00,6.32,178.92,37.94,1.70,True,True,True
+11657,A,Acaba a menos de 100 m de donde empezó: no se puede saber si fue un viaje,2021-02-15 16:30:24+01:00,2021-02-15 16:45:53+01:00,15.48,443.36,55.22,1.72,False,True,True
+11762,A,Acaba a menos de 100 m de donde empezó: no se puede saber si fue un viaje,2021-02-28 11:54:03+01:00,2021-02-28 11:58:44+01:00,4.68,150.38,14.87,1.93,False,False,True
+12673,A,Acaba a menos de 100 m de donde empezó: no se puede saber si fue un viaje,2021-02-28 13:17:24+01:00,2021-02-28 13:52:24+01:00,35.00,688.48,74.45,1.18,True,False,True
+13231,A,Acaba a menos de 100 m de donde empezó: no se puede saber si fue un viaje,2021-02-22 19:40:33+01:00,2021-02-22 20:00:34+01:00,20.02,143.51,75.92,0.43,False,False,True
+13929,A,Acaba a menos de 100 m de donde empezó: no se puede saber si fue un viaje,2021-02-04 20:12:23+01:00,2021-02-04 20:24:33+01:00,12.17,217.62,5.47,1.07,False,False,True
+14696,A,Acaba a menos de 100 m de donde empezó: no se puede saber si fue un viaje,2021-02-28 16:32:03+01:00,2021-02-28 17:44:35+01:00,72.53,295.52,14.39,0.24,False,False,True
+14820,A,Acaba a menos de 100 m de donde empezó: no se puede saber si fue un viaje,2021-02-02 12:23:54+01:00,2021-02-02 12:53:33+01:00,29.65,529.41,81.67,1.07,True,False,False
+15192,A,Acaba a menos de 100 m de donde empezó: no se puede saber si fue un viaje,2021-02-26 20:28:43+01:00,2021-02-26 22:20:33+01:00,111.83,669.16,56.70,0.36,True,False,True
+15392,A,Acaba a menos de 100 m de donde empezó: no se puede saber si fue un viaje,2021-02-09 11:06:23+01:00,2021-02-09 11:12:36+01:00,6.22,122.44,39.93,1.18,False,True,True
+15438,A,Acaba a menos de 100 m de donde empezó: no se puede saber si fue un viaje,2021-02-10 13:14:14+01:00,2021-02-10 13:26:44+01:00,12.50,306.80,6.07,1.47,False,False,True
+15687,A,Acaba a menos de 100 m de donde empezó: no se puede saber si fue un viaje,2021-02-03 11:22:44+01:00,2021-02-03 11:28:23+01:00,5.65,133.43,56.63,1.42,False,False,True
+15731,A,Acaba a menos de 100 m de donde empezó: no se puede saber si fue un viaje,2021-02-12 07:51:53+01:00,2021-02-12 09:05:34+01:00,73.68,128.09,38.14,0.10,False,False,True
+16367,A,Acaba a menos de 100 m de donde empezó: no se puede saber si fue un viaje,2021-02-10 19:29:34+01:00,2021-02-10 19:44:13+01:00,14.65,399.27,2.59,1.64,False,False,True
+16598,A,Acaba a menos de 100 m de donde empezó: no se puede saber si fue un viaje,2021-02-25 21:34:33+01:00,2021-02-25 21:46:14+01:00,11.68,366.43,37.40,1.88,False,True,True
+18007,A,Acaba a menos de 100 m de donde empezó: no se puede saber si fue un viaje,2021-02-12 15:50:43+01:00,2021-02-12 16:18:03+01:00,27.33,779.81,56.25,1.71,True,False,True
+18212,A,Acaba a menos de 100 m de donde empezó: no se puede saber si fue un viaje,2021-02-26 21:37:04+01:00,2021-02-26 21:53:43+01:00,16.65,135.50,56.54,0.49,False,True,True
+18322,A,Acaba a menos de 100 m de donde empezó: no se puede saber si fue un viaje,2021-02-28 16:41:33+01:00,2021-02-28 17:44:35+01:00,63.03,172.19,35.45,0.16,False,False,True
+18560,A,Acaba a menos de 100 m de donde empezó: no se puede saber si fue un viaje,2021-02-24 19:36:23+01:00,2021-02-24 19:44:43+01:00,8.33,160.03,94.71,1.15,True,True,True
+18965,A,Acaba a menos de 100 m de donde empezó: no se puede saber si fue un viaje,2021-02-05 08:36:54+01:00,2021-02-05 08:51:14+01:00,14.33,144.75,12.91,0.61,False,False,True
+19073,A,Acaba a menos de 100 m de donde empezó: no se puede saber si fue un viaje,2021-02-14 18:37:33+01:00,2021-02-14 18:45:03+01:00,7.50,135.98,99.38,1.09,True,False,True
+19084,A,Acaba a menos de 100 m de donde empezó: no se puede saber si fue un viaje,2021-02-28 15:39:53+01:00,2021-02-28 16:13:33+01:00,33.67,137.30,42.73,0.24,False,False,True
+20571,A,Acaba a menos de 100 m de donde empezó: no se puede saber si fue un viaje,2021-02-07 20:12:54+01:00,2021-02-07 20:16:03+01:00,3.15,103.09,88.02,1.96,True,False,True
+20619,A,Acaba a menos de 100 m de donde empezó: no se puede saber si fue un viaje,2021-02-23 17:15:03+01:00,2021-02-23 17:23:13+01:00,8.17,236.12,91.39,1.73,False,False,True
+20899,A,Acaba a menos de 100 m de donde empezó: no se puede saber si fue un viaje,2021-02-05 17:50:45+01:00,2021-02-05 18:12:04+01:00,21.32,135.76,99.71,0.38,False,False,True
+21152,A,Acaba a menos de 100 m de donde empezó: no se puede saber si fue un viaje,2021-02-12 12:11:23+01:00,2021-02-12 13:43:54+01:00,92.52,927.87,13.06,0.60,False,False,False
+21932,A,Acaba a menos de 100 m de donde empezó: no se puede saber si fue un viaje,2021-02-28 17:48:13+01:00,2021-02-28 18:07:24+01:00,19.18,591.35,23.16,1.85,False,False,True
+22262,A,Acaba a menos de 100 m de donde empezó: no se puede saber si fue un viaje,2021-02-22 16:25:04+01:00,2021-02-22 16:31:13+01:00,6.15,169.26,56.14,1.65,True,True,True
+22720,A,Acaba a menos de 100 m de donde empezó: no se puede saber si fue un viaje,2021-02-23 08:41:25+01:00,2021-02-23 10:19:03+01:00,97.63,131.98,1.05,0.08,False,False,False
+22826,A,Acaba a menos de 100 m de donde empezó: no se puede saber si fue un viaje,2021-02-03 14:37:03+01:00,2021-02-03 15:28:23+01:00,51.33,891.90,9.37,1.04,False,False,True
+23285,A,Acaba a menos de 100 m de donde empezó: no se puede saber si fue un viaje,2021-02-15 18:18:24+01:00,2021-02-15 18:38:24+01:00,20.00,556.94,15.38,1.67,False,False,True
+24304,A,Acaba a menos de 100 m de donde empezó: no se puede saber si fue un viaje,2021-02-28 11:26:23+01:00,2021-02-28 11:34:33+01:00,8.17,244.28,15.17,1.79,False,False,True
+24522,A,Acaba a menos de 100 m de donde empezó: no se puede saber si fue un viaje,2021-02-15 19:37:59+01:00,2021-02-15 21:25:24+01:00,107.42,108.06,37.77,0.06,False,True,True
+24947,A,Acaba a menos de 100 m de donde empezó: no se puede saber si fue un viaje,2021-02-18 12:07:23+01:00,2021-02-18 12:28:33+01:00,21.17,674.27,9.34,1.91,False,False,True
+1437,B,Desplazamiento confirmado por el viaje anterior y el siguiente: cuenta para ubicación,2021-02-27 12:30:53+01:00,2021-02-27 13:09:43+01:00,38.83,328.76,274.31,0.51,True,True,True
+1675,B,Desplazamiento confirmado por el viaje anterior y el siguiente: cuenta para ubicación,2021-02-13 11:50:43+01:00,2021-02-13 12:26:13+01:00,35.50,817.59,647.10,1.38,True,True,True
+2224,B,Desplazamiento confirmado por el viaje anterior y el siguiente: cuenta para ubicación,2021-02-13 17:47:44+01:00,2021-02-13 18:10:53+01:00,23.15,757.68,418.39,1.96,True,True,True
+2407,B,Desplazamiento confirmado por el viaje anterior y el siguiente: cuenta para ubicación,2021-02-19 20:37:44+01:00,2021-02-19 20:44:13+01:00,6.48,156.61,147.04,1.45,True,True,True
+2658,B,Desplazamiento confirmado por el viaje anterior y el siguiente: cuenta para ubicación,2021-02-02 15:47:23+01:00,2021-02-02 16:03:44+01:00,16.35,535.13,248.66,1.96,True,True,True
+3404,B,Desplazamiento confirmado por el viaje anterior y el siguiente: cuenta para ubicación,2021-02-20 20:06:13+01:00,2021-02-20 20:25:53+01:00,19.67,496.27,292.54,1.51,True,True,True
+4156,B,Desplazamiento confirmado por el viaje anterior y el siguiente: cuenta para ubicación,2021-02-24 16:53:14+01:00,2021-02-24 17:52:44+01:00,59.50,637.10,597.94,0.64,True,True,True
+6957,B,Desplazamiento confirmado por el viaje anterior y el siguiente: cuenta para ubicación,2021-02-28 12:25:33+01:00,2021-02-28 12:29:33+01:00,4.00,110.26,103.32,1.65,True,True,True
+6964,B,Desplazamiento confirmado por el viaje anterior y el siguiente: cuenta para ubicación,2021-02-05 15:32:53+01:00,2021-02-05 16:46:53+01:00,74.00,737.77,560.73,0.60,True,True,True
+7323,B,Desplazamiento confirmado por el viaje anterior y el siguiente: cuenta para ubicación,2021-02-26 19:30:14+01:00,2021-02-26 19:57:23+01:00,27.15,536.56,374.93,1.19,True,True,True
+8123,B,Desplazamiento confirmado por el viaje anterior y el siguiente: cuenta para ubicación,2021-02-19 12:39:03+01:00,2021-02-19 12:51:14+01:00,12.18,345.49,214.77,1.70,True,True,True
+8717,B,Desplazamiento confirmado por el viaje anterior y el siguiente: cuenta para ubicación,2021-02-24 21:00:14+01:00,2021-02-24 21:12:44+01:00,12.50,354.03,134.91,1.70,True,True,True
+11729,B,Desplazamiento confirmado por el viaje anterior y el siguiente: cuenta para ubicación,2021-02-02 21:54:13+01:00,2021-02-02 22:35:23+01:00,41.17,935.17,875.06,1.36,True,True,True
+16156,B,Desplazamiento confirmado por el viaje anterior y el siguiente: cuenta para ubicación,2021-02-15 19:07:13+01:00,2021-02-15 19:28:04+01:00,20.85,653.62,513.18,1.88,True,True,True
+20761,B,Desplazamiento confirmado por el viaje anterior y el siguiente: cuenta para ubicación,2021-02-04 16:15:43+01:00,2021-02-04 16:42:13+01:00,26.50,770.38,610.61,1.74,True,True,True
+21919,B,Desplazamiento confirmado por el viaje anterior y el siguiente: cuenta para ubicación,2021-02-04 14:24:33+01:00,2021-02-04 15:17:53+01:00,53.33,653.80,605.90,0.74,True,True,True
+22296,B,Desplazamiento confirmado por el viaje anterior y el siguiente: cuenta para ubicación,2021-02-07 20:03:53+01:00,2021-02-07 21:45:43+01:00,101.83,796.81,460.64,0.47,True,True,True
+22495,B,Desplazamiento confirmado por el viaje anterior y el siguiente: cuenta para ubicación,2021-02-14 14:22:33+01:00,2021-02-14 14:31:33+01:00,9.00,196.94,197.02,1.31,True,True,True
+23437,B,Desplazamiento confirmado por el viaje anterior y el siguiente: cuenta para ubicación,2021-02-18 15:31:23+01:00,2021-02-18 15:51:33+01:00,20.17,300.10,234.98,0.89,True,True,False
+24601,B,Desplazamiento confirmado por el viaje anterior y el siguiente: cuenta para ubicación,2021-02-24 15:29:13+01:00,2021-02-24 16:24:33+01:00,55.33,147.26,128.98,0.16,True,True,True
+256,C,Desplazamiento confirmado solo por un viaje vecino: se mantiene excluido,2021-02-12 13:04:14+01:00,2021-02-12 15:03:54+01:00,119.67,782.91,282.58,0.39,True,False,True
+587,C,Desplazamiento confirmado solo por un viaje vecino: se mantiene excluido,2021-02-08 08:33:23+01:00,2021-02-08 09:55:24+01:00,82.02,456.94,398.77,0.33,False,True,True
+708,C,Desplazamiento confirmado solo por un viaje vecino: se mantiene excluido,2021-02-08 09:58:44+01:00,2021-02-08 11:58:23+01:00,119.65,463.39,353.33,0.23,True,False,True
+1198,C,Desplazamiento confirmado solo por un viaje vecino: se mantiene excluido,2021-02-24 12:55:24+01:00,2021-02-24 13:36:24+01:00,41.00,181.75,149.80,0.27,False,True,True
+1905,C,Desplazamiento confirmado solo por un viaje vecino: se mantiene excluido,2021-02-14 15:53:44+01:00,2021-02-14 16:05:43+01:00,11.98,206.81,153.33,1.04,True,False,True
+1917,C,Desplazamiento confirmado solo por un viaje vecino: se mantiene excluido,2021-02-24 21:00:23+01:00,2021-02-24 21:05:44+01:00,5.35,117.05,112.93,1.31,True,False,False
+2716,C,Desplazamiento confirmado solo por un viaje vecino: se mantiene excluido,2021-02-19 10:15:53+01:00,2021-02-19 10:28:23+01:00,12.50,295.22,226.61,1.42,False,True,True
+3580,C,Desplazamiento confirmado solo por un viaje vecino: se mantiene excluido,2021-02-16 16:03:14+01:00,2021-02-16 16:40:04+01:00,36.83,749.94,439.07,1.22,False,True,True
+3661,C,Desplazamiento confirmado solo por un viaje vecino: se mantiene excluido,2021-02-11 17:25:44+01:00,2021-02-11 18:57:23+01:00,91.65,805.21,416.63,0.53,False,True,False
+5182,C,Desplazamiento confirmado solo por un viaje vecino: se mantiene excluido,2021-02-10 16:13:43+01:00,2021-02-10 16:38:06+01:00,24.38,718.49,329.96,1.77,False,True,True
+6206,C,Desplazamiento confirmado solo por un viaje vecino: se mantiene excluido,2021-02-18 18:15:24+01:00,2021-02-18 18:24:34+01:00,9.17,299.34,210.74,1.96,True,False,True
+6971,C,Desplazamiento confirmado solo por un viaje vecino: se mantiene excluido,2021-02-02 12:35:54+01:00,2021-02-02 12:56:03+01:00,20.15,327.32,287.31,0.97,False,True,True
+7475,C,Desplazamiento confirmado solo por un viaje vecino: se mantiene excluido,2021-02-01 18:54:43+01:00,2021-02-01 19:10:53+01:00,16.17,318.06,230.65,1.18,False,True,True
+8776,C,Desplazamiento confirmado solo por un viaje vecino: se mantiene excluido,2021-02-10 09:46:13+01:00,2021-02-10 11:02:03+01:00,75.83,542.33,381.11,0.43,False,True,True
+9008,C,Desplazamiento confirmado solo por un viaje vecino: se mantiene excluido,2021-02-12 10:04:03+01:00,2021-02-12 10:15:14+01:00,11.18,214.87,148.51,1.15,True,False,True
+10230,C,Desplazamiento confirmado solo por un viaje vecino: se mantiene excluido,2021-02-03 14:49:12+01:00,2021-02-03 15:08:53+01:00,19.68,449.13,290.73,1.37,False,True,True
+11558,C,Desplazamiento confirmado solo por un viaje vecino: se mantiene excluido,2021-02-26 15:53:03+01:00,2021-02-26 17:06:33+01:00,73.50,904.70,767.70,0.74,True,False,True
+12316,C,Desplazamiento confirmado solo por un viaje vecino: se mantiene excluido,2021-02-10 19:25:44+01:00,2021-02-10 20:18:04+01:00,52.33,210.43,139.41,0.24,True,False,True
+13242,C,Desplazamiento confirmado solo por un viaje vecino: se mantiene excluido,2021-02-04 19:26:34+01:00,2021-02-04 19:37:13+01:00,10.65,284.24,151.25,1.60,False,True,True
+14050,C,Desplazamiento confirmado solo por un viaje vecino: se mantiene excluido,2021-02-04 09:02:36+01:00,2021-02-04 10:38:44+01:00,96.13,645.91,397.84,0.40,False,True,False
+16408,C,Desplazamiento confirmado solo por un viaje vecino: se mantiene excluido,2021-02-12 10:18:34+01:00,2021-02-12 10:46:33+01:00,27.98,216.63,168.78,0.46,True,False,True
+16458,C,Desplazamiento confirmado solo por un viaje vecino: se mantiene excluido,2021-02-15 18:16:04+01:00,2021-02-15 18:30:34+01:00,14.50,459.03,193.53,1.90,False,True,True
+17197,C,Desplazamiento confirmado solo por un viaje vecino: se mantiene excluido,2021-02-14 14:10:54+01:00,2021-02-14 14:26:04+01:00,15.17,403.06,302.87,1.59,True,False,True
+17379,C,Desplazamiento confirmado solo por un viaje vecino: se mantiene excluido,2021-02-26 20:17:03+01:00,2021-02-26 20:23:03+01:00,6.00,128.00,119.49,1.28,True,False,False
+17456,C,Desplazamiento confirmado solo por un viaje vecino: se mantiene excluido,2021-02-26 17:14:18+01:00,2021-02-26 17:43:23+01:00,29.08,403.58,189.68,0.83,True,False,False
+17593,C,Desplazamiento confirmado solo por un viaje vecino: se mantiene excluido,2021-02-23 20:01:53+01:00,2021-02-23 21:16:44+01:00,74.85,840.09,402.37,0.67,False,True,True
+17779,C,Desplazamiento confirmado solo por un viaje vecino: se mantiene excluido,2021-02-26 17:26:44+01:00,2021-02-26 17:43:13+01:00,16.48,244.78,178.07,0.89,True,False,True
+18857,C,Desplazamiento confirmado solo por un viaje vecino: se mantiene excluido,2021-02-18 13:18:53+01:00,2021-02-18 13:30:04+01:00,11.18,296.90,251.93,1.59,False,True,False
+18948,C,Desplazamiento confirmado solo por un viaje vecino: se mantiene excluido,2021-02-20 12:20:03+01:00,2021-02-20 12:26:13+01:00,6.17,195.98,170.78,1.91,True,False,True
+20031,C,Desplazamiento confirmado solo por un viaje vecino: se mantiene excluido,2021-02-24 16:39:03+01:00,2021-02-24 16:45:13+01:00,6.17,186.54,121.27,1.82,True,False,True
+20528,C,Desplazamiento confirmado solo por un viaje vecino: se mantiene excluido,2021-02-06 14:14:54+01:00,2021-02-06 14:27:34+01:00,12.67,395.93,194.70,1.88,True,False,True
+20763,C,Desplazamiento confirmado solo por un viaje vecino: se mantiene excluido,2021-02-06 11:48:03+01:00,2021-02-06 13:19:23+01:00,91.33,813.87,366.57,0.53,False,True,True
+20889,C,Desplazamiento confirmado solo por un viaje vecino: se mantiene excluido,2021-02-11 18:16:33+01:00,2021-02-11 19:34:53+01:00,78.33,905.47,539.00,0.69,False,True,True
+22371,C,Desplazamiento confirmado solo por un viaje vecino: se mantiene excluido,2021-02-14 17:55:54+01:00,2021-02-14 18:04:03+01:00,8.15,179.94,152.60,1.32,False,True,True
+22708,C,Desplazamiento confirmado solo por un viaje vecino: se mantiene excluido,2021-02-03 18:15:14+01:00,2021-02-03 18:33:34+01:00,18.33,132.88,102.67,0.43,True,False,True
+23423,C,Desplazamiento confirmado solo por un viaje vecino: se mantiene excluido,2021-02-18 10:17:03+01:00,2021-02-18 10:34:13+01:00,17.17,532.36,497.17,1.86,True,False,True
+23892,C,Desplazamiento confirmado solo por un viaje vecino: se mantiene excluido,2021-02-07 14:33:23+01:00,2021-02-07 15:02:24+01:00,29.02,498.79,221.32,1.03,True,False,False
+23998,C,Desplazamiento confirmado solo por un viaje vecino: se mantiene excluido,2021-02-16 21:22:53+01:00,2021-02-16 21:31:23+01:00,8.50,203.96,203.86,1.44,True,False,True
+910,D,Desplazamiento sin confirmar: se mantiene excluido,2021-02-22 16:03:43+01:00,2021-02-22 16:10:14+01:00,6.52,164.06,162.49,1.51,False,False,False
+1013,D,Desplazamiento sin confirmar: se mantiene excluido,2021-02-27 16:17:53+01:00,2021-02-27 16:49:33+01:00,31.67,907.42,242.57,1.72,False,False,True
+2726,D,Desplazamiento sin confirmar: se mantiene excluido,2021-02-22 18:08:24+01:00,2021-02-22 18:20:33+01:00,12.15,361.94,189.84,1.79,False,False,False
+3228,D,Desplazamiento sin confirmar: se mantiene excluido,2021-02-21 17:26:04+01:00,2021-02-21 17:44:53+01:00,18.82,496.55,232.52,1.58,False,False,True
+3728,D,Desplazamiento sin confirmar: se mantiene excluido,2021-02-24 13:24:04+01:00,2021-02-24 13:33:53+01:00,9.82,199.18,153.61,1.22,False,False,False
+3821,D,Desplazamiento sin confirmar: se mantiene excluido,2021-02-18 13:01:53+01:00,2021-02-18 14:31:34+01:00,89.68,727.50,494.12,0.49,False,False,True
+5465,D,Desplazamiento sin confirmar: se mantiene excluido,2021-02-06 17:07:55+01:00,2021-02-06 17:59:24+01:00,51.48,445.94,393.95,0.52,False,False,True
+5478,D,Desplazamiento sin confirmar: se mantiene excluido,2021-02-26 14:47:24+01:00,2021-02-26 15:04:34+01:00,17.17,157.50,144.88,0.55,False,False,True
+5501,D,Desplazamiento sin confirmar: se mantiene excluido,2021-02-20 18:49:33+01:00,2021-02-20 18:55:13+01:00,5.67,143.67,133.88,1.52,False,False,True
+6124,D,Desplazamiento sin confirmar: se mantiene excluido,2021-02-23 21:51:23+01:00,2021-02-23 22:04:34+01:00,13.18,349.04,349.12,1.59,False,False,True
+6399,D,Desplazamiento sin confirmar: se mantiene excluido,2021-02-27 09:11:53+01:00,2021-02-27 09:47:24+01:00,35.52,514.66,464.43,0.87,False,False,False
+6486,D,Desplazamiento sin confirmar: se mantiene excluido,2021-02-15 13:20:13+01:00,2021-02-15 13:25:23+01:00,5.17,163.90,163.93,1.90,False,False,True
+8870,D,Desplazamiento sin confirmar: se mantiene excluido,2021-02-26 17:39:19+01:00,2021-02-26 17:50:43+01:00,11.40,162.19,131.30,0.85,False,False,False
+9187,D,Desplazamiento sin confirmar: se mantiene excluido,2021-02-05 17:03:44+01:00,2021-02-05 17:39:33+01:00,35.82,974.63,671.37,1.63,False,False,True
+9221,D,Desplazamiento sin confirmar: se mantiene excluido,2021-02-09 09:50:57+01:00,2021-02-09 10:52:53+01:00,61.93,672.02,516.06,0.65,False,False,True
+9331,D,Desplazamiento sin confirmar: se mantiene excluido,2021-02-06 11:45:13+01:00,2021-02-06 12:14:43+01:00,29.50,751.70,622.59,1.53,False,False,False
+10137,D,Desplazamiento sin confirmar: se mantiene excluido,2021-02-10 18:12:23+01:00,2021-02-10 18:34:33+01:00,22.17,532.67,504.21,1.44,False,False,False
+10779,D,Desplazamiento sin confirmar: se mantiene excluido,2021-02-24 14:38:13+01:00,2021-02-24 16:07:03+01:00,88.83,171.35,155.74,0.12,False,False,True
+11050,D,Desplazamiento sin confirmar: se mantiene excluido,2021-02-04 19:39:23+01:00,2021-02-04 20:04:03+01:00,24.67,198.69,143.52,0.48,False,False,True
+11700,D,Desplazamiento sin confirmar: se mantiene excluido,2021-02-18 07:41:14+01:00,2021-02-18 07:56:34+01:00,15.33,482.62,232.25,1.89,False,False,True
+12772,D,Desplazamiento sin confirmar: se mantiene excluido,2021-02-18 16:48:44+01:00,2021-02-18 17:08:34+01:00,19.83,501.97,489.03,1.52,False,False,True
+13635,D,Desplazamiento sin confirmar: se mantiene excluido,2021-02-22 23:17:43+01:00,2021-02-22 23:21:53+01:00,4.17,138.57,128.24,2.00,False,False,True
+15014,D,Desplazamiento sin confirmar: se mantiene excluido,2021-02-04 12:52:54+01:00,2021-02-04 13:18:14+01:00,25.33,685.79,158.65,1.62,False,False,True
+16543,D,Desplazamiento sin confirmar: se mantiene excluido,2021-02-08 19:25:24+01:00,2021-02-08 19:38:33+01:00,13.15,300.94,252.63,1.37,False,False,True
+16753,D,Desplazamiento sin confirmar: se mantiene excluido,2021-02-14 18:11:43+01:00,2021-02-14 18:35:24+01:00,23.68,601.50,280.61,1.52,False,False,True
+18101,D,Desplazamiento sin confirmar: se mantiene excluido,2021-02-21 08:18:54+01:00,2021-02-21 08:27:33+01:00,8.65,114.02,113.97,0.79,False,False,True
+18878,D,Desplazamiento sin confirmar: se mantiene excluido,2021-02-15 14:27:43+01:00,2021-02-15 15:02:03+01:00,34.33,982.78,852.13,1.72,False,False,True
+19006,D,Desplazamiento sin confirmar: se mantiene excluido,2021-02-25 19:19:34+01:00,2021-02-25 21:19:33+01:00,119.98,186.46,150.41,0.09,False,False,True
+19430,D,Desplazamiento sin confirmar: se mantiene excluido,2021-02-12 13:12:33+01:00,2021-02-12 14:30:53+01:00,78.33,495.63,374.32,0.38,False,False,False
+19598,D,Desplazamiento sin confirmar: se mantiene excluido,2021-02-13 12:26:33+01:00,2021-02-13 13:04:03+01:00,37.50,620.87,450.22,0.99,False,False,True
+19796,D,Desplazamiento sin confirmar: se mantiene excluido,2021-02-26 17:59:54+01:00,2021-02-26 18:05:33+01:00,5.65,187.67,132.11,1.99,False,False,True
+20348,D,Desplazamiento sin confirmar: se mantiene excluido,2021-02-18 08:45:43+01:00,2021-02-18 09:41:04+01:00,55.35,942.06,408.40,1.02,False,False,True
+22008,D,Desplazamiento sin confirmar: se mantiene excluido,2021-02-20 09:16:34+01:00,2021-02-20 10:29:53+01:00,73.32,846.89,719.08,0.69,False,False,True
+22585,D,Desplazamiento sin confirmar: se mantiene excluido,2021-02-20 14:15:43+01:00,2021-02-20 14:21:14+01:00,5.52,135.43,126.31,1.47,False,False,True
+22817,D,Desplazamiento sin confirmar: se mantiene excluido,2021-02-15 16:11:54+01:00,2021-02-15 16:17:22+01:00,5.47,115.13,115.14,1.26,False,False,True
+22860,D,Desplazamiento sin confirmar: se mantiene excluido,2021-02-08 14:33:14+01:00,2021-02-08 14:41:43+01:00,8.48,127.21,117.87,0.90,False,False,True
+24217,D,Desplazamiento sin confirmar: se mantiene excluido,2021-02-14 15:32:44+01:00,2021-02-14 15:45:53+01:00,13.15,335.21,261.54,1.53,False,False,False
