@@ -2,7 +2,7 @@
 // radio de acceso que se traza, la sombra que avanza, el sol que carga la batería, el camino a pie
 // que se alarga y los cargadores que se apagan. En impresión se pintan en su estado final.
 import { motion } from "motion/react";
-import { Contador, SUAVE, azar, useEstatico } from "./animacion";
+import { Contador, Onda, SUAVE, azar, useEstatico } from "./animacion";
 import type { Datos } from "./tipos";
 import { num, pc } from "./tipos";
 
@@ -63,9 +63,26 @@ export function Radio({ radio }: { radio: number }) {
           transition={{ delay: 1.2 + (Math.hypot(p.x - c, p.y - c) / r) * 1.4, duration: 0.3 }}
         />
       ))}
+      <defs>
+        <radialGradient id="radar" cx={c} cy={c} r={r} gradientUnits="userSpaceOnUse">
+          <stop offset="0" stopColor="var(--azul)" stopOpacity={0.05} />
+          <stop offset="1" stopColor="var(--azul)" stopOpacity={0.35} />
+        </radialGradient>
+      </defs>
+      {!estatico && (
+        <motion.path
+          d={`M${c},${c} L${c + r},${c} A${r},${r} 0 0 0 ${c + r * Math.cos(-0.7)},${c + r * Math.sin(-0.7)} Z`}
+          className="radar"
+          style={{ transformOrigin: `${c}px ${c}px`, transformBox: "view-box" }}
+          initial={{ rotate: 0, opacity: 0 }}
+          animate={{ rotate: 360, opacity: 1 }}
+          transition={{ rotate: { delay: 1.6, duration: 4, repeat: Infinity, ease: "linear" }, opacity: { delay: 1.6, duration: 0.6 } }}
+        />
+      )}
+      <Onda cx={c} cy={c} r={24} color="var(--azul)" retardo={1.2} />
       <motion.circle cx={c} cy={c} r={r} className="radio" initial={estatico ? false : { pathLength: 0 }} animate={{ pathLength: 1 }} transition={{ delay: 0.3, duration: 1.4, ease: SUAVE }} />
       <motion.line x1={c} y1={c} x2={c + r} y2={c} className="radio-linea" initial={estatico ? false : { pathLength: 0 }} animate={{ pathLength: 1 }} transition={{ delay: 0.2, duration: 0.6 }} />
-      <motion.text x={c + r / 2} y={c - 16} textAnchor="middle" className="rotulo-fuerte" initial={estatico ? false : { opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay: 0.8 }}>
+      <motion.text x={c + r / 2} y={c - 16} textAnchor="middle" className="rotulo-fuerte con-halo" initial={estatico ? false : { opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay: 0.8 }}>
         {radio} m
       </motion.text>
       <rect x={c - 16} y={c - 16} width={32} height={32} rx={8} className="estacion-icono" />
@@ -183,13 +200,24 @@ export function RectaPie() {
   const calles = [];
   for (let x = 40; x <= W - 40; x += paso) calles.push(<line key={`v${x}`} x1={x} x2={x} y1={30} y2={H - 30} className="calle" />);
   for (let y = 40; y <= H - 30; y += paso) calles.push(<line key={`h${y}`} x1={30} x2={W - 30} y1={y} y2={y} className="calle" />);
+  const manzanas = [];
+  for (let x = 40; x < W - 40 - 1; x += paso)
+    for (let y = 40; y < H - 30 - paso + 1; y += paso)
+      manzanas.push(<rect key={`m${x},${y}`} x={x + 9} y={y + 9} width={paso - 18} height={paso - 18} rx={6} className="manzana" />);
   const [ax, ay, bx, by] = [120, 360, 520, 120];
   const pie = `M${ax},${ay} L${ax},280 L280,280 L280,200 L440,200 L440,${by} L${bx},${by}`;
   return (
     <svg className="escena" viewBox={`0 0 ${W} ${H}`} role="img" aria-label="La misma distancia en línea recta y andando por las calles">
+      {manzanas}
       {calles}
       <motion.line x1={ax} y1={ay} x2={bx} y2={by} className="camino-recta" initial={estatico ? false : { pathLength: 0 }} animate={{ pathLength: 1 }} transition={{ delay: 0.3, duration: 0.9, ease: SUAVE }} />
       <motion.path d={pie} className="camino-pie" initial={estatico ? false : { pathLength: 0 }} animate={{ pathLength: 1 }} transition={{ delay: 1.2, duration: 2, ease: "easeInOut" }} />
+      {!estatico && (
+        <motion.circle r={9} fill="var(--sol)"
+          initial={{ offsetDistance: "0%" }} animate={{ offsetDistance: "100%" }}
+          style={{ offsetPath: `path("${pie}")` }}
+          transition={{ delay: 1.2, duration: 2, ease: "easeInOut", repeat: Infinity, repeatDelay: 1.5 }} />
+      )}
       <circle cx={ax} cy={ay} r={12} className="extremo" />
       <rect x={bx - 14} y={by - 14} width={28} height={28} rx={7} className="estacion-icono" />
     </svg>
@@ -214,6 +242,54 @@ export function Cargadores({ antes, despues }: { antes: number; despues: number 
             transition={{ delay: 0.8 + 1.6 * azar(i), duration: 0.4 }} />
         );
       })}
+    </svg>
+  );
+}
+
+// Junto al metro: la estación se desplaza desde donde se dejaban los patinetes hasta la boca de
+// metro, y la gente que sale del metro camina hasta ella.
+export function Transporte({ mediana }: { mediana: number }) {
+  const estatico = useEstatico();
+  const W = 760, H = 560;
+  const [ox, oy] = [250, 420];
+  const [ex, ey] = [470, 300];
+  const [mx, my] = [580, 230];
+  const calles = [
+    <line key="h1" x1={20} x2={W - 20} y1={360} y2={360} className="calle" />,
+    <line key="h2" x1={20} x2={W - 20} y1={140} y2={140} className="calle" />,
+    <line key="v1" x1={160} x2={160} y1={20} y2={H - 20} className="calle" />,
+    <line key="v2" x1={390} x2={390} y1={20} y2={H - 20} className="calle" />,
+    <line key="v3" x1={660} x2={660} y1={20} y2={H - 20} className="calle" />,
+  ];
+  return (
+    <svg className="escena" viewBox={`0 0 ${W} ${H}`} role="img" aria-label={`La estación se acerca a la boca de metro; quedan a ${num(mediana)} m de mediana de la parada`}>
+      {calles}
+      {/* Parada de autobús y boca de metro. */}
+      <g transform="translate(120 70)">
+        <rect width={84} height={44} rx={10} fill="var(--naranja)" />
+        <text x={42} y={30} textAnchor="middle" className="senal">BUS</text>
+      </g>
+      <g transform={`translate(${mx - 34} ${my - 34})`}>
+        <rect width={68} height={68} rx={14} fill="var(--azul)" />
+        <text x={34} y={50} textAnchor="middle" className="senal grande">M</text>
+      </g>
+      {/* Dónde estaba la estación: el punto donde se dejaban los patinetes. */}
+      <rect x={ox - 26} y={oy - 26} width={52} height={52} rx={10} className="estacion-fantasma" />
+      <motion.line x1={ox} y1={oy} x2={ex} y2={ey} className="rastro" initial={estatico ? false : { pathLength: 0 }} animate={{ pathLength: 1 }} transition={{ delay: 0.6, duration: 1.4, ease: SUAVE }} />
+      <motion.rect width={52} height={52} rx={10} className="estacion-icono"
+        initial={estatico ? false : { x: ox - 26, y: oy - 26 }} animate={{ x: ex - 26, y: ey - 26 }} transition={{ delay: 0.6, duration: 1.4, ease: SUAVE }} />
+      {/* Gente que sale del metro hacia la estación. */}
+      {!estatico &&
+        Array.from({ length: 9 }, (_, i) => (
+          <motion.circle key={i} r={7} className="persona"
+            initial={{ cx: mx - 20, cy: my + 30, opacity: 0 }}
+            animate={{ cx: [mx - 20, ex + 34 + 10 * (i % 3)], cy: [my + 30, ey - 6 + 8 * Math.floor(i / 3)], opacity: [0, 1, 1, 0] }}
+            transition={{ delay: 2.2 + i * 0.45, duration: 1.6, repeat: Infinity, repeatDelay: 2.5, ease: "easeOut" }} />
+        ))}
+      <motion.text x={ex} y={ey + 70} textAnchor="middle" className="rotulo-fuerte con-halo" initial={estatico ? false : { opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay: 2 }}>
+        a {num(mediana)} m de la parada
+      </motion.text>
+      <text x={ox} y={oy + 58} textAnchor="middle" className="rotulo con-halo">donde se dejaban los patinetes</text>
     </svg>
   );
 }

@@ -17,6 +17,15 @@ export type Cargadores = {
 };
 
 export type Datos = {
+  decisiones: {
+    separacion: number;
+    solape: number;
+    anterior: { k: number; solape: number };
+    transporte: { junto: number; metro: number; tranvia: number; bus: number; mediana_m: number; peatonal: number; a100: number; a100_antes: number };
+    pie: Record<string, number>;
+    rodeo: number;
+    calle: { estaciones: number; dentro_antes: number; dentro: number; bajo_cubierta: number; revisar: string[]; libre_mediana: number };
+  };
   candidatas: { direccion: string; sombra: number; elegida: boolean }[];
   dia: { solar: number[]; demanda: number[]; bateria: number[]; util: number };
   cargadores: Cargadores | null;

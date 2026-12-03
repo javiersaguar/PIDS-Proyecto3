@@ -17,6 +17,24 @@ De 25 186 registros quedan 23 370 viajes elegibles; cada regla de exclusión est
 separado en el embudo de limpieza.
 *Respaldo:* T10, `memoria/generado/tabla_embudo.tex`; diapositiva «Los datos».
 
+**¿No habéis tirado viajes reales con esos umbrales?**
+Algunos sí. Al revisar una a una las 1 816 exclusiones aparecen 229 viajes cortos plausibles;
+al recuperarlos la cobertura de la red sigue en el 84,38 % y se atienden 190 viajes más en el
+mes. El diseño conserva la limpieza publicada; no hemos reoptimizado la red con ellos.
+*Respaldo:* `docs/auditoria_limpieza.md`, «Efecto en la red publicada».
+
+**¿Por qué fuera los de menos de 2 km/h?**
+Es menos de la mitad del paso de una persona: normalmente es un patinete parado o sin cerrar.
+Revisamos uno a uno los 157; 20 tienen un desplazamiento confirmado y cuentan para la ubicación,
+no para flota ni consumo. La cobertura pasa del 84,38 % al 84,39 % y la red no cambia.
+*Respaldo:* `docs/auditoria_limpieza.md`, «Decisión sobre los viajes de menos de 2 km/h».
+
+**¿Y los ingresos de los viajes excluidos?**
+Los excluidos suman 13 213,90 € nominales (el 17,29 % del total), sobre todo por alquileres de
+más de dos horas. Es importe calculado con la tarifa, no cobro confirmado, así que limpiar para
+diseñar la red y contar ingresos son cosas distintas.
+*Respaldo:* `docs/auditoria_limpieza.md`, «Qué cambia si el objetivo es económico».
+
 **La demanda es la de un servicio sin estaciones. ¿Vale para diseñar uno con estaciones?**
 En parte no, y lo cuantificamos: hay viajes circulares y, con 300 m, en cuatro de cada diez
 andar hasta las estaciones cuesta más que el propio viaje. Por eso el objetivo es de cobertura y
@@ -31,6 +49,41 @@ Pasamos 400 m a pie a 300 m en recta con el factor de rodeo medido en Roma (1,33
 el 90 % a los orígenes y destinos. El 84 % de viajes con los dos extremos cubiertos es el menor
 objetivo cuya red deja el 90,5 % de los extremos dentro de 300 m.
 *Respaldo:* `docs/objetivo_cobertura.md`; `resultados/tablas/movilidad/T28_ubicacion_objetivo.csv`.
+
+**¿Por qué 300 m y no más?**
+Tres apoyos. La TTC pide servicio a 400 m andando para el 90 % de la población; NACTO sitúa en
+unos 300 m (cinco minutos) lo que se camina hasta una bici compartida; y en nuestros datos, a
+400 m el 55 % de los viajes tardaría más en llegar andando a las estaciones que en hacer el
+viaje (41 % a 300 m). Con el rodeo de Roma (×1,331), 400 m a pie son 300 m en recta.
+*Respaldo:* `docs/objetivo_cobertura.md`; T15, `resultados/tablas/exploracion/T15_radios_acceso.csv`; diapositiva «La distancia de acceso».
+
+**¿Cómo evitáis estaciones que se pisan?**
+Con una regla de separación: dos estaciones nunca a menos de 375 m (1,25 veces el radio). Sin
+ella la red tenía 159 estaciones y el 20,7 % del área cubierta solapada; con ella, 128 y el 6,2 %.
+*Respaldo:* `docs/estudio_ubicacion.md`, «De dónde viene el solape»; diapositiva «La red».
+
+**¿Por qué junto a paradas de metro y autobús?**
+Porque es donde la gente ya llega o se va en transporte público, y NACTO recomienda situar las
+estaciones junto a las paradas. Cada estación se movió como mucho 150 m hacia la parada más
+cercana (metro o tren, luego tranvía, luego bus) solo si no perdía viajes ni separación: 95
+quedan junto a una parada (9 de metro, 9 de tranvía y 77 de bus), a 61 m de mediana. No hemos
+estimado ingresos por parada; el criterio es de acceso, no económico.
+*Respaldo:* `docs/estudio_ubicacion.md`, «Ajuste a sitios accesibles»; T86; diapositiva «Junto al transporte público».
+
+**¿Cómo sabéis que la estación cabe donde la ponéis? ¿No cae dentro de un edificio?**
+Lo comprobamos con los edificios de OpenStreetMap en 3D. Antes de mover las estaciones a espacio
+público, 20 de las 128 caían dentro de la planta de un edificio; después, 3, que revisamos a mano:
+una bajo la marquesina de autobuses de Termini (cubierta, no edificio cerrado) y dos dentro de un
+bloque (Corso del Rinascimento, 40 y Via del Corso, 232; esta no tenía ningún punto público válido
+sin perder viajes y habría que moverla a mano). La mediana de suelo libre en 15 m alrededor es el
+79 % y 76 están en espacio peatonal. La vista de calle del mapa enseña cualquiera a escala.
+*Respaldo:* `movilidad/edificios_web.py`, `resultados/tablas/movilidad/T28_ubicacion_edificios.csv`;
+diapositiva «A pie de calle»; capítulo 6 de la demo.
+
+**¿Las alturas de los edificios son reales?**
+Las de OpenStreetMap: la etiqueta `height` si existe, si no plantas × 3 m (como en T51) y, si no,
+la mediana de plantas del barrio, que llevan unos tres de cada cuatro edificios. Solo sirven para
+dibujar; la revisión de arriba usa la planta, no la altura.
 
 **¿Cómo se colocan las estaciones?**
 Con un modelo de optimización entera (MILP) sobre candidatos hexagonales H3 de nivel 11, con una
@@ -62,7 +115,7 @@ mes (percentil 90).
 **¿Por qué se pierden solicitudes?**
 Sobre todo por cobertura: 3 651 no tienen estación cerca (15,6 %). Faltan patinetes en 688
 (2,9 %) y anclaje libre en 170 (0,7 %). Ninguna se pierde por batería.
-*Respaldo:* diapositiva «Qué se pierde»; capítulo Jornada del mapa.
+*Respaldo:* diapositiva «Flota y anclajes»; capítulo Jornada del mapa.
 
 **¿Hace falta el rebalanceo?**
 Sí. Con 100 traslados por noche el servicio sobre las cubiertas es del 95,6 %; sin rebalanceo
@@ -128,7 +181,7 @@ sin servir.
 No por la energía: 5 649 € de inversión y 466 € al año, frente a 37 € al año cargando de la red.
 Evita 35 kg de CO₂ al año, a 12,2 € por kg. Se justifica si evita una acometida eléctrica en el
 centro histórico.
-*Respaldo:* T59, precios del ATB de NREL 2024; diapositiva «El coste».
+*Respaldo:* T59, precios del ATB de NREL 2024; diapositiva «El diseño de la estación».
 
 **¿Cómo se prevé la demanda?**
 Con medias por tipo de día y hora, que mejoran a repetir la semana anterior (MASE de 0,73 en la

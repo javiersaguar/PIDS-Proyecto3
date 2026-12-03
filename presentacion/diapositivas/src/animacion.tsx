@@ -73,7 +73,15 @@ export function Contador({ texto, retardo = 0, duracion = 1.6, svg = false }: { 
     // El texto define la animación; si cambia, se vuelve a contar.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [texto, estatico]);
-  return svg ? <tspan ref={ref}>{texto}</tspan> : <span ref={ref}>{texto}</span>;
+  if (svg) return <tspan ref={ref}>{texto}</tspan>;
+  // El valor final ocupa su hueco desde el principio (invisible) y la cuenta se pinta encima: así la
+  // cifra no cambia de ancho mientras cuenta y no mueve el resto de la lámina.
+  return (
+    <span className="contador">
+      <span className="reserva" aria-hidden>{texto}</span>
+      <span ref={ref}>{texto}</span>
+    </span>
+  );
 }
 
 // Ondas que se expanden alrededor de un punto para señalarlo.

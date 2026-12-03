@@ -137,7 +137,46 @@ const mediaHora = (k) => Array.from({ length: 24 }, (_, h) => {
 const dia = { solar: mediaHora("solar"), demanda: mediaHora("demanda"), bateria: mediaHora("b_fin"),
   util: json("fase3/t54_balance.json").bateria.util_kwh };
 
+// Decisiones de ubicación: separación mínima, acercamiento al transporte público y tiempo a pie.
+const decision = csv(join(TABLAS, "movilidad", "T28_ubicacion_decision.csv"));
+const acc = csv(join(TABLAS, "movilidad", "T28_ubicacion_accesible.csv"));
+const accRes = Object.fromEntries(csv(join(TABLAS, "movilidad", "T28_ubicacion_accesible_resumen.csv")).map((f) => [f.momento, f]));
+const radios15 = csv(join(TABLAS, "exploracion", "T15_radios_acceso.csv"));
+const junto = acc.filter((f) => f.motivo === "hacia la parada");
+const mediana = (xs) => { const o = [...xs].sort((a, b) => a - b); const m = o.length / 2; return o.length % 2 ? o[Math.floor(m)] : (o[m - 1] + o[m]) / 2; };
+const decisiones = {
+  separacion: recomendada.separacion_m,
+  solape: recomendada.pct_area_solapada,
+  anterior: { k: busca(decision, { network_id: "lscp_r300_k159" }).estaciones, solape: busca(decision, { network_id: "lscp_r300_k159" }).pct_area_solapada },
+  transporte: {
+    junto: junto.length,
+    metro: junto.filter((f) => ["metro", "tren"].includes(f.parada_objetivo_modo)).length,
+    tranvia: junto.filter((f) => f.parada_objetivo_modo === "tranvía").length,
+    bus: junto.filter((f) => f.parada_objetivo_modo === "autobús").length,
+    mediana_m: mediana(junto.map((f) => f.parada_objetivo_despues_m)),
+    peatonal: acc.filter((f) => f.tipo_lugar === "peatonal").length,
+    a100: accRes.despues.estaciones_parada_100m,
+    a100_antes: accRes.antes.estaciones_parada_100m,
+  },
+  pie: Object.fromEntries(radios15.map((f) => [f.radio_m, f.pct_t_pie_supera_viaje_medio])),
+  rodeo: indicadores(csv(join(TABLAS, "exploracion", "T15_resumen.csv"))).rodeo_mediana,
+  // Revisión a pie de calle con los edificios de OSM (movilidad/edificios_web.py).
+  calle: (() => {
+    const t = csv(join(TABLAS, "movilidad", "T28_ubicacion_edificios.csv"));
+    const dentro = t.filter((f) => f.dentro_edificio);
+    return {
+      estaciones: t.length,
+      dentro_antes: t.filter((f) => f.dentro_edificio_antes).length,
+      dentro: dentro.length,
+      bajo_cubierta: dentro.filter((f) => f.edificio_tipo === "roof").length,
+      revisar: dentro.filter((f) => f.edificio_tipo !== "roof").map((f) => f.direccion),
+      libre_mediana: mediana(t.map((f) => f.libre_15m_pct)),
+    };
+  })(),
+};
+
 const datos = {
+  decisiones,
   candidatas,
   dia,
   cargadores,

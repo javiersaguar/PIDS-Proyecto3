@@ -115,12 +115,12 @@ export function DemandaRecarga({ r }: { r: Datos["recarga"] }) {
       <svg viewBox={`0 0 ${W} ${H}`}>
         <defs>
           <linearGradient id="degradado-sol" x1="0" y1="0" x2="0" y2="1">
-            <stop offset="0" stopColor="#ffd166" stopOpacity={0.34} />
-            <stop offset="1" stopColor="#ffd166" stopOpacity={0.04} />
+            <stop offset="0" stopColor="var(--sol)" stopOpacity={0.34} />
+            <stop offset="1" stopColor="var(--sol)" stopOpacity={0.04} />
           </linearGradient>
         </defs>
         <motion.rect x={x(r.sol[0])} y={arr} width={x(r.sol[1]) - x(r.sol[0])} height={H - abj - arr} fill="url(#degradado-sol)" {...sol({ opacity: 0 }, { opacity: 1 })} />
-        <motion.text className="rotulo-fuerte" style={{ fill: "#ffd166" }} x={(x(r.sol[0]) + x(r.sol[1])) / 2} y={arr + 34} textAnchor="middle" {...sol({ opacity: 0 }, { opacity: 1 })}>
+        <motion.text className="rotulo-fuerte" style={{ fill: "var(--sol)" }} x={(x(r.sol[0]) + x(r.sol[1])) / 2} y={arr + 34} textAnchor="middle" {...sol({ opacity: 0 }, { opacity: 1 })}>
           Sol a más de {r.altura_sol}°
         </motion.text>
         <EjeY y={y} valores={marcas} x0={izq} x1={W - der} fmt={(v) => num(v, 1)} />
@@ -338,7 +338,7 @@ export function MapaRed({ estaciones, lineas, modo, retardo = 0 }: { estaciones:
 const NOMBRES: Record<string, [string, string]> = {
   atendido: ["Atendidos", "var(--azul)"],
   sin_patinete: ["Sin patinete", "var(--naranja)"],
-  sin_anclaje: ["Sin anclaje", "#ffb48a"],
+  sin_anclaje: ["Sin anclaje", "var(--sol)"],
   sin_cobertura: ["Sin estación a 300 m", "var(--gris)"],
 };
 
@@ -411,7 +411,7 @@ export function CurvaFlota({ f }: { f: Datos["flota"] }) {
         <motion.circle cx={x(min.flota)} cy={y(min.pct)} fill="var(--naranja)" stroke="#fff" strokeWidth={3} initial={estatico ? false : { r: 0 }} animate={{ r: 12 }} transition={{ delay: 2.2, type: "spring", stiffness: 320, damping: 11 }} />
         <motion.circle cx={x(max.flota)} cy={y(max.pct)} fill="var(--cian)" stroke="#fff" strokeWidth={3} initial={estatico ? false : { r: 0 }} animate={{ r: 10 }} transition={{ delay: 2.5, type: "spring", stiffness: 320, damping: 11 }} />
         <motion.g {...marca({ opacity: 0, y: 10 }, { opacity: 1, y: 0 })}>
-          <text className="rotulo-fuerte" x={x(min.flota) - 20} y={y(min.pct) + 50} textAnchor="end">
+          <text className="rotulo-fuerte con-halo" x={x(min.flota) + 20} y={y(min.pct) + 46}>
             {num(min.flota)}: {pc(min.pct)}
           </text>
           <text className="rotulo-fuerte" x={x(max.flota) + 18} y={y(max.pct) - 22}>
