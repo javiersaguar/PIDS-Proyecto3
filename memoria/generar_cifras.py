@@ -944,6 +944,12 @@ def cifras() -> dict[str, str]:
     ahorro_cargadores = por_anc.cargadores - feb_carga.cargadores
     c105 = leer("estacion_recarga/T106_colosseo.csv")
     colosseo = fila(c105, demanda="compartidos", clima="poco_sol")
+    fotovoltaica = leer("estacion_recarga/T109_resumen.csv").iloc[0]
+    emplazamientos = leer("estacion_recarga/T109_estaciones.csv")
+    configuraciones = leer("estacion_recarga/T109_opciones.csv")
+    contraste = leer("estacion_recarga/T107_contraste.csv")
+    experimental = fila(leer("estacion_recarga/T108_movilidad.csv"), red="candidata")
+    panel = leer("estacion_recarga/T109_mejor_fv.csv").iloc[0]
     c |= {
         "alt_ingreso_viaje": num(ref101.ingreso_feb_eur / ref101.n_atendido, 2),
         "alt_anualizador": num(ref101.anualizador, 2),
@@ -985,6 +991,23 @@ def cifras() -> dict[str, str]:
         "carga_colosseo_kwh": num(colosseo.demanda_kwh, 2),
         "carga_colosseo_w": num(colosseo.pico_demanda_w),
         "carga_colosseo_autonomia": num(colosseo.autonomia_horas_pct),
+        "fv_red_solar": num(fotovoltaica.con_solar),
+        "fv_red_red": num(fotovoltaica.solo_red),
+        "fv_red_encaje": num(fotovoltaica.con_encaje),
+        "fv_red_movidas": num(fotovoltaica.candidatas_movidas),
+        "fv_red_opciones": num(configuraciones.modulos.gt(0).sum()),
+        "fv_red_sombra": num(emplazamientos.sombra_base_pct.median(), 1),
+        "fv_red_pvgis_muestra": num(len(contraste)),
+        "fv_red_pvgis_min": num(-contraste.diferencia_pct.max(), 1),
+        "fv_red_pvgis_max": num(-contraste.diferencia_pct.min(), 1),
+        "fv_red_candidata_pct": num(experimental.cobertura_pct, 2),
+        "fv_red_candidata_atendidos": num(experimental.atendidas),
+        "fv_red_mejor_coste": num(panel.coste_fv_anual_eur, 2),
+        "fv_red_mejor_ahorro": num(panel.ahorro_eur, 2),
+        "fv_red_mejor_autonomia": num(panel.autonomia_pct, 1),
+        "fv_red_mejor_tarifa": num(panel.tarifa_equilibrio_eur_kwh, 2),
+        "fv_red_mejor_co2": num(panel.co2_evitado_kg, 1),
+        "fv_red_verano_kwh": num(verano.red_ac_kwh),
     }
 
     # Coste anual de un patinete con las partidas publicadas (Abt y Krauss, 2025) y flota a partir

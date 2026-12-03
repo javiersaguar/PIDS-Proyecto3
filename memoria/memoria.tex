@@ -1294,6 +1294,45 @@ consumos eléctricos de Italia \cite{ispra2025}, a \cifra{rec_t61_eur_kg}~€ po
 autonomía solar se justifica si evita una acometida eléctrica en el emplazamiento, no por la
 energía ni por el CO$_2$.
 
+\subsection{Fotovoltaica en toda la red}
+Se consultó PVWatts~v8 \cite{pvwatts_api} por emplazamiento con los parámetros de T52.
+En la muestra de \cifra{fv_red_pvgis_muestra} estaciones, la producción sin sombra urbana
+es entre un \cifra{fv_red_pvgis_min}\pc{} y un \cifra{fv_red_pvgis_max}\pc{} menor que
+en PVGIS \cite{pvgis}. Con el horizonte de edificios de OpenStreetMap \cite{osmroma},
+la pérdida anual mediana en el punto original es del \cifra{fv_red_sombra}\pc{}.
+Cada hora se reduce la componente directa si el edificio oculta el sol y se conserva
+la componente difusa y reflejada. El ajuste de la potencia AC es proporcional a esa
+pérdida de irradiancia, con la temperatura y el recorte del modelo original.
+
+El cribado admite una marquesina en \cifra{fv_red_encaje} sitios y propone desplazar
+\cifra{fv_red_movidas} estaciones. Las alternativas preservan los extremos cubiertos en
+recta y en la aproximación a pie de T29. La red candidata cubre el
+\cifra{fv_red_candidata_pct}\pc{} de los viajes y atiende \cifra{fv_red_candidata_atendidos}
+en febrero. La geometría de aceras, los obstáculos y los permisos requieren comprobación
+sobre el terreno. El balance solar utiliza la demanda de las ubicaciones oficiales
+para poder comparar emplazamientos. Cualquier traslado requiere volver a simular la carga.
+
+\begin{figure}[!htb]
+  \centering
+  \includegraphics[width=0.46\linewidth]{T110_sombra_roma}
+  \hfill
+  \includegraphics[width=0.51\linewidth]{T110_coste_autonomia}
+  \caption[Sombras y coste de la fotovoltaica]{Sombra anual en los puntos originales y coste frente a autonomía de las opciones con paneles.}
+  \label{fig:solar-red}
+\end{figure}
+
+Con los costes de T59 y la tarifa italiana adoptada, la regla de recuperar el coste
+anualizado mediante el ahorro eléctrico asigna paneles a \cifra{fv_red_solar} estaciones y
+suministro de red a \cifra{fv_red_red}. Entre las \cifra{fv_red_opciones} configuraciones
+con paneles, la más cercana al umbral cuesta \cifra{fv_red_mejor_coste}~€/año en equipo y
+operación, ahorra \cifra{fv_red_mejor_ahorro}~€/año en electricidad y cubre el
+\cifra{fv_red_mejor_autonomia}\pc{} de las horas activas sin apoyo de red. Su tarifa de
+equilibrio es \cifra{fv_red_mejor_tarifa}~€/kWh y evitaría \cifra{fv_red_mejor_co2}~kg
+de CO$_2$ al año. La demanda de red pasa de \cifra{carga_ano_kwh}~kWh en el año plano a
+\cifra{fv_red_verano_kwh}~kWh en el escenario de verano. La potencia simultánea de
+\cifra{carga_ano_pico}~kW en cuartos de hora sirve para comparar escenarios. Los contratos
+y costes fijos se presupuestan por acometida.
+
 % ------------------------------------------------------------------------------------------
 \section{Conclusiones}
 
@@ -1323,6 +1362,9 @@ diseño, y diciembre, con \cifra{rec_t58_dic}~kWh útiles, fija su tamaño. Solo
 más demanda y menos sol en el peor diciembre deja horas sin servir. La autonomía cuesta
 \cifra{rec_t61_eur_kg}~€ por kg de CO$_2$ evitado, así que se justifica si evita una acometida
 eléctrica, no por la energía ni por el CO$_2$.
+El estudio de red elige suministro eléctrico en \cifra{fv_red_red} estaciones bajo el
+criterio de recuperación del coste anualizado. Via del Colosseo conserva su función de
+caso de diseño autónomo.
 
 \subsection{Alternativas según el criterio}\label{sec:alternativas}
 El diseño sigue criterios fijados antes de calcular: acceso de \cifra{red_radio}~m en línea recta,
@@ -1435,9 +1477,8 @@ requiere \cifra{peatonal_400_k} estaciones entre los diseños ensayados.
   \item La cola compartida presupone que los anclajes pueden conmutar el cargador sin
         interrumpir el servicio. Hay que comprobar la compatibilidad con el patinete, la
         seguridad eléctrica y el coste del reparto en un prototipo.
-  \item La sombra se estima con alturas de edificios por número de plantas, sin radiación
-        difusa ni reflejos. El balance es horario: dentro de una hora se compensan producción y
-        demanda.
+  \item La sombra se estima con las alturas OSM y, cuando faltan, se aproxima a partir de las
+        plantas. El balance es horario: dentro de una hora se compensan producción y demanda.
   \item La valoración de la energía de la red usa la tarifa no doméstica italiana de Eurostat.
         El presupuesto del caso solar usa precios residenciales de Estados Unidos pasados a
         euros y omite la marquesina, las emisiones de fabricación y la acometida.
