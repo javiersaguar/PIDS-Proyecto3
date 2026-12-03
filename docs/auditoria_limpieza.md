@@ -113,16 +113,16 @@ encajan con esos puntos.
 | Grupo | Criterio | Viajes | Decisión |
 |---|---|---:|---|
 | A | Menos de 100 m en recta | 62 | Fuera: no se puede saber si hubo viaje |
-| B | Al menos 100 m y confirmado por los dos vecinos | 20 | **Cuentan para la ubicación (cobertura)** |
+| B | Al menos 100 m y confirmado por los dos vecinos | 20 | **Prueba de cobertura de la red fija** |
 | C | Al menos 100 m y un solo vecino | 38 | Fuera |
 | D | Al menos 100 m y ningún vecino | 37 | Fuera |
 
-- Los 20 del grupo B **no** entran en inventario, flota, anclajes ni consumo: duran una mediana
-  de 25 minutos y no se sabe cuánto estuvieron en marcha.
-- Para la ubicación quedan 23 390 viajes (23 370 elegibles más 20). 19 de los 20 tienen
-  estación a 300 m en los dos extremos y la cobertura pasa del 84,38 % al 84,39 %.
-- La red de 128 estaciones sigue cumpliendo el 84 %. No se ha vuelto a optimizar.
-- No cambian `config.yaml` ni la columna `elegible`: las demás fases usan los mismos viajes.
+- La red de 128 estaciones se diseñó con 23 370 viajes elegibles. La prueba conserva
+  sus ubicaciones y evalúa 23 390 solicitudes al sumar los 20 del grupo B.
+- 19 de los 20 añadidos tienen estación a 300 m en los dos extremos. La cobertura pasa del
+  84,38 % al 84,39 % y sigue cumpliendo el objetivo del 84 %.
+- Los 20 añadidos duran una mediana de 25 minutos. La muestra de inventario, flota, anclajes
+  y consumo es la de 23 370 viajes elegibles.
 
 Detalle por viaje: [T10_lentos_revisados.csv](../resultados/tablas/exploracion/T10_lentos_revisados.csv).
 Resumen: [T10_lentos_resumen.csv](../resultados/tablas/exploracion/T10_lentos_resumen.csv).

@@ -274,14 +274,13 @@ export const DIAPOSITIVAS: Diapositiva[] = [
       return (
         <div className="dos-columnas">
           <div>
-            <Titular texto="Cada estación, *en su sitio.*" />
+            <Titular texto="Las estaciones, *a pie de calle*" />
             <Texto>
-              Dibujamos cada estación a escala entre los edificios reales del mapa, con su marquesina, sus anclajes y sus
-              patinetes. Así comprobamos que no cae dentro de un edificio y que tiene sitio alrededor, en una plaza o una acera
-              ancha.
+              Dibujamos las estaciones a escala sobre el callejero para comprobar el espacio disponible y detectar cruces
+              con edificios.
             </Texto>
             <Cifras items={[
-              [`${num(c.dentro_antes)} → ${num(c.dentro)}`, "estaciones dentro de un edificio, antes y después de moverlas"],
+              [`De ${num(c.dentro_antes)} a ${num(c.dentro)}`, "cruces con huellas de edificios tras el ajuste"],
               [pc(c.libre_mediana, 0), "del suelo libre a su alrededor, en la estación típica"],
             ]} />
           </div>
@@ -290,8 +289,8 @@ export const DIAPOSITIVAS: Diapositiva[] = [
               <img src={fotoCalle} alt="Maqueta 3D de la estación de Via del Colosseo, 10 entre los edificios del mapa" />
               <figcaption>La estación solar de {d.emplazamiento.direccion}, en el mapa 3D.</figcaption>
               <p className="nota-calle">
-                Quedan {num(c.dentro)} por colocar a mano: {c.bajo_cubierta === 1 ? "una bajo la marquesina de autobuses de Termini" : `${c.bajo_cubierta} bajo una cubierta`}
-                {c.revisar.length > 0 && <> y {c.revisar.length === 1 ? "otra" : c.revisar.length} dentro de un bloque de viviendas del centro</>}.
+                {c.bajo_cubierta === 1 && <>Un cruce corresponde a la cubierta de Termini. </>}
+                {c.revisar.length > 0 && <>{c.revisar.join(" y ")} {c.revisar.length === 1 ? "requiere" : "requieren"} reubicación.</>}
               </p>
             </figure>
           </Escena>

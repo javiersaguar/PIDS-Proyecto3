@@ -18,8 +18,8 @@ Más preguntas en [preguntas_defensa.md](preguntas_defensa.md). La demo tiene su
    bus más cercana sin perder viajes: 95 junto a una parada, a 61 m de mediana.
 4. **La estación solar, donde no hay sombra.** No en la de más energía, que pierde el 99 % del
    sol de invierno.
-5. **Cada estación, comprobada a pie de calle.** Con los edificios de OpenStreetMap en 3D: de
-   20 estaciones que caían dentro de un edificio a 3, revisadas a mano.
+5. **Comprobación de las ubicaciones con el mapa 3D.** Tras el ajuste quedan tres cruces con
+   edificios de OpenStreetMap. Uno corresponde a la cubierta de Termini y dos requieren reubicación.
 6. **Un cargador por estación basta.** De 978 a 128 cargadores, con los mismos viajes.
 
 ## Cifras que no hay que confundir
@@ -115,15 +115,15 @@ año: compensa cuando evita llevar un cable de la red eléctrica hasta la estaci
 
 ### X. A pie de calle (Alejandro, 40 s)
 
-**Decir:** Dibujamos cada estación a escala entre los edificios reales del mapa, para ver que
-no cae dentro de un edificio y que tiene sitio alrededor. Antes de moverlas, 20 caían dentro
-de un edificio; ahora 3, que hay que colocar a mano. En la estación típica, el 79 % del suelo
-de alrededor está libre.
+**Decir:** Dibujamos cada estación a escala para comprobar el espacio alrededor. Los cruces
+con edificios del mapa bajan de 20 a 3. Uno es la cubierta de Termini. E031 y E102 siguen dentro
+de bloques de viviendas y requieren reubicación. En la estación típica, el 79 % del suelo de
+alrededor está libre según el mapa.
 
 **Si preguntan:** los edificios son de OpenStreetMap; unos tres de cada cuatro no tienen
-altura y llevan la del barrio. Las 3: una bajo la marquesina de autobuses de Termini y dos en
-bloques del centro (Corso del Rinascimento, 40 y Via del Corso, 232, que no tenía ningún punto
-público válido sin perder viajes). La maqueta es ilustrativa; la sombra se calculó aparte.
+altura y llevan la del barrio. E031 está en Corso del Rinascimento, 40. Para E102, en Via del
+Corso, 232, la búsqueda no encontró un punto público que respetara los criterios de cobertura
+y separación. La maqueta es ilustrativa y el estudio de sombras se hizo por separado.
 
 ### XI. Andando (Javier, 45 s)
 

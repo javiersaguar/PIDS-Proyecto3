@@ -192,8 +192,8 @@ Estas son las palabras que más se repiten y lo que quieren decir:
         panel solar.
 \end{description}
 
-Los resultados también se pueden consultar en la web del proyecto
-(\url{https://javiersaguar.github.io/PIDS-Proyecto3/}), que incluye el mapa 3D usado en la
+Los resultados también se pueden consultar en la
+\href{https://javiersaguar.github.io/PIDS-Proyecto3/}{web del proyecto}, que incluye el mapa 3D usado en la
 defensa. El mapa sigue el orden de esta memoria en seis vistas, cada una para responder una
 pregunta: \emph{demanda}, dónde empiezan y acaban los viajes; \emph{red}, qué cubre cada
 estación y con cuántos anclajes; \emph{jornada}, qué viajes se pierden en un día y por qué;
@@ -269,11 +269,9 @@ queda fuera. Quedan \textbf{\cifra{viajes_elegibles} viajes elegibles}
 de viajes y los indicadores principales no cambian.
 
 \paragraph{¿Y si alguien llevó el patinete a mano?}
-También es un desplazamiento, y para decidir dónde poner estaciones interesa tanto como los
-demás si se sabe de dónde a dónde fue. Además, los datos no permiten saber si un patinete fue
-conducido o empujado, así que no se excluye ningún registro por ese motivo. Lo que impide usar
-un viaje muy lento para calcular patinetes y consumo es que se desconoce cuánto tiempo estuvo
-en movimiento.
+Si se conocen los extremos, el desplazamiento puede aportar información sobre la cobertura.
+Los datos solo recogen los extremos y el tiempo de reserva. No distinguen si el usuario condujo
+el patinete o lo empujó, ni cuánto tiempo estuvo en movimiento.
 
 \paragraph{Revisión de los viajes de menos de 2~km/h.}
 Se han mirado uno a uno los \cifra{lentos_revisados} que quedan fuera solo por esta regla,
@@ -282,15 +280,15 @@ comparando su principio y su final con el viaje anterior y el siguiente del mism
   \item \cifra{lentos_grupo_a} acaban a menos de 100~m en línea recta de donde empezaron: no se
         puede saber si hubo desplazamiento. Siguen fuera.
   \item \cifra{lentos_grupo_b} se desplazaron y lo confirman el viaje anterior y el siguiente.
-        \textbf{Se recuperan para decidir dónde hace falta estación.}
+        \textbf{Se añaden a una prueba de cobertura de la red ya diseñada.}
   \item \cifra{lentos_grupo_c} solo tienen la confirmación de uno de los dos viajes y
         \cifra{lentos_grupo_d} de ninguno. Pueden ser reales, pero no está comprobado. Siguen
         fuera.
 \end{itemize}
-Los recuperados duran una mediana de \cifra{lentos_duracion_min}~minutos y no se usan para
-calcular patinetes, anclajes ni consumo. Con ellos, los viajes que cuentan para la ubicación
-pasan a \cifra{viajes_ubicacion}. De los recuperados, \cifra{lentos_cubiertos} tienen estación
-cerca en los dos extremos y la cobertura de la red pasa del \cifra{lentos_cob_antes} al
+Los recuperados duran una mediana de \cifra{lentos_duracion_min}~minutos. La prueba mantiene
+fijas las estaciones obtenidas con \cifra{viajes_elegibles} viajes y evalúa su cobertura sobre
+\cifra{viajes_ubicacion} solicitudes. De los viajes añadidos, \cifra{lentos_cubiertos} tienen
+estación en ambos extremos. La cobertura pasa del \cifra{lentos_cob_antes} al
 \cifra{lentos_cob_despues}\pc{}.
 
 \paragraph{Viajes cortos que podrían ser reales.}
@@ -709,12 +707,13 @@ Para ver cómo quedaría cada estación, el mapa 3D de la defensa dibuja una maq
 (marquesina, anclajes y patinetes) entre los edificios y árboles de OpenStreetMap
 \cite{osmroma}, con la altura etiquetada de cada edificio o, si falta, la de sus plantas o la
 mediana del barrio. La misma cartografía sirve para comprobar el sitio. Antes de moverlas,
-\cifra{calle_dentro_antes} estaciones caían dentro de la planta de un edificio; después quedan
-\cifra{calle_dentro}: una bajo la marquesina de autobuses de Termini y
-el resto dentro de bloques de viviendas del centro, que habría que colocar a mano. En un círculo de 15~m alrededor de cada estación, la mediana de suelo sin
-edificar es del \cifra{calle_libre_mediana}\pc{}, y la fachada más cercana está a
-\cifra{calle_fachada_mediana}~m. Es una comprobación sobre el mapa: el espacio libre real de
-cada acera sigue sin verificar sobre el terreno.
+la huella de un edificio se solapaba con \cifra{calle_dentro_antes} estaciones. Tras el ajuste
+quedan \cifra{calle_dentro} cruces. E098 se apoya en la huella de la marquesina de autobuses de
+Termini. E031 (Corso del Rinascimento, 40) y E102 (Via del Corso, 232) caen dentro de bloques de
+viviendas y requieren reubicación y validación antes de implantarse. En un círculo de 15~m
+alrededor de cada estación, la mediana de suelo sin edificar es del \cifra{calle_libre_mediana}\pc{},
+y la fachada más cercana está a \cifra{calle_fachada_mediana}~m. La comprobación cartográfica
+debe completarse con una visita para verificar el espacio útil de cada acera.
 
 \subsection{Acceso a pie y variación en el mes}
 Quedan dos comprobaciones: si la red sigue sirviendo cuando se anda por las calles en lugar de en
@@ -1392,9 +1391,8 @@ requiere \cifra{peatonal_400_k} estaciones entre los diseños ensayados.
         medidas sanitarias del mes.
   \item En las celdas con menos salidas, la falta de patinetes puede haber recortado la
         demanda observada.
-  \item Los límites de la limpieza son una decisión del estudio. Entre los viajes excluidos hay
-        algunos que pueden ser reales; solo los viajes lentos confirmados cuentan para la
-        cobertura, y la red no se ha vuelto a optimizar con ellos.
+  \item Los límites de limpieza afectan a la demanda incluida. Los viajes lentos confirmados
+        se añaden únicamente en una prueba de cobertura con la red fija.
 \end{itemize}
 
 \textbf{Movilidad.}

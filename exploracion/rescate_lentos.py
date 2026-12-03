@@ -1,8 +1,7 @@
 """Revisa uno a uno los viajes que T10 excluye solo por ir a menos de 2 km/h.
 
-Los viajes con desplazamiento confirmado por el historial del patinete cuentan para saber
-dónde hace falta estación (cobertura). No entran en el inventario, la flota ni el consumo,
-porque no se sabe cuánto tiempo estuvieron en marcha.
+Los viajes con desplazamiento confirmado por el historial del patinete se añaden a una
+prueba de cobertura de la red fija. El diseño y el dimensionado usan la muestra de T10.
 
 Uso, desde la raíz del repositorio:  python exploracion/rescate_lentos.py
 """
@@ -27,7 +26,7 @@ RECTA_MIN_M = 100
 
 GRUPOS = {
     "A": "Acaba a menos de 100 m de donde empezó: no se puede saber si fue un viaje",
-    "B": "Desplazamiento confirmado por el viaje anterior y el siguiente: cuenta para ubicación",
+    "B": "Desplazamiento confirmado por ambos vecinos: prueba de cobertura de la red fija",
     "C": "Desplazamiento confirmado solo por un viaje vecino: se mantiene excluido",
     "D": "Desplazamiento sin confirmar: se mantiene excluido",
 }

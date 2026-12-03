@@ -169,7 +169,7 @@ const decisiones = {
       dentro_antes: t.filter((f) => f.dentro_edificio_antes).length,
       dentro: dentro.length,
       bajo_cubierta: dentro.filter((f) => f.edificio_tipo === "roof").length,
-      revisar: dentro.filter((f) => f.edificio_tipo !== "roof").map((f) => f.direccion),
+      revisar: dentro.filter((f) => f.edificio_tipo !== "roof").map((f) => f.estacion),
       libre_mediana: mediana(t.map((f) => f.libre_15m_pct)),
     };
   })(),

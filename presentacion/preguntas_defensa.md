@@ -25,8 +25,9 @@ mes. El diseño conserva la limpieza publicada; no hemos reoptimizado la red con
 
 **¿Por qué fuera los de menos de 2 km/h?**
 Porque la duración es muy grande para lo recorrido y no sabemos cuánto tiempo se circuló; eso
-estropea el cálculo de patinetes y consumo. Revisamos uno a uno los 157: 20 tienen un
-desplazamiento confirmado y cuentan para la ubicación. La cobertura pasa del 84,38 % al 84,39 %.
+afecta al cálculo de patinetes y consumo. Revisamos los 157 y añadimos los 20 con desplazamiento
+confirmado a una prueba de cobertura. Con la red fija, pasa del 84,38 % al 84,39 %. La red se
+diseñó con los 23 370 viajes elegibles.
 *Respaldo:* `docs/auditoria_limpieza.md`, «Decisión sobre los viajes de menos de 2 km/h».
 
 **¿Y quien lleva el patinete a mano?**
@@ -76,12 +77,11 @@ estimado ingresos por parada; el criterio es de acceso, no económico.
 *Respaldo:* `docs/estudio_ubicacion.md`, «Ajuste a sitios accesibles»; T86; diapositiva «Junto al transporte público».
 
 **¿Cómo sabéis que la estación cabe donde la ponéis? ¿No cae dentro de un edificio?**
-Lo comprobamos con los edificios de OpenStreetMap en 3D. Antes de mover las estaciones a espacio
-público, 20 de las 128 caían dentro de la planta de un edificio; después, 3, que revisamos a mano:
-una bajo la marquesina de autobuses de Termini (cubierta, no edificio cerrado) y dos dentro de un
-bloque (Corso del Rinascimento, 40 y Via del Corso, 232; esta no tenía ningún punto público válido
-sin perder viajes y habría que moverla a mano). La mediana de suelo libre en 15 m alrededor es el
-79 % y 76 están en espacio peatonal. La vista de calle del mapa enseña cualquiera a escala.
+La comprobación con OpenStreetMap detecta 20 cruces con huellas de edificios antes del ajuste
+y 3 después. E098 corresponde a la cubierta de autobuses de Termini. E031 (Corso del
+Rinascimento, 40) y E102 (Via del Corso, 232) caen en bloques de viviendas y requieren reubicación.
+La mediana de suelo libre en 15 m alrededor es del 79 % según el mapa y 76 puntos están en
+espacio peatonal. El espacio útil se debe confirmar sobre el terreno.
 *Respaldo:* `movilidad/edificios_web.py`, `resultados/tablas/movilidad/T28_ubicacion_edificios.csv`;
 diapositiva «A pie de calle»; capítulo 6 de la demo.
 

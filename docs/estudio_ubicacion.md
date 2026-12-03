@@ -236,6 +236,21 @@ y la presentación, todo con febrero completo:
   por cierres (81 viajes netos frente a 84). T37 y T38 parten de las posiciones anteriores al
   ajuste accesible.
 
+### Comprobación de T84
+
+Se revisaron las entradas de los nueve notebooks y sus resultados publicados.
+
+| Bloque | Comprobación | Resultado |
+|---|---|---|
+| T13–T17 | Muestra, calendario y energía observada | T13–T15 usan 23 370 viajes. T16 reproduce 655,212 kWh de tracción a partir de sus kilómetros y T17 concilia el número de viajes en los 28 días de febrero. |
+| T20 | Suma de la matriz origen–destino | Las celdas H3 de resolución 8 suman 23 370 viajes. |
+| T31 y T34 | Asignación y simulación con la red de referencia | T28, T32 y T39 coinciden en los 128 emplazamientos. Con 400 patinetes, 978 anclajes y hasta 100 traslados por noche, se reproducen 19 719 viajes cubiertos y 18 861 atendidos. |
+| T50 | Traspaso de movilidad a recarga | Las 18 861 devoluciones de T44 se asignan al mismo catálogo de T39 con las mismas coordenadas y anclajes. El caso ideal del modelo A suma 578,146 kWh en corriente alterna. |
+
+La comprobación cubre las tablas, las entradas de los notebooks y la reproducción del
+caso de referencia del inventario. Queda pendiente el visto bueno de Alejandro a los
+cambios en sus notebooks.
+
 ## 7. Limitaciones
 
 - Diseño y medida usan el mismo mes; sin otro mes no hay prueba fuera de muestra.
@@ -243,6 +258,9 @@ y la presentación, todo con febrero completo:
   mejores redes conocidas, así que puede haber redes de 125–127 estaciones.
 - Las posiciones se han ajustado con OpenStreetMap y el GTFS; falta comprobar sobre el
   terreno el espacio libre y los avisos cartográficos de cada emplazamiento.
+- E031 (Corso del Rinascimento, 40) y E102 (Via del Corso, 232) requieren reubicación y
+  validación antes de implantarse. El tercer cruce cartográfico, E098, coincide con la
+  cubierta de autobuses de Termini. [Comprobación de las huellas OSM](../resultados/tablas/movilidad/T28_ubicacion_edificios.csv)
 - El diseño mide el acceso en línea recta. T94 lo mide andando en toda Roma: con la regla de
   300 m solo el 54,0 % de los extremos tiene estación (90,7 % en recta) y la red atiende
   6 874 viajes en lugar de 18 861 ([comparación de criterios](comparacion_acogida.md)).
