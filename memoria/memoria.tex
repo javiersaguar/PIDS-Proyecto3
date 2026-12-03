@@ -1332,6 +1332,7 @@ de CO$_2$ al año. La demanda de red pasa de \cifra{carga_ano_kwh}~kWh en el añ
 \cifra{fv_red_verano_kwh}~kWh en el escenario de verano. La potencia simultánea de
 \cifra{carga_ano_pico}~kW en cuartos de hora sirve para comparar escenarios. Los contratos
 y costes fijos se presupuestan por acometida.
+El anexo~\ref{anx:solar-red} recoge el desglose mensual y las comprobaciones del estudio.
 
 % ------------------------------------------------------------------------------------------
 \section{Conclusiones}
@@ -1633,5 +1634,86 @@ por cada día: el tiempo seco de la segunda quincena explica parte del crecimien
   \graficaajustada{.78}{6.4cm}{T30_cobertura_diaria}
   \caption[Cobertura diaria]{Cobertura geométrica de la red elegida y viajes elegibles por día de salida. La línea punteada marca el objetivo de cobertura.}\label{fig:cobertura-diaria}
 \end{figure}
+
+\clearpage
+\section{Estudio fotovoltaico de la red de Roma}\label{anx:solar-red}
+
+\subsection*{Entradas y balance horario}
+La demanda de partida es el año simulado de T105 y T106. Se repiten días de febrero por tipo de
+día y se mantiene un cargador compartido por estación. Cada estación se cruza con su año
+meteorológico típico de PVWatts~v8 \cite{pvwatts_api}, usando el módulo de
+\cifra{rec_modulo_w}~W orientado al sur con \cifra{rec_tilt}\textdegree{} de inclinación.
+El balance conserva la energía al alinear el perfil de carga con los cambios de hora de Roma.
+
+El horizonte de edificios se obtiene de OpenStreetMap \cite{osmroma}. Se descuenta la fracción
+directa que interceptan los obstáculos en cada hora. Como sensibilidad se eleva la altura
+inferida por planta y se modelan las copas de árboles. Cada alternativa combina los módulos
+que caben sobre los anclajes con las capacidades de batería del enunciado. El respaldo
+eléctrico cubre el déficit y el excedente se valora a cero. La figura~\ref{fig:solar-red}
+muestra la distribución espacial de sombras y el coste de las alternativas.
+
+\begin{table}[H]
+  \centering\small
+  \caption[Balance eléctrico mensual de la red]{Suministro mensual a \cifra{carga_precio_kwh}~€/kWh sin IVA. El pico es la potencia simultánea media de la hora más exigente del periodo.}\label{tab:solar-red-mensual}
+  \begin{tabular}{@{}lrrr@{}}
+    \toprule
+    Mes & Red (kWh) & Pico horario (kW) & Electricidad (€) \\
+    \midrule
+    \input{generado/tabla_solar_mensual.tex}
+  \end{tabular}
+\end{table}
+
+\subsection*{Umbral económico}
+La alternativa solar más cercana al equilibrio cuesta \cifra{fv_red_mejor_coste}~€ al año
+en equipo y operación y ahorra \cifra{fv_red_mejor_ahorro}~€ de electricidad, con una
+diferencia de \cifra{fv_red_mejor_brecha}~€ al año. El criterio del estudio deja el suministro
+de las \cifra{fv_red_red} estaciones en la red. Una acometida evitada puede cambiar la decisión
+en un sitio concreto si su coste compensa el sobrecoste del sistema autónomo y ese sistema
+cubre el servicio exigido. En Via del Colosseo, el presupuesto para una instalación autónoma
+y la valoración de esa acometida corresponden al caso de diseño del apartado~\ref{sec:recarga}.
+
+\clearpage
+\subsection*{Contraste de producción y ubicaciones candidatas}
+La tabla~\ref{tab:solar-red-contraste} compara los rendimientos sin sombra urbana. Se usan
+las mismas coordenadas y la misma orientación en PVWatts y PVGIS \cite{pvgis}. Con la consulta
+original de Via del Colosseo se reproduce la producción anual de T52 de
+\cifra{rec_anual}~kWh/kWp y el balance de febrero de T55.
+
+\begin{table}[H]
+  \centering\small
+  \caption[Contraste entre PVWatts y PVGIS]{Contraste anual en las tres estaciones de la muestra. La diferencia se calcula respecto a PVGIS.}\label{tab:solar-red-contraste}
+  \begin{tabular}{@{}lrrr@{}}
+    \toprule
+    Estación & PVWatts (kWh/kWp) & PVGIS (kWh/kWp) & Diferencia (\%) \\
+    \midrule
+    \input{generado/tabla_solar_contraste.tex}
+  \end{tabular}
+\end{table}
+
+Se ensayan desplazamientos cortos a espacios peatonales donde cabe la marquesina. La
+selección conserva los extremos ya cubiertos y exige respetar la separación mínima respecto
+a las demás estaciones. En el balance se conserva la demanda asignada a cada estación en
+la red oficial para aislar el efecto del lugar sobre la producción. La prueba conjunta de
+movilidad alcanza \cifra{fv_red_candidata_pct}\pc{} de cobertura y
+\cifra{fv_red_candidata_atendidos} viajes atendidos en febrero.
+
+\begin{table}[H]
+  \centering\small
+  \caption[Desplazamientos candidatos y sombra]{Desplazamientos candidatos y pérdidas anuales por sombra de edificios. Los porcentajes se calculan respecto a la producción sin sombra urbana.}\label{tab:solar-red-traslados}
+  \begin{tabular}{@{}lrrrr@{}}
+    \toprule
+    Estación & Desplazamiento (m) & Sombra original (\%) & Sombra candidata (\%) & Mejora (pp) \\
+    \midrule
+    \input{generado/tabla_solar_traslados.tex}
+  \end{tabular}
+\end{table}
+
+Para decidir una instalación se deben medir la anchura libre y los obstáculos de cada
+emplazamiento, confirmar los permisos y presupuestar la acometida. La campaña de demanda
+observada corresponde a febrero y el año de carga es una extrapolación. El
+\href{https://github.com/javiersaguar/PIDS-Proyecto3/blob/main/resultados/tablas/estacion_recarga/T109_estaciones.csv}{resultado por estación}
+recoge coordenadas, producción, sensibilidades de sombra y decisión. El
+\href{https://github.com/javiersaguar/PIDS-Proyecto3/blob/main/resultados/tablas/estacion_recarga/T109_opciones.csv}{barrido de configuraciones}
+recoge los balances y los costes de cada combinación de paneles y batería.
 
 \end{document}

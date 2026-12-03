@@ -1004,6 +1004,7 @@ def cifras() -> dict[str, str]:
         "fv_red_candidata_atendidos": num(experimental.atendidas),
         "fv_red_mejor_coste": num(panel.coste_fv_anual_eur, 2),
         "fv_red_mejor_ahorro": num(panel.ahorro_eur, 2),
+        "fv_red_mejor_brecha": num(-panel.saldo_eur, 2),
         "fv_red_mejor_autonomia": num(panel.autonomia_pct, 1),
         "fv_red_mejor_tarifa": num(panel.tarifa_equilibrio_eur_kwh, 2),
         "fv_red_mejor_co2": num(panel.co2_evitado_kg, 1),
@@ -1166,6 +1167,42 @@ def tabla_alternativas() -> str:
     return "\n".join(filas) + FIN_TABLA
 
 
+def tablas_anexo_solar() -> dict[str, str]:
+    meses = ("Enero", "Febrero", "Marzo", "Abril", "Mayo", "Junio", "Julio", "Agosto",
+             "Septiembre", "Octubre", "Noviembre", "Diciembre")
+    mensual = leer("estacion_recarga/T109_mensual.csv").sort_values("mes")
+    actividad = [
+        (meses[r.mes - 1], num(r.red_kwh, 2), num(r.pico_red_kw, 2), num(r.coste_eur, 2))
+        for r in mensual.itertuples()
+    ]
+    actividad.append((
+        r"\textbf{Total anual}", num(mensual.red_kwh.sum(), 2), num(mensual.pico_red_kw.max(), 2),
+        num(mensual.coste_eur.sum(), 2),
+    ))
+    simuladas = leer("estacion_recarga/T109_estaciones.csv")
+    traslados = simuladas.loc[simuladas.movida_m.gt(0)].sort_values("movida_m", ascending=False)
+    geometria = (
+        (r"\texttt{" + r.station_id + "}", num(r.movida_m, 1),
+         num(r.sombra_base_pct, 1), num(r.sombra_candidata_pct, 1),
+         num(r.sombra_base_pct - r.sombra_candidata_pct, 1))
+        for r in traslados.itertuples()
+    )
+    muestra = leer("estacion_recarga/T107_contraste.csv")
+    contraste = (
+        (r"\texttt{" + r.station_id + "}", num(r.pvwatts_kwh_kwp, 1), num(r.pvgis_kwh_kwp, 1),
+         num(r.diferencia_pct, 1))
+        for r in muestra.itertuples()
+    )
+    return {
+        nombre: "\n".join(" & ".join(valores) + r" \\" for valores in filas) + FIN_TABLA
+        for nombre, filas in (
+            ("tabla_solar_mensual", actividad),
+            ("tabla_solar_traslados", geometria),
+            ("tabla_solar_contraste", contraste),
+        )
+    }
+
+
 def main() -> None:
     SALIDA.mkdir(exist_ok=True)
     lineas = ["% Generado por memoria/generar_cifras.py a partir de resultados/tablas. No editar a mano."]
@@ -1180,6 +1217,8 @@ def main() -> None:
         cabecera + tabla_operacion_peatonal(), encoding="utf-8", newline="\n")
     (SALIDA / "tabla_stock_dia.tex").write_text(cabecera + tabla_stock_dia(), encoding="utf-8", newline="\n")
     (SALIDA / "tabla_alternativas.tex").write_text(cabecera + tabla_alternativas(), encoding="utf-8", newline="\n")
+    for nombre, contenido in tablas_anexo_solar().items():
+        (SALIDA / f"{nombre}.tex").write_text(cabecera + contenido, encoding="utf-8", newline="\n")
     print(f"Cifras y tablas escritas en {SALIDA}")
 
 
