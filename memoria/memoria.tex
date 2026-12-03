@@ -39,26 +39,23 @@
 \setlength{\floatsep}{9pt plus 2pt minus 2pt}
 \captionsetup{skip=5pt}
 \graphicspath{{../resultados/figuras/exploracion/}{../resultados/figuras/movilidad/}{../resultados/figuras/consumo/}{../resultados/figuras/estacion_recarga/}}
-\definecolor{tenue}{HTML}{526576}
-\definecolor{fondo}{HTML}{F2F5F8}
 \newcolumntype{Y}{>{\raggedright\arraybackslash}X}
 \newcommand{\graficaajustada}[3]{%
   \includegraphics[width=#1\linewidth,height=#2,keepaspectratio]{#3}%
 }
 
 % Los tres índices comparten cabecera y conservan los vínculos a sus entradas.
-\definecolor{tintaindice}{HTML}{233F54}
 \makeatletter
 \newcommand{\paginaindice}[3]{%
   \clearpage
   \pdfbookmark[0]{#1}{indice.#2}%
   \begingroup
     \setlength{\parskip}{0pt}%
-    {\color{tintaindice}\LARGE\bfseries #1\par}%
+    {\LARGE\bfseries #1\par}%
     \medskip
-    {\color{tintaindice}\hrule height 0.6pt}%
+    {\hrule height 0.6pt}%
     \medskip
-    {\footnotesize\color{tenue}\hfill Página\par}%
+    {\footnotesize\hfill Página\par}%
     \smallskip
     #3%
     \@starttoc{#2}%
@@ -71,7 +68,7 @@
     \addpenalty\@secpenalty
     \addvspace{6pt}%
     \begingroup
-      \bfseries\color{tintaindice}%
+      \bfseries
       \@dottedtocline{1}{0em}{2.1em}{##1}{##2}%
     \endgroup
   }%
