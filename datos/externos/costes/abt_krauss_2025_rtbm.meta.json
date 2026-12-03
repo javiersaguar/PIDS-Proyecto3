@@ -1,0 +1,10 @@
+{
+  "fuente": "Abt, R. y Krauss, K. (2025). Cost and viability estimation of shared mobility services. Research in Transportation Business & Management, 62, 101436",
+  "doi": "https://doi.org/10.1016/j.rtbm.2025.101436",
+  "url": "https://publica-rest.fraunhofer.de/server/api/core/bitstreams/cd516e29-8fae-4ae7-a7fc-ac5205d6717f/content",
+  "fichero": "abt_krauss_2025_rtbm.pdf",
+  "licencia": "CC BY 4.0 (acceso abierto)",
+  "fecha_descarga_utc": "2026-12-03",
+  "sha256": "6174673ae667d8fc20f962c8c504782f0158d9ddddf5a3c35552459d977833fb",
+  "uso": "Coste anual por patinete compartido (precios brutos, Alemania): compra 736,81 € por patinete (apartado 3.1.1), vida de 1 año con valor residual nulo (Tabla 3, entre 3 y 24 meses), seguro de responsabilidad civil 25 € por patinete y año, piezas de mantenimiento 25 € por patinete y mes (Tabla 4) y vandalismo y robo del 1 % del precio al mes."
+}

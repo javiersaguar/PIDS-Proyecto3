@@ -34,7 +34,7 @@ El reparto y la revisión cruzada de cada bloque están en [PLAN.md, sección 10
 | Revisión con los tutores · Red al 84 % con separación mínima | T83–T86 | Javier (T84 con Alejandro) |
 | Comparación de criterios de acogida y del número de estaciones | T87–T93 | Javier |
 | Estrategias de acogida, distancia a pie y carga en el mapa | T94–T100 | Javier |
-| Soluciones finales de red y recarga | T101–T102 | Javier (revisión de recarga con Alejandro) |
+| Soluciones finales de red y recarga | T101–T103 | Javier (revisión de recarga con Alejandro) |
 
 ## Fase 0. Datos: puesta en marcha, limpieza y exploración (hasta el 23/11)
 
@@ -212,3 +212,4 @@ estrategias de carga y flotas menores, y la interfaz del mapa se rehace. Detalle
 |---|---|---|---|---|---|
 | T101 | Diseñar redes para maximizar beneficio o cubrir al menos el 84 %, 90 % y 95 % de los viajes, con acceso inferior a 300, 400 y 500 m en ambos extremos, en recta y a pie | E | Javier | hecha | [Método y resultados](comparacion_acogida.md#t101-soluciones-finales-de-red) · [Matriz de 24 casos](../resultados/tablas/movilidad/T101_matriz.csv) · [Puntos de equilibrio](../resultados/tablas/movilidad/T101_equilibrio.csv) · 14 metas cumplen, 4 sin solución encontrada, 6 decisiones de beneficio condicionadas a costes. Resultados en la memoria y `#/comparacion`. [Propuesta para T63](propuesta_presentacion_T101_T102.md) |
 | T102 | Optimizar los cargadores por estación y ajustar con ellos la generación solar, la batería estacionaria y la política de carga | E | Javier | hecha | [Método y resultados](comparacion_acogida.md#t102-cargadores-por-estación-y-aprovechamiento-solar) · [Carga](../resultados/tablas/movilidad/T102_comparacion.csv) · [Disponibilidad por estación](../resultados/tablas/movilidad/T102_estaciones.csv) · [Solar](../resultados/tablas/movilidad/T102_solar.csv) · Un cargador compartido por estación conserva el servicio en las tres redes ensayadas. La viabilidad de repartir la carga y las sombras de las nuevas ubicaciones quedan por comprobar. [Propuesta para T63](propuesta_presentacion_T101_T102.md) |
+| T103 | Reunir en la memoria las alternativas según el criterio (flota, carga y cobertura) y valorarlas con costes publicados | R | Javier | hecha | [Memoria, «Alternativas según el criterio»](../memoria/memoria.tex) · [Cifras](../memoria/generar_cifras.py) · Fuentes en `datos/externos/costes/`: Abt y Krauss (2025) por patinete, Bike Share Toronto (2018) por anclaje y CYPE IEB005 por punto de carga · Con esos costes la flota de máximo beneficio sería de 175–225 patinetes; se mantienen 400 por el criterio de servicio |

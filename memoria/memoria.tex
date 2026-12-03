@@ -1313,7 +1313,57 @@ más demanda y menos sol en el peor diciembre deja horas sin servir. La autonom�
 \cifra{rec_t61_eur_kg}~€ por kg de CO$_2$ evitado, así que se justifica si evita una acometida
 eléctrica, no por la energía ni por el CO$_2$.
 
-\subsection{Alternativas con menor infraestructura}
+\subsection{Alternativas según el criterio}\label{sec:alternativas}
+El diseño sigue criterios fijados antes de calcular: acceso de \cifra{red_radio}~m en línea recta,
+cobertura del 84\pc{}, atender el 95\pc{} de los viajes cubiertos y un cargador en cada anclaje.
+La tabla~\ref{tab:alternativas} reúne las alternativas ya medidas por si cambia alguno.
+El servicio se da sobre los viajes cubiertos de cada red.
+
+\begin{table}[H]
+  \centering\small
+  \caption[Alternativas medidas según el criterio]{Alternativas medidas sobre los viajes de febrero, con hasta 100 traslados por
+  noche. Flota y carga mantienen la red de \cifra{red_estaciones} estaciones; las de cobertura se
+  rediseñan y dimensionan para el 95\pc{} de sus viajes cubiertos.}
+  \label{tab:alternativas}
+  \begin{tabular}{@{}llrrrrrr@{}}
+    \toprule
+    Cambia & Alternativa & Estaciones & Patinetes & Anclajes & Cargadores & Atendidos & Servicio (\%) \\
+    \midrule
+    \input{generado/tabla_alternativas}
+  \end{tabular}
+\end{table}
+
+\textbf{Carga.} Un cargador por estación atiende los mismos viajes que uno por anclaje y baja la
+potencia instalada de \cifra{alt_pot_anclaje} a \cifra{alt_pot_estacion}~kW. Con un punto de carga
+de 2,3~kW a 1\,663,11~€ \cite{cype_ieb005}, los \cifra{alt_cargadores_menos} cargadores que se
+ahorran suman unos \cifra{alt_cargadores_ahorro_eur}~€ de equipo. Cargar solo con sol, en cambio,
+sube el pico de la red de \cifra{alt_ref_pico} a \cifra{alt_sol_pico}~kW.
+
+\textbf{Criterio económico.} Cada viaje atendido ingresa de media \cifra{alt_ingreso_viaje}~€ con
+la tarifa del apartado de datos; el año se toma como febrero repetido (×\cifra{alt_anualizador})
+y se resta la electricidad \cite{eurostat_precios}. Los últimos patinetes aportan poco: de
+\cifra{alt_375_flota} a \cifra{flota_min} se ganan \cifra{alt_375_viajes} viajes, unos
+\cifra{alt_375_umbral}~€ al año por patinete, y de 300 a \cifra{flota_min}, \cifra{alt_300_viajes}
+viajes y unos \cifra{alt_300_umbral}~€ por patinete. Con las partidas publicadas para patinetes
+compartidos \cite{abt2025} (736,81~€ de compra, 25~€ al año de seguro de responsabilidad civil,
+25~€ al mes de piezas y un 1\pc{} del precio al mes de vandalismo y robo), un patinete cuesta
+\cifra{alt_coste_patinete_1}~€ al año si dura un año y \cifra{alt_coste_patinete_2}~€ si dura dos,
+sin contar el personal ni el canon municipal de Roma, de 1~€ al mes por vehículo \cite{roma2026}.
+Con esos costes, añadir patinetes solo compensa hasta unos \cifra{alt_flota_eco_1} o
+\cifra{alt_flota_eco_2} patinetes, que atienden el \cifra{alt_flota_eco_1_pct}\pc{} o el
+\cifra{alt_flota_eco_2_pct}\pc{} de los viajes cubiertos. Si el objetivo fuera el beneficio
+del operador, la flota sería bastante menor que la de servicio; aquí manda el servicio.
+
+Las estaciones y los anclajes se valoran igual. A 500~m a pie, cubrir el 90\pc{} en lugar del
+84\pc{} gana \cifra{alt_124_margen}~€ al año de margen con \cifra{alt_124_dk} estaciones,
+\cifra{alt_124_da} anclajes y \cifra{alt_124_df} patinetes más. Si solo contaran los anclajes, compensaría mientras cada uno cueste menos de
+\cifra{alt_124_anclaje}~€ al año; Bike Share Toronto declara 77 dólares canadienses al mes por
+anclaje solo en operación, y 98 dólares estadounidenses de media en los sistemas que compara
+\cite{toronto2018}: del mismo orden que ese umbral o por encima. Con precios de otros mercados y sin
+presupuesto local, estas cifras ordenan las alternativas pero no sustituyen a un presupuesto del
+operador.
+
+\paragraph{Con menos infraestructura.}
 Si el presupuesto obligara a poner menos, estas son las opciones y lo que se pierde con cada una.
 Con un radio geométrico de 400~m, la red de la tabla~\ref{tab:acogida} ahorra
 \cifra{acogida_ahorro_estaciones} estaciones, \cifra{acogida_ahorro_flota} patinetes

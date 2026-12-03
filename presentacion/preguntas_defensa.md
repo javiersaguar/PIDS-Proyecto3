@@ -117,6 +117,16 @@ patinete de más para que compense.
 mes (percentil 90).
 *Respaldo:* T31–T34; diapositiva «Flota y anclajes».
 
+**¿Y si el criterio fuera ganar dinero? ¿No bastarían 300 patinetes?**
+Con 300 se atienden 774 viajes menos al mes (91,7 % de los cubiertos). Cada patinete de 300 a
+400 aporta unos 270 € al año de margen con la tarifa de febrero, y los últimos, de 375 a 400,
+unos 181 €. Con los costes publicados de un patinete compartido (736,81 € de compra, seguro de
+25 € al año, 25 € al mes de piezas y un 1 % del precio al mes de vandalismo; Abt y Krauss,
+2025), cuesta 782 € al año si dura dos años y 1 150 € si dura uno: con criterio de beneficio la
+flota bajaría a 175–225 patinetes (79–86 % de los cubiertos). Mantenemos 400 porque el criterio
+del proyecto es el servicio, y lo decimos.
+*Respaldo:* memoria, «Alternativas según el criterio»; T34, T96, T101.
+
 **¿Por qué se pierden solicitudes?**
 Sobre todo por cobertura: 3 651 no tienen estación cerca (15,6 %). Faltan patinetes en 688
 (2,9 %) y anclaje libre en 170 (0,7 %). Ninguna se pierde por batería.

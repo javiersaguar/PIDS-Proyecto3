@@ -19,6 +19,13 @@ import pandas as pd
 from comun.config import cargar_config, ruta
 
 RAIZ = Path(__file__).resolve().parent
+
+# Costes publicados para valorar las alternativas (fichas en datos/externos/costes/).
+PATINETE_EUR = 736.81     # Compra por patinete compartido, Abt y Krauss (2025), apartado 3.1.1.
+SEGURO_EUR_ANIO = 25.0    # Responsabilidad civil por patinete y año, Abt y Krauss (2025).
+PIEZAS_EUR_MES = 25.0     # Piezas de mantenimiento por patinete y mes, Abt y Krauss (2025), tabla 4.
+VANDALISMO_MES = 0.01     # Vandalismo y robo: 1 % del precio al mes, Abt y Krauss (2025).
+CARGADOR_EUR = 1663.11    # Punto de carga de 2,3 kW, partida IEB005 del generador de precios CYPE.
 SALIDA = RAIZ / "generado"
 TABLAS = ruta("tablas")
 
@@ -913,6 +920,61 @@ def cifras() -> dict[str, str]:
             f"metas_pie_{meta}_anclajes": num(diseno_meta.anclajes),
         }
     c["metas_pie_300_max"] = num(metas.at[("pie", "r300", 95), "pct_cubiertas"], 2)
+
+    # Alternativas según el criterio: flota y carga (T96), cargadores (T102) y margen (T101).
+    esc = leer("movilidad/T95_escenarios.csv").set_index("id")
+    ref95, f300, sol = esc.loc["r300-recta"], esc.loc["r300-recta-f300"], esc.loc["r300-recta-sol"]
+    assert int(ref95.flota) == flota_min and int(f300.flota) == 300, "Flotas de T96 inesperadas"
+    eco = leer("movilidad/T101_beneficio.csv").set_index("opcion")
+    ref101 = eco.loc["recta_r300_referencia:archivado"]
+    assert int(ref101.n_atendido) == int(ref95.atendidos), "T96 y T101 no parten del mismo caso"
+    margen_viaje = ref101.margen_parcial_anio_eur / ref101.n_atendido
+    menos_viajes = int(ref95.atendidos - f300.atendidos)
+    margen_300 = menos_viajes * margen_viaje
+    equil = leer("movilidad/T101_equilibrio.csv").set_index(["base", "alternativa"])
+    e375 = equil.loc[("recta_r300_referencia:archivado", "recta_r300_referencia:fijo")]
+    e124 = equil.loc[("pie_r500_84:fijo", "pie_r500_90:fijo")]
+    t102 = leer("movilidad/T102_comparacion.csv").query(
+        "escenario == 'recta_r300_referencia' and periodo == 'febrero'").set_index("politica")
+    c |= {
+        "alt_ingreso_viaje": num(ref101.ingreso_feb_eur / ref101.n_atendido, 2),
+        "alt_anualizador": num(ref101.anualizador, 2),
+        "alt_300_viajes": num(menos_viajes),
+        "alt_300_margen": num(round(margen_300, -2)),
+        "alt_300_umbral": num(margen_300 / (ref95.flota - f300.flota)),
+        "alt_375_flota": num(eco.loc["recta_r300_referencia:fijo"].flota),
+        "alt_375_viajes": num(ref101.n_atendido - eco.loc["recta_r300_referencia:fijo"].n_atendido),
+        "alt_375_umbral": num(e375.equilibrio_eur_por_flota),
+        "alt_124_margen": num(round(e124.delta_margen_parcial_anio_eur, -1)),
+        "alt_124_umbral": num(e124.equilibrio_eur_por_estaciones),
+        "alt_pot_anclaje": num(t102.at["por_anclaje", "potencia_instalada_kw"], 1),
+        "alt_pot_estacion": num(t102.at["ajustada", "potencia_instalada_kw"], 1),
+        "alt_ref_pico": num(ref95.pico_red_kw_ac, 2),
+        "alt_sol_pico": num(sol.pico_red_kw_ac, 1),
+        "alt_124_anclaje": num(e124.equilibrio_eur_por_anclajes),
+        "alt_124_dk": num(e124.delta_estaciones),
+        "alt_124_da": num(e124.delta_anclajes),
+        "alt_124_df": num(e124.delta_flota),
+        "alt_124_flota": num(e124.equilibrio_eur_por_flota),
+        "alt_cargadores_ahorro_eur": num(round(
+            (t102.at["por_anclaje", "cargadores"] - t102.at["ajustada", "cargadores"]) * CARGADOR_EUR, -3)),
+        "alt_cargadores_menos": num(t102.at["por_anclaje", "cargadores"] - t102.at["ajustada", "cargadores"]),
+    }
+
+    # Coste anual de un patinete con las partidas publicadas (Abt y Krauss, 2025) y flota a partir
+    # de la cual el margen de los viajes que añade cada patinete deja de pagarlo (curva de T34).
+    marg = cb.sort_values("flota").assign(
+        extra=lambda t: t["n_atendido"].diff() * margen_viaje / t["flota"].diff())
+    for vida in (1, 2):
+        coste = PATINETE_EUR / vida + SEGURO_EUR_ANIO + 12 * PIEZAS_EUR_MES + 12 * VANDALISMO_MES * PATINETE_EUR
+        compensa = marg[marg["extra"].ge(coste)]
+        flota_eco = int(compensa["flota"].max())
+        c |= {
+            f"alt_coste_patinete_{vida}": num(coste),
+            f"alt_flota_eco_{vida}": num(flota_eco),
+            f"alt_flota_eco_{vida}_pct": num(fila(cb, flota=flota_eco)["pct_atendidos_cubiertos"], 1),
+        }
+    c["alt_marg_375_400"] = num(fila(marg, flota=flota_min)["extra"])
     return c
 
 
@@ -1011,6 +1073,46 @@ def tabla_stock_dia() -> str:
     return "\n".join(filas) + FIN_TABLA
 
 
+def tabla_alternativas() -> str:
+    """Una fila por alternativa medida: qué recursos pide y cuántos viajes atiende."""
+    esc = leer("movilidad/T95_escenarios.csv").set_index("id")
+    eco = leer("movilidad/T101_beneficio.csv").set_index("opcion")
+    t102 = leer("movilidad/T102_comparacion.csv").query(
+        "escenario == 'recta_r300_referencia' and periodo == 'febrero'").set_index("politica")
+
+    def de_t95(etiqueta, clave):
+        f = esc.loc[clave]
+        return (etiqueta, f.estaciones, f.flota, f.anclajes, f.cargadores, f.atendidos,
+                100 * f.atendidos / f.cubiertas)
+
+    def de_t101(etiqueta, clave):
+        f = eco.loc[clave]
+        return (etiqueta, f.estaciones, f.flota, f.anclajes, f.cargadores, f.n_atendido,
+                f.pct_atendidos_cubiertos)
+
+    ajust = t102.loc["ajustada"]
+    grupos = [
+        ("Flota", [de_t95("Elegida: 300 m en recta", "r300-recta"),
+                   de_t101("Mínima para el 95 \\%", "recta_r300_referencia:fijo"),
+                   de_t95("350 patinetes", "r300-recta-f350"),
+                   de_t95("300 patinetes", "r300-recta-f300")]),
+        ("Carga", [de_t95("Un cargador cada 4 anclajes", "r300-recta-c4"),
+                   ("Un cargador por estación", ajust.estaciones, ajust.flota, ajust.anclajes,
+                    ajust.cargadores, ajust.n_atendido, ajust.pct_atendidos_cubiertos)]),
+        ("Cobertura", [de_t101("84 \\% a 500 m a pie", "pie_r500_84:fijo"),
+                       de_t101("90 \\% a 500 m a pie", "pie_r500_90:fijo"),
+                       de_t101("95 \\% a 500 m a pie", "pie_r500_95:fijo")]),
+    ]
+    filas = []
+    for i, (grupo, lista) in enumerate(grupos):
+        if i:
+            filas.append(r"\midrule")
+        for j, (etiqueta, k, flota, anclajes, cargadores, atendidos, pct) in enumerate(lista):
+            filas.append(f"{grupo if j == 0 else ''} & {etiqueta} & {num(k)} & {num(flota)} & {num(anclajes)}"
+                         f" & {num(cargadores)} & {num(atendidos)} & {num(pct, 1)}" + r" \\")
+    return "\n".join(filas) + FIN_TABLA
+
+
 def main() -> None:
     SALIDA.mkdir(exist_ok=True)
     lineas = ["% Generado por memoria/generar_cifras.py a partir de resultados/tablas. No editar a mano."]
@@ -1024,6 +1126,7 @@ def main() -> None:
     (SALIDA / "tabla_operacion_peatonal.tex").write_text(
         cabecera + tabla_operacion_peatonal(), encoding="utf-8", newline="\n")
     (SALIDA / "tabla_stock_dia.tex").write_text(cabecera + tabla_stock_dia(), encoding="utf-8", newline="\n")
+    (SALIDA / "tabla_alternativas.tex").write_text(cabecera + tabla_alternativas(), encoding="utf-8", newline="\n")
     print(f"Cifras y tablas escritas en {SALIDA}")
 
 
