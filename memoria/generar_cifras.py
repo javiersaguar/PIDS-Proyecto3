@@ -943,6 +943,21 @@ def cifras() -> dict[str, str]:
     por_anc = t105.loc[("febrero", "anclaje")]
     ahorro_cargadores = por_anc.cargadores - feb_carga.cargadores
     c105 = leer("estacion_recarga/T106_colosseo.csv")
+    t111 = leer("estacion_recarga/T111_politicas.csv").set_index(["escenario", "politica"])
+    cola = t111.loc[("plana", "compartidos")]
+    interrumpe = t111.loc[("plana", "prioridad_interrumpe")]
+    normales = t111.loc[~t111.index.get_level_values("escenario").str.contains("consumo|potencia")]
+    tope = t111.loc[t111.salida_p_baja_vs_cola_pp.idxmax()]
+    doble = t111.loc["febrero_doble_consumo"]
+    c |= {
+        "pol_casos": num(t111.index.get_level_values("escenario").nunique()),
+        "pol_salida_cola": num(cola.salida_p_baja_pct, 1),
+        "pol_salida_interrumpe": num(interrumpe.salida_p_baja_pct, 1),
+        "pol_mejora_normal": num(normales.salida_p_baja_vs_cola_pp.max(), 1),
+        "pol_mejora_estres": num(tope.salida_p_baja_vs_cola_pp, 1),
+        "pol_llenado_cola": num(cola.llenado_p95_h, 1),
+        "pol_llenado_interrumpe": num(interrumpe.llenado_p95_h, 1),
+    }
     colosseo = fila(c105, demanda="compartidos", clima="poco_sol")
     fotovoltaica = leer("estacion_recarga/T109_resumen.csv").iloc[0]
     emplazamientos = leer("estacion_recarga/T109_estaciones.csv")
@@ -1203,6 +1218,41 @@ def tablas_anexo_solar() -> dict[str, str]:
     }
 
 
+POLITICAS_CARGA = {
+    "compartidos": "Cola por orden de llegada", "prioridad": "Prioridad sin interrumpir",
+    "prioridad_interrumpe": "Prioridad que interrumpe", "reparto_2": "Reparto entre 2",
+    "reparto_4": "Reparto entre 4", "reparto_todos": "Reparto entre todos",
+}
+
+
+def tablas_politicas_carga() -> dict[str, str]:
+    """Tablas del anexo de políticas de carga (T111)."""
+    t = leer("estacion_recarga/T111_politicas.csv").set_index(["escenario", "politica"])
+    detalle = []
+    for clave, etiqueta in POLITICAS_CARGA.items():
+        f = t.loc[("plana", clave)]
+        detalle.append(" & ".join([
+            etiqueta, num(f.n_atendido), num(f.salida_p_baja_pct, 1), num(f.completan_pct, 1),
+            num(f.llenado_p95_h, 2), num(f.pico_15min_kw, 2)]) + r" \\")
+    casos = {
+        "febrero": "Febrero", "febrero_alta_demanda": "Febrero, demanda alta",
+        "febrero_doble_consumo": "Febrero, doble consumo",
+        "febrero_alta_demanda_doble_consumo": "Demanda alta y doble consumo",
+        "febrero_media_potencia": "Febrero, media potencia",
+        "febrero_alta_demanda_media_potencia": "Demanda alta y media potencia",
+        "plana": "Año plano", "plana_alta_demanda": "Año plano, demanda alta",
+        "verano_50": "Año con verano", "verano_50_alta_demanda": "Año con verano, demanda alta",
+    }
+    assert set(casos) == set(t.index.get_level_values("escenario")), "Faltan casos en la tabla"
+    salida, rechazos = [], []
+    for caso, etiqueta in casos.items():
+        for tabla, columna, decimales in ((salida, "salida_p_baja_pct", 1), (rechazos, "n_sin_bateria", 0)):
+            valores = [num(t.loc[(caso, p)][columna], decimales) for p in POLITICAS_CARGA]
+            tabla.append(" & ".join([etiqueta, *valores]) + r" \\")
+    return {f"tabla_politicas_{n}": "\n".join(filas) + FIN_TABLA
+            for n, filas in (("detalle", detalle), ("salida", salida), ("rechazos", rechazos))}
+
+
 def main() -> None:
     SALIDA.mkdir(exist_ok=True)
     lineas = ["% Generado por memoria/generar_cifras.py a partir de resultados/tablas. No editar a mano."]
@@ -1217,7 +1267,7 @@ def main() -> None:
         cabecera + tabla_operacion_peatonal(), encoding="utf-8", newline="\n")
     (SALIDA / "tabla_stock_dia.tex").write_text(cabecera + tabla_stock_dia(), encoding="utf-8", newline="\n")
     (SALIDA / "tabla_alternativas.tex").write_text(cabecera + tabla_alternativas(), encoding="utf-8", newline="\n")
-    for nombre, contenido in tablas_anexo_solar().items():
+    for nombre, contenido in (tablas_anexo_solar() | tablas_politicas_carga()).items():
         (SALIDA / f"{nombre}.tex").write_text(cabecera + contenido, encoding="utf-8", newline="\n")
     print(f"Cifras y tablas escritas en {SALIDA}")
 

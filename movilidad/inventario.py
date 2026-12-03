@@ -230,6 +230,7 @@ class Resultado:
     # Con carga: patinete que hace cada solicitud (-1 si no se atiende) y tramos de carga.
     unidad_viaje: np.ndarray | None = None
     sesiones: pd.DataFrame | None = None
+    llenas: pd.DataFrame | None = None  # Colas de carga: cuándo completa cada unidad.
 
 
 def simular(dem, red, stock, anclajes, rebalanceo_max, *, desvio=True, hora_corte=HORA_CORTE,
@@ -493,4 +494,5 @@ def simular(dem, red, stock, anclajes, rebalanceo_max, *, desvio=True, hora_cort
             traza = pd.DataFrame(electrica.traza, columns=["unidad", "t", "estacion", "evento", "energia_wh"])
         if electrica.sesiones is not None:
             sesiones = pd.DataFrame(electrica.sesiones, columns=["unidad", "estacion", "inicio", "fin"])
-    return Resultado(viajes, estaciones, noches, resumen, traza, unidad_viaje, sesiones)
+    llenas = None if electrica is None else pd.DataFrame(electrica.llenas, columns=["unidad", "t"])
+    return Resultado(viajes, estaciones, noches, resumen, traza, unidad_viaje, sesiones, llenas)

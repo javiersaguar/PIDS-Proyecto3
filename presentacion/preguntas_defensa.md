@@ -198,6 +198,12 @@ Evita 35 kg de CO₂ al año, a 12,2 € por kg. Se justifica si evita una acome
 centro histórico.
 *Respaldo:* T59, precios del ATB de NREL 2024; diapositiva «El diseño de la estación».
 
+**¿Por qué no cargar primero el que menos batería tiene, o repartir la potencia?**
+Se ha simulado con los mismos cargadores. Casi no cambia los viajes atendidos y, sin estrés de
+consumo o potencia, la batería de salida del 5 % peor sube como mucho 2,1 puntos, por debajo de los
+5 fijados de antemano. Solo se cumple la regla con demanda alta y doble consumo.
+*Respaldo:* T111, `resultados/tablas/estacion_recarga/T111_politicas.csv`.
+
 **¿Cómo se prevé la demanda?**
 Con medias por tipo de día y hora, que mejoran a repetir la semana anterior (MASE de 0,73 en la
 red). Solo hay tres semanas para ajustar.

@@ -852,6 +852,20 @@ hora. A \cifra{carga_precio_kwh}~€/kWh, tarifa de referencia no doméstica ita
 equivale a \cifra{carga_ano_coste}~€ al año de consumo. Las condiciones de acometida se tienen que
 presupuestar por estación.
 
+Se ha comparado esta cola con otras dos formas de usar el mismo cargador: dar prioridad al
+patinete con menos batería, con o sin interrumpir la carga en curso, y repartir la potencia entre
+dos, cuatro o todos los patinetes anclados, en \cifra{pol_casos} casos de demanda, consumo y
+potencia. Antes de simular se fijó que la cola solo se cambiaría si otra política no atendía menos
+viajes y, además, evitaba rechazos por batería o subía al menos 5 puntos la batería con la que sale
+el 5\pc{} de viajes peor cargado. Con la demanda anual plana ese nivel pasa del
+\cifra{pol_salida_cola}\pc{} con la cola al \cifra{pol_salida_interrumpe}\pc{} con la prioridad que
+interrumpe, la mejor opción, a cambio de alargar el percentil 95 del tiempo hasta llenarse de
+\cifra{pol_llenado_cola} a \cifra{pol_llenado_interrumpe}~h. En los casos sin estrés de consumo o
+potencia ninguna política sube más de \cifra{pol_mejora_normal} puntos, y la regla solo se cumple
+en uno de estrés, con \cifra{pol_mejora_estres} puntos. Se mantiene la cola por orden de llegada,
+que además es la más sencilla de instalar. El método, las tablas y la evaluación completa están en
+el anexo~\ref{anx:politicas-carga}.
+
 \subsection{Caso de diseño autónomo en Via del Colosseo}
 Se elige \cifra{rec_direccion} por su menor sombra entre las candidatas con espacio para
 marquesina y acceso al transporte.
@@ -1772,5 +1786,88 @@ La demanda de red pasa de \cifra{carga_ano_kwh}~kWh en el año plano a
 \cifra{fv_red_verano_kwh}~kWh en el escenario de verano. La potencia simultánea de
 \cifra{carga_ano_pico}~kW en cuartos de hora sirve para comparar escenarios. Los contratos
 y costes fijos se presupuestan por acometida. Véanse las \href{https://github.com/javiersaguar/PIDS-Proyecto3/blob/main/resultados/tablas/estacion_recarga/T57_metricas.csv}{métricas de previsión}, los \href{https://github.com/javiersaguar/PIDS-Proyecto3/blob/main/resultados/tablas/estacion_recarga/T60_anual.csv}{escenarios de estrés anual} y las \href{https://github.com/javiersaguar/PIDS-Proyecto3/blob/main/resultados/tablas/estacion_recarga/T59_partidas.csv}{partidas de coste del caso autónomo}.
+
+\section{Políticas de carga. Comparación y evaluación}\label{anx:politicas-carga}
+
+\subsection*{Qué se compara}
+Las seis políticas usan un cargador por estación, de la misma potencia, sobre los mismos viajes,
+la misma flota y la misma regla de entrega: sale el patinete con menos batería de los que pueden
+hacer el viaje y conservar la reserva.
+
+\begin{itemize}
+  \item \textbf{Cola por orden de llegada:} se carga uno y los demás esperan su turno.
+  \item \textbf{Prioridad sin interrumpir:} al quedar libre el cargador entra el de menos batería.
+  \item \textbf{Prioridad que interrumpe:} además, un recién llegado con menos batería que el que
+        está cargando le quita el cargador.
+  \item \textbf{Reparto:} la potencia se divide a partes iguales entre dos, cuatro o todos los
+        patinetes anclados.
+\end{itemize}
+
+Se simulan \cifra{pol_casos} casos: febrero y los dos escenarios anuales, con la demanda observada
+o con un 25\pc{} más, y febrero además con el doble de consumo por viaje o la mitad de potencia.
+Estos dos últimos son pruebas de estrés, no situaciones observadas. La regla de decisión se fijó
+antes de simular: se cambia la cola solo si otra política no atiende menos viajes y, además, evita
+todos los rechazos por batería o sube al menos 5 puntos la batería con la que sale el 5\pc{} de
+viajes peor cargado (percentil 5).
+
+\subsection*{Resultados}
+\begin{table}[H]
+  \centering\small
+  \caption[Políticas de carga en el año plano]{Año con demanda plana. Las cargas completas son las
+  estancias en las que el patinete llega a llenarse antes de salir; el tiempo hasta llenarse se
+  mide solo en ellas.}\label{tab:politicas-detalle}
+  \begin{tabular}{@{}lrrrrr@{}}
+    \toprule
+    Política & Atendidos & Salida P5 (\%) & Completas (\%) & Llenado P95 (h) & Pico (kW) \\
+    \midrule
+    \input{generado/tabla_politicas_detalle}
+  \end{tabular}
+\end{table}
+
+\begin{table}[H]
+  \centering\footnotesize
+  \caption[Batería de salida por política y caso]{Percentil 5 de la batería de salida (\%) en cada
+  caso.}\label{tab:politicas-salida}
+  \begin{tabular}{@{}lrrrrrr@{}}
+    \toprule
+    Caso & Cola & Sin interr. & Interrumpe & Entre 2 & Entre 4 & Todos \\
+    \midrule
+    \input{generado/tabla_politicas_salida}
+  \end{tabular}
+\end{table}
+
+\begin{table}[H]
+  \centering\footnotesize
+  \caption[Rechazos por batería por política y caso]{Viajes rechazados por falta de batería en cada
+  caso.}\label{tab:politicas-rechazos}
+  \begin{tabular}{@{}lrrrrrr@{}}
+    \toprule
+    Caso & Cola & Sin interr. & Interrumpe & Entre 2 & Entre 4 & Todos \\
+    \midrule
+    \input{generado/tabla_politicas_rechazos}
+  \end{tabular}
+\end{table}
+
+\subsection*{Evaluación}
+\begin{itemize}
+  \item \textbf{Servicio.} Los viajes atendidos casi no cambian en ningún caso. Los rechazos por
+        batería solo aparecen con doble consumo y, un viaje, en el año con verano.
+  \item \textbf{Batería de salida.} La prioridad que interrumpe es la que más sube el percentil 5.
+        En los casos sin estrés de consumo o potencia ninguna política gana más de
+        \cifra{pol_mejora_normal} puntos.
+  \item \textbf{Tiempo y potencia.} Esa mejora tiene un coste: el percentil 95 del tiempo hasta
+        llenarse se alarga y se completan algo menos de cargas. El pico de potencia sube o se
+        mantiene en casi todos los casos.
+  \item \textbf{Regla de decisión.} Solo la cumple la prioridad que interrumpe con demanda alta y
+        doble consumo a la vez (\cifra{pol_mejora_estres} puntos). En el año con verano evita el
+        único rechazo, pero atiende un viaje menos y no la cumple.
+\end{itemize}
+
+\textbf{Se mantiene la cola por orden de llegada.} Si en la operación real el consumo fuera mucho
+mayor que el supuesto, la alternativa a probar sería la prioridad que interrumpe. Ambas
+alternativas y el reparto exigen una electrónica que conmute o regule los anclajes, que no se ha
+verificado ni presupuestado. La comparación usa los viajes de febrero repetidos y no modela que la
+potencia de carga baje al final, cuando la batería está casi llena. Los resultados completos están
+en la \href{https://github.com/javiersaguar/PIDS-Proyecto3/blob/main/resultados/tablas/estacion_recarga/T111_politicas.csv}{tabla de políticas de carga}.
 
 \end{document}

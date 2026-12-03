@@ -183,6 +183,18 @@ carga_red_anual:
   coste_cargador_sensibilidad_eur: [30, 60]  # Hipótesis para el cargador sin reparto ni instalación.
   tarifa_eurostat_ia_eur_kwh: 0.3887  # Italia, no doméstico, banda IA, sin IVA, 2026-S1.
 
+politicas_carga:
+  # T111. Mismos 128 cargadores y la misma potencia que la cola actual.
+  simultaneas: [2, 4, null]  # `reparto`: unidades a la vez por cargador (null, todas).
+  percentil_salida: 5  # Batería con la que salen los patinetes peor cargados.
+  # Regla fijada antes de simular: se cambia la cola por orden de llegada solo si otra política
+  # no atiende menos viajes y, además, evita rechazos por batería o sube este percentil al menos
+  # los puntos indicados.
+  mejora_min_pp: 5
+  # Estrés para separar las políticas (hipótesis).
+  factor_consumo: 2.0
+  factor_potencia: 0.5
+
 solar_red_anual:
   # Usar FV si el ahorro de electricidad cubre el coste incremental anualizado.
   criterio: ahorro_eur_anio_gte_coste_anualizado

@@ -18,6 +18,16 @@ patinete carga desde que llega hasta llenarse. Las demás recortan infraestructu
   `espera_max_s` anclada. Una carga forzada sigue hasta llenar o salir. Con los valores por
   defecto de estos parámetros no cambia ninguna de las otras políticas.
 
+Variantes de la cola compartida (T111), con los mismos puntos de carga y la misma potencia:
+
+- `prioridad`: al quedar libre un cargador entra la unidad en espera con menos batería.
+- `prioridad_interrumpe`: además, una llegada con menos batería que alguna de las que cargan
+  le quita el cargador; la desplazada vuelve a la cola.
+- `reparto`: cargan a la vez hasta `simultaneas` unidades por cargador (todas si es None) y se
+  reparten por igual la potencia de la estación, sin superar la nominal de cada patinete.
+  El resto espera por orden de llegada. En `sesiones` cada tramo vale una potencia nominal
+  tomada por la estación (unidad -1), para que las curvas de potencia sigan cuadrando.
+
 Con `registrar_sesiones` se guardan los tramos en que cada unidad carga (para la curva de
 potencia) y, salvo en `anclaje`, la traza lleva los eventos `carga` y `corte` (empieza o deja
 de cargar sin moverse), para que la web reconstruya la batería de cada patinete.
@@ -28,7 +38,8 @@ from dataclasses import dataclass
 
 import numpy as np
 
-POLITICAS = ("anclaje", "umbral", "sol", "compartidos", "sol_reserva")
+COLAS = ("compartidos", "prioridad", "prioridad_interrumpe", "reparto")  # Cargadores limitados.
+POLITICAS = ("anclaje", "umbral", "sol", "sol_reserva") + COLAS
 SOLARES = ("sol", "sol_reserva")
 
 
@@ -49,6 +60,8 @@ class Carga:
     listos_min: int = 0
     listo_pct: float = 50.0
     espera_max_s: float = float("inf")
+    # Solo para `reparto`: unidades a la vez por cargador (None, todas las ancladas).
+    simultaneas: int | None = None
 
 
 class FlotaElectrica:
@@ -64,9 +77,11 @@ class FlotaElectrica:
             raise ValueError(f"La política «{carga.politica}» necesita las ventanas de sol.")
         if carga.listos_min < 0 or not 0 <= carga.listo_pct <= 100 or not carga.espera_max_s > 0:
             raise ValueError("Reserva de patinetes listos inválida.")
-        if carga.politica == "compartidos" and (carga.cargadores is None or len(carga.cargadores) != len(stock)
+        if carga.simultaneas is not None and carga.simultaneas < 1:
+            raise ValueError("`simultaneas` debe ser al menos 1.")
+        if carga.politica in COLAS and (carga.cargadores is None or len(carga.cargadores) != len(stock)
                                                 or min(carga.cargadores) < 1):
-            raise ValueError("La política «compartidos» necesita al menos un cargador por estación.")
+            raise ValueError(f"La política «{carga.politica}» necesita al menos un cargador por estación.")
         self.consumo = consumo
         self.capacidad = carga.capacidad_wh
         self.reserva = self.capacidad * carga.reserva_pct / 100
@@ -92,6 +107,9 @@ class FlotaElectrica:
         self.cargadores = None if carga.cargadores is None else np.asarray(carga.cargadores, int)
         self.activos = [dict() for _ in stock]
         self.cola = [deque() for _ in stock]
+        self.simultaneas = carga.simultaneas
+        self.reloj = np.full(len(stock), float(inicio))  # `reparto`: hasta dónde se ha cargado.
+        self.llenas = []  # Colas: (unidad, instante en que completa la carga).
         self.recargada = 0.
         self.gastada = 0.
         self.unidad_viaje = np.full(viajes, -1, dtype=np.int32)
@@ -130,8 +148,11 @@ class FlotaElectrica:
 
     # --- Nivel de batería --------------------------------------------------------------------
     def actualizar(self, estacion, t):
-        """`compartidos`: libera los cargadores de las unidades que se llenan antes de t."""
-        if self.politica != "compartidos":
+        """Colas: carga hasta t y libera los cargadores de las unidades que se llenan."""
+        if self.politica == "reparto":
+            self.repartir_potencia(estacion, t)
+            return
+        if self.politica not in COLAS:
             return
         activos, cola = self.activos[estacion], self.cola[estacion]
         while activos:
@@ -144,12 +165,71 @@ class FlotaElectrica:
             self.energia[u] = self.capacidad
             self.desde[u] = int(np.ceil(fin))
             del activos[u]
+            self.llenas.append((u, fin))
             if cola:
-                self.empezar(cola.popleft(), estacion, fin)
+                self.empezar(self.siguiente(estacion), estacion, fin)
 
     def empezar(self, unidad, estacion, t):
         self.activos[estacion][unidad] = t
         self.registrar(unidad, estacion, t, "carga", self.energia[unidad])
+
+    def siguiente(self, estacion):
+        """Saca de la cola la unidad que ocupa el cargador libre."""
+        cola = self.cola[estacion]
+        if self.politica not in ("prioridad", "prioridad_interrumpe"):
+            return cola.popleft()
+        unidad = min(cola, key=lambda u: self.energia[u])  # A igualdad, la que llegó antes.
+        cola.remove(unidad)
+        return unidad
+
+    def interrumpir(self, unidad, estacion, t):
+        """`prioridad_interrumpe`: cede el cargador si `unidad` llega con menos batería."""
+        activos = self.activos[estacion]
+        niveles = {u: self.energia[u] + (t - a) * self.wh_por_s for u, a in activos.items()}
+        otra = max(niveles, key=lambda u: (niveles[u], u))
+        if self.energia[unidad] >= niveles[otra] - 1e-8:
+            return False
+        self.sesion(otra, estacion, activos.pop(otra), t)
+        self.recargada += niveles[otra] - self.energia[otra]
+        self.energia[otra] = niveles[otra]
+        self.registrar(otra, estacion, t, "corte", niveles[otra])
+        self.cola[estacion].appendleft(otra)
+        self.empezar(unidad, estacion, t)
+        return True
+
+    # --- Reparto de potencia -----------------------------------------------------------------
+    def plazas_de_carga(self, estacion):
+        return np.inf if self.simultaneas is None else self.simultaneas * self.cargadores[estacion]
+
+    def repartir_potencia(self, estacion, t):
+        """Avanza la estación hasta t; la potencia por unidad cambia cuando una se llena."""
+        activos, cola = self.activos[estacion], self.cola[estacion]
+        reloj = self.reloj[estacion]
+        while activos and reloj < t:
+            n = len(activos)
+            potencia = min(n, self.cargadores[estacion])  # En potencias nominales.
+            ritmo = self.wh_por_s * potencia / n
+            falta = min(self.capacidad - self.energia[u] for u in activos)
+            fin = reloj + falta / ritmo
+            hasta = min(fin, t)
+            for _ in range(potencia):
+                self.sesion(-1, estacion, reloj, hasta)
+            ganado = ritmo * (hasta - reloj)
+            for u in list(activos):
+                suma = min(ganado, self.capacidad - self.energia[u])
+                self.energia[u] += suma
+                self.recargada += suma
+                if self.energia[u] >= self.capacidad - 1e-7:
+                    self.recargada += self.capacidad - self.energia[u]
+                    self.energia[u] = self.capacidad
+                    del activos[u]
+                    self.llenas.append((u, hasta))
+            reloj = hasta
+            while cola and len(activos) < self.plazas_de_carga(estacion):
+                u = cola.popleft()
+                activos[u] = reloj
+                self.registrar(u, estacion, reloj, "carga", self.energia[u])
+        self.reloj[estacion] = max(self.reloj[estacion], t)
 
     def nivel(self, unidad, t):
         e = self.energia[unidad]
@@ -168,13 +248,15 @@ class FlotaElectrica:
             return min(self.capacidad, e + (sol + max(0., t - f)) * self.wh_por_s)
         s = self.estacion_de[unidad]
         self.actualizar(s, t)
+        if self.politica == "reparto":
+            return self.energia[unidad]
         inicio = self.activos[s].get(unidad)
         return e if inicio is None else min(self.capacidad, self.energia[unidad] + (t - inicio) * self.wh_por_s)
 
     def cerrar_estancia(self, unidad, estacion, t):
         """Tramos de carga de la estancia que acaba en t (salvo `compartidos`, que los apunta al vuelo)."""
         e, a = self.energia[unidad], self.desde[unidad]
-        if self.wh_por_s == 0 or e >= self.capacidad or self.politica == "compartidos":
+        if self.wh_por_s == 0 or e >= self.capacidad or self.politica in COLAS:
             return
         falta = (self.capacidad - e) / self.wh_por_s
         if self.politica == "anclaje" or (self.politica == "umbral" and self.activa[unidad]):
@@ -261,12 +343,20 @@ class FlotaElectrica:
         self.actualizar(estacion, t)
         nivel = self.nivel(unidad, t)
         self.cerrar_estancia(unidad, estacion, t)
-        if self.politica == "compartidos":
+        if self.politica == "reparto":
+            if self.activos[estacion].pop(unidad, None) is not None:
+                if self.cola[estacion]:
+                    u = self.cola[estacion].popleft()
+                    self.activos[estacion][u] = t
+                    self.registrar(u, estacion, t, "carga", self.energia[u])
+            elif unidad in self.cola[estacion]:
+                self.cola[estacion].remove(unidad)
+        elif self.politica in COLAS:
             inicio = self.activos[estacion].pop(unidad, None)
             if inicio is not None:
                 self.sesion(unidad, estacion, inicio, t)
                 if self.cola[estacion]:
-                    self.empezar(self.cola[estacion].popleft(), estacion, t)
+                    self.empezar(self.siguiente(estacion), estacion, t)
             elif unidad in self.cola[estacion]:
                 self.cola[estacion].remove(unidad)
         self.recargada += nivel - self.energia[unidad]
@@ -300,10 +390,16 @@ class FlotaElectrica:
             self.activa[unidad] = self.energia[unidad] < self.umbral
             if self.activa[unidad]:
                 self.registrar(unidad, estacion, t, "carga", self.energia[unidad])
-        elif self.politica == "compartidos":
+        elif self.politica == "reparto":
+            if len(self.activos[estacion]) < self.plazas_de_carga(estacion):
+                self.activos[estacion][unidad] = t
+                self.registrar(unidad, estacion, t, "carga", self.energia[unidad])
+            else:
+                self.cola[estacion].append(unidad)
+        elif self.politica in COLAS:
             if len(self.activos[estacion]) < self.cargadores[estacion]:
                 self.empezar(unidad, estacion, t)
-            else:
+            elif self.politica != "prioridad_interrumpe" or not self.interrumpir(unidad, estacion, t):
                 self.cola[estacion].append(unidad)
 
     def mover(self, origen, destino, t):
@@ -321,7 +417,7 @@ class FlotaElectrica:
         for estacion, unidades in enumerate(self.unidades):
             for unidad in sorted(unidades):
                 self.cerrar_estancia(unidad, estacion, t)
-                if self.politica == "compartidos" and unidad in self.activos[estacion]:
+                if self.politica in COLAS and self.politica != "reparto" and unidad in self.activos[estacion]:
                     self.sesion(unidad, estacion, self.activos[estacion][unidad], t)
         if self.traza is not None:
             for estacion, unidades in enumerate(self.unidades):

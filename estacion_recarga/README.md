@@ -254,6 +254,34 @@ $env:PYTHONPATH = ".;movilidad;estacion_recarga"
 .venv/Scripts/python.exe -X utf8 estacion_recarga/test_carga_red_anual.py
 ```
 
+## T111 · Orden de la cola y reparto de potencia
+
+`politicas_carga.py` repite la simulación de viajes con los mismos 128 cargadores de unos 82 W y
+cambia solo cómo se usan: por orden de llegada (`compartidos`), a la menor batería sin interrumpir
+(`prioridad`) o interrumpiendo (`prioridad_interrumpe`) y a potencia repartida entre 2, 4 o todos
+los anclados (`reparto_*`). La regla de qué patinete se entrega no cambia.
+
+Casos: febrero y febrero con demanda alta, ambos también con el doble de consumo y con la mitad de
+potencia, y los cuatro escenarios anuales. La regla de decisión se fijó en `config.yaml` antes de
+simular: se cambia la cola si otra política no atiende menos viajes y además evita rechazos por
+batería o sube al menos 5 puntos el percentil 5 de la batería de salida.
+
+- Los viajes atendidos casi no cambian (entre 1 menos y 5 más que con la cola).
+- Sin estrés de consumo o potencia, el percentil 5 de salida sube como mucho 2,1 puntos.
+- La prioridad que interrumpe es la que más lo sube, y alarga el tiempo hasta llenarse.
+- La regla solo se cumple con demanda alta y doble consumo (`prioridad_interrumpe`, +5,3 puntos).
+- Repartir la potencia queda entre la cola y la prioridad; limitarlo a 2 o 4 apenas cambia nada.
+
+Se mantiene la cola por orden de llegada. Interrumpir y repartir presuponen una electrónica que
+conmute o regule los anclajes, sin verificar ni presupuestar. Detalle en
+`resultados/tablas/estacion_recarga/T111_politicas.csv`.
+
+```powershell
+$env:PYTHONPATH = ".;movilidad;estacion_recarga"
+.venv/Scripts/python.exe -X utf8 estacion_recarga/politicas_carga.py
+.venv/Scripts/python.exe -X utf8 estacion_recarga/test_politicas_carga.py
+```
+
 ## T107–T110 · Fotovoltaica en los emplazamientos de la red
 
 Para obtener las series de toda la red se necesita una clave `NREL_API_KEY` configurada
