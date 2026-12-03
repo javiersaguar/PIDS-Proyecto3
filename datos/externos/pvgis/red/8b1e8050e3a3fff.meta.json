@@ -1,0 +1,20 @@
+{
+ "fuente": "JRC PVGIS",
+ "url": "https://re.jrc.ec.europa.eu/api/v5_3/PVcalc",
+ "parametros": {
+  "lat": 41.862554271,
+  "lon": 12.50076975,
+  "peakpower": 1,
+  "loss": 14.08,
+  "angle": 37,
+  "aspect": 0,
+  "usehorizon": 0,
+  "raddatabase": "PVGIS-SARAH3",
+  "outputformat": "json"
+ },
+ "licencia": "Reutilización de datos de la Comisión Europea",
+ "uso": "T107: contraste de la producción anual sin horizonte urbano.",
+ "fichero": "8b1e8050e3a3fff.json.gz",
+ "sha256": "d22fbd64eb63cd9d452f2f8d30ade59f30b1aa3328d12b34f7eeee8254d57381",
+ "fecha_descarga_utc": "2026-12-03T14:20:33+00:00"
+}

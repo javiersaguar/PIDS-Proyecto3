@@ -1,0 +1,24 @@
+{
+ "fuente": "NLR PVWatts v8",
+ "url": "https://developer.nlr.gov/api/pvwatts/v8.json",
+ "parametros": {
+  "lat": 41.9215712,
+  "lon": 12.4588249,
+  "system_capacity": 1.0,
+  "module_type": 1,
+  "losses": 14.08,
+  "array_type": 0,
+  "tilt": 37,
+  "azimuth": 180,
+  "dc_ac_ratio": 1.2,
+  "inv_eff": 96,
+  "dataset": "nsrdb",
+  "radius": 0,
+  "timeframe": "hourly"
+ },
+ "licencia": "Servicio público de NLR",
+ "uso": "T107: producción e irradiancia horarias de una estación por kWp.",
+ "fichero": "8b1e8052ed9afff.json.gz",
+ "sha256": "41779370af8a2e542fdde1fb1936d4adf68da4ef49f9cbb176e329480540df6c",
+ "fecha_descarga_utc": "2026-12-03T14:27:08+00:00"
+}
