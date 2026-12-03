@@ -50,7 +50,10 @@ def main():
         tabla("movilidad", "T101_equilibrio"), base="pie_r500_84:fijo", alternativa="pie_r500_90:fijo",
     )
     consumo = fila(tabla("consumo", "T44_resumen"), red="habitual", periodo="mes", modelo="a")
-    demanda = fila(tabla("estacion_recarga", "T50_resumen"), periodo="mes", modelo="a", caso="ideal")
+    carga_anual = tabla("estacion_recarga", "T105_resumen")
+    febrero = fila(carga_anual, escenario="febrero", politica="compartidos")
+    compartida = fila(carga_anual, escenario="plana", politica="compartidos")
+    estres_anual = fila(carga_anual, escenario="plana_alta_demanda", politica="compartidos")
     diseno = tabla("estacion_recarga", "T55_ficha_diseno").iloc[0].to_dict()
     costes = tabla("estacion_recarga", "T59_opciones")
     estres = fila(tabla("estacion_recarga", "T60_anual"), caso="ambos")
@@ -92,8 +95,13 @@ def main():
         ),
         "energia": {
             "bateria_kwh_dia": consumo["kwh_dia"],
-            "red_kwh_mes": demanda["pedida_kwh"],
-            "fuera_sol_pct": demanda["fuera_sol_pct"],
+            "red_kwh_mes": febrero["red_ac_kwh"],
+            "fuera_sol_pct": 100 * febrero["fuera_sol_ac_kwh"] / febrero["red_ac_kwh"],
+        },
+        "carga_anual": {
+            **campos(compartida, "cargadores", "potencia_instalada_kw", "red_ac_kwh", "coste_electricidad_eur",
+                     "pct_atendidos_cubiertos", "soc_min_pct"),
+            "servicio_estres_pct": estres_anual["pct_atendidos_cubiertos"],
         },
         "diseno": {
             **campos(diseno, "direccion", "modulos", "kwp", "bateria_nominal_kwh", "autonomia_baja_pct"),

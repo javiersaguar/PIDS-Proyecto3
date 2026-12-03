@@ -11,6 +11,8 @@ export type Solucion = {
 
 export type Carga102 = { cargadores: number; potencia_kw: number; pico_kw: number; atendidos: number; sin_bateria: number };
 export type Cargadores = {
+  servicio_anual_pct: number;
+  servicio_estres_pct: number;
   redes: { nombre: string; estaciones: number; anclaje: Carga102; ajustada: Carga102; alta: Carga102 }[];
   sol_pico: { antes: number; despues: number };
   solar: { red: number; directa: number; bateria: number; peor: number };

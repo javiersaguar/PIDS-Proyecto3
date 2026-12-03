@@ -15,6 +15,7 @@ from decimal import ROUND_HALF_UP, Decimal
 from pathlib import Path
 
 import pandas as pd
+import yaml
 
 from comun.config import cargar_config, ruta
 
@@ -25,7 +26,6 @@ PATINETE_EUR = 736.81     # Compra por patinete compartido, Abt y Krauss (2025),
 SEGURO_EUR_ANIO = 25.0    # Responsabilidad civil por patinete y año, Abt y Krauss (2025).
 PIEZAS_EUR_MES = 25.0     # Piezas de mantenimiento por patinete y mes, Abt y Krauss (2025), tabla 4.
 VANDALISMO_MES = 0.01     # Vandalismo y robo: 1 % del precio al mes, Abt y Krauss (2025).
-CARGADOR_EUR = 1663.11    # Punto de carga de 2,3 kW, partida IEB005 del generador de precios CYPE.
 SALIDA = RAIZ / "generado"
 TABLAS = ruta("tablas")
 
@@ -934,8 +934,16 @@ def cifras() -> dict[str, str]:
     equil = leer("movilidad/T101_equilibrio.csv").set_index(["base", "alternativa"])
     e375 = equil.loc[("recta_r300_referencia:archivado", "recta_r300_referencia:fijo")]
     e124 = equil.loc[("pie_r500_84:fijo", "pie_r500_90:fijo")]
-    t102 = leer("movilidad/T102_comparacion.csv").query(
-        "escenario == 'recta_r300_referencia' and periodo == 'febrero'").set_index("politica")
+    t105 = leer("estacion_recarga/T105_resumen.csv").set_index(["escenario", "politica"])
+    rec = yaml.safe_load((RAIZ.parent / "estacion_recarga/config.yaml").read_text(encoding="utf-8"))["carga_red_anual"]
+    feb_carga = t105.loc[("febrero", "compartidos")]
+    central = t105.loc[(rec["central"], "compartidos")]
+    verano = t105.loc[("verano_50", "compartidos")]
+    estres_carga = t105.loc[("plana_alta_demanda", "compartidos")]
+    por_anc = t105.loc[("febrero", "anclaje")]
+    ahorro_cargadores = por_anc.cargadores - feb_carga.cargadores
+    c105 = leer("estacion_recarga/T106_colosseo.csv")
+    colosseo = fila(c105, demanda="compartidos", clima="poco_sol")
     c |= {
         "alt_ingreso_viaje": num(ref101.ingreso_feb_eur / ref101.n_atendido, 2),
         "alt_anualizador": num(ref101.anualizador, 2),
@@ -947,8 +955,8 @@ def cifras() -> dict[str, str]:
         "alt_375_umbral": num(e375.equilibrio_eur_por_flota),
         "alt_124_margen": num(round(e124.delta_margen_parcial_anio_eur, -1)),
         "alt_124_umbral": num(e124.equilibrio_eur_por_estaciones),
-        "alt_pot_anclaje": num(t102.at["por_anclaje", "potencia_instalada_kw"], 1),
-        "alt_pot_estacion": num(t102.at["ajustada", "potencia_instalada_kw"], 1),
+        "alt_pot_anclaje": num(por_anc.potencia_instalada_kw, 1),
+        "alt_pot_estacion": num(feb_carga.potencia_instalada_kw, 1),
         "alt_ref_pico": num(ref95.pico_red_kw_ac, 2),
         "alt_sol_pico": num(sol.pico_red_kw_ac, 1),
         "alt_124_anclaje": num(e124.equilibrio_eur_por_anclajes),
@@ -956,9 +964,27 @@ def cifras() -> dict[str, str]:
         "alt_124_da": num(e124.delta_anclajes),
         "alt_124_df": num(e124.delta_flota),
         "alt_124_flota": num(e124.equilibrio_eur_por_flota),
-        "alt_cargadores_ahorro_eur": num(round(
-            (t102.at["por_anclaje", "cargadores"] - t102.at["ajustada", "cargadores"]) * CARGADOR_EUR, -3)),
-        "alt_cargadores_menos": num(t102.at["por_anclaje", "cargadores"] - t102.at["ajustada", "cargadores"]),
+        "alt_cargadores_menos": num(ahorro_cargadores),
+        "carga_compartida_k": num(central.cargadores),
+        "carga_feb_kwh": num(feb_carga.red_ac_kwh, 2),
+        "carga_feb_pico": num(feb_carga.pico_red_kw_15min, 2),
+        "carga_feb_sombra_pct": num(100 * feb_carga.fuera_sol_ac_kwh / feb_carga.red_ac_kwh, 1),
+        "carga_ano_servicio": num(central.pct_atendidos_cubiertos, 2),
+        "carga_ano_kwh": num(central.red_ac_kwh, 0),
+        "carga_ano_coste": num(central.coste_electricidad_eur),
+        "carga_precio_kwh": num(rec["tarifa_eurostat_ia_eur_kwh"], 4),
+        "carga_ano_soc": num(central.soc_min_pct, 1),
+        "carga_ano_pico": num(central.pico_red_kw_15min, 2),
+        "carga_ano_espera_p95": num(central.espera_p95_min, 1),
+        "carga_estres_servicio": num(estres_carga.pct_atendidos_cubiertos, 2),
+        "carga_verano_cargadores": num(verano.cargadores),
+        "carga_verano_servicio": num(verano.pct_atendidos_cubiertos, 2),
+        "carga_verano_sin_bateria": num(verano.n_sin_bateria),
+        "carga_ahorro_componentes_bajo": num(ahorro_cargadores * rec["coste_cargador_sensibilidad_eur"][0]),
+        "carga_ahorro_componentes_alto": num(ahorro_cargadores * rec["coste_cargador_sensibilidad_eur"][1]),
+        "carga_colosseo_kwh": num(colosseo.demanda_kwh, 2),
+        "carga_colosseo_w": num(colosseo.pico_demanda_w),
+        "carga_colosseo_autonomia": num(colosseo.autonomia_horas_pct),
     }
 
     # Coste anual de un patinete con las partidas publicadas (Abt y Krauss, 2025) y flota a partir
@@ -1077,8 +1103,7 @@ def tabla_alternativas() -> str:
     """Una fila por alternativa medida: qué recursos pide y cuántos viajes atiende."""
     esc = leer("movilidad/T95_escenarios.csv").set_index("id")
     eco = leer("movilidad/T101_beneficio.csv").set_index("opcion")
-    t102 = leer("movilidad/T102_comparacion.csv").query(
-        "escenario == 'recta_r300_referencia' and periodo == 'febrero'").set_index("politica")
+    t105 = leer("estacion_recarga/T105_resumen.csv").query("escenario == 'febrero'").set_index("politica")
 
     def de_t95(etiqueta, clave):
         f = esc.loc[clave]
@@ -1090,15 +1115,20 @@ def tabla_alternativas() -> str:
         return (etiqueta, f.estaciones, f.flota, f.anclajes, f.cargadores, f.n_atendido,
                 f.pct_atendidos_cubiertos)
 
-    ajust = t102.loc["ajustada"]
+    ref = esc.loc["r300-recta"]
+
+    def carga(etiqueta, politica):
+        f = t105.loc[politica]
+        return (etiqueta, ref.estaciones, ref.flota, ref.anclajes, f.cargadores,
+                f.n_atendido, f.pct_atendidos_cubiertos)
+
     grupos = [
-        ("Flota", [de_t95("Elegida: 300 m en recta", "r300-recta"),
+        ("Flota", [carga("Elegida, carga compartida", "compartidos"),
                    de_t101("Mínima para el 95 \\%", "recta_r300_referencia:fijo"),
                    de_t95("350 patinetes", "r300-recta-f350"),
                    de_t95("300 patinetes", "r300-recta-f300")]),
         ("Carga", [de_t95("Un cargador cada 4 anclajes", "r300-recta-c4"),
-                   ("Un cargador por estación", ajust.estaciones, ajust.flota, ajust.anclajes,
-                    ajust.cargadores, ajust.n_atendido, ajust.pct_atendidos_cubiertos)]),
+                   carga("Un cargador por anclaje", "anclaje")]),
         ("Cobertura", [de_t101("84 \\% a 500 m a pie", "pie_r500_84:fijo"),
                        de_t101("90 \\% a 500 m a pie", "pie_r500_90:fijo"),
                        de_t101("95 \\% a 500 m a pie", "pie_r500_95:fijo")]),

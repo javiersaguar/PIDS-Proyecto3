@@ -28,6 +28,10 @@ type Datos = {
     ajustada: { cargadores: number; n_atendido: number };
     estres: { pct_atendidos_cubiertos: number; sin_bateria: number };
   }[];
+  carga_anual: {
+    cargadores: number; potencia_instalada_kw: number; red_ac_kwh: number; coste_electricidad_eur: number;
+    pct_atendidos_cubiertos: number; soc_min_pct: number; servicio_estres_pct: number;
+  };
   solar_candidato: { red: number; solar_red: number; solar_bateria_red: number; red_estres_kwh: number };
   cierre: {
     estacion: string; inicio: string; fin: string; atendidos_normal_franja: number; atendidos_cierre_franja: number;
@@ -187,7 +191,13 @@ function Recarga({ datos }: { datos: Datos }) {
   return <section id="recarga" className="seccion" aria-labelledby="tit-recarga">
     <header><div><h2 id="tit-recarga">Cuánta recarga necesita la red</h2></div>
       <p>La red de referencia demanda {num(energia.red_kwh_mes, 2)} kWh eléctricos en febrero incluyendo pérdidas de recarga.
-        El {pc(energia.fuera_sol_pct, 1)} se demanda fuera de las horas de sol.</p></header>
+        El {pc(energia.fuera_sol_pct, 1)} se consume con el sol por debajo de 10°.</p></header>
+    <p>En el año de demanda plana, la política principal comparte {num(datos.carga_anual.cargadores)} cargadores
+      con {num(datos.carga_anual.potencia_instalada_kw, 1)} kW instalados. Atiende el {pc(datos.carga_anual.pct_atendidos_cubiertos, 2)}
+      {" "}de los viajes cubiertos y consume {num(datos.carga_anual.red_ac_kwh)} kWh antes de incorporar solar
+      ({num(datos.carga_anual.coste_electricidad_eur)} € de electricidad con la tarifa de referencia).
+      La batería más baja conserva el {pc(datos.carga_anual.soc_min_pct, 1)} de carga.
+      Con un 25 % más de demanda, el servicio baja al {pc(datos.carga_anual.servicio_estres_pct, 2)}.</p>
     <div className="conclusiones-grid">
       <article>
         <h3>Compartir un cargador por estación</h3>

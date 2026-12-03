@@ -1154,14 +1154,23 @@ necesita almacenamiento o una carga desplazada a las horas de sol.
   \caption[Energía que llega por hora]{Energía que llega por hora del día (consumo de los viajes que acaban en esa hora), febrero.}\label{fig:perfil}
 \end{figure}
 
-Cada llegada atendida abre una sesión que repone en batería la energía del viaje a la potencia
+Cada llegada atendida se incorpora a la cola para reponer la energía del viaje a la potencia
 nominal del patinete (576~Wh en 7~h, unos 82~W). La energía vista desde la red se divide por el
 rendimiento del cargador, 0,90, con 0,85 y 0,95 como sensibilidad; las pérdidas medidas en
 cargadores de vehículo eléctrico, del 12 al 36\pc{} \cite{apostolaki2017}, indican que 0,90 es
-optimista. Con un cargador por anclaje ninguna sesión espera. Toda la red pide
-\cifra{rec_red_kwh}~kWh en corriente alterna (AC) en febrero, con un pico de \cifra{rec_red_pico}~kW, y el
-\cifra{rec_red_sin_sol}\pc{} llega con el sol por debajo de 10\textdegree{}, altura por debajo
-de la cual la producción es marginal.
+optimista. Para el escenario central se adopta un cargador compartido por estación, con cola
+por orden de llegada. Los \cifra{carga_compartida_k} cargadores consumen \cifra{carga_feb_kwh}~kWh
+en corriente alterna (AC) durante febrero, con un pico de cuarto de hora de \cifra{carga_feb_pico}~kW.
+El \cifra{carga_feb_sombra_pct}\pc{} se consume con el sol por debajo de 10\textdegree{}.
+
+Al repetir los días de febrero por tipo de día en el escenario anual plano, el servicio
+alcanza el \cifra{carga_ano_servicio}\pc{} de los viajes cubiertos, con cero rechazos por batería
+y un estado de carga mínimo del \cifra{carga_ano_soc}\pc{}. El percentil 95 de espera hasta iniciar
+la carga o salir de la cola es de \cifra{carga_ano_espera_p95}~min. La demanda de red antes de incorporar fotovoltaica
+suma \cifra{carga_ano_kwh}~kWh, con un máximo simultáneo de \cifra{carga_ano_pico}~kW por cuarto de
+hora. A \cifra{carga_precio_kwh}~€/kWh, tarifa de referencia no doméstica italiana \cite{eurostatia2026},
+equivale a \cifra{carga_ano_coste}~€ al año de consumo. Las condiciones de acometida se tienen que
+presupuestar por estación.
 
 \subsection{Emplazamiento de la estación}
 Hay que elegir una estación para diseñarle los paneles. Se comparan las tres candidatas que
@@ -1175,9 +1184,11 @@ estrecha entre edificios de cinco plantas, y las otras pierden al menos el
 (\cifra{rec_lat}\textdegree{} N, \cifra{rec_lon}\textdegree{} E), junto a la salida del metro
 Colosseo, que pierde el \cifra{rec_sombra}\pc{} (\cifra{rec_sombra_alta}\pc{} con 4~m por
 planta). Tiene \cifra{rec_anclajes} anclajes y \cifra{rec_patinete_inicio} patinetes al
-inicio, pide \cifra{rec_demanda}~kWh AC en febrero y su pico es de \cifra{rec_pico_w}~W. La
+inicio. El perfil original de febrero pide \cifra{rec_demanda}~kWh AC y alcanza un pico
+instantáneo de \cifra{rec_pico_w}~W. La
 marquesina mínima ocupa \cifra{rec_cubierta_m2}~m$^2$; su eje forma \cifra{rec_eje}\textdegree{}
-con el norte.
+con el norte. Al sustituir el perfil de T50 por el de carga compartida, la demanda de febrero
+queda en \cifra{carga_colosseo_kwh}~kWh AC y el pico horario en \cifra{carga_colosseo_w}~W.
 
 \subsection{Producción fotovoltaica}
 Aquí se calcula cuánta electricidad daría un panel en ese sitio, con herramientas públicas que
@@ -1295,7 +1306,7 @@ Con rutas por toda la ciudad, el \cifra{peatonal_ref_400_extremos}\pc{} de los e
 queda a menos de 400~m a pie. En febrero se atienden \cifra{cierre_atendidos} de \cifra{cierre_solicitudes}
 solicitudes (\cifra{cierre_pct_total}\pc{} del total y \cifra{cierre_pct_cub}\pc{} de las
 cubiertas), y el \cifra{inv_peor_semana_pct}\pc{} de las cubiertas en la semana de menos
-servicio. El rebalanceo nocturno y la carga en el propio anclaje son imprescindibles.
+servicio. El diseño mantiene el rebalanceo nocturno y propone repartir la carga entre los anclajes.
 
 \textbf{Consumo.} Reponer la energía de los viajes atendidos pide \cifra{consumo_sim_a}~kWh al
 día con el modelo de referencia. El modelo físico, al contar el desnivel, cambia cuál es la estación de
@@ -1304,8 +1315,9 @@ estación se dimensiona con el modelo de referencia del enunciado.
 
 \textbf{Estación de recarga.} En Via del Colosseo bastan \cifra{rec_t55_modulos} módulo de
 445~W y la batería de \cifra{rec_t55_bat}~kWh para servir sin red el
-\cifra{rec_t55_aut_baja}\pc{} de las horas con demanda de febrero, también con un 40\pc{} menos de
-sol y en todos los meses del año típico. Sin batería no se pasa del
+\cifra{carga_colosseo_autonomia}\pc{} de las horas con demanda de febrero con carga compartida,
+también con un 40\pc{} menos de sol. Con el perfil anterior de T50, el diseño cubre todos los meses
+del año típico. Sin batería no se pasa del
 \cifra{rec_t55_sinbat_max}\pc{}, porque la demanda llega por la tarde: la batería decide el
 diseño, y diciembre, con \cifra{rec_t58_dic}~kWh útiles, fija su tamaño. Solo la combinación de
 más demanda y menos sol en el peor diciembre deja horas sin servir. La autonomía cuesta
@@ -1314,7 +1326,8 @@ eléctrica, no por la energía ni por el CO$_2$.
 
 \subsection{Alternativas según el criterio}\label{sec:alternativas}
 El diseño sigue criterios fijados antes de calcular: acceso de \cifra{red_radio}~m en línea recta,
-cobertura del 84\pc{}, atender el 95\pc{} de los viajes cubiertos y un cargador en cada anclaje.
+cobertura del 84\pc{} y atender el 95\pc{} de los viajes cubiertos. La opción central comparte
+un cargador por estación. La alternativa de carga individual dimensiona un punto por anclaje.
 La tabla~\ref{tab:alternativas} reúne las alternativas ya medidas por si cambia alguno.
 El servicio se da sobre los viajes cubiertos de cada red.
 
@@ -1332,11 +1345,16 @@ El servicio se da sobre los viajes cubiertos de cada red.
   \end{tabular}
 \end{table}
 
-\textbf{Carga.} Un cargador por estación atiende los mismos viajes que uno por anclaje y baja la
-potencia instalada de \cifra{alt_pot_anclaje} a \cifra{alt_pot_estacion}~kW. Con un punto de carga
-de 2,3~kW a 1\,663,11~€ \cite{cype_ieb005}, los \cifra{alt_cargadores_menos} cargadores que se
-ahorran suman unos \cifra{alt_cargadores_ahorro_eur}~€ de equipo. Cargar solo con sol, en cambio,
-sube el pico de la red de \cifra{alt_ref_pico} a \cifra{alt_sol_pico}~kW.
+\textbf{Carga.} Con demanda plana se conservan los viajes atendidos y la potencia instalada
+baja de \cifra{alt_pot_anclaje} a \cifra{alt_pot_estacion}~kW. Hay sistemas comerciales con
+gestión de corriente \cite{sharingoscarga}. Para los \cifra{alt_cargadores_menos} cargadores
+evitados, la sensibilidad de coste del equipo comparable \cite{greencell84w} suma entre
+\cifra{carga_ahorro_componentes_bajo} y \cifra{carga_ahorro_componentes_alto}~€. Queda por
+presupuestar y validar el reparto entre anclajes. Con el estrés anual de demanda plana el
+servicio baja al \cifra{carga_estres_servicio}\pc{} con ambas políticas. Con crecimiento
+estacional, el refuerzo hasta \cifra{carga_verano_cargadores} cargadores alcanza el
+\cifra{carga_verano_servicio}\pc{}. Los rechazos por batería suman \cifra{carga_verano_sin_bateria}.
+La falta de patinetes y de plazas limita el servicio en esos escenarios.
 
 \textbf{Criterio económico.} Cada viaje atendido ingresa de media \cifra{alt_ingreso_viaje}~€ con
 la tarifa del apartado de datos; el año se toma como febrero repetido (×\cifra{alt_anualizador})
@@ -1414,19 +1432,22 @@ requiere \cifra{peatonal_400_k} estaciones entre los diseños ensayados.
         6\pc{}, dentro del margen que prueban los días difíciles.
   \item No hay ficha técnica de las baterías del enunciado: su capacidad útil y su rendimiento
         son hipótesis con sensibilidad.
+  \item La cola compartida presupone que los anclajes pueden conmutar el cargador sin
+        interrumpir el servicio. Hay que comprobar la compatibilidad con el patinete, la
+        seguridad eléctrica y el coste del reparto en un prototipo.
   \item La sombra se estima con alturas de edificios por número de plantas, sin radiación
         difusa ni reflejos. El balance es horario: dentro de una hora se compensan producción y
         demanda.
-  \item Los costes son precios residenciales de Estados Unidos pasados a euros, sin descontar y
-        sin la marquesina, las emisiones de fabricación ni el coste de una acometida, que es lo
-        que puede justificar la estación.
+  \item La valoración de la energía de la red usa la tarifa no doméstica italiana de Eurostat.
+        El presupuesto del caso solar usa precios residenciales de Estados Unidos pasados a
+        euros y omite la marquesina, las emisiones de fabricación y la acometida.
 \end{itemize}
 
 \textbf{Trabajo futuro.} Comprobar sobre el terreno el acceso, el espacio libre y las sombras de
 los emplazamientos, con la autorización urbanística que pida el centro histórico; obtener la
 ficha de la batería y el coste de una acometida en Via del Colosseo; repetir la validación con
-otros meses para separar la estacionalidad del crecimiento de febrero, y probar una carga que
-siga la producción solar de cada momento en lugar de cargar todo al salir el sol.
+otros meses para separar la estacionalidad del crecimiento de febrero, y comparar la producción
+solar horaria con la demanda de carga compartida en todos los emplazamientos.
 
 \printbibliography[heading=bibintoc,title={Referencias}]
 

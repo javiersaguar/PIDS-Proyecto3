@@ -20,7 +20,7 @@ Más preguntas en [preguntas_defensa.md](preguntas_defensa.md). La demo tiene su
    sol de invierno.
 5. **Comprobación de las ubicaciones con el mapa 3D.** Tras el ajuste quedan tres cruces con
    edificios de OpenStreetMap. Uno corresponde a la cubierta de Termini y dos requieren reubicación.
-6. **Un cargador por estación basta.** De 978 a 128 cargadores, con los mismos viajes.
+6. **Un cargador por estación en el escenario central.** De 978 a 128 cargadores, con el 95,61 % de los viajes cubiertos atendidos en el año de demanda plana.
 
 ## Cifras que no hay que confundir
 
@@ -96,7 +96,7 @@ batería.
 ### VII. La energía (Alejandro, 35 s)
 
 **Decir:** Un patinete gasta unos 13,5 Wh por kilómetro; toda la flota, unos 18,6 kWh al día.
-Más de la mitad se carga cuando ya no hay sol, porque los patinetes vuelven por la tarde.
+Con la carga compartida, el 54,6 % de la electricidad se consume con el sol por debajo de diez grados.
 
 ### VIII. El emplazamiento (Alejandro, 35 s)
 
@@ -136,8 +136,12 @@ red que usamos es la de 128.
 
 ### XII. Los cargadores (Javier, 30 s)
 
-**Decir:** No hace falta un enchufe en cada anclaje: un cargador compartido por estación sirve
-los mismos viajes. 128 cargadores en vez de 978, y 11,7 kW en vez de 89.
+**Decir:** Con demanda estable, un cargador compartido por estación mantiene el 95,61 % de
+servicio sobre los viajes cubiertos. Pasamos de 978 a 128 cargadores y de 89,4 a 11,7 kW instalados.
+Si la demanda sube un 25 %, el servicio cae al 88,58 % incluso con un cargador por anclaje.
+
+**Si preguntan:** la demanda central suma 7 538 kWh al año antes de incorporar solar. Son unos
+2 930 € de energía a la tarifa italiana de referencia. El reparto entre anclajes requiere validación física.
 
 ### XIII. Demo (los dos, 3 min)
 
@@ -158,7 +162,7 @@ porque repetía el mapa de la red con tablas; está en `#/comparacion` de la web
 ### XIV. Conclusiones (los dos, 30 s)
 
 **Decir:** 128 estaciones, 400 patinetes y 978 anclajes sirven el 95,6 % de los viajes con
-estación cerca. Basta un cargador por estación para 18,6 kWh al día. Y en Via del Colosseo, un
+estación cerca. La estrategia central comparte un cargador por estación. Y en Via del Colosseo, un
 panel de 445 W y una batería de 4 kWh bastan en febrero. Grazie.
 
 ## Antes de la defensa

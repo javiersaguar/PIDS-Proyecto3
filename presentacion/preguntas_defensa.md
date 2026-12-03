@@ -163,11 +163,11 @@ Con 0,85 la demanda sube un 6 %, dentro del margen que se prueba en el análisis
 *Respaldo:* memoria, «Limitaciones»; T60.
 
 **¿Hace falta un cargador en cada anclaje?**
-No. Un cargador compartido por estación atiende los mismos viajes, sin rechazos por batería, en
-las redes de 128, 102 y 158 estaciones, también con un 25 % más de solicitudes. La potencia
-instalada baja unas siete veces (de 89 a 11,7 kW en la red oficial). Falta comprobar que se pueda
-compartir físicamente.
-*Respaldo:* T102, `resultados/tablas/movilidad/T102_comparacion.csv`; diapositiva «Los cargadores».
+Con demanda plana, la red de referencia atiende el 95,61 % de los viajes cubiertos durante el
+año simulado con un cargador compartido por estación. La potencia instalada pasa de 89,4 a
+11,7 kW. Con un 25 % más de solicitudes, ambas políticas atienden el 88,58 %. La limitación
+es el inventario de patinetes y plazas. El reparto de carga requiere validar el equipo físico.
+*Respaldo:* T105, `resultados/tablas/estacion_recarga/T105_resumen.csv` y lámina «Los cargadores».
 
 ## Estación de recarga
 

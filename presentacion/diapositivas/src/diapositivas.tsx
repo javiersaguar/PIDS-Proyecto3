@@ -217,9 +217,9 @@ export const DIAPOSITIVAS: Diapositiva[] = [
           <Titular texto="Poca energía, y *de tarde.*" />
           <Texto>
             Un patinete gasta unos {num(d.consumo.a_wh_km, 1)} Wh por kilómetro. Toda la flota necesita unos {num(d.consumo.a_kwh_dia, 1)} kWh al día, y
-            más de la mitad se carga cuando ya no hay sol: los patinetes vuelven por la tarde.
+            más de la mitad de la recarga ocurre con el sol por debajo de diez grados.
           </Texto>
-          <Cifras items={[[`${num(d.consumo.a_kwh_dia, 1)} kWh`, "al día para toda la flota"], [pc(d.recarga.fuera_sol_pct, 0), "se carga sin sol"]]} />
+          <Cifras items={[[`${num(d.consumo.a_kwh_dia, 1)} kWh`, "al día para toda la flota"], [pc(d.recarga.fuera_sol_pct, 1), "de la recarga con el sol bajo"]]} />
         </div>
         <Escena><DemandaRecarga r={d.recarga} /></Escena>
       </div>
@@ -347,10 +347,10 @@ export const DIAPOSITIVAS: Diapositiva[] = [
           <div>
             <Titular texto="*Un* cargador por estación." />
             <Texto>
-              No hace falta un enchufe en cada anclaje. Un cargador compartido en cada estación sirve los mismos viajes y
-              ningún patinete se queda sin batería.
+              {d.cargadores && <>En el año simulado con demanda estable se atiende el {pc(d.cargadores.servicio_anual_pct, 1)}
+                {" "}de los viajes cubiertos con ambas políticas. Con un 25 % más de demanda, el servicio baja al {pc(d.cargadores.servicio_estres_pct, 1)}.</>}
             </Texto>
-            {r && <Cifras items={[[num(r.ajustada.cargadores), `cargadores en vez de ${num(r.anclaje.cargadores)}`], [`${num(r.ajustada.potencia_kw, 1)} kW`, `de potencia en vez de ${num(r.anclaje.potencia_kw)} kW`]]} />}
+            {r && <Cifras items={[[num(r.ajustada.cargadores), `cargadores en vez de ${num(r.anclaje.cargadores)}`], [`${num(r.ajustada.potencia_kw, 1)} kW`, `de potencia en vez de ${num(r.anclaje.potencia_kw, 1)} kW`]]} />}
           </div>
           {r && <Escena><Cargadores antes={r.anclaje.cargadores} despues={r.ajustada.cargadores} /></Escena>}
         </div>

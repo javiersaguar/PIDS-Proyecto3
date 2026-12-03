@@ -104,6 +104,9 @@ const t101 = ruta101 ? csv(ruta101).filter((f) => f.meta_viajes_pct !== "" && f.
 const ruta102 = join(TABLAS, "movilidad", "T102_comparacion.csv");
 const t102c = existsSync(ruta102) ? csv(ruta102) : null;
 const t102s = existsSync(join(TABLAS, "movilidad", "T102_solar.csv")) ? csv(join(TABLAS, "movilidad", "T102_solar.csv")) : null;
+const t105 = csv(join(TABLAS, "estacion_recarga", "T105_resumen.csv"));
+const cargaFebrero = busca(t105, { escenario: "febrero", politica: "compartidos" });
+const curvaCompartida = csv(join(TABLAS, "estacion_recarga", "T106_perfil_red_febrero.csv"));
 const fila102 = (escenario, politica, periodo = "febrero") => {
   const f = busca(t102c, { escenario, politica, periodo });
   return { cargadores: f.cargadores, potencia_kw: f.potencia_instalada_kw, pico_kw: f.pico_carga_kw_horario,
@@ -117,6 +120,8 @@ const red102 = (escenario, nombre) => ({
 const solar102 = (clima, suministro, periodo = "febrero") =>
   busca(t102s, { escenario: "pie_r500_84", politica: "ajustada", periodo, clima, suministro }).red_sitio_kwh;
 const cargadores = t102c && t102s ? {
+  servicio_anual_pct: busca(t105, { escenario: "plana", politica: "compartidos" }).pct_atendidos_cubiertos,
+  servicio_estres_pct: busca(t105, { escenario: "plana_alta_demanda", politica: "compartidos" }).pct_atendidos_cubiertos,
   redes: [red102("recta_r300_referencia", "Oficial, 300 m en recta"), red102("pie_r500_84", "84 % a 500 m a pie"),
     red102("pie_r500_95", "95 % a 500 m a pie")],
   sol_pico: { antes: fila102("pie_r500_84", "ajustada").pico_kw, despues: fila102("pie_r500_84", "sol_reserva").pico_kw },
@@ -200,15 +205,15 @@ const datos = {
     cambia_estacion: consumoA.estacion_energia_max !== consumoB.estacion_energia_max,
   },
   recarga: {
-    horas: t50.minutos.map((m) => (m + 7.5) / 60),
-    mes: t50.perfil_red.mes.map((w) => w / 1000),
+    horas: curvaCompartida.map((f) => f.minuto_central / 60),
+    mes: curvaCompartida.map((f) => f.potencia_kw),
     estaciones: estaciones.length,
     sol: [conSol[0] / 60, (conSol.at(-1) + 15) / 60],
     altura_sol: t50.altura_solar_min,
     eta: t50.eta_cargador,
     kwh_dia: recargaBase.kwh_dia,
     pico_kw: recargaBase.pico_red_kw,
-    fuera_sol_pct: recargaBase.fuera_sol_pct,
+    fuera_sol_pct: 100 * cargaFebrero.fuera_sol_ac_kwh / cargaFebrero.red_ac_kwh,
     simultaneas: recargaBase.simultaneas_max,
     espera_c25: recargaC25.sesiones_en_espera,
     espera_c25_min: recargaC25.espera_media_min,
