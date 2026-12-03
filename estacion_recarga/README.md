@@ -189,3 +189,75 @@ bloque `estres` de la [configuración](config.yaml). Salidas: `T60_febrero.csv`,
 [T61](T61_conclusiones.ipynb) resume la fase con las cifras leídas de las tablas de T50–T60,
 las limitaciones y lo que queda por comprobar, y mide la parte de la producción de febrero que
 llega con el sol por debajo del umbral de 10° de T50 (`T61_cifras.csv`).
+
+## T104–T106 · Carga compartida de toda la red
+
+Se fija antes de simular un servicio de al menos el 95 % de los viajes cubiertos, cero
+rechazos por batería y un nivel mínimo de al menos el 20 % de reserva. Se comprueba cada mes
+y el total anual. Con demanda plana, la carga compartida por estación es el diseño
+central. Se conserva la carga por anclaje como referencia de capacidad.
+
+La [estación de SharingOS](https://www.sharingos.com/chargingstation) ofrece gestión
+automatizada de corriente y anclaje para micromovilidad. La ficha no especifica una
+topología secuencial con un convertidor. La cola de T102 y T105 representa un convertidor
+por estación que atiende por orden de llegada. La alimentación y la conmutación seguras
+requieren un diseño del proveedor. El [catálogo de Green Cell](https://greencell.global/en/596-e-bike-chargers)
+publica 35,95 y 49,95 € para cargadores comparables de 84 W de salida. Se usa una
+sensibilidad de 30 a 60 € por unidad para un coste preliminar de componentes. La compatibilidad
+eléctrica con el patinete y el coste de conmutación e instalación quedan por comprobar.
+
+El [notebook T105–T106](T105_T106_carga_red_anual.ipynb) repite días completos de febrero
+manteniendo el día de la semana. Parte del patrón plano y del escenario `verano_50` de
+T58. Para el estrés aumenta las solicitudes un 25 % mediante remuestreo de viajes completos
+en su hora. La reducción de sol se aplica al suministro solar, pues la simulación de carga
+dispone de respaldo eléctrico. Los escenarios anuales se simulan de forma continua, con
+patinetes cargados al iniciar enero y hasta 100 traslados por noche. Preservan el reloj civil
+del simulador en las transiciones de horario de verano. Las series son extrapolaciones de la
+demanda de febrero.
+
+| Escenario | Cargadores | Viajes cubiertos que se atienden | Rechazos por batería | Meses que cumplen |
+|---|---:|---:|---:|---:|
+| Febrero observado | 128 | 95,65 % | 0 | 1 de 1 |
+| Año plano | 128 | 95,61 % | 0 | 12 de 12 |
+| Año plano con aumento de demanda | 128 | 88,58 % | 0 | 0 de 12 |
+| Verano con más demanda | 133 | 87,18 % | 1 | 4 de 12 |
+| Verano con más demanda y estrés | 128 | 80,44 % | 0 | 0 de 12 |
+
+En el escenario central, ambas políticas atienden 245 969 solicitudes y comparten el mismo
+inventario. Con carga compartida el mínimo de batería es 35,25 %, el P95 de espera hasta
+cargar o salir de la cola es 29,9 min y el pico de red de cuarto de hora
+es 3,35 kW. El aumento de potencia de carga a 978 puntos conserva un servicio semejante
+en los escenarios de máxima demanda, en los que predominan la falta de patinetes y de
+anclajes. Los cinco puntos de refuerzo del escenario de verano se identifican en
+`T105_estaciones.csv`. La espera extrema y el rechazo restante son parte de la
+sensibilidad de ese escenario.
+
+Se publican `T105_resumen.csv`, `T105_mensual.csv` y `T105_estaciones.csv`. Las curvas
+completas de febrero y del año central se generan como `T106_*_carga_ac.npz` en
+`datos/procesados/`. Contienen `station_id`, `inicio_s`, `kwh_15min`, `kwh_hora` y
+la máscara de sol. Los kWh se integran por solape de los tramos efectivamente cargados
+y se distinguen de la energía pendiente. El rendimiento central es 0,90 y se contrasta
+con 0,85 y 0,95. La curva del día medio de febrero se archiva como
+`T106_perfil_red_febrero.csv` para la presentación. La comparación emplea la tarifa italiana no doméstica de menos de 20 MWh
+anuales, 0,3887 €/kWh sin IVA en 2026-S1. La ficha de Eurostat se guarda con las fuentes
+de coste. Con esta tarifa, el año central exige 7 538 kWh y unos 2 930 € de energía antes de
+incorporar solar. La contratación, la electrónica de reparto y la acometida se valoran aparte.
+
+`T106_colosseo.csv` reproduce la referencia de T55 con su producción archivada y repite
+el balance de febrero con la curva compartida. El consumo AC del sitio baja de 10,44 a
+7,68 kWh durante el mes y la configuración original mantiene la autonomía de todas las
+horas con demanda también en el escenario de menos sol.
+
+```powershell
+$env:PYTHONPATH = ".;movilidad;estacion_recarga"
+.venv/Scripts/python.exe -X utf8 estacion_recarga/carga_red_anual.py
+.venv/Scripts/python.exe -X utf8 estacion_recarga/test_carga_red_anual.py
+```
+
+## T107–T110 · Fotovoltaica en los emplazamientos de la red
+
+Para obtener las series de toda la red se necesita una clave `NREL_API_KEY` configurada
+en el entorno. En el repositorio solo hay series de referencia para Via del Colosseo.
+El criterio fijado para el barrido es instalar fotovoltaica donde el ahorro de electricidad
+cubra el coste incremental anualizado, con excedentes sin ingreso. La prueba anual de colas
+sirve de entrada al estudio por emplazamiento.

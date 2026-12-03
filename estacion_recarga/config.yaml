@@ -172,3 +172,18 @@ estres:
   factor_solar: 0.60
   semilla: 2021
   racha_dias: 3  # Días seguidos con menos producción del año típico.
+
+carga_red_anual:
+  # Umbrales fijados antes de simular, en cada mes y en el conjunto anual.
+  servicio_cubiertos_min_pct: 95
+  rechazos_bateria_max: 0
+  # La reserva se lee de movilidad/criterios.yaml, igual que en T102.
+  central: plana  # Sin datos de estacionalidad fuera de febrero.
+  coste_cargador_comparable_eur: [35.95, 49.95]  # 84 W de salida, precios de referencia Green Cell.
+  coste_cargador_sensibilidad_eur: [30, 60]  # Hipótesis para el cargador sin reparto ni instalación.
+  tarifa_eurostat_ia_eur_kwh: 0.3887  # Italia, no doméstico, banda IA, sin IVA, 2026-S1.
+
+solar_red_anual:
+  # Usar FV si el ahorro de electricidad cubre el coste incremental anualizado.
+  criterio: ahorro_eur_anio_gte_coste_anualizado
+  incluir_excedente_como_ingreso: false

@@ -1,0 +1,9 @@
+{
+  "fuente": "SharingOS, Scooter & Ebike with Charging Station",
+  "url": "https://www.sharingos.com/chargingstation",
+  "fichero": "sharingos_charging_station.html",
+  "licencia": "Página comercial de consulta pública. Copia local.",
+  "fecha_consulta_utc": "2026-12-03",
+  "sha256": "f945a9ae38832867e46905544748c886274816a57161551a98b09823868ca3d1",
+  "uso": "Ejemplo comercial de anclaje y gestión automatizada de corriente en micromovilidad. La ficha no especifica un único convertidor con cola por orden de llegada."
+}

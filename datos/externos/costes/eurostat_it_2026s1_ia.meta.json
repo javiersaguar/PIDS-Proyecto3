@@ -1,0 +1,9 @@
+{
+  "fuente": "Eurostat, Electricity prices for non-household consumers, nrg_pc_205",
+  "url": "https://ec.europa.eu/eurostat/api/dissemination/statistics/1.0/data/nrg_pc_205?lang=en&geo=IT&nrg_cons=MWH_LT20&tax=X_VAT&currency=EUR&unit=KWH&time=2026-S1",
+  "fichero": "eurostat_it_2026s1_ia.json",
+  "licencia": "Reutilización de datos de Eurostat con atribución.",
+  "fecha_consulta_utc": "2026-12-03",
+  "sha256": "bbab5a57161c59aa7c89d2fabb6db9888e6670bef8a0bd3783dcb627ce98d42d",
+  "uso": "Factura media italiana sin IVA para consumo no doméstico de menos de 20 MWh/año en el primer semestre de 2026: 0,3887 €/kWh. Es un escenario de valoración; las condiciones de cada acometida quedan por presupuestar."
+}

@@ -76,6 +76,8 @@ PASOS = [
     "estacion_recarga/test_costes.py",
     "estacion_recarga/T60_estres.ipynb",
     "estacion_recarga/T61_conclusiones.ipynb",
+    "estacion_recarga/T105_T106_carga_red_anual.ipynb",
+    "estacion_recarga/test_carga_red_anual.py",
     # Comparación de acogida. Requiere la red accesible archivada de T86.
     "movilidad/barrido_acogida.py",
     "movilidad/redes_acogida.py",
