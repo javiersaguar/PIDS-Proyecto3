@@ -35,87 +35,109 @@ Más preguntas en [preguntas_defensa.md](preguntas_defensa.md). La demo tiene su
 
 ## Láminas
 
+Cada lámina se cuenta con las palabras que tiene en pantalla: sin siglas (la TTC es «el
+transporte público de Toronto»), sin «módulo» (es un panel), sin «acometida» (es llevar la
+red eléctrica) y sin «mediana» (es «la estación típica»). Los detalles técnicos se guardan
+para las preguntas.
+
 ### I. Portada (Javier, 20 s)
 
-**Decir:** Queremos que encuentres un patinete cerca, que puedas dejarlo al llegar y que se
-cargue, en parte, con el sol. Tres preguntas: dónde van las estaciones y cuántos patinetes,
-cuánta energía piden y cómo es una estación solar.
+**Decir:** Un sistema de patinetes con estaciones: que encuentres uno cerca, que puedas dejarlo
+al llegar y que se cargue, en parte, con el sol. Tres preguntas: dónde van las estaciones y
+cuántos patinetes hacen falta, cuánta energía piden y cómo es una estación solar.
 
 ### II. Los datos (Javier, 40 s)
 
-**Decir:** Helbiz, Roma, febrero de 2021, con toque de queda. De 25 186 registros quedan 23 370
-viajes para diseñar. No se borra ninguno: cada exclusión lleva su motivo.
+**Decir:** Los viajes de Helbiz en Roma en febrero de 2021, un mes de invierno con toque de
+queda. De 25 186 registros quitamos los que no eran un viaje de verdad (más de 2 horas, menos
+de un minuto, menos de 100 m…) y diseñamos con 23 370.
 
-**Si preguntan:** hay 229 cortos plausibles entre los excluidos; recuperarlos deja la cobertura
-en el 84,38 %.
+**Si preguntan:** no se borra ninguno, cada exclusión lleva su motivo. Hay 229 cortos
+plausibles entre los excluidos; recuperarlos deja la cobertura en el 84,38 %.
 
-### III. La distancia de acceso (Javier, 50 s)
+### III. La distancia de acceso (Javier, 45 s)
 
-**Decir:** 300 metros, y no más. La TTC pide 400 m a pie; NACTO, unos 300 m o cinco minutos
-hasta una bici; con el rodeo de Roma, 400 m a pie son 300 m en recta. Y a 400 m, más de la
-mitad de los viajes no compensaría: se tardaría más en llegar andando que en el viaje.
+**Decir:** Una estación sirve a quien la tiene a menos de 400 m andando, unos cinco minutos.
+Es lo que exige el transporte público de Toronto y lo que se suele caminar hasta una bici
+compartida. Como las calles dan rodeos, 400 m andando son unos 300 m en línea recta: esa es
+la distancia que usamos en el mapa.
 
-### IV. La red (Javier, 50 s)
+**Si preguntan:** el rodeo medido en Roma es ×1,331. Las fuentes son la TTC (400 m para el
+90 % de la población) y NACTO. Y a 400 m en recta, el 55 % de los viajes tardaría más en
+llegar andando a las estaciones que en el propio viaje.
 
-**Decir:** 128 estaciones, la red más pequeña que cubre el 84 % de los viajes, lo justo para
-que el 90 % de orígenes y destinos tenga estación a 300 m. Ninguna a menos de 375 m de otra:
-sin esa regla salían 159 y se solapaba el 20,7 % del área; ahora el 6,2 %.
+### IV. La red (Javier, 45 s)
 
-**Si preguntan:** ¿es óptima? La cota inferior es 124.
+**Decir:** 128 estaciones: la red más pequeña que encontramos que deja una estación cerca al
+salir y otra al llegar en al menos el 84 % de los viajes. Dos estaciones nunca están a menos
+de 375 m; sin esa regla salían 159, unas encima de otras.
 
-### V. Junto al transporte público (Alejandro, 45 s)
+**Si preguntan:** ¿es óptima? No está demostrado: la cota inferior es 124. ¿Por qué el 84 %?
+Es lo que hace falta para que el 90 % de los orígenes y destinos tenga estación a 300 m.
 
-**Decir:** Cada estación se acercó, hasta 150 m, a la parada más cercana: metro o tren, luego
-tranvía, luego bus, siempre que no perdiera viajes ni separación. 95 quedan junto a una parada,
-a 61 m de mediana, y 76 en zona peatonal.
+### V. Junto al transporte público (Alejandro, 40 s)
+
+**Decir:** Después acercamos cada estación, como mucho 150 m, a la parada de metro, tranvía o
+autobús más próxima, siempre que no perdiera viajes. 95 de las 128 quedan junto a una parada,
+a unos 61 m en la estación típica.
 
 **Si preguntan:** ¿más ingresos junto al metro? No lo hemos estimado; el criterio es de acceso.
 
 ### VI. Flota y anclajes (Alejandro, 50 s)
 
-**Decir:** 400 patinetes y 978 anclajes, simulados viaje a viaje. Con 100 traslados por noche
-se atiende el 95,6 % de los cubiertos; sin ellos, el 83,2 %. Lo que se pierde es por cobertura
-(15,6 %), no por patinetes (2,9 %), y ninguno por batería.
+**Decir:** 400 patinetes y 978 anclajes. Simulamos el mes viaje a viaje: si cada noche se
+llevan hasta 100 patinetes de las estaciones llenas a las vacías, el 95,6 % de los viajes con
+estación cerca encuentra patinete y hueco. Sin moverlos, el 83,2 %. Ningún viaje se pierde por
+batería.
 
-### VII. La energía de la red (Alejandro, 40 s)
+**Si preguntan:** del total de viajes, contando los que no tienen estación cerca, se sirve el
+80,7 %.
 
-**Decir:** Con 13,5 Wh/km, unos 18,6 kWh al día en baterías; el 53 % se pide sin sol.
+### VII. La energía (Alejandro, 35 s)
 
-### VIII. El emplazamiento (Alejandro, 40 s)
+**Decir:** Un patinete gasta unos 13,5 Wh por kilómetro; toda la flota, unos 18,6 kWh al día.
+Más de la mitad se carga cuando ya no hay sol, porque los patinetes vuelven por la tarde.
 
-**Decir:** La candidata obvia era la de más energía, pero pierde casi todo el sol de invierno.
-Elegimos Via del Colosseo, 10: 1,5 % de sombra y 13 anclajes.
+### VIII. El emplazamiento (Alejandro, 35 s)
 
-### IX. El diseño de la estación (Alejandro, 60 s)
+**Decir:** La estación solar no va donde más energía se pide: allí los edificios tapan el 99 %
+del sol de invierno. La ponemos en Via del Colosseo, 10, junto al metro, con 13 anclajes, y
+solo pierde el 1,5 %.
 
-**Decir:** Un módulo de 445 W y una batería de 4 kWh. En febrero no usa la red, ni con un 40 %
-menos de sol. Cuesta 5 649 € y 466 € al año, frente a 37 € de cargar de la red: compensa si
-evita la acometida, no por la energía.
+### IX. El diseño de la estación (Alejandro, 50 s)
 
-### X. A pie de calle (Alejandro, 45 s)
+**Decir:** Un panel de 445 W y una batería de 4 kWh. El panel produce a mediodía y los
+patinetes se cargan por la tarde; la batería guarda la energía entre medias. En febrero no
+necesita la red, ni con un 40 % menos de sol. Cuesta 5 649 €, y la luz que ahorra vale 37 € al
+año: compensa cuando evita llevar un cable de la red eléctrica hasta la estación.
 
-**Decir:** Para ver cómo y dónde quedaría cada estación en los puntos de interés, la pusimos a
-escala entre los edificios de OpenStreetMap: marquesina, anclajes con su piloto y patinetes. Así
-se comprueba con datos que no cae dentro de un edificio y que tiene sitio alrededor. Antes de
-moverlas a espacio público, 20 caían dentro de un edificio; ahora 3, y las revisamos a mano: una
-bajo la marquesina de autobuses de Termini y dos dentro de un bloque, en Corso del Rinascimento,
-40 y Via del Corso, 232. La mediana de suelo libre en 15 m es el 79 %, y 76 están en espacio
-peatonal.
+**Si preguntan:** de los 4 kWh se usan 3,6; el coste anual es de 466 €.
 
-**Si preguntan:** las alturas son las de OSM; unos tres de cada cuatro edificios no la tienen y
-llevan la mediana de plantas del barrio. La maqueta es ilustrativa; la sombra de la fase 3 se
-calculó aparte (T51). La de Via del Corso, 232 no tenía ningún punto público válido sin perder
-viajes y se quedó donde estaba: habría que moverla a mano.
+### X. A pie de calle (Alejandro, 40 s)
 
-### XI. Andando (Javier, 50 s)
+**Decir:** Dibujamos cada estación a escala entre los edificios reales del mapa, para ver que
+no cae dentro de un edificio y que tiene sitio alrededor. Antes de moverlas, 20 caían dentro
+de un edificio; ahora 3, que hay que colocar a mano. En la estación típica, el 79 % del suelo
+de alrededor está libre.
 
-**Decir:** Medida por las calles, la misma distancia cubre menos. Para el 84 %: andando no se
-llega a 300 m y hacen falta 155 y 102 estaciones a 400 y 500 m.
+**Si preguntan:** los edificios son de OpenStreetMap; unos tres de cada cuatro no tienen
+altura y llevan la del barrio. Las 3: una bajo la marquesina de autobuses de Termini y dos en
+bloques del centro (Corso del Rinascimento, 40 y Via del Corso, 232, que no tenía ningún punto
+público válido sin perder viajes). La maqueta es ilustrativa; la sombra se calculó aparte.
 
-### XII. Los cargadores (Javier, 40 s)
+### XI. Andando (Javier, 45 s)
 
-**Decir:** Un cargador compartido por estación atiende los mismos viajes: de 978 a 128
-cargadores y de 89 a 11,7 kW instalados.
+**Decir:** Si medimos la distancia por las calles y no en línea recta, cada estación alcanza
+menos. Para el 84 % de los viajes harían falta 155 estaciones a 400 m andando, o 102 a 500 m;
+a 300 m andando no encontramos ninguna red que llegue.
+
+**Si preguntan:** la tabla da 127 en línea recta porque una búsqueda posterior bajó una; la
+red que usamos es la de 128.
+
+### XII. Los cargadores (Javier, 30 s)
+
+**Decir:** No hace falta un enchufe en cada anclaje: un cargador compartido por estación sirve
+los mismos viajes. 128 cargadores en vez de 978, y 11,7 kW en vez de 89.
 
 ### XIII. Demo (los dos, 3 min)
 
@@ -123,20 +145,21 @@ Seguir [guion_demo.md](guion_demo.md). A la izquierda del mapa están las seis v
 la pregunta que responde cada una; al pasar de capítulo, decir esa pregunta antes de
 explicar lo que se ve:
 
-1. **Demanda:** dónde empiezan y acaban los viajes; de ahí salen las estaciones.
-2. **Red:** qué cubre cada estación y con cuántos anclajes.
+1. **Demanda:** dónde empiezan y acaban los viajes.
+2. **Red:** qué zona cubre cada estación y cuántos anclajes tiene.
 3. **Jornada:** un día real, qué viajes se pierden y por qué.
-4. **Energía:** los kWh de cada estación y la estación solar.
+4. **Energía:** cuánta energía pide cada estación.
 5. **Cierre:** a quién deja sin servicio cerrar una estación.
-6. **Calle:** si la estación cabe de verdad, fuera de edificios y en espacio abierto.
+6. **Calle:** cómo queda una estación entre los edificios.
 
 Si preguntan por la vista de comparación de redes que había antes: se quitó del mapa
 porque repetía el mapa de la red con tablas; está en `#/comparacion` de la web.
 
 ### XIV. Conclusiones (los dos, 30 s)
 
-**Decir:** 128 estaciones, 400 patinetes y 978 anclajes atienden el 95,6 % de los viajes
-cubiertos; 18,6 kWh al día; en Via del Colosseo, 445 W y 4 kWh sin red en febrero. Grazie.
+**Decir:** 128 estaciones, 400 patinetes y 978 anclajes sirven el 95,6 % de los viajes con
+estación cerca. Basta un cargador por estación para 18,6 kWh al día. Y en Via del Colosseo, un
+panel de 445 W y una batería de 4 kWh bastan en febrero. Grazie.
 
 ## Antes de la defensa
 

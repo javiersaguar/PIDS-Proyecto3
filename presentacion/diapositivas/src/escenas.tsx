@@ -159,8 +159,8 @@ export function DiaEstacion({ dia }: { dia: Datos["dia"] }) {
       <motion.path d={bateria} className="linea-bateria" initial={estatico ? false : { pathLength: 0 }} animate={{ pathLength: 1 }} transition={{ delay: 2, duration: 1.6, ease: SUAVE }} />
       <line x1={izq} x2={W - der} y1={bTop + bAlto} y2={bTop + bAlto} className="eje-linea" />
       <text x={izq} y={52} className="rotulo"><tspan className="marca-sol">●</tspan> Sol (kWh por hora)</text>
-      <text x={izq + 300} y={52} className="rotulo"><tspan className="marca-patinetes">●</tspan> Carga de patinetes</text>
-      <text x={izq} y={bTop - 14} className="rotulo"><tspan className="marca-bateria">●</tspan> Batería, de {num(dia.util, 1)} kWh útiles</text>
+      <text x={izq + 300} y={52} className="rotulo"><tspan className="marca-patinetes">●</tspan> Lo que piden los patinetes</text>
+      <text x={izq} y={bTop - 14} className="rotulo"><tspan className="marca-bateria">●</tspan> Energía guardada en la batería</text>
       {[0, 6, 12, 18, 23].map((h) => (
         <text key={h} x={x(h)} y={H - 12} textAnchor="middle" className="rotulo">{h} h</text>
       ))}

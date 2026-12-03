@@ -40,7 +40,7 @@ npm run html    # compila y guarda presentacion/presentacion.html
    - **Quitar:** borrar su bloque `{ … },`.
    - **Mover:** cortar el bloque y pegarlo en otra posición.
    - **Añadir:** copiar el bloque de una lámina parecida y cambiar su `id`, `titulo`, `capitulo` y `contenido`. Los números de página y la barra de capítulos se ajustan solos.
-   - **Destacar:** en el `texto` de `Titular`, lo que va entre asteriscos (`"*128* estaciones."`) sale en cursiva y en rojo. `fondo` es la cifra grande de fondo y `oscura: true` pone la lámina en el tema de noche.
+   - **Destacar:** en el `texto` de `Titular`, lo que va entre asteriscos (`"*128* estaciones."`) sale en cursiva y en rojo. `oscura: true` pone la lámina en el tema de noche.
    - **Cambiar textos:** editar las frases directamente. Las cifras se escriben como `{num(d.red.k)}` o `{pc(d.inventario.pct)}` para que salgan de los resultados y no queden desfasadas; [src/tipos.ts](diapositivas/src/tipos.ts) dice qué cifras hay.
 3. Piezas disponibles: `Titular` (título con barrido), `Texto`, `Cifras` (números que cuentan), `Escena` (bloque con entrada animada), las escenas de [src/escenas.tsx](diapositivas/src/escenas.tsx) (`Anclarse`, `Radio`, `Sombra`, `DiaEstacion`, `Balanza`, `RectaPie`, `Cargadores`) y los gráficos de [src/graficos.tsx](diapositivas/src/graficos.tsx) (`MapaRed`, `CurvaFlota`, `Embudo`, `Conciliacion`, `DemandaRecarga`). Los capítulos de la barra inferior están en `CAPITULOS`. Colores y tamaños, en [src/estilos.css](diapositivas/src/estilos.css).
 4. Para una cifra nueva: añadirla en [scripts/datos.mjs](diapositivas/scripts/datos.mjs) (lee `resultados/tablas/` y `frontend/public/datos/`) y su tipo en `src/tipos.ts`.

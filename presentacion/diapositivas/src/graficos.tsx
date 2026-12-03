@@ -121,15 +121,14 @@ export function DemandaRecarga({ r }: { r: Datos["recarga"] }) {
         </defs>
         <motion.rect x={x(r.sol[0])} y={arr} width={x(r.sol[1]) - x(r.sol[0])} height={H - abj - arr} fill="url(#degradado-sol)" {...sol({ opacity: 0 }, { opacity: 1 })} />
         <motion.text className="rotulo-fuerte" style={{ fill: "var(--sol)" }} x={(x(r.sol[0]) + x(r.sol[1])) / 2} y={arr + 34} textAnchor="middle" {...sol({ opacity: 0 }, { opacity: 1 })}>
-          Sol a más de {r.altura_sol}°
+          Horas de sol
         </motion.text>
         <EjeY y={y} valores={marcas} x0={izq} x1={W - der} fmt={(v) => num(v, 1)} />
         <EjeX x={x} valores={[0, 6, 12, 18, 24]} y={H - abj} texto="Hora local" fmt={(v) => `${v} h`} />
         <Linea xs={r.horas.map(x)} ys={r.mes.map(y)} c="var(--azul)" retardo={0.8} duracion={1.8} base={H - abj} />
       </svg>
       <div className="leyenda">
-        <span style={color("var(--azul)")}>1–28 de febrero</span>
-        <span>kW que piden las {r.estaciones} estaciones, día medio</span>
+        <span style={color("var(--azul)")}>Potencia que piden las {r.estaciones} estaciones en un día medio (kW)</span>
       </div>
     </div>
   );
@@ -138,7 +137,18 @@ export function DemandaRecarga({ r }: { r: Datos["recarga"] }) {
 // Embudo de la limpieza: barras horizontales con lo que queda tras cada regla.
 export function Embudo({ e }: { e: Datos["embudo"] }) {
   const estatico = useEstatico();
-  const filas = [{ texto: "Viajes del CSV", quedan: e.brutos, excluidos: 0 }, ...e.pasos.map((p) => ({ texto: p.descripcion.split(" (")[0], quedan: p.quedan, excluidos: p.excluidos }))];
+  // Cada regla, dicha como se entiende al oírla.
+  const claro: Record<string, string> = {
+    "Duración > 7200 s": "Más de 2 horas",
+    "Velocidad > 25 km/h": "Más de 25 km/h",
+    "Duración < 60 s": "Menos de 1 minuto",
+    "Distancia < 100 m": "Menos de 100 m",
+    "Velocidad < 2 km/h": "Menos de 2 km/h",
+  };
+  const filas = [{ texto: "Registros", quedan: e.brutos, excluidos: 0 }, ...e.pasos.map((p) => {
+    const regla = p.descripcion.split(" (")[0];
+    return { texto: claro[regla] ?? regla, quedan: p.quedan, excluidos: p.excluidos };
+  })];
   const W = 900, fila = 64, izq = 330;
   const x = escala(0, e.brutos, 0, W - izq - 170);
   return (
@@ -393,7 +403,6 @@ export function CurvaFlota({ f }: { f: Datos["flota"] }) {
   const y = escala(40, 100, H - abj, arr);
   const base = f.curvas.find((c) => c.rebalanceo === f.rebalanceo)!.puntos;
   const sin = f.curvas.find((c) => c.rebalanceo === 0)!.puntos;
-  const max = base.reduce((a, b) => (b.pct > a.pct ? b : a));
   const min = base.find((p) => p.flota === f.minima)!;
   const guia = useEntrada(2, 0.9);
   const marca = useEntrada(2.4, 0.5);
@@ -409,20 +418,17 @@ export function CurvaFlota({ f }: { f: Datos["flota"] }) {
         <motion.line x1={x(min.flota)} x2={x(min.flota)} y1={H - abj} y2={y(min.pct)} stroke="var(--naranja)" strokeWidth={2} strokeDasharray="4 6" {...guia({ opacity: 0 }, { opacity: 1 })} />
         <Onda cx={x(min.flota)} cy={y(min.pct)} r={11} color="var(--naranja)" retardo={2.4} />
         <motion.circle cx={x(min.flota)} cy={y(min.pct)} fill="var(--naranja)" stroke="#fff" strokeWidth={3} initial={estatico ? false : { r: 0 }} animate={{ r: 12 }} transition={{ delay: 2.2, type: "spring", stiffness: 320, damping: 11 }} />
-        <motion.circle cx={x(max.flota)} cy={y(max.pct)} fill="var(--cian)" stroke="#fff" strokeWidth={3} initial={estatico ? false : { r: 0 }} animate={{ r: 10 }} transition={{ delay: 2.5, type: "spring", stiffness: 320, damping: 11 }} />
         <motion.g {...marca({ opacity: 0, y: 10 }, { opacity: 1, y: 0 })}>
           <text className="rotulo-fuerte con-halo" x={x(min.flota) + 20} y={y(min.pct) + 46}>
-            {num(min.flota)}: {pc(min.pct)}
-          </text>
-          <text className="rotulo-fuerte" x={x(max.flota) + 18} y={y(max.pct) - 22}>
-            Máximo: {num(max.flota)}, {pc(max.pct)}
+            {num(min.flota)} patinetes: {pc(min.pct)}
           </text>
         </motion.g>
       </svg>
       <div className="leyenda">
-        <span style={color("var(--azul)")}>{f.rebalanceo} recolocaciones por noche</span>
-        <span style={color("var(--gris)")}>Sin rebalanceo</span>
-        <span style={color("var(--naranja)")}>Objetivo del {f.objetivo} %</span>
+        <span>Viajes con estación cerca que se sirven</span>
+        <span style={color("var(--azul)")}>Moviendo patinetes de noche</span>
+        <span style={color("var(--gris)")}>Sin moverlos</span>
+        <span style={color("var(--naranja)")}>Meta: {f.objetivo} %</span>
       </div>
     </div>
   );

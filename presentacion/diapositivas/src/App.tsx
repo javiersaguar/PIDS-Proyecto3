@@ -74,17 +74,10 @@ function Telon({ capitulo, n }: { capitulo: string; n: number }) {
 function Lienzo({ i, escala, desde }: { i: number; escala: number; desde?: number }) {
   const diapo = DIAPOSITIVAS[i];
   const nuevoCapitulo = !IMPRIMIR && desde !== undefined && i > desde && DIAPOSITIVAS[desde].capitulo !== diapo.capitulo;
-  const fantasma = diapo.fondo?.(d);
   return (
     <div className="lienzo" style={{ transform: `translate(-50%, -50%) scale(${escala})` }}>
       <section className={`lamina${diapo.portada ? " es-portada" : ""}${diapo.oscura ? " oscura" : ""}`} aria-label={diapo.titulo}>
-        {fantasma && (
-          <motion.p className="fantasma" aria-hidden initial={IMPRIMIR ? false : { opacity: 0, x: 120 }} animate={{ opacity: 1, x: 0 }} transition={{ duration: 2.4, ease: [0.22, 1, 0.36, 1] }}>
-            {fantasma}
-          </motion.p>
-        )}
         <motion.div className="progreso" style={{ width: "100%" }} initial={IMPRIMIR ? false : { scaleX: i / N }} animate={{ scaleX: (i + 1) / N }} transition={{ duration: 0.8, ease: [0.22, 1, 0.36, 1] }} />
-        <div className="marca">Roma · febrero de 2021 · <b>Patinetes con estación</b></div>
         <div className="numero">{romano(i + 1)}<small>/ {romano(N)}</small></div>
         {diapo.pregunta && (
           <motion.p className="pregunta" initial={IMPRIMIR ? false : { opacity: 0, x: -24 }} animate={{ opacity: 1, x: 0 }} transition={{ duration: 0.6 }}>
