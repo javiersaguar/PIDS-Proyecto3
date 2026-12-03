@@ -24,10 +24,15 @@ mes. El diseño conserva la limpieza publicada; no hemos reoptimizado la red con
 *Respaldo:* `docs/auditoria_limpieza.md`, «Efecto en la red publicada».
 
 **¿Por qué fuera los de menos de 2 km/h?**
-Es menos de la mitad del paso de una persona: normalmente es un patinete parado o sin cerrar.
-Revisamos uno a uno los 157; 20 tienen un desplazamiento confirmado y cuentan para la ubicación,
-no para flota ni consumo. La cobertura pasa del 84,38 % al 84,39 % y la red no cambia.
+Porque la duración es muy grande para lo recorrido y no sabemos cuánto tiempo se circuló; eso
+estropea el cálculo de patinetes y consumo. Revisamos uno a uno los 157: 20 tienen un
+desplazamiento confirmado y cuentan para la ubicación. La cobertura pasa del 84,38 % al 84,39 %.
 *Respaldo:* `docs/auditoria_limpieza.md`, «Decisión sobre los viajes de menos de 2 km/h».
+
+**¿Y quien lleva el patinete a mano?**
+También se desplaza, y no excluimos a nadie por eso: con estos datos no se puede saber si fue
+conducido o empujado. Lo que pesa es si se conoce de dónde a dónde fue y cuánto tiempo tardó.
+*Respaldo:* memoria, «Limpieza».
 
 **¿Y los ingresos de los viajes excluidos?**
 Los excluidos suman 13 213,90 € nominales (el 17,29 % del total), sobre todo por alquileres de

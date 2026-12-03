@@ -38,8 +38,8 @@ netos en la simulación. La serie de referencia conserva la limpieza publicada.
   Ya los quitan las reglas de duración y distancia: de los 976 viajes por debajo de
   1 km/h, 894 caen por ellas y 22 son viajes con paradas (punto siguiente). Los 157 que
   añade la regla `vel_baja` recorren poco (mediana de 318 m) y duran mucho para esa
-  distancia: mediana de 19,7 min. Más que un desplazamiento en patinete, parecen un
-  patinete que no se cerró a tiempo o que se llevó a mano
+  distancia: mediana de 19,7 min. No se sabe cuánto de ese tiempo estuvo en movimiento;
+  la revisión viaje a viaje está en `auditoria_limpieza.md`
   (`tablas/exploracion/T10_viajes_lentos.csv`).
 - **Viajes con paradas** (apartado 4 del notebook, `tablas/exploracion/T10_viajes_con_paradas.csv`,
   `figuras/exploracion/T10_viajes_con_paradas`). Al revisar los excluidos por `vel_baja`

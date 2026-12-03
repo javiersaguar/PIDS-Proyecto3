@@ -238,44 +238,69 @@ responde a un apartado del enunciado: fija con datos los parámetros que usan la
 \end{figure}
 
 \subsection{Limpieza}
-No hay nulos, duplicados, solapes del mismo patinete ni extremos fuera de Roma, y la
-duración, la velocidad y el precio cuadran en todos los viajes. Solo se excluyen viajes por umbrales de
-comportamiento (tabla~\ref{tab:embudo}), elegidos sobre los histogramas de la
-figura~\ref{fig:umbrales} (anexo~\ref{anx:figuras}). Ningún viaje se borra: cada uno lleva el
-motivo de su exclusión. Con al menos \cifra{paradas_dis_min_m}~m recorridos, un viaje puede
-incumplir la velocidad mínima o la duración máxima, pero no las dos: son desplazamientos
-reales con paradas (\cifra{paradas_viajes} viajes, figura~\ref{fig:paradas}). Quedan
-\textbf{\cifra{viajes_elegibles} viajes elegibles}
-(\cifra{pct_elegibles}\pc). Una limpieza más permisiva deja un \cifra{permisiva_mas_pct}\pc{} más
-de viajes y no cambia los indicadores clave.
+Antes de filtrar se comprueba que el fichero es coherente: no hay campos vacíos, viajes
+repetidos, dos viajes a la vez del mismo patinete ni puntos fuera de Roma, y la duración, la
+velocidad y el precio cuadran en todos. Por tanto no se corrige ningún dato.
 
-Los límites de duración, distancia y velocidad son decisiones de este estudio: los datos no
-los imponen. Como de cada viaje solo se conocen el principio, el final y los totales, no
-siempre se distingue un desplazamiento muy corto de un intento fallido. Una revisión posterior,
-viaje a viaje, encontró entre los excluidos por duración o distancia unos pocos cientos que
-pueden ser desplazamientos reales; al incluirlos, el porcentaje de viajes cubiertos
-prácticamente no cambia y se mantienen fuera.
+El filtro responde a otra pregunta: ¿este registro describe un trayecto que podamos usar para
+diseñar? Para diseñar hace falta saber de dónde a dónde se fue y cuánto tiempo estuvo ocupado el
+patinete. De cada registro solo se conocen el principio, el final y los totales, así que se fijan
+cinco límites. Son decisiones de este estudio, elegidas mirando cómo se reparten los valores
+(figura~\ref{fig:umbrales}, anexo~\ref{anx:figuras}), y se aplican en este orden
+(tabla~\ref{tab:embudo}):
+\begin{enumerate}
+  \item \textbf{Más de 2~horas.} El tiempo de alquiler deja de representar un trayecto; lo
+        probable es que no se cerrara. Se pierde algún recorrido largo real.
+  \item \textbf{Más de 25~km/h de media.} El patinete no puede ir tan rápido, así que la
+        distancia o el tiempo están mal.
+  \item \textbf{Menos de 60~segundos.} Muchos son desbloqueos o intentos fallidos. También hay
+        viajes cortos reales.
+  \item \textbf{Menos de 100~m recorridos.} Un movimiento tan pequeño se confunde con el error
+        de la posición. También puede haber viajes reales.
+  \item \textbf{Menos de 2~km/h de media.} La duración es muy grande para lo recorrido: no se
+        sabe cuánto tiempo se circuló y cuánto estuvo parado.
+\end{enumerate}
+Hay una excepción: quien recorre al menos \cifra{paradas_dis_min_m}~m puede incumplir la
+velocidad mínima o la duración máxima, pero no las dos, porque con esa distancia el
+desplazamiento es claro aunque hubiera paradas (\cifra{paradas_viajes} viajes,
+figura~\ref{fig:paradas}). Ningún registro se borra: cada uno conserva el motivo por el que
+queda fuera. Quedan \textbf{\cifra{viajes_elegibles} viajes elegibles}
+(\cifra{pct_elegibles}\pc). Con límites más amplios habría un \cifra{permisiva_mas_pct}\pc{} más
+de viajes y los indicadores principales no cambian.
 
-\paragraph{Viajes de menos de 2~km/h.}
-Se excluyen porque a menos de la mitad de la velocidad de una persona andando lo normal es que
-el patinete esté parado, sin cerrar o llevado a mano. Como podía haber viajes reales entre
-ellos, se han revisado uno a uno los \cifra{lentos_revisados} que caen solo por esta regla,
-comparando dónde empiezan y acaban con el viaje anterior y el siguiente del mismo patinete:
+\paragraph{¿Y si alguien llevó el patinete a mano?}
+También es un desplazamiento, y para decidir dónde poner estaciones interesa tanto como los
+demás si se sabe de dónde a dónde fue. Además, los datos no permiten saber si un patinete fue
+conducido o empujado, así que no se excluye ningún registro por ese motivo. Lo que impide usar
+un viaje muy lento para calcular patinetes y consumo es que se desconoce cuánto tiempo estuvo
+en movimiento.
+
+\paragraph{Revisión de los viajes de menos de 2~km/h.}
+Se han mirado uno a uno los \cifra{lentos_revisados} que quedan fuera solo por esta regla,
+comparando su principio y su final con el viaje anterior y el siguiente del mismo patinete:
 \begin{itemize}
-  \item \cifra{lentos_grupo_a} acaban a menos de 100~m de donde empezaron: no se puede saber si
-        hubo viaje. Siguen fuera.
+  \item \cifra{lentos_grupo_a} acaban a menos de 100~m en línea recta de donde empezaron: no se
+        puede saber si hubo desplazamiento. Siguen fuera.
   \item \cifra{lentos_grupo_b} se desplazaron y lo confirman el viaje anterior y el siguiente.
         \textbf{Se recuperan para decidir dónde hace falta estación.}
   \item \cifra{lentos_grupo_c} solo tienen la confirmación de uno de los dos viajes y
-        \cifra{lentos_grupo_d} de ninguno. Siguen fuera.
+        \cifra{lentos_grupo_d} de ninguno. Pueden ser reales, pero no está comprobado. Siguen
+        fuera.
 \end{itemize}
-Los recuperados no se usan para calcular patinetes, anclajes ni consumo: duran una mediana de
-\cifra{lentos_duracion_min}~minutos y no se sabe cuánto de ese tiempo estuvieron en marcha.
-Con ellos, los viajes que cuentan para la ubicación pasan a \cifra{viajes_ubicacion}.
-De los recuperados, \cifra{lentos_cubiertos} tienen estación cerca en los dos extremos y la cobertura de la red
-pasa del \cifra{lentos_cob_antes} al \cifra{lentos_cob_despues}\pc{}. La red cumple el
-objetivo con las mismas estaciones, así que no se cambia; no se ha vuelto a optimizar. El resto
-de las cifras de la memoria usa los \cifra{viajes_elegibles} viajes elegibles.
+Los recuperados duran una mediana de \cifra{lentos_duracion_min}~minutos y no se usan para
+calcular patinetes, anclajes ni consumo. Con ellos, los viajes que cuentan para la ubicación
+pasan a \cifra{viajes_ubicacion}. De los recuperados, \cifra{lentos_cubiertos} tienen estación
+cerca en los dos extremos y la cobertura de la red pasa del \cifra{lentos_cob_antes} al
+\cifra{lentos_cob_despues}\pc{}.
+
+\paragraph{Viajes cortos que podrían ser reales.}
+Una revisión parecida de los excluidos por duración o distancia encuentra
+\cifra{cortos_plausibles} posibles desplazamientos. No se añaden: con ellos la cobertura sería
+del \cifra{cortos_cob}\pc{}, prácticamente la misma.
+
+La red cumple el objetivo con las mismas estaciones y no se ha vuelto a optimizar con ninguno
+de estos viajes. Salvo la cobertura indicada arriba, las cifras de la memoria usan los
+\cifra{viajes_elegibles} viajes elegibles.
 
 \begin{table}[htb]
   \centering\small
@@ -1423,8 +1448,9 @@ para que el óptimo no quede en el borde.
 \end{figure}
 
 El pico de casi mil viajes a 0~km/h de la figura~\ref{fig:umbrales} son desbloqueos sin viaje,
-que ya quitan la duración y la distancia mínimas. La regla de 2~km/h quita viajes cortos y
-muy lentos: patinetes que no se cerraron o que se llevaron a mano.
+que ya quitan la duración y la distancia mínimas. La regla de 2~km/h quita viajes en los que la
+duración es muy grande para la distancia recorrida; de estos registros no se sabe cuánto tiempo
+estuvo el patinete en movimiento.
 
 \begin{figure}[!htb]
   \centering

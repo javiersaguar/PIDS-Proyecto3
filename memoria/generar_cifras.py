@@ -103,6 +103,8 @@ def cifras() -> dict[str, str]:
     c |= {
         **{f"lentos_{k}": num(rl[k]) for k in ("grupo_a", "grupo_b", "grupo_c", "grupo_d")},
         "lentos_revisados": num(rl["lentos"]),
+        "cortos_plausibles": num(rl["cortos_plausibles"]),
+        "cortos_cob": num(rl["cobertura_con_cortos_pct"], 2),
         "lentos_cubiertos": num(rl["rescatados_cubiertos"]),
         "lentos_duracion_min": num(rl["rescatados_duracion_min"]),
         "viajes_ubicacion": num(rl["viajes_ubicacion"]),

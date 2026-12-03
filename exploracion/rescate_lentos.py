@@ -16,7 +16,7 @@ sys.path[:0] = [str(RAIZ / c) for c in ("", "movilidad", "estacion_recarga", "ex
 import numpy as np  # noqa: E402
 import pandas as pd  # noqa: E402
 
-from auditoria_limpieza import contextualizar, estaciones_referencia  # noqa: E402
+from auditoria_limpieza import RESCATE, contextualizar, dictamen, estaciones_referencia  # noqa: E402
 from comun.config import ruta  # noqa: E402
 from comun.limpieza import leer_bruto, limpiar  # noqa: E402
 from redes import distancias, extremos  # noqa: E402
@@ -54,7 +54,13 @@ def revisar() -> tuple[pd.DataFrame, pd.DataFrame]:
     antes, n_antes = int(cubierto[elegibles].sum()), int(elegibles.sum())
     despues = antes + int(cubierto[rescatados].sum())
     n_despues = n_antes + len(rescatados)
+    # Cortos plausibles de la auditoría (duración o distancia): se cuentan, no se añaden.
+    excluidos = viajes[~viajes.elegible]
+    cortos = excluidos.index[[dictamen(f, 75) in RESCATE for f in excluidos.itertuples()]]
+    cob_cortos = 100 * (antes + int(cubierto[cortos].sum())) / (n_antes + len(cortos))
     resumen = {
+        "cortos_plausibles": len(cortos),
+        "cobertura_con_cortos_pct": cob_cortos,
         "lentos": len(lentos),
         **{f"grupo_{g.lower()}": int(lentos.grupo.eq(g).sum()) for g in GRUPOS},
         "rescatados_cubiertos": int(cubierto[rescatados].sum()),
