@@ -98,6 +98,18 @@ def cifras() -> dict[str, str]:
         "paradas_fuera": num(fuera["viajes"]), "paradas_fuera_tt_h": num(fuera["tt_min_mediana"] / 60, 1),
     }
 
+    # Repaso viaje a viaje de los excluidos solo por velocidad baja.
+    rl = leer("exploracion/T10_lentos_resumen.csv").set_index("clave")["valor"]
+    c |= {
+        **{f"lentos_{k}": num(rl[k]) for k in ("grupo_a", "grupo_b", "grupo_c", "grupo_d")},
+        "lentos_revisados": num(rl["lentos"]),
+        "lentos_cubiertos": num(rl["rescatados_cubiertos"]),
+        "lentos_duracion_min": num(rl["rescatados_duracion_min"]),
+        "viajes_ubicacion": num(rl["viajes_ubicacion"]),
+        "lentos_cob_antes": num(rl["cobertura_antes_pct"], 2),
+        "lentos_cob_despues": num(rl["cobertura_despues_pct"], 2),
+    }
+
     # T11. Recolocaciones.
     t11 = indicadores("exploracion/T11_resumen.csv")
     c |= {
@@ -395,6 +407,17 @@ def cifras() -> dict[str, str]:
         "acc_50_despues": num(acc_res.loc["despues", "estaciones_parada_50m"]),
         "acc_cub_antes": num(acc_res.loc["antes", "pct_viajes_cubiertos"], 2),
         "acc_cub_despues": num(acc_res.loc["despues", "pct_viajes_cubiertos"], 2),
+    }
+    # Revisión de cada sitio entre los edificios de OpenStreetMap (movilidad/edificios_web.py).
+    calle = leer("movilidad/T28_ubicacion_edificios.csv")
+    dentro = calle[calle["dentro_edificio"]]
+    assert dentro["edificio_tipo"].eq("roof").sum() == 1 and set(dentro["edificio_tipo"]) <= {"roof", "apartments"}, \
+        "El texto describe una estación bajo una marquesina y el resto en bloques de viviendas"
+    c |= {
+        "calle_dentro_antes": num(calle["dentro_edificio_antes"].sum()),
+        "calle_dentro": num(len(dentro)),
+        "calle_libre_mediana": num(calle["libre_15m_pct"].median()),
+        "calle_fachada_mediana": num(calle["fachada_m"].median()),
     }
     dia_gtfs = str(acc["dia_gtfs"].iloc[0])
     assert dia_gtfs[4:6] == "12", "El texto de la memoria da el día de referencia del GTFS en diciembre"
