@@ -1,0 +1,21 @@
+{
+ "url": "https://overpass-api.de/api/interpreter",
+ "metodo": "POST, campo data con la consulta Overpass QL",
+ "fuente": "OpenStreetMap, servida por la Overpass API (https://overpass-api.de/)",
+ "licencia": "Open Database License (ODbL) 1.0 (https://opendatacommons.org/licenses/odbl/1-0/)",
+ "atribucion": "© OpenStreetMap contributors (https://www.openstreetmap.org/copyright)",
+ "caja": {
+  "sur": 41.8223,
+  "oeste": 12.4388,
+  "norte": 41.9503,
+  "este": 12.5354
+ },
+ "uso": "Solo para dibujar la vista de calle del mapa 3D de la web; no entra en ningún cálculo.",
+ "formato": "Respuesta JSON de Overpass tal como llegó, comprimida con gzip (mtime 0). sha256 de la respuesta sin comprimir.",
+ "fichero": "osm_edificios_estaciones.json.gz",
+ "consulta": "[out:json][timeout:300];(way[\"building\"](41.8223,12.4388,41.9503,12.5354);relation[\"building\"](41.8223,12.4388,41.9503,12.5354);node[\"natural\"=\"tree\"](41.8223,12.4388,41.9503,12.5354););out geom qt;",
+ "fecha_descarga_utc": "2026-12-03T10:15:02+00:00",
+ "osm_base": "2026-12-03T10:12:51Z",
+ "elementos": 63749,
+ "sha256": "75810e067004c3969324f5ac6a4af523e7dd154d9fd7d88a6003c0eedaa80757"
+}

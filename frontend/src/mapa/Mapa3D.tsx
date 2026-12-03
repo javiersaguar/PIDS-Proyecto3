@@ -8,7 +8,9 @@ import { H3HexagonLayer, TripsLayer } from "@deck.gl/geo-layers";
 import { ColumnLayer, LineLayer, ScatterplotLayer, TextLayer } from "@deck.gl/layers";
 import DeckGL from "@deck.gl/react";
 import * as Tooltip from "@radix-ui/react-tooltip";
-import { Crosshair, HelpCircle, Moon, PanelLeftClose, PanelLeftOpen, Pause, Play, Presentation, Sun } from "lucide-react";
+import {
+  ArrowLeft, Building2, Crosshair, HelpCircle, Moon, PanelLeftClose, PanelLeftOpen, Pause, Play, Presentation, Sun,
+} from "lucide-react";
 import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { useDatos } from "../datos";
 import { num, pc } from "../formato";
@@ -22,24 +24,25 @@ import {
   type Catalogo, type Demanda as DemandaDia, type DiaWeb, type EstacionWeb, type Rechazo, type RedWeb, type Unidad, type ViajeReal,
 } from "../estaciones/simulacion";
 import { ENCIMA, MATERIAL, capaEtiquetas, capasBase, luces } from "./capas";
+import { capasCalle, cargarEdificios, cercanos, ejeDeCalle, type EstacionCalle, type Edificios, type PuntoEstacion } from "./calle";
 import { FichaFase3 } from "./FichaFase3";
 import { cargarBaseRoma, type Base, type CeldaDemanda, type Demanda, type Punto } from "./datos";
 import {
-  Ayuda, CurvasT91, INDICADORES_ENERGIA, INDICADORES_RED, Indicadores, PanelEstrategia, TablaEscenarios, TablaRedActual, nombreEscenario,
+  Ayuda, INDICADORES_ENERGIA, INDICADORES_RED, Indicadores, PanelEstrategia, nombreEscenario,
 } from "./Estrategia";
 import "./mapa.css";
 import { conAlfa, css, rampa, TEMAS, type RGBA, type Tema } from "./tema";
 
 type Vista = MapViewState & { padding?: { left: number; right: number; top: number; bottom: number } };
 
-type IdCapitulo = "demanda" | "red" | "jornada" | "energia" | "comparar" | "cierre";
+type IdCapitulo = "demanda" | "red" | "jornada" | "energia" | "cierre" | "calle";
 const CAPITULOS: { id: IdCapitulo; corto: string; titulo: string; vista: Omit<MapViewState, "longitude" | "latitude"> }[] = [
   { id: "demanda", corto: "Demanda", titulo: "Dónde empiezan y acaban los viajes", vista: { zoom: 12.35, pitch: 48, bearing: 12 } },
   { id: "red", corto: "Red", titulo: "Estaciones, patinetes y anclajes", vista: { zoom: 12.3, pitch: 45, bearing: -10 } },
   { id: "jornada", corto: "Jornada", titulo: "Un día de operación con la demanda real", vista: { zoom: 12.45, pitch: 50, bearing: -16 } },
   { id: "energia", corto: "Energía", titulo: "Energía que hay que reponer en cada estación", vista: { zoom: 12.35, pitch: 52, bearing: 18 } },
-  { id: "comparar", corto: "Comparar", titulo: "Qué se gana y qué se pierde con cada estrategia", vista: { zoom: 11.9, pitch: 35, bearing: 0 } },
   { id: "cierre", corto: "Cierre", titulo: "Una estación cerrada en la punta de tarde", vista: { zoom: 13.7, pitch: 48, bearing: -8 } },
+  { id: "calle", corto: "Calle", titulo: "La estación, a pie de calle", vista: { zoom: 19.9, pitch: 62, bearing: -32 } },
 ];
 
 // Cierre de T38 que exporta movilidad/demo_cierre.py (T73): misma demanda, flota y anclajes.
@@ -57,7 +60,7 @@ type InfoCierre = {
   redes: Record<RedCierre, CifrasCierre>;
 };
 const NOMBRE_RED_CIERRE: Record<RedCierre, string> = { habitual: "Red habitual", redundante: "Red redundante" };
-const CON_ESTRATEGIA: IdCapitulo[] = ["red", "jornada", "energia", "comparar"];
+const CON_ESTRATEGIA: IdCapitulo[] = ["red", "jornada", "energia"];
 const ROMA = { longitude: 12.4905, latitude: 41.8885 };
 const VELOCIDADES = [
   { valor: 300, nombre: "×1", detalle: "5 minutos por segundo" },
@@ -157,7 +160,8 @@ function Escena({ datos, nombreTema, setTema }: { datos: Datos; nombreTema: Tema
   const reducido = useMemo(movimientoReducido, []);
   const estrecho = typeof window !== "undefined" && window.innerWidth < 820;
 
-  const [panelVisible, setPanelVisible] = useState(true);
+  // ?panel=0 abre el mapa sin panel; ?estacion=E019 (nombre o id) abre la vista de calle en esa estación.
+  const [panelVisible, setPanelVisible] = useState(() => new URLSearchParams(window.location.search).get("panel") !== "0");
   const [presentacion, setPresentacion] = useState(false);
   const [ayuda, setAyuda] = useState(() => leer("mapa-ayuda-vista") !== "1" && !new URLSearchParams(window.location.search).has("sin-ayuda"));
   const [red, setRed] = useState<RedWeb>(datos.red);
@@ -172,8 +176,22 @@ function Escena({ datos, nombreTema, setTema }: { datos: Datos; nombreTema: Tema
   const [errorWebgl, setErrorWebgl] = useState<string | null>(null);
   // Estación definitiva de la fase 3: la de T51-T55. El papel de cada red (T50) marca la de más energía,
   // que T51 descartó por la sombra de los edificios.
-  const t55 = useDatos<{ ficha: { station_id: string } }>("fase3/t55_disenos");
+  const t55 = useDatos<{ ficha: { station_id: string; modulos: number; inclinacion: number; marquesina_m2: number; kwp: number; bateria_nominal_kwh: number } }>("fase3/t55_disenos");
   const idFase3 = t55.datos?.ficha.station_id ?? null;
+
+  // Vista de calle: edificios de OSM y maquetas de las estaciones; se cargan al entrar en el capítulo.
+  const enCalle = capitulo.id === "calle";
+  const t51 = useDatos<{ ficha: { station_id: string; eje_grados: number; sombra_base_pct: number } }>("fase3/t51_emplazamientos", enCalle);
+  const [focoId, setFocoId] = useState<string | null>(() => {
+    const pedida = new URLSearchParams(window.location.search).get("estacion");
+    return datos.red.estaciones.find((s) => s.id === pedida || s.nombre === pedida)?.id ?? null;
+  });
+  const [edificios, setEdificios] = useState<Edificios | null>(null);
+  const [errorCalle, setErrorCalle] = useState<string | null>(null);
+  useEffect(() => {
+    if (!enCalle || edificios) return;
+    cargarEdificios().then(setEdificios).catch((e: Error) => setErrorCalle(e.message));
+  }, [enCalle, edificios]);
 
   const escenario = catalogo.escenarios.find((x) => x.id === red.escenario.id)!;
   const referencia = catalogo.escenarios.find((x) => x.id === catalogo.por_defecto)!;
@@ -228,16 +246,25 @@ function Escena({ datos, nombreTema, setTema }: { datos: Datos; nombreTema: Tema
   const demandaDia = useMemo(() => sim?.demanda(t) ?? null, [sim, t]);
   const cerrada = enCierre && infoCierre && casoCierre === "cierre" ? infoCierre.redes[redCierre].indice : -1;
   const cerradaAhora = cerrada >= 0 && infoCierre !== null && t >= infoCierre.inicio_s && t < infoCierre.fin_s;
+  const focoCalle = useMemo(() => {
+    const lista = redVista.estaciones;
+    return lista.find((s) => s.id === (focoId ?? idFase3)) ?? lista.find((s) => s.id === idFase3) ?? lista[0];
+  }, [redVista, focoId, idFase3]);
 
   // Cámara: cada capítulo vuela a su vista; el usuario la mueve libremente.
   const conPanel = panelVisible && !presentacion;
   const padding = { left: conPanel && !estrecho ? ANCHO_PANEL : 0, right: 0, top: 0, bottom: estrecho && conPanel ? 260 : 0 };
   const vistaCapitulo = useCallback((conTransicion: boolean): Vista => ({
-    ...ROMA, ...capitulo.vista, zoom: capitulo.vista.zoom - (estrecho ? 0.9 : 0), maxPitch: 75, minZoom: 10.5, maxZoom: 18,
+    ...ROMA, ...capitulo.vista, zoom: capitulo.vista.zoom - (estrecho ? 0.9 : 0), maxPitch: 75, minZoom: 10.5, maxZoom: 22,
+    ...(capitulo.id === "calle" && focoCalle ? { longitude: focoCalle.lon, latitude: focoCalle.lat } : {}),
     padding: { left: conPanel && !estrecho ? ANCHO_PANEL : 0, right: 0, top: 0, bottom: estrecho && conPanel ? 260 : 0 },
     ...(conTransicion && !reducido ? { transitionDuration: 2000, transitionInterpolator: new FlyToInterpolator({ speed: 1.3 }) } : {}),
-  }), [capitulo, estrecho, conPanel, reducido]);
+  }), [capitulo, estrecho, conPanel, reducido, focoCalle]);
   const [vista, setVista] = useState<Vista>(() => vistaCapitulo(false));
+  // ?camara=zoom,inclinacion,rumbo fija la cámara del capítulo (para capturas como la de la presentación).
+  const camara = useMemo(() => new URLSearchParams(window.location.search).get("camara")?.split(",").map(Number), []);
+  const conCamara = useCallback((v: Vista): Vista => (camara?.length === 3 && camara.every(Number.isFinite)
+    ? { ...v, zoom: camara[0], pitch: camara[1], bearing: camara[2] } : v), [camara]);
   useEffect(() => {
     setVista(vistaCapitulo(true));
     setSeleccion(null);
@@ -245,6 +272,16 @@ function Escena({ datos, nombreTema, setTema }: { datos: Datos; nombreTema: Tema
     // Solo al cambiar de capítulo.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [capitulo.id]);
+  // En la vista de calle, cambiar de estación lleva la cámara a ella.
+  const focoVisto = useRef<string | null>(null);
+  useEffect(() => {
+    if (!enCalle) { focoVisto.current = null; return; }
+    if (!focoCalle || focoVisto.current === focoCalle.id) return;
+    const primera = focoVisto.current === null;
+    focoVisto.current = focoCalle.id;
+    if (!primera) setVista((v) => (camara ? conCamara(vistaCapitulo(true)) : { ...vistaCapitulo(true), bearing: v.bearing, pitch: v.pitch, zoom: Math.max(v.zoom, 19.5) }));
+    else setVista(conCamara(vistaCapitulo(true)));
+  }, [enCalle, focoCalle, vistaCapitulo, camara, conCamara]);
   // Al llegar al cierre: la cámara va a la estación y el reloj, a media hora antes de cerrarla.
   const centradoCierre = useRef(false);
   useEffect(() => {
@@ -310,6 +347,20 @@ function Escena({ datos, nombreTema, setTema }: { datos: Datos; nombreTema: Tema
   const rechazoSel = seleccion?.tipo === "rechazo" && sim ? sim.rechazos[seleccion.k] : null;
   const elegida = seleccion?.tipo === "estacion" ? est[seleccion.i] ?? null : null;
 
+  const estacionesCalle = useMemo((): EstacionCalle[] => {
+    if (!enCalle || !focoCalle) return [];
+    const f3 = t55.datos?.ficha;
+    const eje3 = t51.datos?.ficha.station_id === idFase3 ? t51.datos?.ficha.eje_grados : undefined;
+    return cercanos(est, (s) => [s.lon, s.lat], [focoCalle.lon, focoCalle.lat], 900).map((s) => {
+      const pos: [number, number] = [s.lon, s.lat];
+      const solar = s.id === idFase3 && f3 ? { modulos: f3.modulos, inclinacion: f3.inclinacion, largo_m: f3.marquesina_m2 / 2.5 } : undefined;
+      const eje = solar && eje3 !== undefined ? eje3 : edificios ? ejeDeCalle(pos, edificios.edificios) : 0;
+      return { i: s.i, nombre: s.nombre, pos, anclajes: s.anclajes, patinetes: s.patinetes, eje, solar };
+    });
+  }, [enCalle, focoCalle, est, edificios, idFase3, t55.datos, t51.datos]);
+  const focoMaqueta = estacionesCalle.find((s) => s.i === focoCalle?.i) ?? null;
+  const puntosCalle = useMemo((): PuntoEstacion[] => est.map((s) => ({ i: s.i, nombre: s.nombre, pos: [s.lon, s.lat] })), [est]);
+
   const capasMapa = useMemo(() => {
     const lista: Layer[] = [...capasBase(base, tema)];
     const enJornada = capitulo.id === "jornada" || capitulo.id === "cierre";
@@ -340,7 +391,7 @@ function Escena({ datos, nombreTema, setTema }: { datos: Datos; nombreTema: Tema
         updateTriggers: { getText: cerradaAhora, getColor: tema.nombre },
       }));
     }
-    if (capitulo.id === "red" || capitulo.id === "comparar" || enJornada) {
+    if (capitulo.id === "red" || enJornada) {
       if (!enJornada && radio) {
         lista.push(new ScatterplotLayer<EstacionWeb>({
           id: "radios", data: est, getPosition: (s) => [s.lon, s.lat], getRadius: radio, radiusUnits: "meters",
@@ -423,7 +474,12 @@ function Escena({ datos, nombreTema, setTema }: { datos: Datos; nombreTema: Tema
         updateTriggers: { getColor: tema.nombre, getPosition: red.escenario.id, getText: idFase3 },
       }));
     }
-    if (elegida) {
+    if (enCalle) {
+      lista.push(...capasCalle({
+        edificios, estaciones: estacionesCalle, todas: puntosCalle, foco: focoMaqueta, tema, radio: radio || 300,
+      }));
+    }
+    if (elegida && !enCalle) {
       lista.push(new ScatterplotLayer<EstacionWeb>({
         id: "seleccion", data: [elegida], getPosition: (s) => [s.lon, s.lat], getRadius: 115, radiusUnits: "meters",
         radiusMinPixels: 12, filled: false, stroked: true, getLineColor: tema.monumento, lineWidthUnits: "pixels",
@@ -433,13 +489,17 @@ function Escena({ datos, nombreTema, setTema }: { datos: Datos; nombreTema: Tema
     lista.push(capaEtiquetas(base.etiquetas, tema, vista.zoom));
     return lista;
   }, [base, tema, capitulo.id, idFase3, demanda, maxDemanda, est, radio, red.escenario.id, redVista.escenario.id, estado, sim, t,
-      viajeSel, rechazoSel, maxEnergia, elegida, vista.zoom, cerrada, cerradaAhora, infoCierre]);
+      viajeSel, rechazoSel, maxEnergia, elegida, vista.zoom, cerrada, cerradaAhora, infoCierre, enCalle, edificios, estacionesCalle,
+      focoMaqueta, puntosCalle]);
 
   const alPulsar = (info: PickingInfo) => {
     const id = info.layer?.id ?? "";
     const o = info.object;
     if (!o) return;
-    if (id.startsWith("estaciones") || id === "energia") setSeleccion({ tipo: "estacion", i: (o as EstacionWeb).i });
+    if (id === "calle-maquetas" || id === "calle-todas") {
+      const s = est[(o as { i: number }).i];
+      if (s) setFocoId(s.id);
+    } else if (id.startsWith("estaciones") || id === "energia") setSeleccion({ tipo: "estacion", i: (o as EstacionWeb).i });
     else if (id === "viajes") {
       const k = (o as Unidad).viaje?.k ?? -1;
       if (k >= 0) setSeleccion({ tipo: "viaje", k });
@@ -451,7 +511,13 @@ function Escena({ datos, nombreTema, setTema }: { datos: Datos; nombreTema: Tema
     const o = info.object;
     if (!o) return null;
     let html = "";
-    if (id === "demanda") {
+    if (id.startsWith("calle-edificios")) {
+      html = `<b>Edificio</b> · ${num((o as { h: number }).h, 0)} m de alto<br><span>OpenStreetMap</span>`;
+    } else if (id === "calle-maquetas" || id === "calle-todas") {
+      const s = est[(o as { i: number }).i];
+      if (!s) return null;
+      html = `<b>${s.nombre}</b> · ${lugarDe(s)}<br><span>${s.anclajes} anclajes · ${s.patinetes} patinetes al empezar el mes${s.id === focoCalle?.id ? "" : " · pulsa para ir a ella"}</span>`;
+    } else if (id === "demanda") {
       const c = o as CeldaDemanda;
       html = `<b>${num(c.extremos / demanda.dias_total, 1)}</b> orígenes y destinos al día<br><span>${num(c.extremos)} en febrero</span>`;
     } else if (id.startsWith("estaciones") || id === "energia") {
@@ -562,17 +628,45 @@ function Escena({ datos, nombreTema, setTema }: { datos: Datos; nombreTema: Tema
       { valor: num(demandaDia.porTipo[SIN_COBERTURA]), nombre: "sin estación al alcance hasta ahora" },
       { valor: num(casoCierre === "cierre" ? c.atendidos_mes_cierre : c.atendidos_mes_normal), nombre: "viajes atendidos en el mes" },
     ] : [];
-  } else {
+  } else if (capitulo.id === "calle") {
+    const f = focoCalle;
+    const f3 = t55.datos?.ficha;
+    const esFase3 = f && f.id === idFase3;
     cuerpo = (
       <>
         <p>
-          Relajar la regla de 300 m tiene dos usos. <b>Ahorrar</b>: rediseñar la red para el mismo 84 % de viajes con menos
-          estaciones, patinetes y anclajes. <b>Acoger más</b>: dejar las 128 estaciones y aceptar más viajes. Medir el acceso
-          andando por las calles, en vez de en línea recta, deja fuera viajes que el diseño daba por cubiertos.
+          Edificios de OpenStreetMap con su altura (la etiquetada, o plantas × 3 m, o la mediana del barrio) y cada estación a
+          escala: marquesina de 2,5 m de alto, un anclaje cada 0,8 m y los patinetes con los que empieza el mes. El anillo marca
+          los {radio || 300} m de acceso. La maqueta se dibuja en las estaciones a menos de 900 m de la elegida; las{" "}
+          {num(est.length)} de la red se ven como puntos al alejar la cámara.
         </p>
-        <p>Pulsa una fila para verla en el mapa.</p>
+        {f && (
+          <p>
+            <b>{f.nombre} · {f.direccion || f.via}.</b>{" "}
+            {esFase3 && f3 ? (
+              <>
+                La estación de la fase 3: marquesina de {num(f3.marquesina_m2 / 2.5, 1)} m
+                {t51.datos ? <> orientada a {num(t51.datos.ficha.eje_grados)}°</> : null}, {f3.modulos === 1 ? "un módulo" : `${f3.modulos} módulos`} de
+                {" "}{num(f3.kwp * 1000)} W inclinado {f3.inclinacion}° hacia el sur y una batería de {num(f3.bateria_nominal_kwh)} kWh.
+                {t51.datos && <> Los edificios le quitan el {pc(t51.datos.ficha.sombra_base_pct, 1)} del sol de febrero.</>}
+              </>
+            ) : (
+              <>
+                {f.parada?.m != null && <>A {num(f.parada.m)} m de la parada {f.parada.nombre} ({f.parada.modo}). </>}
+                La marquesina se alinea con la fachada más cercana.
+              </>
+            )}
+          </p>
+        )}
+        {errorCalle && <p className="mapa-nota">No se pudieron cargar los edificios: {errorCalle}</p>}
+        {!edificios && !errorCalle && <p className="mapa-nota">Cargando los edificios…</p>}
       </>
     );
+    cifras = f ? [
+      { valor: num(f.anclajes), nombre: "anclajes" },
+      { valor: num(f.patinetes), nombre: "patinetes al empezar" },
+      { valor: f.parada?.m != null ? `${num(f.parada.m)} m` : "—", nombre: "a la parada más cercana" },
+    ] : [];
   }
 
   const ficha = viajeSel ? (
@@ -612,8 +706,8 @@ function Escena({ datos, nombreTema, setTema }: { datos: Datos; nombreTema: Tema
       )}
 
       {!presentacion && (
-        <div className="mapa-barra-superior">
-          <a className="mapa-volver" href="#/" title="Volver a la web de resultados">← Web</a>
+        <div className="mapa-barra-superior" role="toolbar" aria-label="Mapa">
+          {!conPanel && <a className="mapa-volver" href="#/" title="Volver a la web de resultados"><ArrowLeft size={14} /> Web</a>}
           <BotonBarra titulo={nombreTema === "oscuro" ? "Tema claro (T)" : "Tema oscuro (T)"} onClick={() => setTema(nombreTema === "oscuro" ? "claro" : "oscuro")}>
             {nombreTema === "oscuro" ? <Sun size={15} /> : <Moon size={15} />}
           </BotonBarra>
@@ -628,19 +722,25 @@ function Escena({ datos, nombreTema, setTema }: { datos: Datos; nombreTema: Tema
 
       {conPanel && (
         <section className="mapa-panel" aria-label="Relato del mapa">
-          <div className="mapa-marca">
-            <span>PIDS · Proyecto 3</span>
-            <b>Estaciones de recarga en Roma</b>
-          </div>
-          <nav className="mapa-capitulos" aria-label="Capítulos">
+          <header className="mapa-marca">
+            <div>
+              <span>PIDS · Proyecto 3 · Roma, febrero de 2021</span>
+              <b>Patinetes con estación de recarga</b>
+            </div>
+            <a className="mapa-marca-web" href="#/" title="Volver a la web de resultados"><ArrowLeft size={14} /> Web</a>
+          </header>
+          <nav className="mapa-capitulos" aria-label="Capítulos" style={{ gridTemplateColumns: `repeat(${CAPITULOS.length}, 1fr)` }}>
             {CAPITULOS.map((c, i) => (
-              <a key={c.id} href={`#/mapa/${c.id}`} aria-current={i === indice ? "step" : undefined}>
-                <span>{i + 1}</span>{c.corto}
+              <a key={c.id} href={`#/mapa/${c.id}`} aria-current={i === indice ? "step" : undefined}
+                data-hecho={i < indice ? "" : undefined} title={c.titulo}>
+                <i aria-hidden />
+                <span>{i + 1}</span>
+                <small>{c.corto}</small>
               </a>
             ))}
           </nav>
           <div className="mapa-capitulo" key={capitulo.id}>
-            <div className="mapa-paso">{indice + 1} / {CAPITULOS.length}</div>
+            <div className="mapa-paso">Capítulo {indice + 1} de {CAPITULOS.length} · {capitulo.corto}</div>
             <h1>{capitulo.titulo}</h1>
             {conEstrategia && (
               <div className="escenario-actual" aria-live="polite">
@@ -652,7 +752,7 @@ function Escena({ datos, nombreTema, setTema }: { datos: Datos; nombreTema: Tema
             <div className="mapa-cuerpo">{cuerpo}</div>
             {capitulo.id === "red" && <Indicadores actual={escenario} referencia={referencia} lista={INDICADORES_RED} />}
             {capitulo.id === "energia" && <Indicadores actual={escenario} referencia={referencia} lista={INDICADORES_ENERGIA} />}
-            {conEstrategia && capitulo.id !== "comparar" && (
+            {conEstrategia && (
               <PanelEstrategia catalogo={catalogo} actual={escenario} elegir={elegirEscenario} compacto={capitulo.id === "jornada"} />
             )}
             {(capitulo.id === "jornada" || capitulo.id === "energia") && (
@@ -667,13 +767,29 @@ function Escena({ datos, nombreTema, setTema }: { datos: Datos; nombreTema: Tema
             )}
             {capitulo.id === "energia" && <FichaFase3 fecha={fecha} t={t} irA={setT} />}
             {cifras.length > 0 && (
-              <div className="mapa-cifras">
+              <div className={`mapa-cifras de-${cifras.length}`}>
                 {cifras.map((c) => (
                   <div key={c.nombre}>
                     <div className="valor">{c.valor}</div>
                     <div className="nombre">{c.nombre}</div>
                   </div>
                 ))}
+              </div>
+            )}
+            {enCalle && (
+              <div className="mapa-control">
+                <label className="mapa-control-titulo" htmlFor="calle-estacion">Estación</label>
+                <select id="calle-estacion" className="mapa-select" value={focoCalle?.id ?? ""} onChange={(e) => setFocoId(e.target.value)}>
+                  {[...est].sort((a, b) => a.nombre.localeCompare(b.nombre)).map((s) => (
+                    <option key={s.id} value={s.id}>{s.nombre} · {s.direccion || s.via}{s.id === idFase3 ? " · fase 3" : ""}</option>
+                  ))}
+                </select>
+                {idFase3 && focoCalle?.id !== idFase3 && (
+                  <button type="button" className="boton-texto mapa-boton-linea" onClick={() => setFocoId(idFase3)}>
+                    Ir a la estación de la fase 3
+                  </button>
+                )}
+                <p className="mapa-nota">Arrastra con el botón derecho (o Ctrl) para girar la cámara; pulsa otra estación para ir a ella.</p>
               </div>
             )}
             {enCierre && infoCierre && (
@@ -705,17 +821,6 @@ function Escena({ datos, nombreTema, setTema }: { datos: Datos; nombreTema: Tema
             )}
             {(capitulo.id === "jornada" || enCierre) && demandaDia && (
               <div className="est est-en-mapa"><GraficoHoras demanda={demandaDia} t={t} irA={(h) => setT(h * 3600)} /></div>
-            )}
-            {capitulo.id === "comparar" && (
-              <>
-                <CurvasT91 catalogo={catalogo} actual={escenario} />
-                <TablaEscenarios catalogo={catalogo} actual={escenario.id} elegir={elegirEscenario} />
-                <TablaRedActual catalogo={catalogo} />
-                <p className="mapa-nota">
-                  Febrero de 2021, demanda real de Helbiz. Pico: potencia máxima de toda la red en 15 minutos, desde la red
-                  eléctrica (rendimiento del cargador del 90 %). SoC mín.: batería más baja con la que llega un patinete.
-                </p>
-              </>
             )}
           </div>
           <div className="mapa-navegacion">
@@ -767,6 +872,11 @@ function Escena({ datos, nombreTema, setTema }: { datos: Datos; nombreTema: Tema
       {ficha && (
         <aside className="ficha ficha-estacion" aria-label="Ficha">
           <button type="button" className="boton-icono ficha-cerrar" onClick={() => setSeleccion(null)} aria-label="Cerrar ficha">×</button>
+          {elegida && (
+            <button type="button" className="mapa-boton-calle" onClick={() => { setFocoId(elegida.id); setSeleccion(null); ir(CAPITULOS.length - 1); }}>
+              <Building2 size={15} /> Ver {elegida.nombre} a pie de calle
+            </button>
+          )}
           <div className="est est-en-mapa">{ficha}</div>
         </aside>
       )}
@@ -774,6 +884,7 @@ function Escena({ datos, nombreTema, setTema }: { datos: Datos; nombreTema: Tema
       {!presentacion && (
         <div className="mapa-atribucion">
           {base.atribucion.split(" (")[0]} · Helbiz, Roma, febrero de 2021 · Fotos: Wikimedia Commons · Calles a pie: OpenStreetMap
+          {enCalle && " · Edificios y árboles: OpenStreetMap"}
         </div>
       )}
       <Ayuda abierta={ayuda} cambiar={setAyuda} />
@@ -847,7 +958,7 @@ function Leyenda({ capitulo, tema, maxDemanda, maxEnergia, radio }: {
   return (
     <div className="mapa-leyenda" aria-label="Leyenda">
       {capitulo === "demanda" && degradado(tema.demanda, "Orígenes y destinos al día (celda de 0,1 km²)", num(maxDemanda, 1))}
-      {(capitulo === "red" || capitulo === "comparar") && (
+      {capitulo === "red" && (
         <>
           <div className="fila">{muestra(`rgb(${tema.estacion.join(" ")} / 0.35)`, "barra")} Anclajes (1 anclaje = {ALTURA_ANCLAJE} m de altura)</div>
           <div className="fila">{muestra(css(tema.estacion), "barra")} Patinetes al empezar el mes</div>
@@ -865,6 +976,17 @@ function Leyenda({ capitulo, tema, maxDemanda, maxEnergia, radio }: {
         </>
       )}
       {capitulo === "energia" && degradado(tema.energia, "Energía que cargan sus patinetes (kWh/día, en batería)", num(maxEnergia, 2))}
+      {capitulo === "calle" && (
+        <>
+          <div className="fila">{muestra(css(tema.estacion), "barra")} Anclaje (uno cada 0,8 m)</div>
+          <div className="fila">{muestra("#46ff8c", "punto")} Piloto: anclaje con patinete cargando</div>
+          <div className="fila">{muestra("#ebf5ff", "anillo")} Piloto: anclaje libre</div>
+          <div className="fila">{muestra(tema.nombre === "oscuro" ? "#ebebe6" : "#222", "linea")} Patinete aparcado</div>
+          <div className="fila">{muestra("#264280", "barra")} Módulo solar (solo la estación de la fase 3)</div>
+          <div className="fila">{muestra(css(tema.estacion), "anillo")} {radio || 300} m de acceso</div>
+          <div className="fila">{muestra(css(tema.estacion), "punto")} Estación de la red (pulsa para ir a ella)</div>
+        </>
+      )}
     </div>
   );
 }

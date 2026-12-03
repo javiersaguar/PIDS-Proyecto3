@@ -17,6 +17,12 @@ interactivas de cada fase, con su explicación y las conclusiones que sacamos.
 | [docs/datos.md](docs/datos.md) | Diccionario de datos y primer análisis de calidad |
 | [docs/PLAN.md](docs/PLAN.md) | Plan del proyecto por fases, extras y calendario |
 | [docs/TAREAS.md](docs/TAREAS.md) | Lista de tareas con responsable y estado |
+| [docs/conclusiones_eda.md](docs/conclusiones_eda.md) | Conclusiones de la exploración |
+| [docs/auditoria_limpieza.md](docs/auditoria_limpieza.md) | Revisión de los viajes excluidos en la limpieza |
+| [docs/estudio_ubicacion.md](docs/estudio_ubicacion.md) | Elección de la red de estaciones |
+| [docs/comparacion_acogida.md](docs/comparacion_acogida.md) | Redes alternativas, dimensionado y cargadores |
+| [memoria/](memoria/README.md) | Memoria y cómo compilarla |
+| [presentacion/](presentacion/README.md) | Diapositivas, guion de la demo y preguntas de la defensa |
 | [AGENTS.md](AGENTS.md) | Normas del repositorio |
 
 ## Cómo ejecutar
@@ -86,9 +92,15 @@ las coordenadas, las fichas y los viajes con los selectores y las tablas. Las
 fotos externas se cargan al abrirlas.
 
 El mapa 3D de la defensa está en `#/mapa` (deck.gl). Es un relato en seis capítulos
-(demanda, red, jornada, energía, comparación y cierre de una estación) con el mapa base de
-`movilidad/T36_capas_mapa.ipynb` y los escenarios simulados de `movilidad/estaciones_web.py` y
-`movilidad/demo_cierre.py` (`frontend/public/estaciones/`). Funciona sin conexión; para la
+(demanda, red, jornada, energía, cierre de una estación y la estación a pie de calle) con el mapa base de `movilidad/T36_capas_mapa.ipynb` y los escenarios simulados de
+`movilidad/estaciones_web.py` y `movilidad/demo_cierre.py` (`frontend/public/estaciones/`).
+La vista de calle dibuja los edificios y árboles de OpenStreetMap a menos de 320 m de las
+estaciones (`movilidad/edificios_web.py`, que guarda la descarga en `datos/externos/osm/` y
+revisa si alguna estación cae dentro de un edificio, en
+`resultados/tablas/movilidad/T28_ubicacion_edificios.csv`) y
+una maqueta a escala de cada estación; cada anclaje lleva un piloto (verde con
+patinete, blanco libre). Se llega desde el capítulo 6 o desde «Ver a pie de calle»
+en la ficha de cualquier estación. Funciona sin conexión; para la
 defensa se usa la compilación, que va más fluida que `npm run dev`. Teclas: ← → capítulos,
 espacio reloj, H oculta el panel, T cambia de tema, P modo presentación y ? ayuda; `?tema=claro`
 y `?sin-ayuda` en la URL. Guion: [presentacion/guion_demo.md](presentacion/guion_demo.md).

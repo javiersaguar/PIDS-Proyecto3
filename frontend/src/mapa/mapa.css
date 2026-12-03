@@ -108,16 +108,28 @@
 }
 
 /* Barra superior */
+/* Barra de herramientas: un solo grupo de botones, como los controles de un visor de mapas. */
 .mapa-barra-superior {
   position: absolute;
   top: 14px;
   right: 14px;
   display: flex;
-  gap: 6px;
+  align-items: center;
+  gap: 2px;
+  padding: 3px;
+  border-radius: 12px;
+  border: 1px solid var(--m-linea);
+  background: var(--m-superficie);
+  backdrop-filter: blur(12px);
+  box-shadow: var(--m-sombra);
   z-index: 3;
 }
 
-.mapa-volver,
+.mapa-barra-superior .mapa-volver {
+  border: none;
+  margin-right: 2px;
+}
+
 .boton-texto {
   display: inline-block;
   padding: 6px 11px;
@@ -137,18 +149,20 @@
 }
 
 /* Panel del relato */
+/* Panel del relato: tarjeta flotante a la altura de su contenido (como los capítulos de las
+   plantillas de storytelling de Mapbox), con cabecera, pasos, contenido desplazable y pie fijo. */
 .mapa-panel {
   position: absolute;
   top: 14px;
   left: 14px;
-  bottom: 14px;
-  width: 400px;
+  width: 404px;
+  max-height: calc(100% - 28px);
   display: flex;
   flex-direction: column;
-  border-radius: 14px;
+  border-radius: 16px;
   border: 1px solid var(--m-linea);
   background: var(--m-superficie);
-  backdrop-filter: blur(14px);
+  backdrop-filter: blur(16px) saturate(1.2);
   box-shadow: var(--m-sombra);
   z-index: 2;
   overflow: hidden;
@@ -156,52 +170,106 @@
 
 .mapa-marca {
   display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 14px 16px 12px 20px;
+}
+
+.mapa-marca div {
+  display: flex;
   flex-direction: column;
-  padding: 16px 20px 10px;
+  min-width: 0;
 }
 
 .mapa-marca span {
-  font-size: 11px;
+  font-size: 10.5px;
   letter-spacing: 0.08em;
   text-transform: uppercase;
   color: var(--m-tenue);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 
 .mapa-marca b {
   font-size: 15px;
-  font-weight: 600;
+  font-weight: 650;
+  letter-spacing: -0.005em;
 }
 
-.mapa-capitulos {
-  display: flex;
+.mapa-marca-web,
+.mapa-volver {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
   gap: 4px;
-  padding: 0 16px 10px;
-  overflow-x: auto;
-  scrollbar-width: none;
+  padding: 5px 10px 5px 8px;
+  border-radius: 999px;
+  border: 1px solid var(--m-linea);
+  font-size: 12px;
+  text-decoration: none;
+  color: var(--m-tinta-2);
+}
+
+.mapa-marca-web:hover {
+  color: var(--m-tinta);
+  border-color: var(--m-linea-fuerte);
+}
+
+/* Pasos: tantos como capítulos, en una fila que nunca se desborda. */
+.mapa-capitulos {
+  display: grid;
+  gap: 2px;
+  padding: 0 12px 12px;
   border-bottom: 1px solid var(--m-linea);
 }
 
 .mapa-capitulos a {
-  flex: none;
-  display: flex;
-  align-items: center;
-  gap: 5px;
-  padding: 4px 9px 4px 5px;
-  border-radius: 999px;
-  font-size: 12px;
+  position: relative;
+  min-width: 0;
+  display: grid;
+  justify-items: center;
+  gap: 3px;
+  padding: 8px 2px 6px;
+  border-radius: 9px;
   text-decoration: none;
-  color: var(--m-tinta-2);
+  color: var(--m-tenue);
+}
+
+.mapa-capitulos a:hover {
   background: var(--m-boton);
+  color: var(--m-tinta-2);
+}
+
+.mapa-capitulos a i {
+  position: absolute;
+  top: 0;
+  left: 6px;
+  right: 6px;
+  height: 3px;
+  border-radius: 2px;
+  background: var(--m-linea);
+}
+
+.mapa-capitulos a[data-hecho] i {
+  background: color-mix(in srgb, var(--m-acento) 45%, transparent);
 }
 
 .mapa-capitulos a span {
-  display: grid;
-  place-items: center;
-  width: 18px;
-  height: 18px;
-  border-radius: 50%;
+  font-size: 13px;
+  font-weight: 650;
+  font-variant-numeric: tabular-nums;
+  line-height: 1;
+}
+
+.mapa-capitulos a small {
+  max-width: 100%;
   font-size: 10.5px;
-  background: var(--m-linea);
+  line-height: 1.1;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 
 .mapa-capitulos a[aria-current="step"] {
@@ -209,16 +277,21 @@
   background: var(--m-boton-activo);
 }
 
-.mapa-capitulos a[aria-current="step"] span {
+.mapa-capitulos a[aria-current="step"] i {
   background: var(--m-acento);
-  color: #fff;
+}
+
+.mapa-capitulos a[aria-current="step"] small {
+  font-weight: 600;
 }
 
 .mapa-capitulo {
-  flex: 1;
+  flex: 1 1 auto;
+  min-height: 0;
   overflow-x: hidden;
   overflow-y: auto;
-  padding: 18px 20px 20px;
+  scrollbar-width: thin;
+  padding: 16px 20px 18px;
   animation: entrar 0.45s ease both;
 }
 
@@ -236,51 +309,100 @@
 }
 
 .mapa-paso {
-  font-size: 12px;
-  color: var(--m-tenue);
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.07em;
+  text-transform: uppercase;
+  color: var(--m-acento);
   font-variant-numeric: tabular-nums;
 }
 
 .mapa-capitulo h1 {
-  margin: 2px 0 10px;
-  font-size: 22px;
-  line-height: 1.25;
-  font-weight: 650;
-  letter-spacing: -0.01em;
+  margin: 4px 0 10px;
+  font-size: 21px;
+  line-height: 1.22;
+  font-weight: 680;
+  letter-spacing: -0.015em;
+  text-wrap: balance;
 }
 
 .mapa-cuerpo p {
   margin: 0 0 10px;
+  font-size: 13.5px;
+  line-height: 1.55;
   color: var(--m-tinta-2);
+  text-wrap: pretty;
 }
 
+.mapa-cuerpo p b {
+  color: var(--m-tinta);
+  font-weight: 600;
+}
+
+/* Cifras: una fila de 3 o una rejilla de 2 × 2, sin huecos vacíos. */
 .mapa-cifras {
   display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 1px;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
   margin: 14px 0;
-  border-radius: 10px;
-  overflow: hidden;
-  background: var(--m-linea);
-  border: 1px solid var(--m-linea);
+}
+
+.mapa-cifras.de-1 {
+  grid-template-columns: 1fr;
+}
+
+.mapa-cifras.de-3 {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
 }
 
 .mapa-cifras > div {
-  padding: 10px 12px;
-  background: var(--m-superficie-solida);
+  min-width: 0;
+  padding: 10px 11px 9px;
+  border-radius: 10px;
+  border: 1px solid var(--m-linea);
+  background: var(--m-boton);
 }
 
 .mapa-cifras .valor {
-  font-size: 21px;
-  font-weight: 650;
+  font-size: 20px;
+  line-height: 1.15;
+  font-weight: 680;
   font-variant-numeric: tabular-nums;
-  letter-spacing: -0.01em;
+  letter-spacing: -0.015em;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.mapa-cifras.de-3 .valor {
+  font-size: 18px;
 }
 
 .mapa-cifras .nombre {
-  font-size: 12px;
+  margin-top: 3px;
+  font-size: 11.5px;
   color: var(--m-tinta-2);
-  line-height: 1.35;
+  line-height: 1.3;
+}
+
+.mapa-boton-linea {
+  margin-top: 8px;
+  border-radius: 8px;
+}
+
+.mapa-boton-calle {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  width: calc(100% - 40px);
+  margin: 0 0 12px;
+  padding: 8px 12px;
+  border-radius: 9px;
+  border: 1px solid var(--m-acento);
+  background: var(--m-boton-activo);
+  font-size: 13px;
+  font-weight: 600;
 }
 
 .mapa-decision {
@@ -297,11 +419,12 @@
 }
 
 .mapa-navegacion {
+  flex: none;
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: 8px;
-  padding: 10px 16px;
+  padding: 10px 14px;
   border-top: 1px solid var(--m-linea);
 }
 
@@ -904,10 +1027,12 @@
   }
 
   .mapa-barra-superior {
-    left: 8px;
     right: 8px;
     top: 8px;
-    flex-wrap: wrap;
+  }
+
+  .mapa-capitulos a small {
+    display: none;
   }
 
   .ficha {
@@ -934,6 +1059,14 @@
   width: 32px;
   height: 30px;
   padding: 0;
+  border: none !important;
+  border-radius: 9px !important;
+  background: transparent !important;
+  backdrop-filter: none !important;
+}
+
+.boton-icono-barra:hover {
+  background: var(--m-boton) !important;
 }
 
 /* Escenario y estrategia (T97) */

@@ -1,0 +1,129 @@
+estacion,station_id,direccion,lugar,motivo,dentro_edificio,dentro_edificio_antes,edificio_tipo,fachada_m,libre_15m_pct
+E001,8b1e8050005cfff,"Via di Donna Olimpia, 3",calle,hacia la parada,False,False,,8.1,81.1
+E002,8b1e805002b0fff,,calle,hacia la parada,False,False,,10.3,94.0
+E003,8b1e805002c5fff,"Via Alessandro Poerio, 142",calle,hacia la parada,False,False,,10.1,94.8
+E004,8b1e80500342fff,"Viale dei Quattro Venti, 108",calle,a espacio público,False,False,,4.4,71.3
+E005,8b1e805006f5fff,,calle,hacia la parada,False,False,,14.7,100.0
+E006,8b1e8050072efff,"Via Federico Ozanam, 30 - 32",calle,hacia la parada,False,False,,11.3,91.7
+E007,8b1e80500ad4fff,"Via Ottavilla, 14",calle,hacia la parada,False,False,,7.7,83.0
+E008,8b1e80501092fff,"Via Giovanni Battista Bodoni, 84/86",calle,hacia la parada,False,False,,5.8,50.3
+E009,8b1e805010f5fff,"Via Marmorata, 111",calle,hacia la parada,False,False,,7.0,97.8
+E010,8b1e80501152fff,"Lungotevere Aventino, 8",peatonal,a espacio público,False,False,,22.1,100.0
+E011,8b1e805012a4fff,"Via di San Saba, 11",calle,hacia la parada,False,False,,19.3,100.0
+E012,8b1e80501321fff,"Via del Circo Massimo, 5a",peatonal,hacia la parada,False,False,,28.5,100.0
+E013,8b1e80501433fff,"Via Ettore Rolli, 1",peatonal,hacia la parada,False,False,,25.1,100.0
+E014,8b1e8050149bfff,"Piazza Flavio Biondo, 1",peatonal,hacia la parada,False,False,,9.8,96.1
+E015,8b1e80501675fff,"Piazzale Ostiense, 2",calle,hacia la parada,False,False,,19.3,100.0
+E016,8b1e80501689fff,"Via Ostiense, 56",peatonal,hacia la parada,False,False,,1.8,59.2
+E017,8b1e805017b1fff,"Via di Monte Testaccio, 22",peatonal,a espacio público,False,False,,6.3,84.1
+E018,8b1e8050188dfff,"Viale di Trastevere, 63",peatonal,hacia la parada,False,False,,1.4,57.2
+E019,8b1e80501908fff,"Via degli Specchi, 6",peatonal,hacia la parada,False,True,,0.0,43.5
+E020,8b1e805019b3fff,"Vicolo del Cinque, 4",calle,a espacio público,False,True,,3.4,51.9
+E021,8b1e80501ba2fff,"Via Luigi Petroselli, 54",peatonal,hacia la parada,False,False,,1.1,78.9
+E022,8b1e80501c8cfff,"Viale delle Mura Gianicolensi, 12",peatonal,a espacio público,False,False,,10.0,90.3
+E023,8b1e80501d5afff,"Via Emilio Morosini, 18",calle,hacia la parada,False,False,,9.6,80.7
+E024,8b1e80501da4fff,"Via Fratelli Bonnet, 4",peatonal,hacia la parada,False,False,,5.3,82.4
+E025,8b1e8050328cfff,"Viale di San Paolo, 18",calle,hacia la parada,False,False,,16.8,100.0
+E026,8b1e80503334fff,"Viale Guglielmo Marconi, 256",calle,hacia la parada,False,True,,10.3,90.1
+E027,8b1e8050391afff,"Circonvallazione Gianicolense, 86",peatonal,hacia la parada,False,False,,1.9,68.6
+E028,8b1e80503b92fff,"Via Portuense, 264",peatonal,hacia la parada,False,True,,0.6,56.6
+E029,8b1e80505058fff,"Corso Vittorio Emanuele II, 349",calle,hacia la parada,False,False,,8.4,74.5
+E030,8b1e80505176fff,"Borgo Vittorio, 91",calle,a espacio público,False,True,,3.9,39.9
+E031,8b1e80505250fff,"Corso del Rinascimento, 40",peatonal,a espacio público,True,True,apartments,0.0,54.7
+E032,8b1e805052b1fff,"Piazza De' Ricci, 144",peatonal,hacia la parada,False,False,,5.8,52.2
+E033,8b1e80505309fff,,peatonal,hacia la parada,False,True,,18.6,100.0
+E034,8b1e80505540fff,"Via Paolo Secondo, 9a",peatonal,a espacio público,False,True,,1.0,55.6
+E035,8b1e805058a4fff,"Via Leone IV, 10",calle,hacia la parada,False,False,,14.0,98.7
+E036,8b1e80505950fff,"Viale Angelico, 2",calle,hacia la parada,False,False,,13.4,98.0
+E037,8b1e80505a0cfff,"Via Giuseppe Gioacchino Belli, 86",calle,hacia la parada,False,False,,6.5,78.6
+E038,8b1e80505ba0fff,"Via Cola di Rienzo, 180",peatonal,hacia la parada,False,False,,2.1,59.0
+E039,8b1e80505d12fff,"Via Angelo Emo, 119",peatonal,hacia la parada,False,False,,0.8,71.4
+E040,8b1e80508818fff,"Via Raffaele de Cesare, 46",calle,a espacio público,False,False,,6.7,74.7
+E041,8b1e8050889afff,"Via Alessandro Luzio, 30",calle,hacia la parada,False,False,,5.5,75.7
+E042,8b1e80508914fff,"Circonvallazione Appia, 44",calle,hacia la parada,False,False,,12.2,94.0
+E043,8b1e8050894afff,"Via Tarquinio Prisco, 12",peatonal,hacia la parada,False,True,,1.7,64.7
+E044,8b1e80508b85fff,"Via delle Vestali, 18",calle,hacia la parada,False,False,,3.7,43.3
+E045,8b1e80508d60fff,"Via Tommaso da Celano, 67",peatonal,hacia la parada,False,False,,2.3,72.8
+E046,8b1e8050c00bfff,"Via Veio, 4",peatonal,hacia la parada,False,False,,0.8,51.3
+E047,8b1e8050c123fff,"Piazza di San Giovanni in Laterano, 20",peatonal,hacia la parada,False,False,,0.7,61.9
+E048,8b1e8050c149fff,"Viale Carlo Felice, 101",calle,hacia la parada,False,False,,23.2,100.0
+E049,8b1e8050c265fff,"Piazza di Villa Fiorelli, 8",peatonal,hacia la parada,False,False,,9.1,92.6
+E050,8b1e8050c2c4fff,"Via Tuscolana, 180",peatonal,hacia la parada,False,False,,9.7,92.9
+E051,8b1e8050c303fff,"Via Taranto, 59e",peatonal,hacia la parada,False,True,,1.6,57.3
+E052,8b1e8050c398fff,"Via Appia Nuova, 151",calle,hacia la parada,False,False,,8.2,83.0
+E053,8b1e8050c453fff,"Via Vetulonia, 8",peatonal,a espacio público,False,False,,13.4,99.6
+E054,8b1e8050c56efff,"Via Anglona, 7",calle,hacia la parada,False,False,,5.5,65.6
+E055,8b1e8050c6a3fff,"Via Latina, 53",peatonal,hacia la parada,False,False,,5.0,94.6
+E056,8b1e8050c72afff,"Via Britannia, 29",peatonal,a espacio público,False,True,,0.9,43.2
+E057,8b1e8050c851fff,"Via Conte Verde, 51",peatonal,hacia la parada,False,False,,1.7,67.9
+E058,8b1e8050c8b0fff,"Via Guicciardini, 4",peatonal,hacia la parada,False,False,,1.3,80.0
+E059,8b1e8050c90afff,"Piazza Vittorio Emanuele Secondo, 30",original,sin punto válido: se queda,False,False,,20.5,100.0
+E060,8b1e8050cae9fff,"Via Casilina, 43",peatonal,hacia la parada,False,True,,4.1,79.0
+E061,8b1e8050cb19fff,"Viale dello Scalo San Lorenzo, 11",peatonal,hacia la parada,False,False,,42.6,100.0
+E062,8b1e8050cd2bfff,"Via di San Giovanni in Laterano, 30",peatonal,hacia la parada,False,True,,1.2,60.5
+E063,8b1e8050d4d4fff,"Via Norcia, 59",calle,hacia la parada,False,False,,7.0,84.8
+E064,8b1e8050e12cfff,"Via Carlo Citerni, 19",peatonal,hacia la parada,False,True,,4.2,70.4
+E065,8b1e8050e3a3fff,"Via Eusebio Chini, 55",calle,a espacio público,False,False,,8.3,92.5
+E066,8b1e8050e4c6fff,"Viale Giustiniano Imperatore, 260",peatonal,hacia la parada,False,False,,34.0,100.0
+E067,8b1e8050e56cfff,"Piazza Damiano Sauli, 11,12",peatonal,hacia la parada,False,False,,0.0,57.5
+E068,8b1e8050e6f1fff,"Viale Carlo Tommaso Odescalchi, 110",peatonal,a espacio público,False,False,,7.6,98.2
+E069,8b1e8050e998fff,"Piazzale 12 Ottobre 1492, 7",calle,a espacio público,False,False,,5.5,72.7
+E070,8b1e8050ec42fff,"Via Nicolò da Pistoia, 3",peatonal,hacia la parada,False,False,,3.3,64.1
+E071,8b1e80518911fff,"Piazzale dei Santi Pietro e Paolo, 3",peatonal,hacia la parada,False,False,,25.2,100.0
+E072,8b1e8051894cfff,"Piazzale Don Luigi Sturzo, 4/5",peatonal,hacia la parada,False,False,,2.6,61.3
+E073,8b1e80518bb4fff,"Viale America, 229",peatonal,hacia la parada,False,False,,25.4,100.0
+E074,8b1e8051d054fff,"Piazza dei Caduti della Montagnola, 49",calle,hacia la parada,False,False,,12.7,99.3
+E075,8b1e8051d304fff,"Via Augusto Vera, 52",peatonal,a espacio público,False,False,,16.1,100.0
+E076,8b1e8051d815fff,"Via Ostiense, 230a",peatonal,hacia la parada,False,True,,1.8,57.8
+E077,8b1e8051d96dfff,"Viale Leonardo da Vinci, 116a",peatonal,hacia la parada,False,False,,1.1,61.6
+E078,8b1e8051dae4fff,"Via dell'Accademia Platonica, 6",peatonal,hacia la parada,False,False,,10.0,90.0
+E079,8b1e8051db91fff,"via della badia di cava, 19",peatonal,a espacio público,False,False,,123.2,100.0
+E080,8b1e80521232fff,"Via Flaminia, 449",peatonal,hacia la parada,False,False,,1.9,72.4
+E081,8b1e80523252fff,"Viale Angelico, 36c",peatonal,hacia la parada,False,False,,1.8,56.2
+E082,8b1e8052329afff,"Via Cunfida, 16",peatonal,hacia la parada,False,False,,6.0,76.4
+E083,8b1e805236f0fff,"Piazzale degli Eroi, 13",original,sin punto válido: se queda,False,False,,15.2,100.0
+E084,8b1e805237a9fff,"Viale delle Medaglie d'Oro, 108e",calle,hacia la parada,False,False,,13.4,98.4
+E085,8b1e80528042fff,"Piazza Ledro, 1",calle,hacia la parada,False,False,,9.2,81.3
+E086,8b1e80528225fff,"Via Spalato, 33",peatonal,a espacio público,False,False,,17.7,100.0
+E087,8b1e8052855bfff,"Viale Regina Margherita, 42",peatonal,a espacio público,False,False,,12.1,97.4
+E088,8b1e805286a5fff,"Via Alessandria, 189",peatonal,hacia la parada,False,False,,0.0,56.9
+E089,8b1e80528726fff,"Via Serchio, 8",calle,a espacio público,False,False,,7.5,76.1
+E090,8b1e80528749fff,"Via Capodistria, 12",peatonal,hacia la parada,False,False,,1.9,55.5
+E091,8b1e80528af5fff,"Via Lucrino, 26bc",original,sin punto válido: se queda,False,False,,5.8,76.8
+E092,8b1e80528b28fff,,calle,hacia la parada,False,False,,4.3,74.4
+E093,8b1e80528cd4fff,"Via Panama, 25",calle,hacia la parada,False,False,,7.3,68.7
+E094,8b1e805295a2fff,"Via Ignazio Giorgi, 53/a",calle,hacia la parada,False,False,,6.8,75.3
+E095,8b1e80529c20fff,"Via Dessiè, 2",calle,hacia la parada,False,True,,8.5,91.5
+E096,8b1e8052a056fff,"Via Firenze, 34",peatonal,hacia la parada,False,False,,2.3,69.0
+E097,8b1e8052a1a6fff,"Via Francesco Crispi, 41",peatonal,hacia la parada,False,False,,0.6,58.0
+E098,8b1e8052a231fff,"Via Marsala, 25",peatonal,hacia la parada,True,True,roof,0.0,50.0
+E099,8b1e8052a291fff,"Via Carlo Alberto, 1",peatonal,hacia la parada,False,False,,3.3,78.9
+E100,8b1e8052a452fff,"Via Quattro Novembre, 95a",peatonal,a espacio público,False,True,,2.9,64.0
+E101,8b1e8052a4a6fff,"Via d'Aracoeli, 6",peatonal,hacia la parada,False,False,,1.0,69.5
+E102,8b1e8052a52afff,"Via del Corso, 232",original,sin punto válido: se queda,True,True,apartments,0.0,40.4
+E103,8b1e8052a6b4fff,"Via del Colosseo, 10",peatonal,hacia la parada,False,False,,8.7,94.6
+E104,8b1e8052a70efff,"Via Milano, 76",peatonal,hacia la parada,False,False,,9.3,90.9
+E105,8b1e8052a86dfff,"Via Po, 18",peatonal,hacia la parada,False,False,,1.9,80.0
+E106,8b1e8052a8d0fff,"Via Vittorio Veneto, 88",peatonal,hacia la parada,False,False,,2.3,59.7
+E107,8b1e8052aacbfff,"Via Sommacampagna, 29",peatonal,hacia la parada,False,False,,0.8,57.2
+E108,8b1e8052ab51fff,"Via Bergamo, 50",calle,hacia la parada,False,False,,6.3,58.6
+E109,8b1e8052ab99fff,"Via Sallustiana, 1",calle,a espacio público,False,False,,9.9,79.4
+E110,8b1e8052ac01fff,"Via dei Condotti, 65",peatonal,a espacio público,False,False,,1.6,57.7
+E111,8b1e8052ad23fff,"Via del Corso, 23",peatonal,hacia la parada,False,True,,5.2,43.4
+E112,8b1e8052ad98fff,"Largo della Fontanella di Borghese, 19",calle,hacia la parada,False,False,,9.2,86.6
+E113,8b1e8052b116fff,"Via Antonio Scarpa, 16",calle,a espacio público,False,False,,8.6,87.9
+E114,8b1e8052b5abfff,"Piazza dei Siculi, 19",calle,a espacio público,False,False,,8.6,92.6
+E115,8b1e8052b8e6fff,"Viale delle Provincie, 48",calle,a espacio público,False,False,,7.8,69.6
+E116,8b1e8052bb30fff,"Via Michele di Lando, 96",peatonal,a espacio público,False,False,,2.0,75.9
+E117,8b1e8052bd6afff,"Via Bari, 2",peatonal,hacia la parada,False,False,,11.1,94.0
+E118,8b1e8052d693fff,"Viale Libia, 152",peatonal,hacia la parada,False,False,,1.3,53.9
+E119,8b1e8052e086fff,"Via Flaminia, 167",peatonal,hacia la parada,False,False,,5.9,74.4
+E120,8b1e8052e365fff,"Via Antonio Bertoloni, 29",calle,a espacio público,False,False,,7.7,85.7
+E121,8b1e8052e48bfff,"Via Lepanto, 4",peatonal,hacia la parada,False,False,,22.8,100.0
+E122,8b1e8052e515fff,"Via Oslavia, 14",peatonal,hacia la parada,False,False,,2.0,58.7
+E123,8b1e8052e78afff,"Via Francesco Carrara, 28/31",peatonal,hacia la parada,False,False,,1.7,73.7
+E124,8b1e8052e932fff,"Via Flaminia, 417",peatonal,hacia la parada,False,False,,0.9,59.1
+E125,8b1e8052ea81fff,,calle,hacia la parada,False,False,,11.8,95.4
+E126,8b1e8052ec5dfff,,calle,a espacio público,False,False,,8.9,86.5
+E127,8b1e8052ed2afff,"Via Guido Reni, 56",calle,a espacio público,False,False,,10.3,90.9
+E128,8b1e8052ed9afff,"Via Euclide Turba, 6",peatonal,hacia la parada,False,False,,14.7,99.9

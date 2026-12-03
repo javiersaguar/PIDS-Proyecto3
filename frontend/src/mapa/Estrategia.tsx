@@ -359,8 +359,8 @@ export function TablaRedActual({ catalogo }: { catalogo: Catalogo }) {
 
 const PASOS = [
   {
-    titulo: "Cinco capítulos",
-    texto: "Demanda, red, jornada, energía y comparación. Avanza con las flechas del teclado o con los botones del panel; la cámara vuela sola a cada vista y después puedes moverla con el ratón (arrastrar, rueda y botón derecho para inclinar).",
+    titulo: "Seis capítulos",
+    texto: "Demanda, red, jornada, energía, cierre de una estación y la estación a pie de calle, con los edificios en 3D. Avanza con las flechas del teclado o con los botones del panel; la cámara vuela sola a cada vista y después puedes moverla con el ratón (arrastrar, rueda y botón derecho para inclinar).",
   },
   {
     titulo: "Elige la estrategia",
