@@ -1,0 +1,2 @@
+station_id,modulos,bateria_kwh,autoconsumo_pct,autonomia_pct,red_kwh,vertido_kwh,peor_mes_pct,energia_fv_kwh,coste_fv_anual_eur,coste_total_eur,ahorro_eur,saldo_eur,co2_evitado_kg,tarifa_equilibrio_eur_kwh,rentable
+8b1e8052ad23fff,1,0.00000000,15.67167731,48.90257990,47.02762643,249.98945737,25.11415525,296.44779999,49.11206335,67.39170175,18.05835778,-31.05370558,12.03271074,1.05712043,False

@@ -1,0 +1,12 @@
+{
+ "fuente": "© OpenStreetMap contributors",
+ "url": "https://api.openstreetmap.org/api/0.6/map.json",
+ "parametros": {
+  "bbox": "12.5167505,41.8987720,12.5353720,41.9197595"
+ },
+ "licencia": "ODbL 1.0",
+ "uso": "Fragmento de la geometría del sector solar.",
+ "fichero": "sector_2_2_1.json.gz",
+ "sha256": "5af46b82562b37bf377efa485a1b8779b7ca879d9e3e3c0fd59ca7abc270b01e",
+ "fecha_descarga_utc": "2026-12-03T14:32:51+00:00"
+}

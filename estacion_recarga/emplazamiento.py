@@ -221,7 +221,7 @@ def _poligono(e, origen):
     return exterior.difference(interior) if interior is not None else exterior
 
 
-def geometrias(station_id, lon, lat, altura_planta=None):
+def geometrias(station_id, lon, lat, altura_planta=None, *, elementos_osm=None):
     """Capas de OSM de una candidata en metros, con la estación en el origen."""
     a = ajustes()
     hp = altura_planta or a["altura_planta_m"]
@@ -229,7 +229,7 @@ def geometrias(station_id, lon, lat, altura_planta=None):
     centro = Point(0, 0)
     edificios, calles, peatonal, areas, arboles, patrimonio = [], [], [], [], [], []
     plantas = []
-    for e in elementos(station_id):
+    for e in elementos(station_id) if elementos_osm is None else elementos_osm:
         g = e.get("tags", {})
         if "building" in g and e["type"] in ("way", "relation"):
             p = _poligono(e, origen)

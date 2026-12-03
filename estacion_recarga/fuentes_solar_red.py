@@ -114,12 +114,39 @@ def descargar_osm(mapa=False):
                 url = "https://api.openstreetmap.org/api/0.6/map.json"
                 sur, oeste, norte, este = caja.split(",")
                 param = {"bbox": ",".join((oeste, sur, este, norte))}
-            js = pedir(url, param, espera=3, post=not mapa)
+            if mapa:
+                js = mapa_por_cuadrantes(nombre, url, param)
+            else:
+                js = pedir(url, param, espera=3, post=True)
             if not js.get("elements") or js.get("remark"):
                 raise ValueError(f"Respuesta de Overpass incompleta en {nombre}.")
             guardar(OSM, nombre, js, url, param, "© OpenStreetMap contributors",
                     "ODbL 1.0", "T108: obstáculos, calles y candidatas peatonales.")
             print(f"OSM · {nombre}", flush=True)
+
+
+def mapa_por_cuadrantes(nombre, url, param):
+    """Reduce los recuentos de nodos de la API OSM y archiva los fragmentos originales."""
+    oeste, sur, este, norte = map(float, param["bbox"].split(","))
+    lon = (oeste + este) / 2
+    lat = (sur + norte) / 2
+    piezas = (
+        (oeste, sur, lon, lat), (lon, sur, este, lat),
+        (oeste, lat, lon, norte), (lon, lat, este, norte),
+    )
+    elementos = {}
+    carpeta = OSM / "mapa"
+    for i, limites in enumerate(piezas):
+        id_pieza = f"{nombre}_{i}"
+        parametros = {"bbox": ",".join(f"{n:.7f}" for n in limites)}
+        if (carpeta / f"{id_pieza}.json.gz").exists():
+            js = solar._leer(carpeta, id_pieza)
+        else:
+            js = pedir(url, parametros, espera=2)
+            guardar(carpeta, id_pieza, js, url, parametros, "© OpenStreetMap contributors",
+                    "ODbL 1.0", "Fragmento de la geometría del sector solar.")
+        elementos.update({(x["type"], x["id"]): x for x in js["elements"]})
+    return {"elements": list(elementos.values()), "fragmentos": [f"{nombre}_{i}" for i in range(len(piezas))]}
 
 
 def descargar_pvgis():

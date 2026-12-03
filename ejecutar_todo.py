@@ -78,6 +78,8 @@ PASOS = [
     "estacion_recarga/T61_conclusiones.ipynb",
     "estacion_recarga/T105_T106_carga_red_anual.ipynb",
     "estacion_recarga/test_carga_red_anual.py",
+    "estacion_recarga/T107_T110_solar_red_anual.ipynb",
+    "estacion_recarga/test_solar_red_anual.py",
     # Comparación de acogida. Requiere la red accesible archivada de T86.
     "movilidad/barrido_acogida.py",
     "movilidad/redes_acogida.py",
@@ -177,6 +179,13 @@ def main() -> int:
     inicio_total = time.perf_counter()
     fuentes_ausentes = None
     for paso in pasos:
+        if paso == "estacion_recarga/T107_T110_solar_red_anual.ipynb":
+            carpeta = RAIZ / "datos/externos/pvwatts/red"
+            if len(list(carpeta.glob("*.json.gz"))) != 128:
+                print("[recarga] Faltan las 128 series PVWatts de T107; consulta estacion_recarga/README.md")
+                if args.desde == paso:
+                    return 1
+                continue
         if paso in NOTEBOOKS_RECARGA:
             if fuentes_ausentes is None:
                 fuentes_ausentes = fuentes_recarga_ausentes(notebooks)

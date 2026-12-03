@@ -1,0 +1,12 @@
+{
+ "fuente": "© OpenStreetMap contributors",
+ "url": "https://overpass-api.de/api/interpreter",
+ "parametros": {
+  "data": "[out:json][timeout:60];(way[building](41.862796,12.468886,41.904772,12.506129);relation[building](41.862796,12.468886,41.904772,12.506129);node[natural=tree](41.862796,12.468886,41.904772,12.506129);way[highway](41.862796,12.468886,41.904772,12.506129);way[leisure=park](41.862796,12.468886,41.904772,12.506129);way[landuse=grass](41.862796,12.468886,41.904772,12.506129););out geom qt;"
+ },
+ "licencia": "ODbL 1.0",
+ "uso": "T108: obstáculos, calles y candidatas peatonales.",
+ "fichero": "sector_1_1.json.gz",
+ "sha256": "b28ff2ee9400bd71ed8a3431877b62b5e0c931a16760fb3ece1cfd71b1aa5565",
+ "fecha_descarga_utc": "2026-12-03T14:28:12+00:00"
+}

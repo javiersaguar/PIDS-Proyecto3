@@ -257,7 +257,49 @@ $env:PYTHONPATH = ".;movilidad;estacion_recarga"
 ## T107–T110 · Fotovoltaica en los emplazamientos de la red
 
 Para obtener las series de toda la red se necesita una clave `NREL_API_KEY` configurada
-en el entorno. En el repositorio solo hay series de referencia para Via del Colosseo.
-El criterio fijado para el barrido es instalar fotovoltaica donde el ahorro de electricidad
-cubra el coste incremental anualizado, con excedentes sin ingreso. La prueba anual de colas
-sirve de entrada al estudio por emplazamiento.
+en el entorno. De cada consulta se guarda únicamente la ficha de procedencia en Git.
+La caché local conserva las series horarias y se comprueba por SHA-256. Las consultas
+usan el clima típico NSRDB y la orientación sur a 37° de T52 para comparar estaciones
+en igualdad de condiciones. PVGIS-SARAH3 contrasta tres estaciones sin horizonte urbano.
+
+```powershell
+$env:PYTHONPATH = ".;movilidad;estacion_recarga"
+.venv/Scripts/python.exe -X utf8 estacion_recarga/fuentes_solar_red.py pv
+.venv/Scripts/python.exe -X utf8 estacion_recarga/fuentes_solar_red.py pvgis
+.venv/Scripts/python.exe -X utf8 estacion_recarga/fuentes_solar_red.py osm
+.venv/Scripts/python.exe -X utf8 ejecutar_todo.py --desde estacion_recarga/T107_T110_solar_red_anual.ipynb --hasta estacion_recarga/T107_T110_solar_red_anual.ipynb
+```
+
+Los sectores OSM tienen solape para cubrir la búsqueda de sombras. Si falta algún sector,
+el cálculo usa para toda la red la capa archivada de edificios y árboles de la web y las
+capas peatonales y viarias del proyecto. En ese caso, la sensibilidad de altura escala
+todos los obstáculos a (4/3) como cota superior. La tabla indica la procedencia mediante
+`osm_original`. Con los sectores completos se cambian solo las alturas inferidas por
+plantas. Los árboles se modelan aparte con la altura y radio de copa de T51.
+Se puede completar un sector que Overpass no sirva con el modo `osm_mapa`, que obtiene
+cuatro cajas de la API de OpenStreetMap y guarda las cuatro fichas de procedencia.
+
+Se proyecta la irradiancia directa normal sobre el plano del módulo. En cada hora,
+debajo del horizonte se retira esa componente y se conserva la irradiancia difusa y
+reflejada implícita de PVWatts. La producción AC se escala por la pérdida de irradiancia
+en el plano. Esta aproximación no vuelve a calcular temperatura ni recorte del inversor.
+Las horas solares se alinean en tiempo real con el perfil civil de T106. El cambio
+primaveral acumula la hora omitida en la siguiente y el otoñal asigna la carga a la primera
+hora repetida. Se comprueba que la energía total se conserva.
+
+La búsqueda usa una rejilla de 4 m hasta 25 m del punto oficial. Cada marquesina debe
+caber fuera de edificios y calzadas e íntegramente dentro de una zona o corredor
+peatonal. El corredor alrededor de una acera cartografiada es una aproximación de
+anchura. Hay que medir la anchura real y el paso libre in situ. Se preservan los
+extremos ya cubiertos tanto a 300 m en recta como con la aproximación a pie de T29,
+y los desplazamientos cumplen la separación de 375 m. Se verifica la red candidata
+en el simulador de febrero. El balance conserva los perfiles de la red oficial como
+comparación controlada entre emplazamientos. Para ejecutar un traslado haría falta
+revalidar el perfil anual y obtener permiso para cambiar la red.
+
+El diseño central emplea el año de demanda plana de T105 y mantiene respaldo de red.
+Se cruzan los módulos que caben con baterías de 0, 4, 8 y 12 kWh, con las potencias del
+enunciado. Se instala fotovoltaica si el ahorro de electricidad cubre el coste
+incremental anualizado de T59. Los excedentes se valoran a cero. La salida incluye
+la mejor opción con placas aunque quede por debajo del umbral, los escenarios de carga
+eléctrica de T105, resultados mensuales, mapa de sombras y comparación coste–autonomía.

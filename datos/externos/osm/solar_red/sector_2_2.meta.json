@@ -1,0 +1,12 @@
+{
+ "fuente": "© OpenStreetMap contributors",
+ "url": "https://api.openstreetmap.org/api/0.6/map.json",
+ "parametros": {
+  "bbox": "12.498129,41.898772,12.535372,41.940747"
+ },
+ "licencia": "ODbL 1.0",
+ "uso": "T108: obstáculos, calles y candidatas peatonales.",
+ "fichero": "sector_2_2.json.gz",
+ "sha256": "b34fefa563b7a118b3c86a0e2e3b39badadc3e12e58828520fa8e1da47968472",
+ "fecha_descarga_utc": "2026-12-03T14:33:10+00:00"
+}
