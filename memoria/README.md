@@ -56,12 +56,14 @@ Estructura, la de la plantilla de la asignatura con los apartados del cuerpo que
   independientes.
 - Cuerpo: introducción, datos y método, exploración orientada a decisiones, movilidad, consumo,
   estación de recarga, conclusiones y limitaciones y trabajo futuro.
-- Referencias y anexos: A, tablas; B, programas que producen cada resultado; C, figuras
-  adicionales.
+- Referencias y anexos. A recoge tablas y parámetros. B identifica los programas.
+  C desarrolla la limpieza, la exploración y las comprobaciones de robustez.
+  D documenta el estudio fotovoltaico de la red. E amplía los modelos, la validación y la
+  operación de movilidad. F reúne los modelos de consumo y las sensibilidades de recarga.
 
-El texto no usa los identificadores de tarea ni las rutas de los notebooks: esa
-correspondencia está en el anexo B. El cuerpo se queda con las cifras y figuras que justifican
-cada decisión; el detalle va a los anexos.
+El cuerpo conserva las cifras y figuras que justifican cada decisión. Los anexos enlazan
+las matrices, las trazas y los barridos completos para consultar los resultados por estación
+o por escenario.
 
 ## Material de la fase 0 para la memoria
 
