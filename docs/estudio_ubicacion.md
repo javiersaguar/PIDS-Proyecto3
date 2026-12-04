@@ -258,6 +258,15 @@ cambios en sus notebooks.
   sitúan el mínimo entre 124 y 128 estaciones en el catálogo original. La comparación
   [T101](comparacion_acogida.md#t101-soluciones-finales-de-red) encontró una red de 127
   estaciones con un catálogo posterior.
+- [T112](../movilidad/minimo_estaciones.py) repite la búsqueda sin tolerancia y con la
+  condición de como mucho 127 estaciones ([tabla](../resultados/tablas/movilidad/T112_minimo_estaciones.csv)).
+  Entre los 3 160 sitios de la vecindad de 150 m no hay ninguna red de 127 o menos
+  (demostrado en 9 minutos): con la tolerancia del 1 % el solver podía pararse en 128 sin
+  haberlo comprobado. Quitar cada estación de la red de 128 y reparar tampoco la mejora. La
+  red de 127 de T101, llevada a los candidatos H3 11, solo cubre 19 159 de los 19 631 viajes
+  necesarios: su ventaja depende de su catálogo. En 90 minutos no se resuelven la vecindad de
+  150 m ampliada con esa red (3 647 sitios, cota 127), la de 250 m (6 878 sitios, cota 125) ni
+  el catálogo completo (cota 124, la misma que antes). El mínimo sigue entre 124 y 128.
 - Las posiciones se han ajustado con OpenStreetMap y el GTFS; falta comprobar sobre el
   terreno el espacio libre y los avisos cartográficos de cada emplazamiento.
 - E031 (Corso del Rinascimento, 40) y E102 (Via del Corso, 232) requieren reubicación y

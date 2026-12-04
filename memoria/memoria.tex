@@ -453,7 +453,10 @@ Al alcanzar el límite de 40 minutos, HiGHS había encontrado una red de
 las mejores redes encontró una solución de \textbf{\cifra{red_estaciones} estaciones} que
 cumple las restricciones. Para el catálogo original, el modelo completo certifica una
 cota inferior de \cifra{ubic_cota} estaciones. Junto con la solución encontrada, esta
-cota sitúa el mínimo entre \cifra{ubic_cota} y \cifra{red_estaciones}.
+cota sitúa el mínimo entre \cifra{ubic_cota} y \cifra{red_estaciones}. Repetida sin margen de
+tolerancia, la segunda búsqueda demuestra que entre esos \cifra{ubic_candidatos_vecindad} sitios
+no hay ninguna red con menos de \cifra{red_estaciones} estaciones, y quitar una estación y
+recolocar las demás tampoco la mejora. Con el resto de sitios no se ha podido descartar.
 
 Ya decidida la red, se afina la posición de cada estación sin salir de su entorno, para que la
 gente ande menos. La condición es no perder ningún viaje cubierto: se mueven
