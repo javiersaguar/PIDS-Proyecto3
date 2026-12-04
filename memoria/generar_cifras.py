@@ -910,6 +910,12 @@ def cifras() -> dict[str, str]:
     }
     metas = leer("movilidad/T101_cobertura.csv").set_index(["distancia", "criterio", "meta_viajes_pct"])
     dimensionado = leer("movilidad/T101_dimensionado.csv").query("politica == 'fijo'").set_index("escenario")
+    meta_recta = metas.loc[("recta", "r300", 84)]
+    c |= {
+        "metas_recta_ref_k": num(meta_recta.estaciones),
+        "metas_recta_ref_pct": num(meta_recta.pct_cubiertas, 2),
+        "metas_recta_ref_extremos": num(meta_recta.pct_extremos, 2),
+    }
     for meta in (90, 95):
         red_meta = metas.loc[("pie", "r500", meta)]
         diseno_meta = dimensionado.loc[red_meta.red_id]

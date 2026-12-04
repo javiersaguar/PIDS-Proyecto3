@@ -254,8 +254,10 @@ cambios en sus notebooks.
 ## 7. Limitaciones
 
 - Diseño y medida usan el mismo mes; sin otro mes no hay prueba fuera de muestra.
-- La cota inferior (124) es del modelo completo; la red de 128 sale de la vecindad de las
-  mejores redes conocidas, así que puede haber redes de 125–127 estaciones.
+- La cota inferior del modelo completo y la solución de la búsqueda en la vecindad
+  sitúan el mínimo entre 124 y 128 estaciones en el catálogo original. La comparación
+  [T101](comparacion_acogida.md#t101-soluciones-finales-de-red) encontró una red de 127
+  estaciones con un catálogo posterior.
 - Las posiciones se han ajustado con OpenStreetMap y el GTFS; falta comprobar sobre el
   terreno el espacio libre y los avisos cartográficos de cada emplazamiento.
 - E031 (Corso del Rinascimento, 40) y E102 (Via del Corso, 232) requieren reubicación y

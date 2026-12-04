@@ -447,13 +447,13 @@ pequeño (resolución~11) con actividad, \cifra{ubic_candidatos_h11} en total, c
 real donde ya se dejaban patinetes. Además se impone una regla nueva: dos estaciones no pueden
 estar a menos de 1,25 veces el radio, es decir, \cifra{red_separacion}~m.
 
-Con tantos sitios, el programa de cálculo (HiGHS) no consigue terminar el problema completo en
-40 minutos; su mejor red tiene \cifra{ubic_k_completo} estaciones. Para mejorarla se repite el
-cálculo solo con los \cifra{ubic_candidatos_vecindad} sitios que están a menos de
-\cifra{ubic_vecindad_m}~m de las mejores redes ya encontradas. Sale una red de
-\textbf{\cifra{red_estaciones} estaciones}. El problema completo demuestra que no puede haber una
-con menos de \cifra{ubic_cota}, así que la solución está cerca del mínimo, aunque no se ha
-probado que lo sea.
+Al alcanzar el límite de 40 minutos, HiGHS había encontrado una red de
+\cifra{ubic_k_completo} estaciones en el catálogo completo. Una segunda búsqueda entre los
+\cifra{ubic_candidatos_vecindad} sitios situados a menos de \cifra{ubic_vecindad_m}~m de
+las mejores redes encontró una solución de \textbf{\cifra{red_estaciones} estaciones} que
+cumple las restricciones. Para el catálogo original, el modelo completo certifica una
+cota inferior de \cifra{ubic_cota} estaciones. Junto con la solución encontrada, esta
+cota sitúa el mínimo entre \cifra{ubic_cota} y \cifra{red_estaciones}.
 
 Ya decidida la red, se afina la posición de cada estación sin salir de su entorno, para que la
 gente ande menos. La condición es no perder ningún viaje cubierto: se mueven
@@ -733,6 +733,12 @@ suman el \cifra{cierre_top10}\pc{} de la energía.
 \end{figure}
 
 \subsection{Otros criterios de acceso y tamaño de la red}\label{sec:acogida}
+Con el catálogo posterior de emplazamientos se encontró una alternativa de
+\cifra{metas_recta_ref_k} estaciones a \cifra{red_radio}~m en recta. Cubre el
+\cifra{metas_recta_ref_pct}\pc{} de los viajes y el \cifra{metas_recta_ref_extremos}\pc{} de
+los extremos. La propuesta principal conserva la red de \cifra{red_estaciones} estaciones
+como referencia para comparar los escenarios de operación y recarga.
+
 Al medir las rutas a pie y rediseñar para un acceso de 500~m, el escenario del
 \cifra{objetivo_pct}\pc{} necesita \cifra{op_pie_k} estaciones. Las metas del 90 y
 95\pc{} requieren \cifra{metas_pie_90_k} y \cifra{metas_pie_95_k}, respectivamente.
@@ -1049,7 +1055,6 @@ se adopta el límite de 400~m a pie, alcanzar el mismo objetivo de cobertura
 requiere \cifra{peatonal_400_k} estaciones entre los diseños ensayados.
 
 % ------------------------------------------------------------------------------------------
-\clearpage
 \section{Limitaciones y trabajo futuro}
 \textbf{Datos y demanda.}
 \begin{itemize}
