@@ -284,10 +284,11 @@ de viajes cortos se documentan en el anexo~\ref{anx:figuras}.
 \subsection{Supuestos que afectan al resultado}
 Los datos no lo cuentan todo. Esto es lo que se da por hecho para poder calcular:
 \begin{itemize}
-  \item El diseño de referencia calcula la cobertura en línea recta. El camino a pie se aproxima con
-        un factor de rodeo de \cifra{rodeo} y andando a \cifra{velocidad_pie}~m/s
-        \cite{bohannon2011}. Primero se contrasta en dos sectores y después se evalúa
-        sobre la red peatonal de Roma (apartado~\ref{sec:red-peatonal}).
+  \item La red de referencia se diseña con distancias en línea recta. El factor de rodeo
+        de \cifra{rodeo} sirve para interpretar ese radio en términos de acceso a pie.
+        La validación y el rediseño peatonal calculan la ruta más corta por calles y pasos
+        de OpenStreetMap (apartado~\ref{sec:red-peatonal}). La velocidad de
+        \cifra{velocidad_pie}~m/s sirve para estimar minutos \cite{bohannon2011}.
   \item La demanda con estaciones es la observada sin ellas: no se modela cuántos viajes se
         perderían por tener que andar.
   \item El rebalanceo (traslado de patinetes entre estaciones) es nocturno, con un máximo de
@@ -366,7 +367,7 @@ meteorología adversa.
     Franjas y tipos de día & Cinco franjas; laborable y fin de semana por separado \\
     Rejilla & Candidatos en celdas H3 de resolución~9; mapas y matrices en resolución~8 \\
     Radios de acceso & 200, 250 y 300~m; 400~m como sensibilidad \\
-    Acceso a pie & Rodeo de \cifra{rodeo} y \cifra{velocidad_pie}~m/s \\
+    Acceso a pie & Factor \cifra{rodeo} para interpretar el radio en recta; rutas por la red peatonal para validar y rediseñar \\
     Rebalanceo & Nocturno, \cifra{rebalanceo_base} patinetes al día; \cifra{rebalanceo_sensibilidad} como sensibilidad \\
     Energía de referencia & \cifra{flota_kwh_dia}~kWh al día para toda la flota observada \\
     \bottomrule
@@ -398,9 +399,10 @@ empleo quede a menos de 400~m andando de su servicio \cite{ttc2024}. Para las bi
 compartidas, NACTO, una asociación de ciudades norteamericanas, sitúa en unos 300~m, cinco
 minutos, lo que se suele caminar hasta una estación \cite{nacto2015}.
 
-La norma se traslada a este caso en dos pasos. Primero, la distancia: por las calles se anda
-\cifra{rodeo} veces la línea recta, así que 400~m a pie equivalen aproximadamente a
-\cifra{red_radio}~m en línea recta. Segundo, el porcentaje: se exige que al menos el
+La norma se traslada a este caso en dos pasos. Para fijar el radio inicial, se usa el rodeo
+mediano de \cifra{rodeo}: 400~m a pie equivalen aproximadamente a \cifra{red_radio}~m en línea
+recta. La equivalencia resume el rodeo típico y la cobertura a pie se evalúa por separado en
+el apartado~\ref{sec:red-peatonal}. El segundo paso fija que al menos el
 \cifra{norma_extremos_pct}\pc{} de los puntos donde empiezan o acaban viajes tenga una estación a
 esa distancia. Como las redes se diseñan por viajes completos (con estación en los dos extremos),
 se busca el menor porcentaje de viajes cubiertos que lo consigue. Con las redes del
