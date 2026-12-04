@@ -737,13 +737,6 @@ suman el \cifra{cierre_top10}\pc{} de la energía.
 \end{figure}
 
 \subsection{Otros criterios de acceso y tamaño de la red}\label{sec:acogida}
-Con el catálogo posterior de emplazamientos se encontró una alternativa de \cifra{metas_recta_ref_k} estaciones a \cifra{red_radio}~m en recta. Cubre el
-\cifra{metas_recta_ref_pct}\pc{} de los viajes y el \cifra{metas_recta_ref_extremos}\pc{} de
-los extremos. No contradice el apartado~\ref{sec:solape}: usa otros sitios candidatos, y
-llevada a los de la red elegida no llega al objetivo de cobertura. La diferencia es de una
-estación, y la propuesta principal conserva la red de \cifra{red_estaciones} estaciones, con la
-que se han hecho los escenarios de operación y recarga.
-
 Al medir las rutas a pie y rediseñar para un acceso de 500~m, el escenario del
 \cifra{objetivo_pct}\pc{} necesita \cifra{op_pie_k} estaciones. Las metas del 90 y
 95\pc{} requieren \cifra{metas_pie_90_k} y \cifra{metas_pie_95_k}, respectivamente.
@@ -948,8 +941,11 @@ el 95\pc{} bastarían \cifra{rec_t55_util95}~kWh útiles.
 
 El diseño no depende de la política de carga: con un cargador por anclaje, que pide
 \cifra{rec_demanda}~kWh en febrero, el mismo módulo y la misma batería también sirven el
-\cifra{carga_colosseo_t50_autonomia}\pc{} de las horas con poco sol. El sistema autónomo resulta
-defendible cuando evita una acometida cuyo coste compensa la inversión. La selección de la
+\cifra{carga_colosseo_t50_autonomia}\pc{} de las horas con poco sol. El panel atiende primero a
+los patinetes y la batería solo entra cuando el sol no llega, sobre todo por la tarde. Con la luz
+que ahorra no se paga: el sistema autónomo es defendible cuando evita una acometida cuyo coste
+compensa la inversión. Aunque no sea rentable, la estación forma parte de la propuesta final
+porque el enunciado pide dimensionar una estación autónoma. La selección de la
 ubicación, la previsión de demanda y las pruebas anuales se detallan en el
 anexo~\ref{anx:consumo-recarga}.
 
@@ -957,8 +953,9 @@ anexo~\ref{anx:consumo-recarga}.
 El año típico simulado por estación y la sombra de los edificios dan una pérdida anual
 mediana del \cifra{fv_red_sombra}\pc{}. Con la tarifa y los costes de equipo utilizados,
 ninguna de las \cifra{fv_red_opciones} configuraciones con paneles recupera su coste con el
-ahorro eléctrico. Se elige suministro de red para las \cifra{fv_red_red} estaciones.
-Este cribado exige que toda la marquesina quepa sobre acera o zona peatonal cartografiada en
+ahorro eléctrico, así que el estudio de red elige suministro eléctrico para las
+\cifra{fv_red_red} estaciones. La propuesta final lo mantiene en todas salvo Via del Colosseo,
+que lleva el módulo y la batería del apartado anterior porque lo pide el enunciado. Este cribado exige que toda la marquesina quepa sobre acera o zona peatonal cartografiada en
 OpenStreetMap, y eso solo ocurre en \cifra{fv_red_encaje} estaciones. Es una regla más estricta
 que la del caso de diseño, que pide suelo libre de edificios y calzada: Via del Colosseo cumple
 la segunda pero no la primera, así que su marquesina tiene que comprobarse sobre el terreno.
@@ -993,9 +990,10 @@ decide el diseño, y diciembre, con \cifra{rec_t58_dic}~kWh útiles, fija su tam
 demanda y menos sol a la vez quedan horas sin servir. La autonomía cuesta
 \cifra{rec_t61_eur_kg}~€ por kg de CO$_2$ evitado, así que se justifica si evita una acometida
 eléctrica, no por la energía ni por el CO$_2$.
-El estudio de red elige suministro eléctrico en \cifra{fv_red_red} estaciones bajo el
-criterio de recuperación del coste anualizado. Via del Colosseo conserva su función de
-caso de diseño autónomo, pendiente de comprobar sobre el terreno el sitio de la marquesina.
+En el resto de la red los paneles no recuperan su coste, así que la propuesta final conecta a
+la red eléctrica todas las estaciones salvo Via del Colosseo. Esta lleva el módulo y la batería
+aunque no sea rentable, porque el enunciado pide una estación autónoma; queda por comprobar sobre
+el terreno el sitio de la marquesina.
 
 \subsection{Alternativas según el criterio}\label{sec:alternativas}
 El diseño sigue criterios fijados antes de calcular: acceso de \cifra{red_radio}~m en línea recta,
@@ -1125,8 +1123,9 @@ requiere \cifra{peatonal_400_k} estaciones entre los diseños ensayados.
 los emplazamientos, con la autorización urbanística que pida el centro histórico, empezando por
 el sitio de la marquesina de Via del Colosseo; probar en un prototipo el equipo que conmuta el
 cargador entre anclajes y presupuestarlo; obtener la ficha de la batería y el coste de una
-acometida en Via del Colosseo, y repetir la validación con otros meses para separar la
-estacionalidad del crecimiento de febrero.
+acometida en Via del Colosseo; validar con las mismas pruebas la red con una estación menos del
+anexo~\ref{anx:movilidad-detalle}, que cumple la meta por muy poco, y repetir la validación con
+otros meses para separar la estacionalidad del crecimiento de febrero.
 
 \clearpage
 \printbibliography[heading=bibintoc,title={Referencias}]
@@ -1629,6 +1628,28 @@ Variando el número de estaciones, cada estación nueva aporta cada vez menos. A
 \cifra{acogida_x25_60_120} con el criterio relativo; de 160 a 200, solo
 \cifra{acogida_r300_160_200}, \cifra{acogida_r400_160_200}, \cifra{acogida_r500_160_200} y
 \cifra{acogida_x25_160_200}.
+
+\paragraph{Red de \cifra{metas_recta_ref_k} estaciones.}
+Con el catálogo posterior de emplazamientos, el mismo radio de \cifra{red_radio}~m en línea recta
+y la misma separación, la búsqueda encontró una red de \cifra{metas_recta_ref_k} estaciones que
+cumple los criterios por muy poco: cubre el \cifra{metas_recta_ref_pct}\pc{} de los viajes (la
+meta es el 84\pc{}) y el \cifra{metas_recta_ref_extremos}\pc{} de los extremos (la meta es el
+90\pc{}). Dimensionada para atender el 95\pc{} de sus viajes cubiertos, necesita
+\cifra{alt127_flota} patinetes y \cifra{alt127_anclajes} anclajes y atiende
+\cifra{alt127_atendidos} viajes en febrero (\cifra{alt127_servicio}\pc{} de los cubiertos).
+Frente a la red elegida ahorra una estación, \cifra{alt127_anclajes_menos} anclajes y
+\cifra{alt127_patinetes_menos} patinetes, a cambio de \cifra{alt127_atendidos_menos} viajes
+atendidos menos en el mes y unos \cifra{alt127_margen_menos}~€ menos de margen al año; con los
+costes de referencia del apartado~\ref{sec:alternativas}, el ahorro podría compensar esa pérdida.
+
+Aun así se mantiene la red de \cifra{red_estaciones} estaciones. La de
+\cifra{metas_recta_ref_k} queda en el límite de la meta, y llevada a los sitios candidatos de la
+red elegida ya no la alcanza. La elegida cubre el \cifra{red_pct}\pc{} de los viajes y el
+\cifra{red_extremos_pct}\pc{} de los extremos y atiende el \cifra{cierre_pct_cub}\pc{} de los
+cubiertos: ese margen protege el servicio si la demanda de otros meses se reparte de otra forma,
+algo que con un solo mes de datos no se puede comprobar. Además, la operación, la carga y la
+estación de diseño solo se han probado con la red elegida. Validar la red de
+\cifra{metas_recta_ref_k} con esas mismas pruebas queda como trabajo futuro.
 
 % ------------------------------------------------------------------------------------------
 \subsection*{Operación del rediseño peatonal}

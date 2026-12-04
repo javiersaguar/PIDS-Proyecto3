@@ -30,7 +30,7 @@ Más preguntas en [preguntas_defensa.md](preguntas_defensa.md). La demo tiene su
 | 84,4 % | Viajes **cubiertos** (estación a 300 m en origen y destino) | Viajes atendidos |
 | 90,7 % | **Extremos** (orígenes y destinos) a 300 m | Viajes cubiertos |
 | 18,6 kWh/día | Energía que reciben las **baterías** de toda la red | La tomada de la red eléctrica (578 kWh en febrero) |
-| 128 / 127 | Red adoptada / mínimo de la búsqueda en recta de la matriz T101 | La misma red |
+| 128 | Red adoptada (en el entorno de sus sitios no hay ninguna menor; el mínimo está entre 124 y 128) | El óptimo demostrado |
 | 400 / 484 / 978 | Patinetes adoptados / de diseño / anclajes | |
 
 ## Láminas
@@ -131,9 +131,9 @@ y separación. La maqueta es ilustrativa y el estudio de sombras se hizo por sep
 menos. Para el 84 % de los viajes harían falta 155 estaciones a 400 m andando, o 102 a 500 m;
 a 300 m andando no encontramos ninguna red que llegue.
 
-**Si preguntan:** la tabla da 127 en línea recta porque una búsqueda posterior bajó una con
-otros sitios candidatos; con los de nuestra red no hay ninguna de 127 que llegue al objetivo, así
-que usamos la de 128.
+**Si preguntan:** con otros sitios candidatos salió una red de 127 que cumple por muy poco (84,07 %
+de viajes y 90,25 % de extremos) y, con nuestros sitios, no llega. Nos quedamos con la de 128 por
+margen frente a otros meses; validar la de 127 es trabajo futuro (anexo E).
 
 ### XII. Los cargadores (Javier, 30 s)
 

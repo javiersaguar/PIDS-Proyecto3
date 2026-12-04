@@ -99,9 +99,14 @@ separación mínima de 375 m, que busca el menor número de estaciones que cubre
 **¿No bastarían menos de 128?**
 Entre los 3 160 sitios cercanos a la red elegida no hay ninguna de 127 o menos que llegue al
 objetivo sin tolerancia; con el resto no se ha podido descartar y el mínimo queda entre 124 y 128.
-La red de 127 del catálogo posterior de emplazamientos usa otros sitios y, llevada a los de la red elegida, no
-llega al 84 %. Se mantiene la de 128.
-*Respaldo:* T112, `resultados/tablas/movilidad/T112_minimo_estaciones.csv`.
+Con otros sitios candidatos salió una de 127 que cumple por muy poco (84,07 % de viajes y 90,25 %
+de extremos, con metas de 84 y 90) y que, llevada a nuestros sitios, no llega. Ahorraría una
+estación, 7 anclajes y 27 patinetes a cambio de 195 viajes atendidos menos en febrero, y podría
+salir algo más barata. Nos quedamos con la de 128 porque cubre el 84,4 % y atiende el 95,6 % de
+los cubiertos: ese margen protege el servicio si otros meses se comportan distinto, y es la única
+probada con la operación, la carga y la estación solar. Validar la de 127 queda como trabajo futuro.
+*Respaldo:* T112, `resultados/tablas/movilidad/T112_minimo_estaciones.csv`; T101,
+`resultados/tablas/movilidad/T101_beneficio.csv`; anexo E de la memoria.
 
 **¿Y si la distancia se mide andando por las calles?**
 Con la red actual, el 90,5 % de los extremos queda a menos de 400 m a pie. Si se exige el
@@ -200,6 +205,13 @@ batería guarda el sol del mediodía para la tarde. Diciembre pide 2,0 kWh útil
 No en los casos probados: con un 25 % más de demanda, un 40 % menos de sol o las dos cosas a la
 vez no queda energía sin servir en el año típico.
 *Respaldo:* T60, `resultados/tablas/estacion_recarga/T60_dias.csv` (análisis de estrés).
+
+**¿Por qué solo una estación con paneles?**
+Porque en ninguna estación los paneles recuperan su coste con la luz que ahorran: el estudio de
+toda la red elige la red eléctrica. Via del Colosseo lleva panel y batería aunque no sea rentable,
+porque el enunciado pide dimensionar una estación autónoma. La batería solo entra cuando el panel
+no cubre la demanda, sobre todo por la tarde.
+*Respaldo:* T109, `resultados/tablas/estacion_recarga/T109_resumen.csv`; T55.
 
 **¿Compensa económicamente?**
 No por la energía: 5 649 € de inversión y 466 € al año, frente a 39 € al año cargando de la red

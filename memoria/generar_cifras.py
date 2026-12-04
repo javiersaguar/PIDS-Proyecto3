@@ -925,6 +925,21 @@ def cifras() -> dict[str, str]:
         "metas_recta_ref_pct": num(meta_recta.pct_cubiertas, 2),
         "metas_recta_ref_extremos": num(meta_recta.pct_extremos, 2),
     }
+    # La red de 127 frente a la adoptada (T101): mismo radio y meta, dimensionada al 95 % de sus cubiertos.
+    d127 = dimensionado.loc[meta_recta.red_id]
+    adoptada = leer("movilidad/T101_beneficio.csv").set_index("opcion").loc["recta_r300_referencia:archivado"]
+    assert num(adoptada.estaciones) == c["red_estaciones"] and int(d127.estaciones) == int(meta_recta.estaciones)
+    alternativa127 = leer("movilidad/T101_beneficio.csv").set_index("opcion").loc[f"{meta_recta.red_id}:fijo"]
+    c |= {
+        "alt127_flota": num(d127.flota),
+        "alt127_anclajes": num(d127.anclajes),
+        "alt127_atendidos": num(d127.n_atendido),
+        "alt127_servicio": num(d127.pct_atendidos_cubiertos, 2),
+        "alt127_atendidos_menos": num(adoptada.n_atendido - d127.n_atendido),
+        "alt127_patinetes_menos": num(adoptada.flota - d127.flota),
+        "alt127_anclajes_menos": num(adoptada.anclajes - d127.anclajes),
+        "alt127_margen_menos": num(round(adoptada.margen_parcial_anio_eur - alternativa127.margen_parcial_anio_eur, -1)),
+    }
     for meta in (90, 95):
         red_meta = metas.loc[("pie", "r500", meta)]
         diseno_meta = dimensionado.loc[red_meta.red_id]

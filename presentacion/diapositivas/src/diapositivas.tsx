@@ -256,7 +256,8 @@ export const DIAPOSITIVAS: Diapositiva[] = [
           <Texto>
             El panel produce a mediodía y los patinetes se cargan por la tarde: la batería guarda la energía entre medias. Así la
             estación no necesita la red en febrero, ni con un 40 % menos de sol. La luz que ahorra vale solo {num(d.diseno.red_anual)} € al año:
-            compensa cuando evita llevar un cable de la red eléctrica hasta la estación.
+            compensa cuando evita llevar un cable de la red eléctrica hasta la estación. Las demás estaciones van a la red; esta
+            lleva panel aunque no sea rentable, porque el enunciado pide una estación autónoma.
           </Texto>
           <Cifras items={[["445 W", "un panel solar"], [`${num(d.diseno.bateria)} kWh`, "de batería"], [`${num(d.diseno.inversion)} €`, "de inversión"]]} />
         </div>
@@ -320,13 +321,13 @@ export const DIAPOSITIVAS: Diapositiva[] = [
                 {(["recta", "pie"] as const).map((dist) => (
                   <tr key={dist}>
                     <th scope="row">{dist === "recta" ? "En línea recta" : "Andando"}</th>
-                    {[300, 400, 500].map((u) => <td key={u}>{celda84(d, dist, u)}</td>)}
+                    {[300, 400, 500].map((u) => <td key={u}>{dist === "recta" && u === d.red.radio ? num(d.red.k) : celda84(d, dist, u)}</td>)}
                   </tr>
                 ))}
               </tbody>
             </table>
             <p className="nota">
-              Nuestra red es la de 300 m en línea recta ({num(d.red.k)}; una búsqueda posterior bajó a {celda84(d, "recta", 300)}).
+              Nuestra red es la de {num(d.red.radio)} m en línea recta ({num(d.red.k)} estaciones).
               —: no encontramos ninguna red que llegue.
             </p>
           </Aparece>
@@ -398,7 +399,7 @@ export const DIAPOSITIVAS: Diapositiva[] = [
           {[
             ["Movilidad", `${num(d.red.k)} estaciones`, `Con ${num(d.inventario.flota)} patinetes y ${num(d.inventario.anclajes)} anclajes se sirve el ${pc(d.inventario.pct)} de los viajes con estación cerca.`],
             ["Consumo", `${num(d.consumo.a_kwh_dia, 1)} kWh al día`, "Es poca energía: basta un cargador por estación."],
-            ["Recarga", "445 W y 4 kWh", `En ${d.emplazamiento.direccion}, un panel y una batería bastan en febrero. Compensa si evita llevar la red hasta allí.`],
+            ["Recarga", "445 W y 4 kWh", `En ${d.emplazamiento.direccion}, un panel y una batería bastan todo el año. Las demás estaciones, a la red.`],
           ].map(([t, c, x], i) => (
             <Aparece key={t} retardo={0.5 + 0.2 * i}>
               <div className="cifra-nombre">{t}</div>
