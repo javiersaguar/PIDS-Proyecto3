@@ -1,0 +1,6 @@
+caso,metodo,vecindad_m,candidatos,k,cubiertos,objetivo,cota_inferior,estado,mensaje,segundos
+local,Quitar una estación y reparar,,8550,128.000000000,19652.000000000,19631,,,,1720
+vec150,"MILP, tolerancia 0, k ≤ 127",150.000000000,3160,,,19631,,2.000000000,The problem is infeasible. (HiGHS Status 8: model_status is Infeasible; primal_status is None),528
+vec150_red,"MILP, tolerancia 0, k ≤ 127",150.000000000,3647,,,19631,,1.000000000,Time limit reached. (HiGHS Status 13: model_status is Time limit reached; primal_status is None),5403
+vec250,"MILP, tolerancia 0, k ≤ 127",250.000000000,6878,,,19631,,1.000000000,Time limit reached. (HiGHS Status 13: model_status is Time limit reached; primal_status is None),5431
+completo,"MILP, tolerancia 0, k ≤ 127",,8550,,,19631,,1.000000000,Time limit reached. (HiGHS Status 13: model_status is Time limit reached; primal_status is None),5450
