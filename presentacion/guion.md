@@ -108,7 +108,7 @@ solo pierde el 1,5 %.
 
 **Decir:** Un panel de 445 W y una batería de 4 kWh. El panel produce a mediodía y los
 patinetes se cargan por la tarde; la batería guarda la energía entre medias. En febrero no
-necesita la red, ni con un 40 % menos de sol. Cuesta 5 649 €, y la luz que ahorra vale 37 € al
+necesita la red, ni con un 40 % menos de sol. Cuesta 5 649 €, y la luz que ahorra vale 39 € al
 año: compensa cuando evita llevar un cable de la red eléctrica hasta la estación.
 
 **Si preguntan:** de los 4 kWh se usan 3,6; el coste anual es de 466 €.
@@ -131,8 +131,9 @@ y separación. La maqueta es ilustrativa y el estudio de sombras se hizo por sep
 menos. Para el 84 % de los viajes harían falta 155 estaciones a 400 m andando, o 102 a 500 m;
 a 300 m andando no encontramos ninguna red que llegue.
 
-**Si preguntan:** la tabla da 127 en línea recta porque una búsqueda posterior bajó una; la
-red que usamos es la de 128.
+**Si preguntan:** la tabla da 127 en línea recta porque una búsqueda posterior bajó una con
+otros sitios candidatos; con los de nuestra red no hay ninguna de 127 que llegue al objetivo, así
+que usamos la de 128.
 
 ### XII. Los cargadores (Javier, 30 s)
 

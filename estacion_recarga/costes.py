@@ -3,7 +3,9 @@
 Fuentes (respuestas archivadas en datos/externos/ con su `.meta.json`):
 
 - Precio de la electricidad: Eurostat `nrg_pc_205`, Italia, consumidores no domésticos de menos
-  de 20 MWh/año (banda IA), sin IVA (recuperable para un operador), semestres de 2021.
+  de 20 MWh/año (banda IA), sin IVA (recuperable para un operador). El valor central es el del
+  primer semestre de 2026 (`X_VAT_2026S1`), el mismo que valora la red en T105–T110; los
+  semestres de 2021, año de los datos de movilidad, quedan como sensibilidad.
 - Tipo de cambio: BCE, media anual USD por EUR.
 - Inversión y operación: NREL/NLR Annual Technology Baseline 2024, FV residencial (precio del
   sistema en $/W DC y O&M fijo en $/kW DC·año) y batería residencial (componentes de coste para
@@ -19,6 +21,7 @@ import json
 import sys
 from datetime import datetime, timezone
 
+import numpy as np
 import pandas as pd
 
 from comun.config import ruta
@@ -69,8 +72,21 @@ def leer(clave):
     return (EXTERNOS / carpeta / nombre).read_bytes()
 
 
+def tarifa_2026():
+    """€/kWh sin IVA de Italia, banda IA, 2026-S1, de la respuesta archivada con su ficha."""
+    destino = EXTERNOS / "costes" / "eurostat_it_2026s1_ia.json"
+    meta = json.loads(destino.with_name("eurostat_it_2026s1_ia.meta.json").read_text(encoding="utf-8"))
+    crudo = destino.read_bytes()
+    assert hashlib.sha256(crudo).hexdigest() == meta["sha256"], "La respuesta de Eurostat 2026-S1 no coincide con su ficha"
+    valor = float(json.loads(crudo)["value"]["0"])
+    referencia = cargar_ajustes()["carga_red_anual"]["tarifa_eurostat_ia_eur_kwh"]
+    assert np.isclose(valor, referencia), "La tarifa de T105 no coincide con la de Eurostat archivada"
+    return valor
+
+
 def precio_electricidad():
-    """€/kWh de 2021 (media de los dos semestres) por tratamiento fiscal: X_TAX, X_VAT, I_TAX."""
+    """€/kWh por tratamiento fiscal: X_TAX, X_VAT e I_TAX de 2021 (media de los dos semestres) y
+    X_VAT_2026S1, la tarifa central del proyecto."""
     js = json.loads(leer("eurostat"))
     dims, tam = js["id"], js["size"]
     idx = {d: js["dimension"][d]["category"]["index"] for d in dims}
@@ -84,6 +100,8 @@ def precio_electricidad():
                 pos = pos * n + k
             vals.append(js["value"][str(pos)])
         salida[imp] = {"semestres": dict(zip(idx["time"], vals)), "media": sum(vals) / len(vals)}
+    actual = tarifa_2026()
+    salida["X_VAT_2026S1"] = {"semestres": {"2026-S1": actual}, "media": actual}
     return salida
 
 

@@ -227,7 +227,7 @@ def control_colosseo():
     with np.load(ruta("viajes_limpios").parent / "T106_febrero_carga_ac.npz", allow_pickle=False) as p:
         indice, = np.flatnonzero(p["station_id"] == ficha.station_id)
         compartida = pd.Series(p["kwh_hora"][indice], index=balance.horas_febrero())
-    anterior = balance.demanda_febrero(ficha.station_id)
+    anterior = balance.demanda_febrero(ficha.station_id, perfil="t50")
     bat = balance.Bateria.del_enunciado(f"b{int(ficha.bateria_nominal_kwh)}")
     solar = ficha.kwp * balance.solar_febrero_kwp()
     baja = cargar_ajustes()["diseno"]["produccion_baja"]
@@ -241,8 +241,11 @@ def control_colosseo():
                           "pico_demanda_w": 1000 * demanda.max(), "red_kwh": i["red_kwh"],
                           "autonomia_horas_pct": i["autonomia_horas_pct"]})
     tabla = pd.DataFrame(filas)
-    np.testing.assert_allclose(tabla.iloc[0].demanda_kwh, ficha.demanda_feb_kwh, atol=1e-6)
-    np.testing.assert_allclose(tabla.iloc[0].autonomia_horas_pct, ficha.autonomia_ref_pct, atol=1e-6)
+    # La ficha de T55 se calcula con el perfil de `diseno.perfil_demanda`: esa fila la reproduce.
+    perfil = {"t50": "T55", "compartidos": "compartidos"}[cargar_ajustes()["diseno"]["perfil_demanda"]]
+    control = tabla.query("demanda == @perfil and clima == 'normal'").iloc[0]
+    np.testing.assert_allclose(control.demanda_kwh, ficha.demanda_feb_kwh, atol=1e-6)
+    np.testing.assert_allclose(control.autonomia_horas_pct, ficha.autonomia_ref_pct, atol=1e-6)
     return tabla
 
 

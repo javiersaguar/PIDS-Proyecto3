@@ -96,6 +96,13 @@ separación mínima de 375 m, que busca el menor número de estaciones que cubre
 128 estaciones.
 *Respaldo:* `docs/estudio_ubicacion.md`; T27–T28.
 
+**¿No bastarían menos de 128?**
+Entre los 3 160 sitios cercanos a la red elegida no hay ninguna de 127 o menos que llegue al
+objetivo sin tolerancia; con el resto no se ha podido descartar y el mínimo queda entre 124 y 128.
+La red de 127 del catálogo posterior de emplazamientos usa otros sitios y, llevada a los de la red elegida, no
+llega al 84 %. Se mantiene la de 128.
+*Respaldo:* T112, `resultados/tablas/movilidad/T112_minimo_estaciones.csv`.
+
 **¿Y si la distancia se mide andando por las calles?**
 Con la red actual, el 90,5 % de los extremos queda a menos de 400 m a pie. Si se exige el
 objetivo con distancias a pie, a 300 m no encontramos ninguna red que llegue al 84 % (la mejor
@@ -148,7 +155,8 @@ menos de 300 m.
 
 **¿Cuánta energía pide la red?**
 Con el modelo de referencia (13,5 Wh/km), unos 18,6 kWh al día en batería; 578 kWh en febrero
-desde la red, con un pico de 4,22 kW. Más de la mitad (53 %) llega sin sol.
+desde la red con un cargador compartido por estación, con un pico de cuarto de hora de 3,35 kW.
+Más de la mitad (54,6 %) se consume con el sol por debajo de 10°.
 *Respaldo:* T40, T50; diapositiva «La energía de la red».
 
 **¿Por qué dos modelos de consumo?**
@@ -178,23 +186,24 @@ elegida, junto al metro Colosseo, pierde un 1,5 % frente al 52 % o más de las o
 
 **¿Por qué un solo módulo?**
 Con un módulo de 445 W y la batería de 4 kWh (3,6 útiles) se sirven sin red el 100 % de las
-horas con demanda de febrero, también con un 40 % menos de sol. Más módulos solo aumentan el
+horas con demanda de febrero con el cargador compartido, también con un 40 % menos de sol. Con
+un cargador por anclaje el mismo diseño también llega al 100 %. Más módulos solo aumentan el
 vertido.
 *Respaldo:* T54–T55; diapositiva «El diseño de la estación».
 
 **¿Para qué la batería si el sol sobra?**
 Porque la demanda es de tarde. Sin batería no se pasa de la mitad de las horas sin red; la
-batería guarda el sol del mediodía para la tarde. Diciembre pide 2,5 kWh útiles y fija su tamaño.
+batería guarda el sol del mediodía para la tarde. Diciembre pide 2,0 kWh útiles y fija su tamaño.
 *Respaldo:* T54, T58; ficha de la estación en el capítulo Energía del mapa.
 
 **¿Falla alguna vez?**
-Solo en el peor caso combinado de más demanda y menos sol: el 7 de diciembre quedan 0,10 kWh
-sin servir.
+No en los casos probados: con un 25 % más de demanda, un 40 % menos de sol o las dos cosas a la
+vez no queda energía sin servir en el año típico.
 *Respaldo:* T60, `resultados/tablas/estacion_recarga/T60_dias.csv` (análisis de estrés).
 
 **¿Compensa económicamente?**
-No por la energía: 5 649 € de inversión y 466 € al año, frente a 37 € al año cargando de la red.
-Evita 35 kg de CO₂ al año, a 12,2 € por kg. Se justifica si evita una acometida eléctrica en el
+No por la energía: 5 649 € de inversión y 466 € al año, frente a 39 € al año cargando de la red
+a 0,3887 €/kWh (Eurostat, Italia, 2026-S1). Evita 26 kg de CO₂ al año, a 16,5 € por kg. Se justifica si evita una acometida eléctrica en el
 centro histórico.
 *Respaldo:* T59, precios del ATB de NREL 2024; diapositiva «El diseño de la estación».
 

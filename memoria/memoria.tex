@@ -226,7 +226,7 @@ responde a un apartado del enunciado: fija con datos los parámetros que usan la
     0. Exploración & Viajes originales y meteorología & Viajes elegibles y parámetros de diseño \\
     1. Movilidad & Viajes elegibles y lugares candidatos & Matrices origen-destino, estaciones, anclajes y flota \\
     2. Consumo & Viajes atendidos por la red & Energía por viaje, patinete y estación \\
-    3. Estación de recarga & Demanda de una estación y datos solares & Paneles y batería \\
+    3. Estación de recarga & Demanda de cada estación y datos solares & Carga de la red, paneles y batería \\
     4. Conclusiones & Resultados anteriores & Recomendación y límites \\
     \bottomrule
   \end{tabularx}
@@ -484,7 +484,8 @@ Otros \cifra{ubic_nocub_dos} necesitarían dos estaciones nuevas.
 
 \subsubsection{Finalistas y decisión}
 Para no quedarse con una sola opción, se calcula con el mismo método la red de 250~m
-(estaciones separadas al menos 312~m) y la de 350~m (475~m); en cada radio se toma la separación
+(estaciones separadas al menos \cifra{red_radio_menor_sep}~m) y la de \cifra{red_alternativa_radio}~m
+(\cifra{red_alternativa_sep}~m); en cada radio se toma la separación
 a partir de la cual las pruebas dejan de compensar separar más. La de 250~m cumple el objetivo con
 \cifra{red_radio_menor_k} estaciones a \cifra{red_radio_menor}~m, y la de menos estaciones, con
 \cifra{red_alternativa_k} a \cifra{red_alternativa_radio}~m (\cifra{red_alternativa_pct}\pc{}).
@@ -503,8 +504,8 @@ La red elegida queda primera con la misma importancia (puntuación \cifra{ubic_t
 el \cifra{ubic_topsis_primera}\pc{} de los sorteos; entre las de \cifra{red_radio}~m, en el
 \cifra{ubic_topsis_r300_primera}\pc{}. La de \cifra{red_alternativa_radio}~m gana más sorteos
 (\cifra{ubic_topsis_r350_primera}\pc{}) porque tiene menos estaciones, pero obliga a andar más de
-lo que marca la referencia del apartado~\ref{sec:objetivo}: 350~m en recta son unos 466~m por la
-calle, y en las zonas con barreras solo deja el \cifra{ubic_pie_r350}\pc{} de los viajes medidos
+lo que marca la referencia del apartado~\ref{sec:objetivo}: \cifra{red_alternativa_radio}~m en
+recta son unos \cifra{red_alternativa_pie_m}~m por la calle, y en las zonas con barreras solo deja el \cifra{ubic_pie_r350}\pc{} de los viajes medidos
 a menos de 400~m a pie, frente al \cifra{ubic_pie_pct}\pc{} de la elegida. La de
 \cifra{red_radio_menor}~m llega al \cifra{ubic_pie_r250}\pc{}, pero necesita
 \cifra{red_radio_menor_k} estaciones.
@@ -706,7 +707,7 @@ déficit, así que con esta queda algo más de margen. Sin rebalanceo solo se at
 
 También se simula la batería de cada patinete. Con carga en el anclaje y una reserva del
 \cifra{consumo_reserva}\pc{} no se pierde ningún viaje por falta de batería, algo esperable
-porque un viaje gasta de media un 5\pc{} de la batería. Con el doble de consumo se pierden
+porque un viaje gasta de media un \cifra{consumo_viaje_bateria_pct}\pc{} de la batería. Con el doble de consumo se pierden
 \cifra{cierre_bat_doble} viajes, y sin recarga en los anclajes los rechazos empiezan a los
 \cifra{cierre_sinrec_dias} días, suman \cifra{cierre_sinrec_rechazos} y el servicio cae al
 \cifra{cierre_sinrec_pct}\pc{}. \textbf{La carga en la propia estación es imprescindible.}
@@ -736,11 +737,12 @@ suman el \cifra{cierre_top10}\pc{} de la energía.
 \end{figure}
 
 \subsection{Otros criterios de acceso y tamaño de la red}\label{sec:acogida}
-Con el catálogo posterior de emplazamientos se encontró una alternativa de
-\cifra{metas_recta_ref_k} estaciones a \cifra{red_radio}~m en recta. Cubre el
+Con el catálogo posterior de emplazamientos se encontró una alternativa de \cifra{metas_recta_ref_k} estaciones a \cifra{red_radio}~m en recta. Cubre el
 \cifra{metas_recta_ref_pct}\pc{} de los viajes y el \cifra{metas_recta_ref_extremos}\pc{} de
-los extremos. La propuesta principal conserva la red de \cifra{red_estaciones} estaciones
-como referencia para comparar los escenarios de operación y recarga.
+los extremos. No contradice el apartado~\ref{sec:solape}: usa otros sitios candidatos, y
+llevada a los de la red elegida no llega al objetivo de cobertura. La diferencia es de una
+estación, y la propuesta principal conserva la red de \cifra{red_estaciones} estaciones, con la
+que se han hecho los escenarios de operación y recarga.
 
 Al medir las rutas a pie y rediseñar para un acceso de 500~m, el escenario del
 \cifra{objetivo_pct}\pc{} necesita \cifra{op_pie_k} estaciones. Las metas del 90 y
@@ -898,7 +900,9 @@ PVWatts queda un \cifra{rec_t53_pvwatts_bajo}\pc{} por debajo de la media de PVG
 él es conservador.
 
 \subsubsection{Balance horario y diseño}
-El dimensionado inicial compara, para cada hora del perfil anterior de demanda, lo que producen los paneles y lo que piden los patinetes.
+El dimensionado compara, para cada hora de febrero, lo que producen los paneles y lo que pide la
+estación con el cargador compartido del apartado anterior (\cifra{carga_colosseo_kwh}~kWh AC en el
+mes).
 
 La cuenta es sencilla: lo que producen los paneles va primero a cargar patinetes; lo que sobra
 se guarda en la batería fija de la estación; lo que falta sale de la batería y, si no queda, de la
@@ -942,8 +946,9 @@ llegar al 90, al 95 y al 100\pc{}: subir de objetivo no cuesta más.
 demanda servidas sin red también con producción baja. En febrero esa batería tiene margen: para
 el 95\pc{} bastarían \cifra{rec_t55_util95}~kWh útiles.
 
-Con el nuevo perfil de carga compartida se verifica el \cifra{carga_colosseo_autonomia}\pc{}
-de autonomía de febrero incluso con un 40\pc{} menos de sol. El sistema autónomo resulta
+El diseño no depende de la política de carga: con un cargador por anclaje, que pide
+\cifra{rec_demanda}~kWh en febrero, el mismo módulo y la misma batería también sirven el
+\cifra{carga_colosseo_t50_autonomia}\pc{} de las horas con poco sol. El sistema autónomo resulta
 defendible cuando evita una acometida cuyo coste compensa la inversión. La selección de la
 ubicación, la previsión de demanda y las pruebas anuales se detallan en el
 anexo~\ref{anx:consumo-recarga}.
@@ -953,6 +958,10 @@ El año típico simulado por estación y la sombra de los edificios dan una pér
 mediana del \cifra{fv_red_sombra}\pc{}. Con la tarifa y los costes de equipo utilizados,
 ninguna de las \cifra{fv_red_opciones} configuraciones con paneles recupera su coste con el
 ahorro eléctrico. Se elige suministro de red para las \cifra{fv_red_red} estaciones.
+Este cribado exige que toda la marquesina quepa sobre acera o zona peatonal cartografiada en
+OpenStreetMap, y eso solo ocurre en \cifra{fv_red_encaje} estaciones. Es una regla más estricta
+que la del caso de diseño, que pide suelo libre de edificios y calzada: Via del Colosseo cumple
+la segunda pero no la primera, así que su marquesina tiene que comprobarse sobre el terreno.
 El anexo~\ref{anx:solar-red} documenta el mapa de sombras, el contraste con PVGIS, las
 recolocaciones y el umbral de rentabilidad.
 
@@ -967,7 +976,8 @@ Con rutas por toda la ciudad, el \cifra{peatonal_ref_400_extremos}\pc{} de los e
 queda a menos de 400~m a pie. En febrero se atienden \cifra{cierre_atendidos} de \cifra{cierre_solicitudes}
 solicitudes (\cifra{cierre_pct_total}\pc{} del total y \cifra{cierre_pct_cub}\pc{} de las
 cubiertas), y el \cifra{inv_peor_semana_pct}\pc{} de las cubiertas en la semana de menos
-servicio. El diseño mantiene el rebalanceo nocturno y propone repartir la carga entre los anclajes.
+servicio. El diseño mantiene el rebalanceo nocturno y un cargador por estación que atiende a
+los patinetes por orden de llegada.
 
 \textbf{Consumo.} Reponer la energía de los viajes atendidos pide \cifra{consumo_sim_a}~kWh al
 día con el modelo de referencia. El modelo físico, al contar el desnivel, cambia cuál es la estación de
@@ -977,16 +987,15 @@ estación se dimensiona con el modelo de referencia del enunciado.
 \textbf{Estación de recarga.} En Via del Colosseo bastan \cifra{rec_t55_modulos} módulo de
 445~W y la batería de \cifra{rec_t55_bat}~kWh para servir sin red el
 \cifra{carga_colosseo_autonomia}\pc{} de las horas con demanda de febrero con carga compartida,
-también con un 40\pc{} menos de sol. Con el perfil anterior de T50, el diseño cubre todos los meses
-del año típico. Sin batería no se pasa del
-\cifra{rec_t55_sinbat_max}\pc{}, porque la demanda llega por la tarde: la batería decide el
-diseño, y diciembre, con \cifra{rec_t58_dic}~kWh útiles, fija su tamaño. Solo la combinación de
-más demanda y menos sol en el peor diciembre deja horas sin servir. La autonomía cuesta
+también con un 40\pc{} menos de sol, y el diseño cubre todos los meses del año típico. Sin batería
+no se pasa del \cifra{rec_t55_sinbat_max}\pc{}, porque la demanda llega por la tarde: la batería
+decide el diseño, y diciembre, con \cifra{rec_t58_dic}~kWh útiles, fija su tamaño. Ni con más
+demanda y menos sol a la vez quedan horas sin servir. La autonomía cuesta
 \cifra{rec_t61_eur_kg}~€ por kg de CO$_2$ evitado, así que se justifica si evita una acometida
 eléctrica, no por la energía ni por el CO$_2$.
 El estudio de red elige suministro eléctrico en \cifra{fv_red_red} estaciones bajo el
 criterio de recuperación del coste anualizado. Via del Colosseo conserva su función de
-caso de diseño autónomo.
+caso de diseño autónomo, pendiente de comprobar sobre el terreno el sitio de la marquesina.
 
 \subsection{Alternativas según el criterio}\label{sec:alternativas}
 El diseño sigue criterios fijados antes de calcular: acceso de \cifra{red_radio}~m en línea recta,
@@ -1022,7 +1031,8 @@ La falta de patinetes y de plazas limita el servicio en esos escenarios.
 
 \textbf{Criterio económico.} Cada viaje atendido ingresa de media \cifra{alt_ingreso_viaje}~€ con
 la tarifa del apartado de datos; el año se toma como febrero repetido (×\cifra{alt_anualizador})
-y se resta la electricidad \cite{eurostat_precios}. Los últimos patinetes aportan poco: de
+y se resta la electricidad a \cifra{carga_precio_kwh}~€/kWh \cite{eurostatia2026}. Los últimos
+patinetes aportan poco: de
 \cifra{alt_375_flota} a \cifra{flota_min} se ganan \cifra{alt_375_viajes} viajes, unos
 \cifra{alt_375_umbral}~€ al año por patinete, y de 300 a \cifra{flota_min}, \cifra{alt_300_viajes}
 viajes y unos \cifra{alt_300_umbral}~€ por patinete. Con las partidas publicadas para patinetes
@@ -1067,7 +1077,8 @@ requiere \cifra{peatonal_400_k} estaciones entre los diseños ensayados.
         prueba fuera de muestra. La estacionalidad del año es un escenario, no un dato.
   \item La demanda observada es la de un servicio sin estaciones; parte de ella no tendría
         sentido con estaciones (el \cifra{circulares_pct}\pc{} son viajes circulares y, con
-        300~m, andar a las estaciones tarda más que el viaje en cuatro de cada diez).
+        300~m, andar a las estaciones tarda más que el viaje en el
+        \cifra{andar_supera_300_pct}\pc{} de los viajes).
   \item Todo el mes rigió el toque de queda nacional de 22 a 5~h \cite{dpcm2021}: la demanda
         nocturna observada no se extrapola a un mes sin restricciones. No se controlan otras
         medidas sanitarias del mes.
@@ -1101,16 +1112,21 @@ requiere \cifra{peatonal_400_k} estaciones entre los diseños ensayados.
         seguridad eléctrica y el coste del reparto en un prototipo.
   \item La sombra se estima con las alturas OSM y, cuando faltan, se aproxima a partir de las
         plantas. El balance es horario: dentro de una hora se compensan producción y demanda.
-  \item La valoración de la energía de la red usa la tarifa no doméstica italiana de Eurostat.
-        El presupuesto del caso solar usa precios residenciales de Estados Unidos pasados a
-        euros y omite la marquesina, las emisiones de fabricación y la acometida.
+  \item Toda la energía se valora con una sola tarifa, la no doméstica italiana de Eurostat del
+        primer semestre de 2026 sin IVA \cite{eurostatia2026}; la de 2021, año de los datos, era
+        más baja \cite{eurostat_precios}. El presupuesto del caso solar usa precios residenciales
+        de Estados Unidos pasados a euros y omite la marquesina, las emisiones de fabricación y
+        la acometida.
+  \item El cribado fotovoltaico de la red exige más espacio peatonal que el caso de diseño: la
+        marquesina de Via del Colosseo cabe en suelo libre, pero no sobre la acera cartografiada.
 \end{itemize}
 
 \textbf{Trabajo futuro.} Comprobar sobre el terreno el acceso, el espacio libre y las sombras de
-los emplazamientos, con la autorización urbanística que pida el centro histórico; obtener la
-ficha de la batería y el coste de una acometida en Via del Colosseo; repetir la validación con
-otros meses para separar la estacionalidad del crecimiento de febrero, y comparar la producción
-solar horaria con la demanda de carga compartida en todos los emplazamientos.
+los emplazamientos, con la autorización urbanística que pida el centro histórico, empezando por
+el sitio de la marquesina de Via del Colosseo; probar en un prototipo el equipo que conmuta el
+cargador entre anclajes y presupuestarlo; obtener la ficha de la batería y el coste de una
+acometida en Via del Colosseo, y repetir la validación con otros meses para separar la
+estacionalidad del crecimiento de febrero.
 
 \clearpage
 \printbibliography[heading=bibintoc,title={Referencias}]
@@ -1149,13 +1165,16 @@ para que el óptimo no quede en el borde.
     \midrule
     Limpieza y exploración & Carpeta \nb{exploracion/}: \nb{T10_limpieza.ipynb} a \nb{T18_tarifa_ingresos.ipynb} \\
     Matrices origen-destino & \nb{movilidad/T20_matrices_od.ipynb} a \nb{T23_indicadores_lineas_deseo.ipynb} \\
-    Localización de estaciones & \nb{movilidad/T24_candidatos_estacion.ipynb} a \nb{T30_validacion_temporal.ipynb}, \nb{movilidad/ubicacion.py} y \nb{movilidad/accesibilidad.py} \\
+    Localización de estaciones & \nb{movilidad/T24_candidatos_estacion.ipynb} a \nb{T30_validacion_temporal.ipynb}, \nb{movilidad/ubicacion.py}, \nb{movilidad/accesibilidad.py} y \nb{movilidad/minimo_estaciones.py} (cota del mínimo) \\
     Inventario y flota & \nb{movilidad/inventario.py}, \nb{T31_asignacion_estaciones.ipynb}, \nb{T32_inventario.ipynb} y \nb{T34_curva_flota.ipynb} \\
     Operación y despliegue & \nb{movilidad/T33_T39_cierre.ipynb} y \nb{movilidad/T80_T81_capacidad.ipynb} \\
     Criterios de acceso & \nb{movilidad/criterios.yaml}, \nb{acogida.py}, \nb{redes_acogida.py}, \nb{dimensionado_acogida.py} y \nb{barrido_acogida.py} \\
     Red peatonal y operación & \nb{movilidad/red_peatonal.py}, \nb{movilidad/dimensionado_peatonal.py} y \nb{movilidad/dimensionado_dia.py} \\
+    Alternativas y criterio económico & \nb{movilidad/soluciones_red.py}, \nb{movilidad/dimensionado_soluciones.py} y \nb{movilidad/beneficio_soluciones.py} \\
+    Cargadores por estación & \nb{movilidad/optimizacion_carga.py} y \nb{movilidad/bateria.py} \\
     Consumo & Carpeta \nb{consumo/} (hipótesis en \nb{consumo/config.yaml}) \\
-    Estación de recarga & Carpeta \nb{estacion_recarga/}: \nb{T50_demanda_estaciones.ipynb} a \nb{T61_conclusiones.ipynb} \\
+    Estación de recarga & Carpeta \nb{estacion_recarga/}: \nb{T50_demanda_estaciones.ipynb} a \nb{T61_conclusiones.ipynb} (caso de diseño) \\
+    Carga compartida y fotovoltaica de la red & \nb{estacion_recarga/T105_T106_carga_red_anual.ipynb}, \nb{T107_T110_solar_red_anual.ipynb} y \nb{politicas_carga.py} \\
     \bottomrule
   \end{tabularx}
 \end{table}
@@ -1300,7 +1319,7 @@ dice qué se miró y qué se concluye:
   \end{minipage}
 \end{figure}
 
-El pico de casi mil viajes a 0~km/h de la figura~\ref{fig:umbrales} son desbloqueos sin viaje,
+El pico de viajes a 0~km/h de la figura~\ref{fig:umbrales} son desbloqueos sin viaje,
 que ya quitan la duración y la distancia mínimas. La regla de 2~km/h quita viajes en los que la
 duración es muy grande para la distancia recorrida; de estos registros no se sabe cuánto tiempo
 estuvo el patinete en movimiento.
@@ -1744,8 +1763,8 @@ planta). Tiene \cifra{rec_anclajes} anclajes y \cifra{rec_patinete_inicio} patin
 inicio. El perfil original de febrero pide \cifra{rec_demanda}~kWh AC y alcanza un pico
 instantáneo de \cifra{rec_pico_w}~W. La
 marquesina mínima ocupa \cifra{rec_cubierta_m2}~m$^2$; su eje forma \cifra{rec_eje}\textdegree{}
-con el norte. Al sustituir el perfil de T50 por el de carga compartida, la demanda de febrero
-queda en \cifra{carga_colosseo_kwh}~kWh AC y el pico horario en \cifra{carga_colosseo_w}~W.
+con el norte. Con el cargador compartido, que es el perfil con el que se dimensiona, la demanda
+de febrero queda en \cifra{carga_colosseo_kwh}~kWh AC y el pico horario en \cifra{carga_colosseo_w}~W.
 
 \subsection*{Gestión de la carga y previsión}
 Un patinete se puede cargar nada más llegar o se puede esperar a que haya sol. Se prueban las
@@ -1770,19 +1789,18 @@ quedan un \cifra{rec_t57_corto_red}\pc{} cortas.
 
 \subsection*{Año completo, días difíciles y coste}
 Febrero es un solo mes, así que se comprueba el diseño en un año entero, con el sol de un año
-típico y la demanda de febrero repetida cada día. La estación sigue sin necesitar la red en todos
-los meses, incluso con un 40\pc{} menos de sol, y en el año solo toma de ella
-\cifra{rec_t58_red}~kWh. El mes más difícil es diciembre, que pide \cifra{rec_t58_dic}~kWh útiles
-de batería frente a los \cifra{rec_t55_bat_util} del diseño. Desconectada de la red, aguanta con un
-25\pc{} más de demanda o con un 40\pc{} menos de sol; solo si ocurren las dos cosas a la vez
-quedan \cifra{rec_t60_kwh}~kWh sin servir, el \cifra{rec_t60_dia}, tras tres días casi sin sol.
-Un segundo módulo o la batería de 8~kWh lo evitarían.
+típico y la demanda de febrero con carga compartida repetida cada día. La estación sigue sin
+necesitar la red en todos los meses, incluso con un 40\pc{} menos de sol, y en el año solo toma
+de ella \cifra{rec_t58_red}~kWh. El mes más difícil es diciembre, que pide \cifra{rec_t58_dic}~kWh
+útiles de batería frente a los \cifra{rec_t55_bat_util} del diseño. Desconectada de la red, aguanta
+con un 25\pc{} más de demanda, con un 40\pc{} menos de sol y con las dos cosas a la vez tras tres
+días casi sin sol: no queda energía sin servir en ningún caso.
 
 La inversión es de \cifra{rec_t59_inversion}~€, el \cifra{rec_t59_bateria_pct}\pc{} en la batería, con precios
 residenciales del Annual Technology Baseline 2024 \cite{atb2024} pasados a euros; repartida en la
 vida de cada equipo y sumada la operación, la estación cuesta \cifra{rec_t59_anual}~€ al año,
-frente a \cifra{rec_t59_red}~€ de cargar de la red al precio no doméstico italiano de 2021
-\cite{eurostat_precios}. Evita \cifra{rec_t59_co2}~kg de CO$_2$ al año con el factor de los
+frente a \cifra{rec_t59_red}~€ de cargar de la red a la tarifa no doméstica italiana,
+\cifra{carga_precio_kwh}~€/kWh \cite{eurostatia2026}. Evita \cifra{rec_t59_co2}~kg de CO$_2$ al año con el factor de los
 consumos eléctricos de Italia \cite{ispra2025}, a \cifra{rec_t61_eur_kg}~€ por kg. La
 autonomía solar se justifica si evita una acometida eléctrica en el emplazamiento, no por la
 energía ni por el CO$_2$.

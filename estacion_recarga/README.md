@@ -120,11 +120,16 @@ El [módulo de balance](balance.py) simula cada hora en el lado AC: la producci�
 la demanda, el excedente carga la batería y el déficit la descarga, con límites de potencia ×
 1 h, de capacidad útil y de energía disponible, y `B' = B + η_carga·E_in − E_out/η_descarga`.
 Lo que falta lo pone la red o, en un escenario aislado, queda sin servir. [T54](T54_balance.ipynb)
-lo aplica a la estación elegida (demanda de T50 y producción de T52 en las 672 horas de febrero)
-y entrega los cuatro casos de cierre del plan (`T54_pruebas_cierre.csv`), los casos de
+lo aplica a la estación elegida (producción de T52 en las 672 horas de febrero) y entrega los cuatro casos de cierre del plan (`T54_pruebas_cierre.csv`), los casos de
 referencia (`T54_casos.csv`) y la serie horaria de un módulo con 4 kWh (`T54_hora.csv`). Las
 hipótesis de la batería están en el bloque `balance` de la [configuración](config.yaml) y las
 [pruebas](test_balance.py) repiten los cuatro casos y el cierre del mes.
+
+La demanda del balance es la del cargador compartido por estación (fila de la estación en
+`datos/procesados/T106_febrero_carga_ac.npz`), elegida con `diseno.perfil_demanda: compartidos`
+en la [configuración](config.yaml). Con `t50` se usa la de un cargador por anclaje
+(`T50_perfil_hora.csv.gz`), que queda como sensibilidad: `balance.demanda_febrero(perfil="t50")`.
+T54–T61 se ejecutan después de T105–T106.
 
 ## T55 · Diseño
 
@@ -133,7 +138,9 @@ baterías de 0, 4, 8 y 12 kWh y con la producción de referencia y un 40 % menor
 el 90 % y el 95 % de horas activas autónomas el diseño más pequeño que los cumple con
 producción baja (bloque `diseno` de la [configuración](config.yaml)). Añade capacidades
 útiles menores que las del enunciado, la sensibilidad a las hipótesis de la batería y la
-serie de PVWatts pedida con la potencia del diseño. Salidas: `T55_disenos.csv`,
+serie de PVWatts pedida con la potencia del diseño. Esa respuesta no se versiona: si falta,
+se conserva la comparación de producción de `T55_comprobacion_pvwatts.csv` (no depende de la
+demanda) y la autonomía se calcula con la serie escalada. Salidas: `T55_disenos.csv`,
 `T55_eleccion.csv`, `T55_capacidad_continua.csv`, `T55_capacidad_minima.csv`,
 `T55_sensibilidad.csv`, `T55_comprobacion_pvwatts.csv` y `T55_ficha_diseno.csv`.
 
@@ -171,7 +178,7 @@ hora de reloj; la estacionalidad son escenarios sin fuente (bloque `anual` de la
 [T59](T59_coste_co2.ipynb) valora el diseño con precios fechados y con fuente ([módulo](costes.py),
 respuestas en `datos/externos/eurostat/`, `bce/` y `nrel_atb/`; `python estacion_recarga/costes.py
 descargar`): inversión y operación de NREL/NLR ATB 2024, precio de la electricidad de Eurostat
-(Italia, 2021, sin IVA), cambio del BCE y factor de emisión de los consumos eléctricos de ISPRA
+(Italia, no doméstico banda IA, 2026-S1, sin IVA, 0,3887 €/kWh; el de 2021 queda como sensibilidad), cambio del BCE y factor de emisión de los consumos eléctricos de ISPRA
 (Rapporti 413/2025, tabla 1.3). Los parámetros están en el bloque `costes` de la
 [configuración](config.yaml). Salidas: `T59_partidas.csv` y `T59_opciones.csv`.
 

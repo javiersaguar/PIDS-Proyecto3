@@ -12,6 +12,8 @@ def test_precio():
     # Eurostat nrg_pc_205, Italia, banda IA, 2021: sin IVA 0,2777 y 0,2661 €/kWh.
     assert p["X_VAT"]["semestres"] == {"2021-S1": 0.2777, "2021-S2": 0.2661}
     assert p["X_TAX"]["media"] < p["X_VAT"]["media"] < p["I_TAX"]["media"]
+    # La tarifa central es la de 2026-S1, la misma con la que se valora la red en T105–T110.
+    assert p["X_VAT_2026S1"]["media"] == 0.3887 and ajustes()["precio_electricidad"] == "X_VAT_2026S1"
 
 
 def test_cambio():

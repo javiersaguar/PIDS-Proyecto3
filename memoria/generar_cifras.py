@@ -188,6 +188,9 @@ def cifras() -> dict[str, str]:
         "velocidad_pie": num(t15["velocidad_pie_ms"], 1),
         "dis_mediana_m": num(dist.loc["dis_m", "p50"]), "tt_mediana_min": num(dist.loc["tt_s", "p50"] / 60, 1),
         "vel_mediana": num(dist.loc["vel_kmh", "p50"], 1),
+        # Caso medio: viajes en los que andar a las dos estaciones tarda más que el propio viaje.
+        "andar_supera_300_pct": num(leer("exploracion/T15_radios_acceso.csv").set_index("radio_m")
+                                    .loc[300, "pct_t_pie_supera_viaje_medio"], 1),
     }
 
     # T16. Energía de referencia.
@@ -331,6 +334,10 @@ def cifras() -> dict[str, str]:
         "red_alternativa_pct": num(alternativa["pct_viajes_cubiertos"], 2),
         "red_radio_menor": num(radio_menor["radio_m"]),
         "red_radio_menor_k": num(radio_menor["k"]),
+        "red_radio_menor_sep": num(radio_menor["separacion_m"]),
+        "red_alternativa_sep": num(alternativa["separacion_m"]),
+        # Radio de la alternativa pasado a distancia por la calle con el rodeo mediano de T15.
+        "red_alternativa_pie_m": num(alternativa["radio_m"] * t15["rodeo_mediana"]),
         "red_lscp_cota": num(cota["cota_inferior"]),
         "red_lscp_factible": num(cota["k_factible"]),
         "red_lscp_margen": num(cota["viajes_margen"]),
@@ -720,6 +727,8 @@ def cifras() -> dict[str, str]:
         "consumo_factor": num(fisica["k"], 4),
         "consumo_b": num(fisica["b_wh_km"], 2),
         "consumo_a_max": num(fisica["max_a_wh"], 2),
+        "consumo_viaje_bateria_pct": num(fila(leer("consumo/T40_energia_viaje.csv").groupby("periodo")["bateria_pct"]
+                                              .mean().rename("media").reset_index(), periodo="mes")["media"], 1),
         "consumo_mae": num(fisica["mae_wh"], 2),
         "consumo_desnivel": num(desnivel["p95_abs_m"], 1),
         "consumo_desnivel_kwh": num(desnivel["aporte_kwh"], 2),
@@ -1012,6 +1021,8 @@ def cifras() -> dict[str, str]:
         "carga_colosseo_kwh": num(colosseo.demanda_kwh, 2),
         "carga_colosseo_w": num(colosseo.pico_demanda_w),
         "carga_colosseo_autonomia": num(colosseo.autonomia_horas_pct),
+        # El mismo diseño con un cargador por anclaje (perfil de T50) y poco sol.
+        "carga_colosseo_t50_autonomia": num(fila(c105, demanda="T55", clima="poco_sol").autonomia_horas_pct),
         "fv_red_solar": num(fotovoltaica.con_solar),
         "fv_red_red": num(fotovoltaica.solo_red),
         "fv_red_encaje": num(fotovoltaica.con_encaje),

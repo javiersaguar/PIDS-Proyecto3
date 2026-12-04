@@ -99,9 +99,16 @@ def _pvgis_param(extra):
 
 
 def inclinacion():
-    """Inclinación de diseño en grados: la de la configuración o la óptima anual de PVGIS."""
+    """Inclinación de diseño en grados: la de la configuración o la óptima anual de PVGIS.
+
+    Sin la respuesta archivada de PVGIS (no se versiona), la óptima es la que publicó T52."""
     i = ajustes()["inclinacion_grados"]
-    return round(pvgis_inclinacion_optima()) if i == "optima" else float(i)
+    if i != "optima":
+        return float(i)
+    try:
+        return round(pvgis_inclinacion_optima())
+    except FileNotFoundError:
+        return float(pd.read_csv(TABLAS / "T52_resumen.csv").iloc[0].inclinacion)
 
 
 def descargar_pvgis(forzar=False):
