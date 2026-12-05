@@ -48,6 +48,7 @@ html, body { margin: 0; height: 100%; background: #1a1512; font-family: var(--fu
 .capitulo { display: flex; flex-direction: column; gap: 12px; }
 .capitulo span { font-size: 17px; color: var(--tenue); letter-spacing: .12em; text-transform: uppercase; }
 .capitulo.activo span { color: var(--azul); font-weight: 600; }
+.capitulo span b { font-weight: 400; letter-spacing: .06em; opacity: .75; }
 .capitulo .pista { position: relative; height: 3px; background: var(--linea); overflow: hidden; border-radius: 2px; }
 .capitulo .pista i { position: absolute; inset: 0; background: var(--gris); transform-origin: left; transition: transform .6s cubic-bezier(.65, 0, .35, 1); }
 .capitulo.activo .pista i { background: var(--azul); }
@@ -98,6 +99,45 @@ html, body { margin: 0; height: 100%; background: #1a1512; font-family: var(--fu
 .tabla-simple td { color: var(--tinta); font-family: var(--titulos); font-size: 38px; font-weight: 400; }
 .tabla-simple tbody tr:last-child td { color: var(--azul); }
 
+/* Criterios de partida: cifra, explicación con su fuente y un sello que dice de dónde sale. */
+.criterios { margin-top: 18px; display: grid; gap: 0; }
+.criterio { display: grid; grid-template-columns: 160px 1fr; gap: 6px 20px; align-items: baseline; padding: 11px 0 12px; border-bottom: 1px solid var(--linea); }
+.criterio-valor { font-family: var(--titulos); font-size: 50px; line-height: 1; color: var(--azul); white-space: nowrap; font-variant-numeric: lining-nums; }
+.criterio-texto { font-size: 22px; line-height: 1.4; color: var(--pizarra); }
+.criterio-texto cite { font-style: normal; font-weight: 600; color: var(--tinta); }
+.sello { display: inline-block; margin-left: 10px; padding: 3px 12px; border-radius: 999px; font-size: 14px; font-weight: 700; letter-spacing: .1em; text-transform: uppercase; vertical-align: 2px; white-space: nowrap; }
+.sello.norma { background: var(--naranja); color: #fff; }
+.sello.medido { background: var(--sol); color: #2a1d05; }
+.sello.grupo { border: 2px solid var(--tenue); color: var(--pizarra); padding: 1px 10px; }
+.referencias { margin: 14px 0 0; padding: 0; list-style: none; font-size: 15px; line-height: 1.4; color: var(--tenue); }
+.referencias b { color: var(--pizarra); font-weight: 600; }
+
+/* Pasos numerados del método, en romanos. */
+.pasos { list-style: none; counter-reset: p; padding: 0; margin: 34px 0 0; display: grid; gap: 18px; font-size: 23px; line-height: 1.42; color: var(--pizarra); max-width: 820px; }
+.pasos li { counter-increment: p; padding-left: 62px; position: relative; }
+.pasos li::before { content: counter(p, upper-roman); position: absolute; left: 0; top: -.15em; font-family: var(--titulos); font-style: italic; font-size: 36px; color: var(--azul); }
+.pasos b { color: var(--tinta); font-weight: 600; }
+
+/* Rejilla de cifras finales: cuatro tarjetas por fila, con un rótulo de grupo encima. */
+.rejilla-cifras { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 22px; margin-top: 18px; }
+.rejilla-cifras > * { position: relative; padding: 24px 28px 22px; border-radius: 6px; background: rgba(255, 255, 255, .55); box-shadow: 0 18px 40px -18px rgba(60, 40, 25, .35); border-left: 5px solid var(--azul); }
+.rejilla-cifras .cifra { font-size: 60px; }
+.rejilla-cifras .cifra-nombre { max-width: none; }
+.grupo-titulo { margin: 40px 0 0; font-size: 20px; font-weight: 700; letter-spacing: .14em; text-transform: uppercase; color: var(--azul); }
+.grupo-titulo span { color: var(--tenue); font-weight: 500; letter-spacing: .06em; text-transform: none; }
+.tres .ganas { margin: 16px 0 0; font-size: 21px; line-height: 1.45; color: var(--pizarra); }
+.tres .ganas b { color: var(--tinta); font-weight: 600; }
+
+/* Dos gráficos apilados en la misma columna. */
+.pila { height: 100%; width: 100%; display: flex; flex-direction: column; gap: 26px; justify-content: center; }
+.pila > .escena { height: auto; min-height: 0; flex: 1 1 0; }
+
+/* Cierre: enlaces del proyecto. */
+.enlaces { margin: 40px 0 0; display: grid; gap: 10px; font-size: 24px; color: var(--pizarra); }
+.enlaces p { margin: 0; }
+.enlaces b { display: inline-block; width: 110px; color: var(--tinta); font-weight: 600; }
+.tres .cifra small { font-family: var(--fuente); font-size: 24px; letter-spacing: 0; color: var(--pizarra); }
+
 /* Despedida y sello de directo. */
 .grazie { margin: 56px 0 0; font-family: var(--titulos); font-style: italic; font-size: 64px; font-weight: 400; color: var(--tinta); }
 .grazie span { color: var(--azul); }
@@ -132,11 +172,6 @@ html, body { margin: 0; height: 100%; background: #1a1512; font-family: var(--fu
 .escena-caja > * { width: 100%; max-height: 100%; }
 .escena { width: 100%; height: 100%; max-height: 760px; overflow: visible; }
 
-/* Captura de la vista de calle, como una foto de maqueta con su pie. */
-.foto-calle figure { margin: 0; }
-.foto-calle img { display: block; width: 100%; border-radius: 10px; box-shadow: 0 30px 70px -30px rgba(60, 40, 25, .55), 0 0 0 1px var(--linea); }
-.foto-calle figcaption { margin-top: 16px; font-size: 19px; color: var(--tenue); letter-spacing: .04em; }
-.nota-calle { margin: 14px 0 0; padding-left: 16px; border-left: 3px solid var(--sol); font-size: 20px; line-height: 1.45; color: var(--pizarra); }
 .figura { width: 100%; height: 100%; min-height: 0; display: flex; flex-direction: column; }
 .figura svg { width: 100%; flex: 1; min-height: 0; overflow: visible; }
 .eje text, .rotulo { font-size: 20px; fill: var(--tenue); font-family: var(--fuente); }
@@ -190,6 +225,70 @@ html, body { margin: 0; height: 100%; background: #1a1512; font-family: var(--fu
 .camino-recta { stroke: var(--tenue); stroke-width: 3; stroke-dasharray: 8 8; }
 .camino-pie { fill: none; stroke: var(--azul); stroke-width: 6; stroke-linejoin: round; stroke-linecap: round; }
 .extremo { fill: var(--papel); stroke: var(--tinta); stroke-width: 3; }
+
+/* Criterios: el objetivo que cumple la norma. */
+.linea-norma { stroke: var(--sol); stroke-width: 3; stroke-dasharray: 10 8; }
+.norma-texto { fill: var(--tinta); }
+.linea-objetivo { fill: none; stroke: var(--tinta); stroke-width: 3; stroke-linejoin: round; opacity: .5; }
+.punto-cumple { fill: var(--azul); stroke: var(--papel); stroke-width: 3; }
+.punto-no { fill: var(--gris); stroke: var(--papel); stroke-width: 3; }
+.acento { fill: var(--azul); }
+
+/* Optimización: malla de candidatos y estaciones con su zona. */
+.hex { fill: var(--niebla); stroke: var(--rejilla); stroke-width: 1; }
+.circulo-junto { fill: rgba(91, 80, 72, .12); stroke: var(--tenue); stroke-width: 2; stroke-dasharray: 5 5; }
+.circulo-separado { fill: rgba(194, 69, 45, .1); stroke: var(--azul); stroke-width: 2.5; }
+.eje-numeros { stroke: var(--tenue); stroke-width: 2; }
+.franja-minimo { fill: rgba(194, 69, 45, .18); stroke: var(--azul); stroke-width: 2; }
+
+/* Consumo: cuesta, fuerzas y los dos modelos. */
+.cuesta { fill: var(--niebla); }
+.fuerza { stroke: var(--pizarra); stroke-width: 4; stroke-linecap: round; }
+.fuerza-punta { fill: var(--pizarra); }
+.fuerza-motor { stroke: var(--azul); stroke-width: 6; stroke-linecap: round; }
+.fuerza-motor-punta { fill: var(--azul); }
+.formula { font-family: var(--titulos); font-size: 30px; fill: var(--tinta); }
+.formula-pequena { font-family: var(--titulos); font-size: 26px; font-style: italic; fill: var(--pizarra); }
+.formula-pequena .sub { font-size: 17px; }
+.barra-a, .marca-a { fill: var(--azul); }
+.barra-b, .marca-b { fill: var(--naranja); }
+.sello-elegido { fill: rgba(194, 69, 45, .1); stroke: var(--azul); stroke-width: 2; }
+.acento-texto { fill: var(--azul); }
+
+/* Sol de toda la red. */
+.estacion-sol { fill: var(--sol); stroke: rgba(91, 80, 72, .35); stroke-width: 1; transform-box: fill-box; transform-origin: center; }
+.marquesina { fill: none; stroke: var(--tinta); stroke-width: 2.5; transform-box: fill-box; transform-origin: center; }
+.estacion-elegida { fill: var(--azul); stroke: var(--papel); stroke-width: 3; }
+.rotulo-mapa { font-size: 44px; }
+.leyenda-cuadro::before { width: 16px !important; height: 16px !important; border: 2.5px solid var(--tinta); border-radius: 3px; background: none !important; }
+
+/* Patinetes y personas dibujados (Coliseo y cuesta). */
+.silueta { stroke: var(--tinta); stroke-width: 7; stroke-linecap: round; }
+.silueta.gruesa { stroke-width: 11; }
+.silueta-cabeza { fill: var(--tinta); }
+.patinete-dibujo .tablero { stroke: var(--azul); stroke-width: 6; stroke-linecap: round; }
+.patinete-dibujo .manillar { stroke: var(--azul); stroke-width: 5; stroke-linecap: round; }
+.patinete-dibujo .rueda { fill: var(--papel); stroke: var(--tinta); stroke-width: 4; }
+
+/* Coliseo de noche con la estación delante. */
+.coliseo-muro { fill: #4a392c; }
+.coliseo-contorno { fill: none; stroke: #6b5444; stroke-width: 2; }
+.coliseo-cornisa { stroke: #6b5444; stroke-width: 5; }
+.coliseo-pilastra { stroke: #574437; stroke-width: 3; }
+.coliseo-arco { fill: #1b1410; }
+.coliseo-luz { fill: var(--sol); }
+.luna { fill: #ffe6b3; opacity: .92; filter: drop-shadow(0 0 18px rgba(255, 220, 160, .6)); }
+.estrella { fill: #fff3dc; }
+.acera { fill: #241b16; }
+.bordillo { stroke: #4a392c; stroke-width: 3; }
+.carril { stroke: #3b2e25; stroke-width: 3; stroke-dasharray: 26 18; }
+.poste { fill: #6b5444; }
+.cartel { fill: var(--azul); }
+.cartel-icono * { stroke: #fff8ee; stroke-width: 3.5; stroke-linecap: round; fill: none; }
+.piloto-verde { fill: var(--naranja); filter: drop-shadow(0 0 6px var(--naranja)); }
+.piloto-ambar { fill: var(--sol); filter: drop-shadow(0 0 8px var(--sol)); }
+.piloto-apagado { fill: var(--gris); }
+.piloto-onda { stroke: var(--sol); stroke-width: 3; }
 
 .contador { display: inline-grid; }
 .contador > * { grid-area: 1 / 1; }

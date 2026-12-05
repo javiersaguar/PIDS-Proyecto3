@@ -4,7 +4,7 @@ import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react
 import { AnimatePresence, MotionConfig, motion } from "motion/react";
 import { Estatico } from "./animacion";
 import DATOS from "./datos.json";
-import { CAPITULOS, DIAPOSITIVAS } from "./diapositivas";
+import { CAPITULOS, DIAPOSITIVAS, PESOS, type Capitulo } from "./diapositivas";
 import type { Datos } from "./tipos";
 
 // Las cifras van dentro de la compilación (las reúne scripts/datos.mjs), así el HTML se abre sin servidor.
@@ -46,7 +46,7 @@ function BarraCapitulos({ i }: { i: number }) {
         const llenado = hecho ? 1 : k >= 0 ? (k + 1) / laminas.length : 0;
         return (
           <div key={c} className={`capitulo${c === actual ? " activo" : ""}`}>
-            <span>{c}</span>
+            <span>{c}{PESOS[c] && <b> · {PESOS[c]}</b>}</span>
             <div className="pista"><i style={{ transform: `scaleX(${llenado})` }} /></div>
           </div>
         );
@@ -55,8 +55,9 @@ function BarraCapitulos({ i }: { i: number }) {
   );
 }
 
-// Telón rojo que cruza la lámina al empezar un capítulo nuevo, con el nombre del capítulo.
-function Telon({ capitulo, n }: { capitulo: string; n: number }) {
+// Telón rojo que cruza la lámina al empezar un capítulo nuevo, con el nombre del capítulo y su
+// peso en la nota.
+function Telon({ capitulo, n }: { capitulo: Capitulo; n: number }) {
   return (
     <motion.div
       className="telon"
@@ -65,7 +66,7 @@ function Telon({ capitulo, n }: { capitulo: string; n: number }) {
       animate={{ clipPath: ["inset(0 100% 0 0)", "inset(0 0% 0 0)", "inset(0 0% 0 0)", "inset(0 0% 0 100%)"] }}
       transition={{ duration: 1.5, times: [0, 0.32, 0.62, 1], ease: [0.76, 0, 0.24, 1] }}
     >
-      <small>Capítulo {romano(n)}</small>
+      <small>Capítulo {romano(n)}{PESOS[capitulo] && ` · ${PESOS[capitulo]} de la nota`}</small>
       <b>{capitulo}</b>
     </motion.div>
   );

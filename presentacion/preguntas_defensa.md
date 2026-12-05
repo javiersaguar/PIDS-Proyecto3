@@ -61,12 +61,12 @@ Tres apoyos. La TTC pide servicio a 400 m andando para el 90 % de la población;
 unos 300 m (cinco minutos) lo que se camina hasta una bici compartida; y en nuestros datos, a
 400 m el 55 % de los viajes tardaría más en llegar andando a las estaciones que en hacer el
 viaje (41 % a 300 m). Con el rodeo de Roma (×1,331), 400 m a pie son 300 m en recta.
-*Respaldo:* `docs/objetivo_cobertura.md`; T15, `resultados/tablas/exploracion/T15_radios_acceso.csv`; diapositiva «La distancia de acceso».
+*Respaldo:* `docs/objetivo_cobertura.md`; T15, `resultados/tablas/exploracion/T15_radios_acceso.csv`; diapositiva «Criterios de partida».
 
 **¿Cómo evitáis estaciones que se pisan?**
 Con una regla de separación: dos estaciones nunca a menos de 375 m (1,25 veces el radio). Sin
 ella la red tenía 159 estaciones y el 20,7 % del área cubierta solapada; con ella, 128 y el 6,2 %.
-*Respaldo:* `docs/estudio_ubicacion.md`, «De dónde viene el solape»; diapositiva «La red».
+*Respaldo:* `docs/estudio_ubicacion.md`, «De dónde viene el solape»; diapositivas «Optimización de las estaciones» y «La red».
 
 **¿Por qué junto a paradas de metro y autobús?**
 Porque es donde la gente ya llega o se va en transporte público, y NACTO recomienda situar las
@@ -83,7 +83,7 @@ Rinascimento, 40) y E102 (Via del Corso, 232) caen en bloques de viviendas y req
 La mediana de suelo libre en 15 m alrededor es del 79 % según el mapa y 76 puntos están en
 espacio peatonal. El espacio útil se debe confirmar sobre el terreno.
 *Respaldo:* `movilidad/edificios_web.py`, `resultados/tablas/movilidad/T28_ubicacion_edificios.csv`;
-diapositiva «A pie de calle»; capítulo 6 de la demo.
+capítulo 6 de la demo (Calle).
 
 **¿Las alturas de los edificios son reales?**
 Las de OpenStreetMap: la etiqueta `height` si existe, si no plantas × 3 m (como en T51) y, si no,
@@ -112,7 +112,7 @@ probada con la operación, la carga y la estación solar. Validar la de 127 qued
 Con la red actual, el 90,5 % de los extremos queda a menos de 400 m a pie. Si se exige el
 objetivo con distancias a pie, a 300 m no encontramos ninguna red que llegue al 84 % (la mejor
 cubre el 74 % con 256 estaciones); a 400 m bastan 155 y a 500 m, 102.
-*Respaldo:* T99 y T101, `resultados/tablas/movilidad/T101_matriz.csv`; diapositiva «Andando».
+*Respaldo:* T99 y T101, `resultados/tablas/movilidad/T101_matriz.csv`; diapositiva «Alternativas según el acceso».
 
 **¿Por qué no más estaciones?**
 Cada estación más acoge menos viajes que la anterior: de 160 a 200 estaciones con 300 m se ganan
@@ -162,7 +162,7 @@ menos de 300 m.
 Con el modelo de referencia (13,5 Wh/km), unos 18,6 kWh al día en batería; 578 kWh en febrero
 desde la red con un cargador compartido por estación, con un pico de cuarto de hora de 3,35 kW.
 Más de la mitad (54,6 %) se consume con el sol por debajo de 10°.
-*Respaldo:* T40, T50; diapositiva «La energía de la red».
+*Respaldo:* T40, T50; diapositivas «Consumo: resultados» y «La energía de toda la red».
 
 **¿Por qué dos modelos de consumo?**
 El de referencia es el del enunciado; el físico añade el desnivel y la velocidad. Cambia cuál es
@@ -180,21 +180,21 @@ Con demanda plana, la red de referencia atiende el 95,61 % de los viajes cubiert
 año simulado con un cargador compartido por estación. La potencia instalada pasa de 89,4 a
 11,7 kW. Con un 25 % más de solicitudes, ambas políticas atienden el 88,58 %. La limitación
 es el inventario de patinetes y plazas. El reparto de carga requiere validar el equipo físico.
-*Respaldo:* T105, `resultados/tablas/estacion_recarga/T105_resumen.csv` y lámina «Los cargadores».
+*Respaldo:* T105, `resultados/tablas/estacion_recarga/T105_resumen.csv` y diapositiva «La energía de toda la red».
 
 ## Estación de recarga
 
 **¿Por qué Via del Colosseo y no la estación de más energía?**
 Por la sombra. La de más energía pierde casi todo el sol de invierno por los edificios; la
 elegida, junto al metro Colosseo, pierde un 1,5 % frente al 52 % o más de las otras candidatas.
-*Respaldo:* T51, `frontend/public/datos/fase3/t51_emplazamientos.json`; diapositiva «El emplazamiento».
+*Respaldo:* T51, `frontend/public/datos/fase3/t51_emplazamientos.json`; diapositiva «La estación solar».
 
 **¿Por qué un solo módulo?**
 Con un módulo de 445 W y la batería de 4 kWh (3,6 útiles) se sirven sin red el 100 % de las
 horas con demanda de febrero con el cargador compartido, también con un 40 % menos de sol. Con
 un cargador por anclaje el mismo diseño también llega al 100 %. Más módulos solo aumentan el
 vertido.
-*Respaldo:* T54–T55; diapositiva «El diseño de la estación».
+*Respaldo:* T54–T55; diapositiva «La estación solar».
 
 **¿Para qué la batería si el sol sobra?**
 Porque la demanda es de tarde. Sin batería no se pasa de la mitad de las horas sin red; la
@@ -217,7 +217,7 @@ no cubre la demanda, sobre todo por la tarde.
 No por la energía: 5 649 € de inversión y 466 € al año, frente a 39 € al año cargando de la red
 a 0,3887 €/kWh (Eurostat, Italia, 2026-S1). Evita 26 kg de CO₂ al año, a 16,5 € por kg. Se justifica si evita una acometida eléctrica en el
 centro histórico.
-*Respaldo:* T59, precios del ATB de NREL 2024; diapositiva «El diseño de la estación».
+*Respaldo:* T59, precios del ATB de NREL 2024; diapositiva «Estaciones en cifras».
 
 **¿Por qué no cargar primero el que menos batería tiene, o repartir la potencia?**
 Se ha simulado con los mismos cargadores. Casi no cambia los viajes atendidos y, sin estrés de
