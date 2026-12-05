@@ -91,7 +91,7 @@ function Tres({ items, retardo = 0.5 }: { items: { rotulo: string; cifra: string
   );
 }
 
-// Autor en el cierre: su foto recortada en círculo y su nombre.
+// Autor en la portada y en el cierre: su foto recortada en círculo y su nombre.
 function Autor({ foto, nombre }: { foto: string; nombre: string }) {
   return (
     <figure className="autor">
@@ -168,7 +168,11 @@ export const DIAPOSITIVAS: Diapositiva[] = [
         <div>
           <Titular texto="Roma, *a golpe de patinete.*" grande />
           <Aparece retardo={0.9}>
-            <p className="autores">Alejandro Cuevas · Javier Saguar · Grupo 05</p>
+            <div className="autores-fotos">
+              <Autor foto={fotoAlejandro} nombre="Alejandro Cuevas" />
+              <Autor foto={fotoJavier} nombre="Javier Saguar" />
+            </div>
+            <p className="autores grupo">Grupo 05</p>
           </Aparece>
         </div>
         <Escena retardo={0.3}><EstacionColiseo /></Escena>
