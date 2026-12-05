@@ -233,7 +233,7 @@ personal es el 43 %. Cada viaje cuesta 5,46 € e ingresa 2,69 €: sin financia
 patrocinio no se sostiene. Las partidas de operación son de Abt y Krauss (2025), con precios de
 Alemania; las estaciones, de 40 000 a 50 000 dólares cada una (ITDP, 2018). No incluye el
 mantenimiento de las estaciones ni el canon por ocupar suelo.
-*Respaldo:* T118, `resultados/tablas/movilidad/T118_coste_sistema.csv`; anexo E de la memoria.
+*Respaldo:* T118, `resultados/tablas/movilidad/T118_coste_sistema.csv`; anexo H de la memoria.
 
 **¿Por qué no cargar primero el que menos batería tiene, o repartir la potencia?**
 Se ha simulado con los mismos cargadores. Casi no cambia los viajes atendidos y, sin estrés de

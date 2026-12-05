@@ -1482,51 +1482,6 @@ recoge coordenadas, producción, sensibilidades de sombra y decisión. El
 recoge los balances y los costes de cada combinación de paneles y batería.
 
 \clearpage
-\section{Inversión y coste anual del sistema}\label{anx:coste}
-El presupuesto suma, para la red propuesta (\cifra{red_estaciones} estaciones y
-\cifra{flota_min} patinetes), todas las partidas que tienen una cifra publicada. Las de
-operación de una empresa de patinetes compartidos (compra y reposición, piezas, seguro,
-vandalismo y robo, telemática, personal de campo y mecánicos, furgonetas, atención al cliente,
-gestión, local, desarrollo y funcionamiento de la app y la web, marketing y pasarela de pago)
-salen del modelo de costes de Abt y Krauss \cite{abt2025}, tabla~4 y ecuaciones~1 a 13, con
-precios brutos de Alemania. Las estaciones con anclajes se valoran con la horquilla de 40\,000 a
-50\,000 dólares por estación del ITDP \cite{itdp2018}, pasada a euros con el cambio medio de
-2021 del BCE (\cifra{coste_usd_eur} dólares por euro) \cite{bce_cambio}. Los cargadores, la
-electricidad y la estación solar son resultados de este trabajo, y el canon municipal es el de
-Roma \cite{roma2026}.
-
-\begin{table}[H]
-  \centering\small
-  \caption[Inversión y coste anual del sistema]{Inversión inicial y coste anual del sistema
-  completo, en euros. Entre paréntesis, el rango cuando la fuente da una horquilla o la vida
-  del patinete varía entre uno y dos años.}\label{tab:coste-sistema}
-  \begin{tabular}{@{}lrl@{}}
-    \toprule
-    Partida & Euros & Fuente \\
-    \midrule
-    \multicolumn{3}{@{}l}{\textbf{Inversión inicial}} \\
-    \input{generado/tabla_coste_sistema}
-  \end{tabular}
-\end{table}
-
-La inversión ronda los \cifra{coste_inversion_m}~millones de euros (de
-\cifra{coste_inversion_bajo_m} a \cifra{coste_inversion_alto_m}), y casi toda se va en las
-estaciones. El coste anual es de unos \cifra{coste_anual_m}~millones
-(\cifra{coste_anual_bajo_m} si el patinete dura dos años); el personal de gestión, de campo y de
-atención al cliente supone el \cifra{coste_personal_pct}\pc{}. Con los viajes atendidos del año
-tipo, cada viaje cuesta \cifra{coste_viaje}~€ e ingresa \cifra{coste_ingreso_viaje}~€: los
-ingresos, unos \cifra{coste_ingresos_k}\,000~€ al año, dejan un déficit de unos
-\cifra{coste_saldo_k}\,000~€ al año sin contar la inversión.
-
-No se cuentan las baterías de repuesto que el modelo publicado cambia en la calle, porque aquí
-se carga en la estación; tampoco el mantenimiento de las estaciones ni el canon por ocupar suelo
-público, que no tienen una cifra publicada comparable. Los precios son de Alemania y Estados
-Unidos, no de Roma: el resultado da el orden de magnitud y el peso de cada partida, no un
-presupuesto de licitación. El
-\href{https://github.com/javiersaguar/PIDS-Proyecto3/blob/main/resultados/tablas/movilidad/T118_coste_sistema.csv}{desglose
-completo} recoge cada partida con su fuente.
-
-\clearpage
 
 \section{Movilidad. Matrices y pruebas de operación}\label{anx:movilidad-detalle}
 
@@ -1975,5 +1930,50 @@ alternativas y el reparto exigen una electrónica que conmute o regule los ancla
 verificado ni presupuestado. La comparación usa los viajes de febrero repetidos y no modela que la
 potencia de carga baje al final, cuando la batería está casi llena. Los resultados completos están
 en la \href{https://github.com/javiersaguar/PIDS-Proyecto3/blob/main/resultados/tablas/estacion_recarga/T111_politicas.csv}{tabla de políticas de carga}.
+
+\clearpage
+\section{Inversión y coste anual del sistema}\label{anx:coste}
+El presupuesto suma, para la red propuesta (\cifra{red_estaciones} estaciones y
+\cifra{flota_min} patinetes), todas las partidas que tienen una cifra publicada. Las de
+operación de una empresa de patinetes compartidos (compra y reposición, piezas, seguro,
+vandalismo y robo, telemática, personal de campo y mecánicos, furgonetas, atención al cliente,
+gestión, local, desarrollo y funcionamiento de la app y la web, marketing y pasarela de pago)
+salen del modelo de costes de Abt y Krauss \cite{abt2025}, tabla~4 y ecuaciones~1 a 13, con
+precios brutos de Alemania. Las estaciones con anclajes se valoran con la horquilla de 40\,000 a
+50\,000 dólares por estación del ITDP \cite{itdp2018}, pasada a euros con el cambio medio de
+2021 del BCE (\cifra{coste_usd_eur} dólares por euro) \cite{bce_cambio}. Los cargadores, la
+electricidad y la estación solar son resultados de este trabajo, y el canon municipal es el de
+Roma \cite{roma2026}.
+
+\begin{table}[H]
+  \centering\small
+  \caption[Inversión y coste anual del sistema]{Inversión inicial y coste anual del sistema
+  completo, en euros. Entre paréntesis, el rango cuando la fuente da una horquilla o la vida
+  del patinete varía entre uno y dos años.}\label{tab:coste-sistema}
+  \begin{tabular}{@{}lrl@{}}
+    \toprule
+    Partida & Euros & Fuente \\
+    \midrule
+    \multicolumn{3}{@{}l}{\textbf{Inversión inicial}} \\
+    \input{generado/tabla_coste_sistema}
+  \end{tabular}
+\end{table}
+
+La inversión ronda los \cifra{coste_inversion_m}~millones de euros (de
+\cifra{coste_inversion_bajo_m} a \cifra{coste_inversion_alto_m}), y casi toda se va en las
+estaciones. El coste anual es de unos \cifra{coste_anual_m}~millones
+(\cifra{coste_anual_bajo_m} si el patinete dura dos años); el personal de gestión, de campo y de
+atención al cliente supone el \cifra{coste_personal_pct}\pc{}. Con los viajes atendidos del año
+tipo, cada viaje cuesta \cifra{coste_viaje}~€ e ingresa \cifra{coste_ingreso_viaje}~€: los
+ingresos, unos \cifra{coste_ingresos_k}\,000~€ al año, dejan un déficit de unos
+\cifra{coste_saldo_k}\,000~€ al año sin contar la inversión.
+
+No se cuentan las baterías de repuesto que el modelo publicado cambia en la calle, porque aquí
+se carga en la estación; tampoco el mantenimiento de las estaciones ni el canon por ocupar suelo
+público, que no tienen una cifra publicada comparable. Los precios son de Alemania y Estados
+Unidos, no de Roma: el resultado da el orden de magnitud y el peso de cada partida, no un
+presupuesto de licitación. El
+\href{https://github.com/javiersaguar/PIDS-Proyecto3/blob/main/resultados/tablas/movilidad/T118_coste_sistema.csv}{desglose
+completo} recoge cada partida con su fuente.
 
 \end{document}

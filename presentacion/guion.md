@@ -213,7 +213,7 @@ que cuesta, con partidas publicadas: unos 5,5 millones de inversión, casi todo 
 y local. Cada viaje cuesta 5,46 € e ingresa 2,69 €: como los sistemas públicos de bici, necesita
 financiación pública o patrocinio.
 
-**Si preguntan:** el detalle está en el anexo E de la memoria. Las partidas de operación son
+**Si preguntan:** el detalle está en el anexo H de la memoria. Las partidas de operación son
 de Abt y Krauss (2025), precios de Alemania; las estaciones, de 40 000 a 50 000 dólares cada una
 según el ITDP. No incluye el mantenimiento de las estaciones ni el canon por ocupar la acera.
 
