@@ -4,7 +4,7 @@ import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react
 import { AnimatePresence, MotionConfig, motion } from "motion/react";
 import { Estatico } from "./animacion";
 import DATOS from "./datos.json";
-import { CAPITULOS, DIAPOSITIVAS, PESOS, type Capitulo } from "./diapositivas";
+import { CAPITULOS, DIAPOSITIVAS, type Capitulo } from "./diapositivas";
 import type { Datos } from "./tipos";
 
 // Las cifras van dentro de la compilación (las reúne scripts/datos.mjs), así el HTML se abre sin servidor.
@@ -46,7 +46,7 @@ function BarraCapitulos({ i }: { i: number }) {
         const llenado = hecho ? 1 : k >= 0 ? (k + 1) / laminas.length : 0;
         return (
           <div key={c} className={`capitulo${c === actual ? " activo" : ""}`}>
-            <span>{c}{PESOS[c] && <b> · {PESOS[c]}</b>}</span>
+            <span>{c}</span>
             <div className="pista"><i style={{ transform: `scaleX(${llenado})` }} /></div>
           </div>
         );
@@ -55,8 +55,7 @@ function BarraCapitulos({ i }: { i: number }) {
   );
 }
 
-// Telón rojo que cruza la lámina al empezar un capítulo nuevo, con el nombre del capítulo y su
-// peso en la nota.
+// Telón rojo que cruza la lámina al empezar un capítulo nuevo, con el nombre del capítulo.
 function Telon({ capitulo, n }: { capitulo: Capitulo; n: number }) {
   return (
     <motion.div
@@ -66,7 +65,7 @@ function Telon({ capitulo, n }: { capitulo: Capitulo; n: number }) {
       animate={{ clipPath: ["inset(0 100% 0 0)", "inset(0 0% 0 0)", "inset(0 0% 0 0)", "inset(0 0% 0 100%)"] }}
       transition={{ duration: 1.5, times: [0, 0.32, 0.62, 1], ease: [0.76, 0, 0.24, 1] }}
     >
-      <small>Capítulo {romano(n)}{PESOS[capitulo] && ` · ${PESOS[capitulo]} de la nota`}</small>
+      <small>Capítulo {romano(n)}</small>
       <b>{capitulo}</b>
     </motion.div>
   );
@@ -156,8 +155,9 @@ export function App() {
           if (Math.abs(dx) > 50) ir(dx < 0 ? i + 1 : i - 1);
         }}
       >
-        {/* Cambio de lámina: un fundido corto, sin desplazamientos; lo que se mueve es el contenido. */}
-        <AnimatePresence mode="wait" initial={false}>
+        {/* Cambio de lámina: un fundido corto, sin desplazamientos; lo que se mueve es el contenido.
+            Sin initial={false}: bloquearía la entrada y los bucles de la primera lámina al cargar. */}
+        <AnimatePresence mode="wait">
           <motion.div key={i} className="capa" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={{ duration: 0.3, ease: "easeOut" }}>
             <Lienzo i={i} escala={escala} desde={anterior.current} />
           </motion.div>

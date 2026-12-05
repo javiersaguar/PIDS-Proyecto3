@@ -435,9 +435,6 @@ export function Optimizacion({ candidatos, sinSep, sinSepSolape, conSep, conSepS
         <text x={(escala(cota) + escala(conSep)) / 2} y={yl - 30} textAnchor="middle" className="rotulo-fuerte acento">el mínimo está aquí</text>
         <circle cx={escala(sinSep)} cy={yl} r={9} className="punto-no" />
         <text x={escala(sinSep)} y={yl - 24} textAnchor="middle" className="rotulo">sin separación</text>
-        <text x={(escala(cota) + escala(conSep)) / 2 + 40} y={yl + 74} textAnchor="middle" className="rotulo">
-          ninguna red baja de <tspan className="rotulo-fuerte">{num(cota)}</tspan> (cota) y la nuestra tiene <tspan className="rotulo-fuerte">{num(conSep)}</tspan>
-        </text>
         <text x={escala(115) - 16} y={yl + 7} textAnchor="end" className="rotulo">Estaciones</text>
       </motion.g>
     </svg>
@@ -446,7 +443,7 @@ export function Optimizacion({ candidatos, sinSep, sinSepSolape, conSep, conSepS
 
 // Consumo: el modelo físico (las cuatro fuerzas que vence el motor en una cuesta) y lo que da
 // cada modelo con la red. Al final, A queda elegido y B se atenúa.
-export function ModelosConsumo({ filas, motivo }: { filas: { nombre: string; a: string; b: string }[]; motivo: string }) {
+export function ModelosConsumo({ filas, motivo, whKm }: { filas: { nombre: string; a: string; b: string }[]; motivo: string; whKm: string }) {
   const estatico = useEstatico();
   const W = 860, H = 760;
   const ang = -14; // grados de la cuesta (exagerada para que se vea)
@@ -502,9 +499,9 @@ export function ModelosConsumo({ filas, motivo }: { filas: { nombre: string; a: 
       {/* Resultados de cada modelo con la misma red y los mismos viajes. */}
       <motion.g initial={estatico ? false : { opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay: tB - 0.2 }}>
         <rect x={250} y={y0 - 50} width={18} height={18} rx={4} className="marca-a" />
-        <text x={276} y={y0 - 34} className="rotulo-fuerte">A · enunciado, 13,5 Wh/km</text>
+        <text x={276} y={y0 - 34} className="rotulo-fuerte">A · {whKm} Wh/km fijos</text>
         <rect x={580} y={y0 - 50} width={18} height={18} rx={4} className="marca-b" />
-        <text x={606} y={y0 - 34} className="rotulo">B · físico</text>
+        <text x={606} y={y0 - 34} className="rotulo">B · físico, viaje a viaje</text>
       </motion.g>
       {filas.map((f, i) => {
         const y = y0 + 10 + i * (bloque - 50);
@@ -538,7 +535,7 @@ export function ModelosConsumo({ filas, motivo }: { filas: { nombre: string; a: 
 }
 
 // Producción solar en toda la red: cada estación según el sol de invierno que le dejan los
-// edificios; las que tienen sitio para la marquesina llevan un cuadro. Via del Colosseo, señalada.
+// edificios. Via del Colosseo, señalada.
 export function PanelesRed({ estaciones, elegida, nombre }: { estaciones: Datos["estaciones"]; elegida: string; nombre: string }) {
   const estatico = useEstatico();
   const lon = estaciones.map((e) => e.lon), lat = estaciones.map((e) => e.lat);
@@ -555,7 +552,7 @@ export function PanelesRed({ estaciones, elegida, nombre }: { estaciones: Datos[
   const dmax = Math.max(...estaciones.map((e) => Math.hypot(px(e.lon) - cx, py(e.lat) - cy)));
   return (
     <div className="figura">
-      <svg viewBox={`0 0 ${W} ${H}`} role="img" aria-label={`Sol de invierno en las ${estaciones.length} estaciones; la marquesina cabe en ${estaciones.filter((e) => e.marquesina).length}`}>
+      <svg viewBox={`0 0 ${W} ${H}`} role="img" aria-label={`Sol de invierno en las ${estaciones.length} estaciones`}>
         {estaciones.map((e) => {
           const d = Math.hypot(px(e.lon) - cx, py(e.lat) - cy) / dmax;
           return (
@@ -565,11 +562,6 @@ export function PanelesRed({ estaciones, elegida, nombre }: { estaciones: Datos[
               transition={{ delay: 0.2 + 0.8 * d, type: "spring", stiffness: 260, damping: 16 }} />
           );
         })}
-        {estaciones.filter((e) => e.marquesina).map((e, i) => (
-          <motion.rect key={`m${e.id}`} x={px(e.lon) - 14} y={py(e.lat) - 14} width={28} height={28} rx={4} className="marquesina"
-            initial={estatico ? false : { opacity: 0, scale: 1.6 }} animate={{ opacity: 1, scale: 1 }}
-            transition={{ delay: 1.4 + 0.03 * i, duration: 0.5, ease: SUAVE }} />
-        ))}
         <Onda cx={px(el.lon)} cy={py(el.lat)} r={12} color="var(--azul)" retardo={2.8} />
         <motion.g initial={estatico ? false : { opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay: 2.6 }}>
           <circle cx={px(el.lon)} cy={py(el.lat)} r={12} className="estacion-elegida" />
@@ -580,7 +572,6 @@ export function PanelesRed({ estaciones, elegida, nombre }: { estaciones: Datos[
       <div className="leyenda">
         <span style={{ "--c": "var(--sol)" } as CSSProperties}>más sol en invierno</span>
         <span style={{ "--c": "rgba(217, 154, 18, .25)" } as CSSProperties}>más sombra de los edificios</span>
-        <span className="leyenda-cuadro">cabe la marquesina</span>
       </div>
     </div>
   );

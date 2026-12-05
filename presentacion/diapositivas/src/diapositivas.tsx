@@ -11,11 +11,13 @@ import { CurvaFlota, DemandaRecarga, Embudo, MapaRed } from "./graficos";
 import { DemoEnVivo } from "./demo";
 import type { Datos } from "./tipos";
 import { cifra as c, num, pc, valor as v } from "./tipos";
+import fotoAlejandro from "./imagenes/alejandro.jpg";
+import fotoJavier from "./imagenes/javier.jpg";
+import qrCodigo from "./imagenes/qr-codigo.svg";
+import qrWeb from "./imagenes/qr-web.svg";
 
 export const CAPITULOS = ["Introducción", "Movilidad", "Consumo", "Estaciones", "Conclusiones", "Demo y cierre"] as const;
 export type Capitulo = (typeof CAPITULOS)[number];
-// Peso de cada apartado en la nota del enunciado; sale en la barra y en el telón del capítulo.
-export const PESOS: Partial<Record<Capitulo, string>> = { Movilidad: "60 %", Consumo: "10 %", Estaciones: "20 %", Conclusiones: "10 %" };
 export type Diapositiva = { id: string; titulo: string; capitulo: Capitulo; contenido: (d: Datos) => ReactNode; portada?: boolean; pregunta?: string; oscura?: boolean };
 
 // Titular serif que se descubre de izquierda a derecha. Lo que va entre asteriscos («*128*
@@ -89,16 +91,23 @@ function Tres({ items, retardo = 0.5 }: { items: { rotulo: string; cifra: string
   );
 }
 
-// Sello de «en directo» con el punto que late.
-function Directo() {
-  const estatico = useEstatico();
+// Autor en el cierre: su foto recortada en círculo y su nombre.
+function Autor({ foto, nombre }: { foto: string; nombre: string }) {
   return (
-    <Aparece retardo={0.1}>
-      <span className="directo">
-        <motion.i animate={estatico ? undefined : { opacity: [1, 0.15, 1] }} transition={{ duration: 1.2, repeat: Infinity }} />
-        En directo
-      </span>
-    </Aparece>
+    <figure className="autor">
+      <img src={foto} alt={nombre} />
+      <figcaption>{nombre}</figcaption>
+    </figure>
+  );
+}
+
+// Código QR con su rótulo, sobre una tarjeta clara para que se lea bien desde el móvil.
+function Qr({ src, rotulo, url }: { src: string; rotulo: string; url: string }) {
+  return (
+    <figure className="qr">
+      <img src={src} alt={`Código QR de ${url}`} />
+      <figcaption>{rotulo}</figcaption>
+    </figure>
   );
 }
 
@@ -113,23 +122,23 @@ const celda84 = (d: Datos, distancia: string, umbral: number) => {
   return s && s.estado === "cumple" && s.estaciones !== null ? num(s.estaciones) : "—";
 };
 
-// Criterios de partida: cada uno con la fuente de la que sale o marcado como decisión nuestra.
+// Criterios de partida, con la fuente de los que salen de una norma publicada.
 function Criterios({ d }: { d: Datos }) {
-  const filas: { valor: string; texto: ReactNode; clase: string; sello: string }[] = [
-    { valor: "400 m", texto: <>andando hasta la estación, unos cinco minutos <cite>[1, 2]</cite></>, clase: "norma", sello: "Norma publicada" },
-    { valor: `${c(d, "red_radio")} m`, texto: <>en línea recta: esos 400 m con el rodeo mediano de {c(d, "rodeo")} que medimos en las calles de Roma</>, clase: "medido", sello: "Medido" },
-    { valor: `${c(d, "norma_extremos_pct")} %`, texto: <>de orígenes y destinos a esa distancia <cite>[1]</cite>; lo consigue, como mínimo, cubrir el {c(d, "objetivo_pct")}&nbsp;% de los viajes</>, clase: "norma", sello: "Norma publicada" },
-    { valor: `${c(d, "inv_objetivo")} %`, texto: <>de servicio a los viajes cubiertos</>, clase: "grupo", sello: "Decisión del grupo" },
-    { valor: `${c(d, "red_separacion")} m`, texto: <>de distancia mínima entre estaciones</>, clase: "grupo", sello: "Decisión del grupo" },
+  const filas: { valor: string; texto: ReactNode }[] = [
+    { valor: "400 m", texto: <>andando hasta la estación <cite>[1, 2]</cite></> },
+    { valor: `${c(d, "red_radio")} m`, texto: <>en línea recta, con el rodeo medido en Roma</> },
+    { valor: `${c(d, "norma_extremos_pct")} %`, texto: <>de orígenes y destinos cerca <cite>[1]</cite>: se logra cubriendo el {c(d, "objetivo_pct")}&nbsp;% de los viajes</> },
+    { valor: `${c(d, "inv_objetivo")} %`, texto: <>de los viajes cubiertos, servidos</> },
+    { valor: `${c(d, "red_separacion")} m`, texto: <>como mínimo entre estaciones</> },
   ];
   return (
     <>
       <div className="criterios">
         {filas.map((f, i) => (
-          <Aparece key={f.sello + i} retardo={0.5 + 0.15 * i}>
+          <Aparece key={f.valor} retardo={0.5 + 0.15 * i}>
             <div className="criterio">
               <div className="criterio-valor"><Contador texto={f.valor} retardo={0.5 + 0.15 * i} /></div>
-              <div className="criterio-texto">{f.texto} <span className={`sello ${f.clase}`}>{f.sello}</span></div>
+              <div className="criterio-texto">{f.texto}</div>
             </div>
           </Aparece>
         ))}
@@ -158,12 +167,8 @@ export const DIAPOSITIVAS: Diapositiva[] = [
       <div className="dos-columnas portada">
         <div>
           <Titular texto="Roma, *a golpe de patinete.*" grande />
-          <Texto retardo={0.7}>
-            Un sistema de patinetes con estaciones: que encuentres uno cerca, que puedas dejarlo al llegar y que se cargue en
-            la propia estación; en una de ellas, solo con el sol.
-          </Texto>
-          <Aparece retardo={1.1}>
-            <p className="autores">Javier Saguar · Alejandro Cuevas · Grupo 05</p>
+          <Aparece retardo={0.9}>
+            <p className="autores">Alejandro Cuevas · Javier Saguar · Grupo 05</p>
           </Aparece>
         </div>
         <Escena retardo={0.3}><EstacionColiseo /></Escena>
@@ -217,14 +222,10 @@ export const DIAPOSITIVAS: Diapositiva[] = [
         <div>
           <Titular texto="Viajes repartidos, *sin grandes ejes.*" />
           <Texto>
-            Contamos los viajes entre celdas hexagonales por franja horaria y tipo de día: {c(d, "od_matrices_temporales")} matrices.
-            Ningún par domina y la ida y la vuelta casi se equilibran ({c(d, "od_asimetria_obs_pct")}&nbsp;% de desequilibrio, frente al
-            {" "}{c(d, "od_asimetria_azar_pct")}&nbsp;% que daría el azar). La red tiene que cubrir mucha ciudad, no unos pocos ejes.
+            {c(d, "od_matrices_temporales")} matrices por franja y tipo de día. Ningún par domina e ida y vuelta casi se
+            equilibran: hay que cubrir mucha ciudad, no unos pocos ejes.
           </Texto>
           <Cifras items={[[c(d, "od_pares"), "pares origen-destino con viajes"], [`${c(d, "od_top20_pct")} %`, "de los viajes en los 20 pares más frecuentes"]]} />
-          <Aparece retardo={1.2}>
-            <p className="nota">En el mapa, los {num(d.lineas.length)} pares de estaciones con más viajes; el grosor es el número de viajes.</p>
-          </Aparece>
         </div>
         <Escena><MapaRed estaciones={d.estaciones} lineas={d.lineas} modo="lineas" retardo={0.2} /></Escena>
       </div>
@@ -241,46 +242,17 @@ export const DIAPOSITIVAS: Diapositiva[] = [
           <Titular texto={`De *${c(d, "ubic_candidatos_h11")} sitios* a ${c(d, "red_estaciones")} estaciones.`} />
           <Aparece retardo={0.5}>
             <ol className="pasos">
-              <li><b>Candidatos.</b> {c(d, "ubic_candidatos_h11")} sitios reales donde ya se dejaban patinetes, uno por hexágono pequeño con actividad.</li>
-              <li>
-                <b>Optimización exacta.</b> El menor número de estaciones que cubre el {c(d, "objetivo_pct")}&nbsp;% de los viajes sin que dos
-                queden a menos de {c(d, "red_separacion")}&nbsp;m (programación lineal entera mixta, con HiGHS).
-              </li>
-              <li>
-                <b>Cota inferior.</b> Ninguna red baja de {c(d, "ubic_cota")}; entre los {c(d, "ubic_candidatos_vecindad")} sitios más
-                cercanos a la solución no hay ninguna con menos de {c(d, "red_estaciones")}.
-              </li>
-              <li>
-                <b>Decisión.</b> Comparamos redes de 250, 300 y 350 m y las puntuamos con TOPSIS: la nuestra queda primera con pesos
-                iguales y, entre las de {c(d, "red_radio")}&nbsp;m, gana el {c(d, "ubic_topsis_r300_primera")}&nbsp;% de 10 000 sorteos de pesos.
-              </li>
+              <li><b>Candidatos.</b> Sitios donde ya se dejaban patinetes.</li>
+              <li><b>Optimización exacta.</b> El menor número de estaciones que cubre el {c(d, "objetivo_pct")}&nbsp;% de los viajes (MILP con HiGHS).</li>
+              <li><b>Decisión.</b> TOPSIS entre redes de 250, 300 y 350&nbsp;m: la nuestra, primera con pesos iguales.</li>
             </ol>
           </Aparece>
+          <Cifras retardo={1} items={[[pc(v(d, "red_pct")), "de los viajes con estación cerca al salir y al llegar"], [`${c(d, "red_separacion")} m`, "como mínimo entre dos estaciones"]]} />
         </div>
         <Escena>
           <Optimizacion candidatos={c(d, "ubic_candidatos_h11")} sinSep={v(d, "ubic_anterior_k")} sinSepSolape={c(d, "ubic_anterior_solape_pct")}
             conSep={v(d, "red_estaciones")} conSepSolape={c(d, "red_solape_pct")} cota={v(d, "ubic_cota")} separacion={v(d, "red_separacion")} />
         </Escena>
-      </div>
-    ),
-  },
-  {
-    id: "red",
-    pregunta: "¿Cuántas estaciones salen?",
-    titulo: "La red",
-    capitulo: "Movilidad",
-    contenido: (d) => (
-      <div className="dos-columnas">
-        <div>
-          <Titular texto={`*${num(d.red.k)}* estaciones, ninguna encima de otra.`} />
-          <Texto>
-            Es la red más pequeña que encontramos que deja una estación cerca al salir y otra al llegar en al menos el
-            {" "}{num(d.objetivo)}&nbsp;% de los viajes, sin dos estaciones a menos de {num(d.decisiones.separacion)}&nbsp;m. Cada círculo tiene el
-            tamaño de sus anclajes.
-          </Texto>
-          <Cifras items={[[pc(d.red.pct), "de los viajes con estación cerca al salir y al llegar"], [`${num(d.decisiones.separacion)} m`, "como mínimo entre dos estaciones"]]} />
-        </div>
-        <Escena><MapaRed estaciones={d.estaciones} lineas={d.lineas} modo="anclajes" retardo={0.2} /></Escena>
       </div>
     ),
   },
@@ -296,9 +268,7 @@ export const DIAPOSITIVAS: Diapositiva[] = [
           <div>
             <Titular texto="Donde la gente *sale del metro.*" />
             <Texto>
-              Después acercamos cada estación, como mucho 150 m, a la parada más próxima de metro, tranvía o autobús, siempre
-              que no perdiera viajes. Así se puede combinar el patinete con el transporte público. Las demás van a la acera o
-              la zona peatonal más cercana.
+              Cada estación se acerca, como mucho 150&nbsp;m, a la parada de metro, tranvía o autobús más próxima, sin perder viajes.
             </Texto>
             <Cifras items={[[num(t.junto), `de las ${num(d.red.k)} estaciones, junto a una parada`], [`${num(t.mediana_m)} m`, "hasta la parada, en la estación típica"]]} />
           </div>
@@ -317,9 +287,8 @@ export const DIAPOSITIVAS: Diapositiva[] = [
         <div>
           <Titular texto={`*${num(d.inventario.flota)} patinetes* y ${num(d.inventario.anclajes)} anclajes.`} />
           <Texto>
-            Simulamos el mes entero, viaje a viaje y a su hora. Si cada noche se llevan hasta {num(d.flota.rebalanceo)} patinetes de las
-            estaciones llenas a las vacías, casi todos los viajes con estación cerca encuentran patinete al salir y hueco al
-            llegar. Ningún viaje se pierde por falta de batería.
+            Simulamos el mes viaje a viaje. Moviendo de noche hasta {num(d.flota.rebalanceo)} patinetes, casi todos los viajes
+            cubiertos encuentran patinete al salir y hueco al llegar.
           </Texto>
           <Cifras items={[[pc(d.inventario.pct), "de los viajes con estación cerca, servidos"], [pc(d.cierre.sin_reb_pct), "si no se mueven patinetes de noche"]]} />
         </div>
@@ -359,15 +328,22 @@ export const DIAPOSITIVAS: Diapositiva[] = [
       <div className="dos-columnas">
         <div>
           <Titular texto="Dos modelos, *elegimos A.*" />
-          <Texto>
-            Los datos no dicen cuánta batería gasta un viaje, así que lo calculamos de dos formas. <b>A</b>, la del enunciado:
-            {" "}{c(d, "consumo_wh_km")}&nbsp;Wh por kilómetro. <b>B</b>, física: rodadura, aire, pendiente y aceleración, con el desnivel de cada
-            viaje y la electrónica de a bordo, calibrada para que la media del mes coincida con A.
-          </Texto>
-          <Cifras items={[[`${c(d, "consumo_wh_km")} Wh/km`, "modelo A, el del enunciado"], [c(d, "consumo_spearman"), "parecido de A y B al ordenar las estaciones (Spearman)"]]} />
+          <Aparece retardo={0.5}>
+            <dl className="comparar">
+              <div className="comparar-a">
+                <dt>A</dt>
+                <dd><b>Enunciado.</b> {c(d, "consumo_wh_km")}&nbsp;Wh por km, igual en todos los viajes.</dd>
+              </div>
+              <div className="comparar-b">
+                <dt>B</dt>
+                <dd><b>Física.</b> Rodadura, aire, pendiente y aceleración de cada viaje, con la misma media que A.</dd>
+              </div>
+            </dl>
+          </Aparece>
+          <Cifras retardo={1} items={[[c(d, "consumo_spearman"), "parecido de A y B al ordenar las estaciones (Spearman)"]]} />
         </div>
         <Escena>
-          <ModelosConsumo
+          <ModelosConsumo whKm={c(d, "consumo_wh_km")}
             filas={[
               { nombre: "Reposición al día (kWh)", a: c(d, "consumo_sim_a"), b: c(d, "consumo_sim_b") },
               { nombre: "Pico de reposición (kW)", a: c(d, "consumo_pico_a"), b: c(d, "consumo_pico_b") },
@@ -380,7 +356,6 @@ export const DIAPOSITIVAS: Diapositiva[] = [
   },
   {
     id: "consumo",
-    oscura: true,
     pregunta: "¿Cuánta energía hace falta?",
     titulo: "Consumo: resultados",
     capitulo: "Consumo",
@@ -389,9 +364,8 @@ export const DIAPOSITIVAS: Diapositiva[] = [
         <div>
           <Titular texto="Poca energía, y *de tarde.*" />
           <Texto>
-            Un viaje gasta de media {num(d.consumo.wh_viaje)}&nbsp;Wh, el {c(d, "consumo_viaje_bateria_pct")}&nbsp;% de la batería. Más de la mitad de la
-            recarga ({c(d, "carga_feb_sombra_pct")}&nbsp;%) ocurre con el sol por debajo de diez grados. Con una reserva del {c(d, "consumo_reserva")}&nbsp;%,
-            ningún viaje se pierde por falta de batería.
+            Un viaje gasta el {c(d, "consumo_viaje_bateria_pct")}&nbsp;% de la batería. El {c(d, "carga_feb_sombra_pct")}&nbsp;% de la recarga llega
+            con el sol ya bajo, y ningún viaje se pierde por falta de batería.
           </Texto>
           <Cifras items={[[`${num(d.consumo.wh_viaje)} Wh`, "por viaje, de media"], [`${num(v(d, "consumo_sim_a"), 1)} kWh`, "al día para toda la flota"]]} />
         </div>
@@ -411,10 +385,8 @@ export const DIAPOSITIVAS: Diapositiva[] = [
         <div>
           <Titular texto="*Un* cargador por estación." />
           <Texto>
-            Cada estación tiene un cargador que va cargando los patinetes por orden de llegada. En el año simulado sirve el
-            {" "}{c(d, "carga_ano_servicio")}&nbsp;% de los viajes cubiertos, igual que un cargador por anclaje. Toda la red pide
-            {" "}{num(v(d, "carga_feb_kwh"))}&nbsp;kWh en febrero, con un pico de {c(d, "carga_feb_pico")}&nbsp;kW, y {c(d, "carga_ano_kwh")}&nbsp;kWh al año:
-            unos {c(d, "carga_ano_coste")}&nbsp;€ de luz.
+            Un cargador por estación, por orden de llegada, sirve lo mismo que uno por anclaje: el {c(d, "carga_ano_servicio")}&nbsp;% de
+            los viajes cubiertos en el año simulado.
           </Texto>
           <Cifras items={[[c(d, "carga_compartida_k"), `cargadores en vez de ${c(d, "inv_anclajes")}`], [`${c(d, "alt_pot_estacion")} kW`, `instalados en vez de ${c(d, "alt_pot_anclaje")} kW`]]} />
         </div>
@@ -432,11 +404,13 @@ export const DIAPOSITIVAS: Diapositiva[] = [
         <div>
           <Titular texto="Paneles en todas: *no compensa.*" />
           <Texto>
-            Simulamos hora a hora el sol de las {c(d, "fv_red_red")} estaciones con la sombra de los edificios. La marquesina solo cabe en
-            {" "}{c(d, "fv_red_encaje")}, y en ninguna de las {c(d, "fv_red_opciones")} configuraciones con paneles la luz ahorrada paga la
-            instalación. Por eso todas van a la red eléctrica, salvo la estación autónoma que pide el enunciado.
+            Sol hora a hora en las {c(d, "fv_red_red")} estaciones, con la sombra de los edificios. La marquesina cabe en todas, pero
+            ningún panel se paga con la luz que ahorra: van a la red, salvo la estación autónoma.
           </Texto>
-          <Cifras items={[[`${c(d, "fv_red_encaje")} de ${c(d, "fv_red_red")}`, "estaciones donde cabe la marquesina"], [`${c(d, "fv_red_sombra")} %`, "de la producción que quita la sombra, en la estación típica"]]} />
+          <Cifras items={[
+            [`${c(d, "paneles_amort")} años`, `para recuperar el panel en la mejor estación; dura ${c(d, "paneles_vida")}`],
+            [`${c(d, "fv_red_mejor_tarifa")} €/kWh`, `tendría que costar la luz para que compense (hoy, ${c(d, "paneles_tarifa")})`],
+          ]} />
         </div>
         <Escena><PanelesRed estaciones={d.estaciones} elegida={d.emplazamiento.id} nombre={d.emplazamiento.direccion} /></Escena>
       </div>
@@ -452,10 +426,8 @@ export const DIAPOSITIVAS: Diapositiva[] = [
         <div>
           <Titular texto="Un panel, una batería, *nada de red.*" />
           <Texto>
-            Va en {d.emplazamiento.direccion}, junto al metro Colosseo: los edificios le tapan el {pc(d.emplazamiento.sombra, 1)} del sol de
-            febrero, frente al {c(d, "rec_t51_otras_sombra")}&nbsp;% o más de las otras candidatas. Probamos todas las combinaciones de paneles y
-            baterías del enunciado: con un panel y una batería no necesita la red en todo el año, ni con un 40&nbsp;% menos de sol.
-            Diciembre es el mes que más batería pide.
+            En {d.emplazamiento.direccion}, junto al metro: la candidata con menos sombra. Con un panel y una batería no necesita
+            la red en todo el año, ni con un 40&nbsp;% menos de sol.
           </Texto>
           <Cifras items={[[`${num(v(d, "rec_t55_kwp") * 1000)} W`, "un panel solar"], [`${c(d, "rec_t55_bat")} kWh`, "de batería"], [`${c(d, "rec_t59_inversion")} €`, "de inversión"]]} />
         </div>
@@ -509,17 +481,26 @@ export const DIAPOSITIVAS: Diapositiva[] = [
         <Titular texto="Lo que *proponemos.*" />
         <Tres items={[
           {
-            rotulo: "Movilidad · 60 %", cifra: `${c(d, "red_estaciones")} estaciones`,
+            rotulo: "Movilidad", cifra: `${c(d, "red_estaciones")} estaciones`,
             texto: <>{c(d, "inv_flota")} patinetes y {c(d, "inv_anclajes")} anclajes sirven el {c(d, "inv_pct")}&nbsp;% de los viajes con estación cerca: {c(d, "cierre_atendidos")} en febrero.</>,
           },
           {
-            rotulo: "Consumo · 10 %", cifra: `${num(v(d, "consumo_sim_a"), 1)} kWh al día`,
+            rotulo: "Consumo", cifra: `${num(v(d, "consumo_sim_a"), 1)} kWh al día`,
             texto: <>{num(d.consumo.wh_viaje)}&nbsp;Wh por viaje, el {c(d, "consumo_viaje_bateria_pct")}&nbsp;% de la batería. Ningún viaje se pierde por falta de batería.</>,
           },
           {
-            rotulo: "Estaciones · 20 %", cifra: `${c(d, "alt_pot_estacion")} kW`,
+            rotulo: "Estaciones", cifra: `${c(d, "alt_pot_estacion")} kW`,
             texto: <>Un cargador en cada estación, conectada a la red. {d.emplazamiento.direccion}, autónoma todo el año con un panel de {num(v(d, "rec_t55_kwp") * 1000)}&nbsp;W y {c(d, "rec_t55_bat")}&nbsp;kWh de batería.</>,
           },
+        ]} />
+        <Aparece retardo={1.2}>
+          <p className="grupo-titulo">Lo que cuesta <span>· con partidas publicadas: patinetes, robos y averías, personal, app, carga y estaciones</span></p>
+        </Aparece>
+        <Rejilla retardo={1.3} items={[
+          [`${c(d, "coste_inversion_m")} M€`, `de inversión, el ${c(d, "coste_estaciones_pct")} % en estaciones`],
+          [`${c(d, "coste_anual_m")} M€`, "al año de operación y mantenimiento"],
+          [`${c(d, "coste_viaje")} €`, "de coste por viaje"],
+          [`${c(d, "coste_ingreso_viaje")} €`, "de ingreso por viaje"],
         ]} />
       </div>
     ),
@@ -534,8 +515,7 @@ export const DIAPOSITIVAS: Diapositiva[] = [
         <div>
           <Titular texto="Otro criterio, *otra red.*" />
           <Texto>
-            Si la distancia se mide por las calles y no en línea recta, cada estación alcanza menos. Estaciones que hacen falta
-            para el {num(d.objetivo)}&nbsp;% de los viajes, según la distancia máxima hasta la estación:
+            Por las calles cada estación alcanza menos. Estaciones para el {num(d.objetivo)}&nbsp;% de los viajes:
           </Texto>
           <Aparece retardo={0.8}>
             <table className="tabla-simple" aria-label={`Estaciones necesarias para el ${d.objetivo} % de los viajes`}>
@@ -551,11 +531,12 @@ export const DIAPOSITIVAS: Diapositiva[] = [
                 ))}
               </tbody>
             </table>
-            <p className="nota">
-              Nuestra red es la de {num(d.red.radio)}&nbsp;m en línea recta ({num(d.red.k)} estaciones).
-              —: no encontramos ninguna red que llegue.
-            </p>
+            <p className="nota">La nuestra: {num(d.red.radio)}&nbsp;m en línea recta. Andando {num(d.red.radio)}&nbsp;m (—), con {c(d, "pie300_sep_m")}&nbsp;m entre estaciones quedan huecos sin cubrir.</p>
           </Aparece>
+          <Cifras retardo={1.1} items={[
+            [`${c(d, "pie300_sep_max_pct")} %`, `de los viajes como mucho, andando ${num(d.red.radio)} m con la separación`],
+            [`${c(d, "pie300_sin_sep_k")}`, `estaciones harían falta sin la separación mínima`],
+          ]} />
         </div>
         <Escena><RectaPie /></Escena>
       </div>
@@ -583,43 +564,16 @@ export const DIAPOSITIVAS: Diapositiva[] = [
               texto: <>Subir la meta del {c(d, "objetivo_pct")}&nbsp;% al 90 o al 95&nbsp;% sirve {mas("atendidos").join(" o ")} viajes más en febrero, con
                 {" "}{mas("flota").join(" o ")} patinetes y {mas("anclajes").join(" o ")} anclajes más.</>,
             },
-            {
-              rotulo: "Otra carga", cifra: c(d, "inv_anclajes"), unidad: "cargadores",
-              texto: <>Uno por anclaje sirve los mismos viajes que uno por estación, pero sube la potencia de {c(d, "alt_pot_estacion")} a
-                {" "}{c(d, "alt_pot_anclaje")}&nbsp;kW. El compartido ahorra entre {c(d, "carga_ahorro_componentes_bajo")} y {c(d, "carga_ahorro_componentes_alto")}&nbsp;€ en equipos.</>,
-            },
           ]} />
           <Aparece retardo={1.3}>
             <p className="nota">
               Nuestro objetivo es el servicio: atender el {c(d, "inv_objetivo")}&nbsp;% de los viajes con estación cerca. Si cambia el objetivo,
-              cambian la red, la flota y la carga.
+              cambian la red y la flota.
             </p>
           </Aparece>
         </div>
       );
     },
-  },
-  {
-    id: "limitaciones",
-    pregunta: "¿Qué queda por resolver?",
-    titulo: "Limitaciones",
-    capitulo: "Conclusiones",
-    contenido: (d) => (
-      <div className="una-columna">
-        <Titular texto="Lo que *queda abierto.*" />
-        <Aparece retardo={0.5}>
-          <ol className="preguntas">
-            <li><b>Un solo mes de invierno</b>, con toque de queda de 22 a 5 h: la estacionalidad del año es un escenario, no un dato.</li>
-            <li>
-              <b>La demanda viene de un servicio sin estaciones:</b> el {c(d, "circulares_pct")}&nbsp;% son viajes circulares y en el
-              {" "}{c(d, "andar_supera_300_pct")}&nbsp;% andar a la estación tarda más que el propio viaje.
-            </li>
-            <li><b>Costes de otros mercados</b> y sin presupuesto local: ordenan las alternativas, pero no sustituyen al presupuesto de un operador.</li>
-            <li><b>La carga compartida está sin probar:</b> falta un prototipo que confirme que los anclajes pueden turnarse el cargador.</li>
-          </ol>
-        </Aparece>
-      </div>
-    ),
   },
 
   // ——— Demo y cierre ———
@@ -630,24 +584,7 @@ export const DIAPOSITIVAS: Diapositiva[] = [
     capitulo: "Demo y cierre",
     contenido: () => (
       <div className="demo-columnas">
-        <div>
-          <Directo />
-          <Titular texto="Vamos a verlo *funcionar.*" />
-          <div className="vistas">
-            {[
-              ["Demanda", "dónde empiezan y acaban los viajes."],
-              ["Red", "qué zona cubre cada estación y cuántos anclajes tiene."],
-              ["Jornada", "un día real: qué viajes se pierden y por qué."],
-              ["Energía", "cuánta energía pide cada estación."],
-              ["Cierre", "a quién deja sin servicio cerrar una estación."],
-              ["Calle", "cómo queda una estación entre los edificios."],
-            ].map(([t, x], i) => (
-              <Aparece key={t} retardo={0.4 + 0.12 * i}>
-                <p><b>{t}</b> {x}</p>
-              </Aparece>
-            ))}
-          </div>
-        </div>
+        <Titular texto="Vamos a verlo *funcionar.*" />
         <DemoEnVivo />
       </div>
     ),
@@ -663,13 +600,17 @@ export const DIAPOSITIVAS: Diapositiva[] = [
         <div>
           <Titular texto="Grazie. *¿Preguntas?*" grande />
           <Aparece retardo={0.8}>
-            <div className="enlaces">
-              <p><b>Web</b>javiersaguar.github.io/PIDS-Proyecto3</p>
-              <p><b>Código</b>github.com/javiersaguar/PIDS-Proyecto3</p>
+            <div className="autores-fotos">
+              <Autor foto={fotoAlejandro} nombre="Alejandro Cuevas" />
+              <Autor foto={fotoJavier} nombre="Javier Saguar" />
             </div>
           </Aparece>
           <Aparece retardo={1.1}>
-            <p className="autores">Javier Saguar · Alejandro Cuevas · Grupo 05</p>
+            <div className="qrs">
+              <Qr src={qrWeb} rotulo="Web" url="javiersaguar.github.io/PIDS-Proyecto3" />
+              <Qr src={qrCodigo} rotulo="Código" url="github.com/javiersaguar/PIDS-Proyecto3" />
+              <p className="autores">Grupo 05</p>
+            </div>
           </Aparece>
         </div>
         <Escena retardo={0.3}><EstacionColiseo empieza="devolver" /></Escena>

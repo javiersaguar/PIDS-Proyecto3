@@ -110,9 +110,11 @@ probada con la operación, la carga y la estación solar. Validar la de 127 qued
 
 **¿Y si la distancia se mide andando por las calles?**
 Con la red actual, el 90,5 % de los extremos queda a menos de 400 m a pie. Si se exige el
-objetivo con distancias a pie, a 300 m no encontramos ninguna red que llegue al 84 % (la mejor
-cubre el 74 % con 256 estaciones); a 400 m bastan 155 y a 500 m, 102.
-*Respaldo:* T99 y T101, `resultados/tablas/movilidad/T101_matriz.csv`; diapositiva «Alternativas según el acceso».
+objetivo con distancias a pie, a 400 m bastan 155 y a 500 m, 102. A 300 m no sale ninguna red por
+la separación de 375 m: andando 300 m cada estación alcanza unos 225 m en línea recta y entre
+vecinas quedan huecos, así que la búsqueda no pasa del 75,1 % de los viajes aunque añada
+estaciones. Sin la separación cumple con unas 255 (búsqueda voraz, cota superior).
+*Respaldo:* T99, T101 y T116, `resultados/tablas/movilidad/T116_pie300_separacion.csv`; diapositiva «Alternativas según el acceso».
 
 **¿Por qué no más estaciones?**
 Cada estación más acoge menos viajes que la anterior: de 160 a 200 estaciones con 300 m se ganan
@@ -210,14 +212,28 @@ vez no queda energía sin servir en el año típico.
 Porque en ninguna estación los paneles recuperan su coste con la luz que ahorran: el estudio de
 toda la red elige la red eléctrica. Via del Colosseo lleva panel y batería aunque no sea rentable,
 porque el enunciado pide dimensionar una estación autónoma. La batería solo entra cuando el panel
-no cubre la demanda, sobre todo por la tarde.
-*Respaldo:* T109, `resultados/tablas/estacion_recarga/T109_resumen.csv`; T55.
+no cubre la demanda, sobre todo por la tarde. La marquesina cabe en todas (comprobado una a una
+en la vista de satélite), pero no compensa en ninguna: la mejor opción tardaría unos 193 años en
+recuperar los 1 103 € del panel, que dura 30, y aunque toda la energía pedida con sol saliera
+gratis el ahorro máximo serían 36 € al año frente a 49 € de coste anual del panel.
+*Respaldo:* T109 y T117, `resultados/tablas/estacion_recarga/T117_resumen.csv`; T55.
 
 **¿Compensa económicamente?**
 No por la energía: 5 649 € de inversión y 466 € al año, frente a 39 € al año cargando de la red
 a 0,3887 €/kWh (Eurostat, Italia, 2026-S1). Evita 26 kg de CO₂ al año, a 16,5 € por kg. Se justifica si evita una acometida eléctrica en el
 centro histórico.
 *Respaldo:* T59, precios del ATB de NREL 2024; diapositiva «Estaciones en cifras».
+
+**¿Cuánto cuesta todo el sistema?**
+Unos 5,5 millones de euros de inversión (de 5,0 a 6,1), el 88 % en las 128 estaciones con
+anclajes, y 1,3 millones al año: gestión, operarios y mecánicos, reposición de patinetes (vida de
+un año; con dos, 1,2 millones), piezas, robos y vandalismo, app y web, telemática, marketing,
+atención al cliente, furgonetas, pasarela de pago, local, seguro, canon y electricidad. El
+personal es el 43 %. Cada viaje cuesta 5,46 € e ingresa 2,69 €: sin financiación pública o
+patrocinio no se sostiene. Las partidas de operación son de Abt y Krauss (2025), con precios de
+Alemania; las estaciones, de 40 000 a 50 000 dólares cada una (ITDP, 2018). No incluye el
+mantenimiento de las estaciones ni el canon por ocupar suelo.
+*Respaldo:* T118, `resultados/tablas/movilidad/T118_coste_sistema.csv`; anexo E de la memoria.
 
 **¿Por qué no cargar primero el que menos batería tiene, o repartir la potencia?**
 Se ha simulado con los mismos cargadores. Casi no cambia los viajes atendidos y, sin estrés de
@@ -238,6 +254,8 @@ web; los parámetros están en `config.yaml`. La memoria toma sus cifras de las 
 *Respaldo:* `README.md`, «Cómo ejecutar».
 
 **¿Qué limitaciones reconocéis?**
-Un mes de invierno en pandemia, una instantánea de OpenStreetMap para las rutas a pie, hipótesis
-de batería sin ficha del fabricante, sombras con alturas estimadas y precios de EE. UU.
+Un mes de invierno en pandemia, con toque de queda; una demanda que viene de un servicio sin
+estaciones; una instantánea de OpenStreetMap para las rutas a pie; hipótesis de batería sin ficha
+del fabricante; sombras con alturas estimadas; costes de otros mercados (Alemania y EE. UU.), sin
+presupuesto local; y la carga compartida, que necesita un prototipo.
 *Respaldo:* memoria, «Limitaciones y trabajo futuro».

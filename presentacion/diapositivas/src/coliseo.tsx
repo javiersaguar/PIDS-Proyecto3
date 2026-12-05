@@ -15,6 +15,7 @@ const SUELO = 677; // donde apoyan las ruedas y los pies en la estación
 const CARRIL = 44; // cuánto baja el patinete para salir por delante de la estación
 const PARADO = 470; // dónde se para la persona, junto al patinete
 const FUERA_IZQ = -70, FUERA_DER = 560; // fuera del dibujo (la persona y el patinete)
+const LLEGA = -640; // el patinete que vuelve entra por la izquierda, mirando hacia donde va
 const E = 0.002; // un instante, en fracción del bucle
 
 type Punto = [t: number, v: number];
@@ -146,7 +147,7 @@ export function EstacionColiseo({ empieza = "coger" }: { empieza?: "coger" | "de
   const C = empieza === "coger" ? 0 : 0.5; // inicio de la fase de coger
   const D = 0.5 - C; // inicio de la fase de devolver
   // Fase de coger: llega andando (0–0,16), desancla (0,16–0,2) y se va en patinete (0,2–0,42).
-  // Fase de devolver: llega en patinete (0–0,19), ancla (0,19–0,21) y se va andando (0,24–0,42).
+  // Fase de devolver: llega en patinete desde la izquierda (0–0,19), ancla (0,19–0,21) y se va andando (0,24–0,42).
   const andaA = pista([[C, FUERA_IZQ], [C + 0.16, PARADO], [C + 0.5, PARADO], [D, FUERA_IZQ], [D + 0.5, FUERA_IZQ]]);
   const verA = pista([...ventanas(C, [[0, 0.2 - E]]), ...ventanas(D, [])]);
   const ciclA = {
@@ -155,7 +156,7 @@ export function EstacionColiseo({ empieza = "coger" }: { empieza?: "coger" | "de
     ver: pista([...ventanas(C, [[0.2, 0.42]]), ...ventanas(D, [])]),
   };
   const ciclB = {
-    x: pista([[D, FUERA_DER], [D + 0.15, 0], [D + 0.5, 0], [C, FUERA_DER], [C + 0.5, FUERA_DER]]),
+    x: pista([[D, LLEGA], [D + 0.15, 0], [D + 0.5, 0], [C, LLEGA], [C + 0.5, LLEGA]]),
     y: pista([[D, CARRIL], [D + 0.155, CARRIL], [D + 0.19, 0], [D + 0.5, 0], [C, CARRIL], [C + 0.5, CARRIL]]),
     ver: pista([...ventanas(D, [[0, 0.2 - E]]), ...ventanas(C, [])]),
   };

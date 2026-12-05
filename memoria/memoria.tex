@@ -955,10 +955,15 @@ mediana del \cifra{fv_red_sombra}\pc{}. Con la tarifa y los costes de equipo uti
 ninguna de las \cifra{fv_red_opciones} configuraciones con paneles recupera su coste con el
 ahorro eléctrico, así que el estudio de red elige suministro eléctrico para las
 \cifra{fv_red_red} estaciones. La propuesta final lo mantiene en todas salvo Via del Colosseo,
-que lleva el módulo y la batería del apartado anterior porque lo pide el enunciado. Este cribado exige que toda la marquesina quepa sobre acera o zona peatonal cartografiada en
-OpenStreetMap, y eso solo ocurre en \cifra{fv_red_encaje} estaciones. Es una regla más estricta
-que la del caso de diseño, que pide suelo libre de edificios y calzada: Via del Colosseo cumple
-la segunda pero no la primera, así que su marquesina tiene que comprobarse sobre el terreno.
+que lleva el módulo y la batería del apartado anterior porque lo pide el enunciado. Se ha
+comprobado una a una en la vista de satélite de Google Maps que la marquesina cabe en todas las
+estaciones, así que el espacio no limita. Aun así, ningún panel compensa: aunque toda la energía
+que pide una estación en las horas de sol saliera gratis, el mayor ahorro posible serían
+\cifra{paneles_cota_ahorro}~€ al año, por debajo de los \cifra{paneles_coste_anual}~€ que cuesta
+el panel al año. La mejor opción estudiada tardaría unos \cifra{paneles_amort} años en recuperar
+los \cifra{paneles_inversion}~€ del módulo, y el módulo dura \cifra{paneles_vida}. Para que
+compensara, la luz tendría que costar \cifra{fv_red_mejor_tarifa}~€/kWh en lugar de
+\cifra{paneles_tarifa}.
 El anexo~\ref{anx:solar-red} documenta el mapa de sombras, el contraste con PVGIS, las
 recolocaciones y el umbral de rentabilidad.
 
@@ -992,8 +997,7 @@ demanda y menos sol a la vez quedan horas sin servir. La autonomía cuesta
 eléctrica, no por la energía ni por el CO$_2$.
 En el resto de la red los paneles no recuperan su coste, así que la propuesta final conecta a
 la red eléctrica todas las estaciones salvo Via del Colosseo. Esta lleva el módulo y la batería
-aunque no sea rentable, porque el enunciado pide una estación autónoma; queda por comprobar sobre
-el terreno el sitio de la marquesina.
+aunque no sea rentable, porque el enunciado pide una estación autónoma.
 
 \subsection{Alternativas según el criterio}\label{sec:alternativas}
 El diseño sigue criterios fijados antes de calcular: acceso de \cifra{red_radio}~m en línea recta,
@@ -1042,6 +1046,10 @@ Con esos costes, añadir patinetes solo compensa hasta unos \cifra{alt_flota_eco
 \cifra{alt_flota_eco_2} patinetes, que atienden el \cifra{alt_flota_eco_1_pct}\pc{} o el
 \cifra{alt_flota_eco_2_pct}\pc{} de los viajes cubiertos. Si el objetivo fuera el beneficio
 del operador, la flota sería bastante menor que la de servicio; aquí manda el servicio.
+Sumando todas las partidas publicadas (anexo~\ref{anx:coste}), el sistema completo pide unos
+\cifra{coste_inversion_m}~millones de euros de inversión, el \cifra{coste_estaciones_pct}\pc{} en
+estaciones, y \cifra{coste_anual_m}~millones al año: \cifra{coste_viaje}~€ por viaje frente a
+\cifra{coste_ingreso_viaje}~€ de ingreso. Sin financiación pública o patrocinio no se sostiene.
 
 Las estaciones y los anclajes se valoran igual. A 500~m a pie, cubrir el 90\pc{} en lugar del
 84\pc{} gana \cifra{alt_124_margen}~€ al año de margen con \cifra{alt_124_dk} estaciones,
@@ -1115,13 +1123,10 @@ requiere \cifra{peatonal_400_k} estaciones entre los diseños ensayados.
         más baja \cite{eurostat_precios}. El presupuesto del caso solar usa precios residenciales
         de Estados Unidos pasados a euros y omite la marquesina, las emisiones de fabricación y
         la acometida.
-  \item El cribado fotovoltaico de la red exige más espacio peatonal que el caso de diseño: la
-        marquesina de Via del Colosseo cabe en suelo libre, pero no sobre la acera cartografiada.
 \end{itemize}
 
 \textbf{Trabajo futuro.} Comprobar sobre el terreno el acceso, el espacio libre y las sombras de
-los emplazamientos, con la autorización urbanística que pida el centro histórico, empezando por
-el sitio de la marquesina de Via del Colosseo; probar en un prototipo el equipo que conmuta el
+los emplazamientos, con la autorización urbanística que pida el centro histórico; probar en un prototipo el equipo que conmuta el
 cargador entre anclajes y presupuestarlo; obtener la ficha de la batería y el coste de una
 acometida en Via del Colosseo; validar con las mismas pruebas la red con una estación menos del
 anexo~\ref{anx:movilidad-detalle}, que cumple la meta por muy poco, y repetir la validación con
@@ -1173,7 +1178,8 @@ para que el óptimo no quede en el borde.
     Cargadores por estación & \nb{movilidad/optimizacion_carga.py} y \nb{movilidad/bateria.py} \\
     Consumo & Carpeta \nb{consumo/} (hipótesis en \nb{consumo/config.yaml}) \\
     Estación de recarga & Carpeta \nb{estacion_recarga/}: \nb{T50_demanda_estaciones.ipynb} a \nb{T61_conclusiones.ipynb} (caso de diseño) \\
-    Carga compartida y fotovoltaica de la red & \nb{estacion_recarga/T105_T106_carga_red_anual.ipynb}, \nb{T107_T110_solar_red_anual.ipynb} y \nb{politicas_carga.py} \\
+    Carga compartida y fotovoltaica de la red & \nb{estacion_recarga/T105_T106_carga_red_anual.ipynb}, \nb{T107_T110_solar_red_anual.ipynb}, \nb{politicas_carga.py} y \nb{cota_paneles.py} \\
+    Coste del sistema y red a 300~m & \nb{movilidad/coste_sistema.py} y \nb{movilidad/pie300_separacion.py} \\
     \bottomrule
   \end{tabularx}
 \end{table}
@@ -1412,8 +1418,13 @@ muestra la distribución espacial de sombras y el coste de las alternativas.
 \subsection*{Umbral económico}
 La alternativa solar más cercana al equilibrio cuesta \cifra{fv_red_mejor_coste}~€ al año
 en equipo y operación y ahorra \cifra{fv_red_mejor_ahorro}~€ de electricidad, con una
-diferencia de \cifra{fv_red_mejor_brecha}~€ al año. El criterio del estudio deja el suministro
-de las \cifra{fv_red_red} estaciones en la red. Una acometida evitada puede cambiar la decisión
+diferencia de \cifra{fv_red_mejor_brecha}~€ al año: con un ahorro neto de operación tan pequeño,
+recuperar los \cifra{paneles_inversion}~€ del módulo llevaría unos \cifra{paneles_amort} años, frente a
+\cifra{paneles_vida} de vida útil. Como la marquesina cabe en todas las estaciones, se acota también
+el caso más favorable en cada una de ellas: si toda la energía pedida con sol fuera gratis, el
+ahorro máximo serían \cifra{paneles_cota_ahorro}~€ al año en la mejor estación, menos que los
+\cifra{paneles_coste_anual}~€ del panel; no compensa en ninguna (T117). El criterio del estudio
+deja el suministro de las \cifra{fv_red_red} estaciones en la red. Una acometida evitada puede cambiar la decisión
 en un sitio concreto si su coste compensa el sobrecoste del sistema autónomo y ese sistema
 cubre el servicio exigido. En Via del Colosseo, el presupuesto para una instalación autónoma
 y la valoración de esa acometida corresponden al caso de diseño del apartado~\ref{sec:recarga}.
@@ -1463,13 +1474,57 @@ movilidad alcanza \cifra{fv_red_candidata_pct}\pc{} de cobertura y
   \label{fig:solar-red}
 \end{figure}
 
-Para decidir una instalación se deben medir la anchura libre y los obstáculos de cada
-emplazamiento, confirmar los permisos y presupuestar la acometida. La campaña de demanda
+Para decidir una instalación se deben confirmar los permisos y presupuestar la acometida. La campaña de demanda
 observada corresponde a febrero y el año de carga es una extrapolación. El
 \href{https://github.com/javiersaguar/PIDS-Proyecto3/blob/main/resultados/tablas/estacion_recarga/T109_estaciones.csv}{resultado por estación}
 recoge coordenadas, producción, sensibilidades de sombra y decisión. El
 \href{https://github.com/javiersaguar/PIDS-Proyecto3/blob/main/resultados/tablas/estacion_recarga/T109_opciones.csv}{barrido de configuraciones}
 recoge los balances y los costes de cada combinación de paneles y batería.
+
+\clearpage
+\section{Inversión y coste anual del sistema}\label{anx:coste}
+El presupuesto suma, para la red propuesta (\cifra{red_estaciones} estaciones y
+\cifra{flota_min} patinetes), todas las partidas que tienen una cifra publicada. Las de
+operación de una empresa de patinetes compartidos (compra y reposición, piezas, seguro,
+vandalismo y robo, telemática, personal de campo y mecánicos, furgonetas, atención al cliente,
+gestión, local, desarrollo y funcionamiento de la app y la web, marketing y pasarela de pago)
+salen del modelo de costes de Abt y Krauss \cite{abt2025}, tabla~4 y ecuaciones~1 a 13, con
+precios brutos de Alemania. Las estaciones con anclajes se valoran con la horquilla de 40\,000 a
+50\,000 dólares por estación del ITDP \cite{itdp2018}, pasada a euros con el cambio medio de
+2021 del BCE (\cifra{coste_usd_eur} dólares por euro) \cite{bce_cambio}. Los cargadores, la
+electricidad y la estación solar son resultados de este trabajo, y el canon municipal es el de
+Roma \cite{roma2026}.
+
+\begin{table}[H]
+  \centering\small
+  \caption[Inversión y coste anual del sistema]{Inversión inicial y coste anual del sistema
+  completo, en euros. Entre paréntesis, el rango cuando la fuente da una horquilla o la vida
+  del patinete varía entre uno y dos años.}\label{tab:coste-sistema}
+  \begin{tabular}{@{}lrl@{}}
+    \toprule
+    Partida & Euros & Fuente \\
+    \midrule
+    \multicolumn{3}{@{}l}{\textbf{Inversión inicial}} \\
+    \input{generado/tabla_coste_sistema}
+  \end{tabular}
+\end{table}
+
+La inversión ronda los \cifra{coste_inversion_m}~millones de euros (de
+\cifra{coste_inversion_bajo_m} a \cifra{coste_inversion_alto_m}), y casi toda se va en las
+estaciones. El coste anual es de unos \cifra{coste_anual_m}~millones
+(\cifra{coste_anual_bajo_m} si el patinete dura dos años); el personal de gestión, de campo y de
+atención al cliente supone el \cifra{coste_personal_pct}\pc{}. Con los viajes atendidos del año
+tipo, cada viaje cuesta \cifra{coste_viaje}~€ e ingresa \cifra{coste_ingreso_viaje}~€: los
+ingresos, unos \cifra{coste_ingresos_k}\,000~€ al año, dejan un déficit de unos
+\cifra{coste_saldo_k}\,000~€ al año sin contar la inversión.
+
+No se cuentan las baterías de repuesto que el modelo publicado cambia en la calle, porque aquí
+se carga en la estación; tampoco el mantenimiento de las estaciones ni el canon por ocupar suelo
+público, que no tienen una cifra publicada comparable. Los precios son de Alemania y Estados
+Unidos, no de Roma: el resultado da el orden de magnitud y el peso de cada partida, no un
+presupuesto de licitación. El
+\href{https://github.com/javiersaguar/PIDS-Proyecto3/blob/main/resultados/tablas/movilidad/T118_coste_sistema.csv}{desglose
+completo} recoge cada partida con su fuente.
 
 \clearpage
 
@@ -1704,8 +1759,13 @@ extremos cubiertos, para cubrir el 90\pc{} de los viajes hacen falta
 \cifra{metas_pie_90_anclajes} anclajes, que atienden \cifra{metas_pie_90_viajes} viajes. Para el
 95\pc{}, \cifra{metas_pie_95_k} estaciones, \cifra{metas_pie_95_flota} patinetes y
 \cifra{metas_pie_95_anclajes} anclajes, con \cifra{metas_pie_95_viajes} atendidos. Andando solo
-300~m no se pasa del \cifra{metas_pie_300_max}\pc{} con las redes probadas. Cuál compensa más
-depende de lo que cuesten el equipo y su operación.
+300~m no se pasa del \cifra{metas_pie_300_max}\pc{} con las redes probadas, por la separación
+mínima de \cifra{pie300_sep_m}~m: a 300~m andando cada estación alcanza unos 225~m en línea recta
+y entre estaciones vecinas quedan huecos sin cubrir. La misma búsqueda voraz se queda en el
+\cifra{pie300_sep_max_pct}\pc{} de los viajes aunque añada estaciones; sin la separación cumple
+la meta con unas \cifra{pie300_sin_sep_k} estaciones, una cota superior porque la búsqueda no es
+óptima. Cuál compensa más depende de lo que cuesten el equipo y su operación
+(anexo~\ref{anx:coste}).
 
 Las series completas se pueden consultar en la \href{https://github.com/javiersaguar/PIDS-Proyecto3/blob/main/resultados/tablas/movilidad/T31_matriz_estaciones.csv}{matriz entre estaciones}, la \href{https://github.com/javiersaguar/PIDS-Proyecto3/blob/main/resultados/tablas/movilidad/T32_estaciones.csv}{tabla de inventario por estación}, los \href{https://github.com/javiersaguar/PIDS-Proyecto3/blob/main/resultados/tablas/movilidad/T73_cierre.csv}{ensayos de cierre} y el \href{https://github.com/javiersaguar/PIDS-Proyecto3/blob/main/resultados/tablas/movilidad/T101_cobertura.csv}{barrido de metas y criterios de acceso}.
 

@@ -1072,6 +1072,48 @@ def cifras() -> dict[str, str]:
             f"alt_flota_eco_{vida}_pct": num(fila(cb, flota=flota_eco)["pct_atendidos_cubiertos"], 1),
         }
     c["alt_marg_375_400"] = num(fila(marg, flota=flota_min)["extra"])
+
+    # Red a 300 m andando con y sin la separación mínima entre estaciones (T116).
+    pie = leer("movilidad/T116_pie300_separacion.csv")
+    con_sep, sin_sep = pie[pie.separacion_m.gt(0)], pie[pie.separacion_m.eq(0)]
+    assert not con_sep.cumple.any() and sin_sep.cumple.all()
+    c |= {
+        "pie300_sep_m": num(con_sep.separacion_m.iloc[0]),
+        "pie300_sep_max_pct": num(con_sep.pct_cubiertas.max(), 1),
+        "pie300_sep_max_k": num(con_sep.estaciones.max()),
+        "pie300_sin_sep_k": num(sin_sep.estaciones.min()),
+        "pie300_sin_sep_k_max": num(sin_sep.estaciones.max()),
+    }
+
+    # Cota de lo que ahorraría un panel en cualquier estación y años para recuperarlo (T117).
+    cota = leer("estacion_recarga/T117_resumen.csv").iloc[0]
+    c |= {
+        "paneles_compensan": num(cota.compensan),
+        "paneles_inversion": num(cota.inversion_panel_eur),
+        "paneles_vida": num(cota.vida_anios),
+        "paneles_coste_anual": num(cota.coste_anual_panel_eur, 2),
+        "paneles_cota_ahorro": num(cota.cota_ahorro_max_eur, 2),
+        "paneles_cota_amort": num(cota.cota_amortizacion_anios),
+        "paneles_amort": num(cota.mejor_amortizacion_anios),
+        "paneles_tarifa": num(cota.tarifa_eur_kwh, 2),
+    }
+
+    # Inversión y coste anual de todo el sistema (T118).
+    sistema = leer("movilidad/T118_resumen.csv").iloc[0]
+    c |= {
+        "coste_inversion_m": num(sistema.inversion_eur / 1e6, 1),
+        "coste_inversion_bajo_m": num(sistema.inversion_bajo_eur / 1e6, 1),
+        "coste_inversion_alto_m": num(sistema.inversion_alto_eur / 1e6, 1),
+        "coste_estaciones_pct": num(100 * sistema.estaciones_eur / sistema.inversion_eur),
+        "coste_anual_m": num(sistema.anual_eur / 1e6, 1),
+        "coste_anual_bajo_m": num(sistema.anual_bajo_eur / 1e6, 1),
+        "coste_personal_pct": num(100 * sistema.personal_eur / sistema.anual_eur),
+        "coste_viaje": num(sistema.coste_viaje_eur, 2),
+        "coste_ingreso_viaje": num(sistema.ingreso_viaje_eur, 2),
+        "coste_ingresos_k": num(sistema.ingresos_anio_eur / 1e3),
+        "coste_saldo_k": num(-sistema.saldo_anio_eur / 1e3),
+        "coste_usd_eur": num(sistema.usd_por_eur, 4),
+    }
     return c
 
 
@@ -1250,6 +1292,22 @@ def tablas_anexo_solar() -> dict[str, str]:
     }
 
 
+def tablas_coste_sistema() -> dict[str, str]:
+    """Inversión y coste anual (T118). El título del primer bloque va en la memoria, porque un
+    \\multicolumn no puede ser lo primero que lee un \\input dentro de una tabla."""
+    partidas = leer("movilidad/T118_coste_sistema.csv")
+    lineas = []
+    for tipo in ("inversion", "anual"):
+        t = partidas[partidas.tipo.eq(tipo)]
+        if tipo == "anual":
+            lineas += [r"\midrule", r"\multicolumn{3}{@{}l}{\textbf{Coste anual}} \\"]
+        for r in t.itertuples():
+            rango = "" if r.eur_bajo == r.eur_alto else f" ({num(r.eur_bajo)}--{num(r.eur_alto)})"
+            lineas.append(f"{r.partida} & {num(r.eur)}{rango} & {r.fuente} " + r"\\")
+        lineas.append(r"\textit{Total} & \textit{" + num(t.eur.sum()) + r"} & \\")
+    return {"tabla_coste_sistema": "\n".join(lineas) + FIN_TABLA}
+
+
 POLITICAS_CARGA = {
     "compartidos": "Cola por orden de llegada", "prioridad": "Prioridad sin interrumpir",
     "prioridad_interrumpe": "Prioridad que interrumpe", "reparto_2": "Reparto entre 2",
@@ -1299,7 +1357,7 @@ def main() -> None:
         cabecera + tabla_operacion_peatonal(), encoding="utf-8", newline="\n")
     (SALIDA / "tabla_stock_dia.tex").write_text(cabecera + tabla_stock_dia(), encoding="utf-8", newline="\n")
     (SALIDA / "tabla_alternativas.tex").write_text(cabecera + tabla_alternativas(), encoding="utf-8", newline="\n")
-    for nombre, contenido in (tablas_anexo_solar() | tablas_politicas_carga()).items():
+    for nombre, contenido in (tablas_anexo_solar() | tablas_politicas_carga() | tablas_coste_sistema()).items():
         (SALIDA / f"{nombre}.tex").write_text(cabecera + contenido, encoding="utf-8", newline="\n")
     print(f"Cifras y tablas escritas en {SALIDA}")
 

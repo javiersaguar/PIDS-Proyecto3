@@ -1,13 +1,14 @@
 # Guion de la presentación
 
-Para [presentacion.html](presentacion.html) (21 láminas). Flechas o espacio para avanzar,
-«f» para pantalla completa. Unos 12 minutos y medio de láminas más 3 de demo. El reparto y
+Para [presentacion.html](presentacion.html) (19 láminas). Flechas o espacio para avanzar,
+«f» para pantalla completa. Unos 11 minutos y medio de láminas más 3 de demo. El reparto y
 los tiempos son una propuesta.
 
-Las láminas siguen los criterios de evaluación: la barra inferior marca el capítulo y su peso
-en la nota (Movilidad 60 %, Consumo 10 %, Estaciones 20 %, Conclusiones 10 %). En cada
-capítulo va primero cómo lo hemos hecho y después las cifras, que es donde más puntos se
-pueden ganar: contar el método con calma y pasar rápido por las cifras.
+Las láminas siguen los criterios de evaluación: la barra inferior marca el capítulo
+(Introducción, Movilidad, Consumo, Estaciones, Conclusiones y Demo y cierre). En cada capítulo
+va primero cómo lo hemos hecho y después las cifras, que es donde más puntos se pueden ganar:
+contar el método con calma y pasar rápido por las cifras. Las láminas llevan poco texto; lo
+que falta se dice de palabra.
 
 Más preguntas en [preguntas_defensa.md](preguntas_defensa.md). La demo tiene su
 [propio guion](guion_demo.md).
@@ -17,17 +18,20 @@ Más preguntas en [preguntas_defensa.md](preguntas_defensa.md). La demo tiene su
 1. **Los criterios se fijaron antes de calcular y tienen fuente.** 400 m andando (TTC y
    NACTO), 300 m en recta con el rodeo medido en Roma, y el 90 % de orígenes y destinos de la
    TTC, que da el 84 % de los viajes. Solo el 95 % de servicio y los 375 m son decisión nuestra.
-2. **La red sale de una optimización exacta.** Programación lineal entera con cota inferior: ninguna
-   red baja de 124 y la nuestra tiene 128. Con la regla de separación de 375 m (1,25 × radio)
-   pasamos de 159 estaciones con el 20,7 % de área pisada dos veces a 128 con el 6,2 %.
+2. **La red sale de una optimización exacta.** Programación lineal entera con cota inferior: el
+   mínimo está entre 124 y 128. Con la regla de separación de 375 m (1,25 × radio) pasamos de 159
+   estaciones con el 20,7 % de área pisada dos veces a 128 con el 6,2 %.
 3. **Junto al transporte público.** Cada estación se movió hacia la parada de metro, tranvía o
    bus más cercana sin perder viajes: 95 junto a una parada, a 61 m de mediana.
 4. **Dos modelos de consumo.** El del enunciado y uno físico con el desnivel de cada viaje;
    ordenan las estaciones casi igual (Spearman 0,971) y diseñamos con el que más exige.
 5. **La estación solar, donde no hay sombra.** No en la de más energía, que pierde el 99 % del
-   sol de invierno. Y paneles en el resto, no: en ninguna de las 416 configuraciones compensan.
+   sol de invierno. Y paneles en el resto, no: la marquesina cabe en todas, pero el mejor panel
+   tardaría unos 193 años en recuperarse y dura 30.
 6. **Un cargador por estación en el escenario central.** De 978 a 128 cargadores, con el 95,61 %
    de los viajes cubiertos atendidos en el año de demanda plana.
+7. **Sabemos lo que cuesta.** Con partidas publicadas, unos 5,5 millones de inversión (el 88 % en
+   estaciones) y 1,3 millones al año: 5,46 € por viaje frente a 2,69 € de ingreso.
 
 ## Cifras que no hay que confundir
 
@@ -42,6 +46,8 @@ Más preguntas en [preguntas_defensa.md](preguntas_defensa.md). La demo tiene su
 | 25,9 kg de CO₂ al año | Lo que evita **la estación solar** | Lo que evita toda la red |
 | 128 | Red adoptada (en el entorno de sus sitios no hay ninguna menor; el mínimo está entre 124 y 128) | El óptimo demostrado |
 | 400 / 484 / 978 | Patinetes adoptados / de diseño / anclajes | |
+| 5,5 M€ / 1,3 M€ | Inversión de todo el sistema / coste de cada año | La inversión de la estación solar (5 649 €) |
+| 193 años | Lo que tardaría en recuperarse el panel de la mejor estación de la red | La vida del panel (30 años) |
 
 ## Láminas
 
@@ -69,57 +75,52 @@ plausibles entre los excluidos; recuperarlos deja la cobertura en el 84,38 %.
 
 #### III. Criterios de partida (Javier, 60 s)
 
-**Decir:** Antes de calcular nada fijamos las reglas, y cada una dice de dónde sale. Una
-estación sirve a quien la tiene a 400 m andando, unos cinco minutos: lo exige el transporte
-público de Toronto y es lo que se suele caminar hasta una bici compartida. Como las calles dan
-rodeos, 400 m andando son 300 m en línea recta, con el rodeo que medimos en Roma. La norma pide
-que el 90 % de orígenes y destinos tenga estación a esa distancia; a la derecha se ve que el
-objetivo más bajo que lo cumple es cubrir el 84 % de los viajes. Las dos últimas, el 95 % de
-servicio y los 375 m entre estaciones, son decisión nuestra, y lo decimos.
+**Decir:** Antes de calcular nada fijamos las reglas. Una estación sirve a quien la tiene a
+400 m andando, unos cinco minutos: lo exige el transporte público de Toronto y es lo que se
+suele caminar hasta una bici compartida. Como las calles dan rodeos, 400 m andando son 300 m en
+línea recta, con el rodeo que medimos en Roma. La norma pide que el 90 % de orígenes y destinos
+tenga estación a esa distancia; a la derecha se ve que el objetivo más bajo que lo cumple es
+cubrir el 84 % de los viajes. Las dos últimas, el 95 % de servicio y los 375 m entre
+estaciones, son decisión nuestra.
 
 **Si preguntan:** el rodeo medido es ×1,331. Las referencias están al pie de la lámina:
 TTC (2024), apartado 2.3.1, y NACTO (2015). A 400 m en recta, el 55 % de los viajes tardaría
 más en llegar andando a las estaciones que en el propio viaje.
 
-### Movilidad (60 %)
+### Movilidad
 
 #### IV. Matrices origen-destino (Javier, 40 s)
 
 **Decir:** Contamos los viajes entre celdas hexagonales por franja horaria y tipo de día: 30
 matrices. Ningún par domina: los 20 pares más frecuentes no llegan al 15 % de los viajes, y la
 ida y la vuelta casi se equilibran. La red tiene que cubrir mucha ciudad, no unos pocos ejes.
+En el mapa, los pares de estaciones con más viajes; el grosor es el número de viajes.
 
 **Si preguntan:** hay 2 457 pares con viajes; el desequilibrio es del 20,4 %, frente al 17,8 %
 que daría el azar.
 
-#### V. Optimización de las estaciones (Javier, 60 s)
+#### V. Optimización de las estaciones (Javier, 75 s)
 
 **Decir:** Partimos de 8 550 sitios reales donde ya se dejaban patinetes. Buscamos el menor
 número de estaciones que cubre el 84 % de los viajes sin que dos queden a menos de 375 m, con
-programación lineal entera. Sin esa regla salían 159, unas encima de otras; con ella, 128. Y
-comprobamos que ninguna red baja de 124. Al final comparamos redes de 250, 300 y 350 m con
-varios criterios a la vez y la nuestra queda primera.
+programación lineal entera. Sin esa regla salían 159, unas encima de otras; con ella, 128. Al
+final comparamos redes de 250, 300 y 350 m con varios criterios a la vez y la nuestra queda
+primera. Resultado: el 84,4 % de los viajes tiene estación cerca al salir y al llegar.
 
-**Si preguntan:** ¿es óptima? No está demostrado: el mínimo está entre 124 y 128. Con otros
-sitios candidatos salió una red de 127 que cumple por muy poco (84,07 % de viajes y 90,25 % de
-extremos) y, con nuestros sitios, no llega. Nos quedamos con la de 128 por margen frente a otros
-meses; validar la de 127 es trabajo futuro (anexo E). El método multicriterio es TOPSIS; entre
-las redes de 300 m, la nuestra gana el 95,3 % de 10 000 sorteos de pesos.
+**Si preguntan:** ¿es óptima? No está demostrado: el mínimo está entre 124 y 128, porque
+ninguna red baja de 124. Nos quedamos con la de 128 por margen frente a otros meses. El método
+multicriterio es TOPSIS; entre las redes de 300 m, la nuestra gana el 95,3 % de 10 000 sorteos
+de pesos.
 
-#### VI. La red (Javier, 30 s)
-
-**Decir:** 128 estaciones: deja una estación cerca al salir y otra al llegar en el 84,4 % de los
-viajes, y ninguna está a menos de 375 m de otra. Cada círculo tiene el tamaño de sus anclajes.
-
-#### VII. Junto al transporte público (Alejandro, 35 s)
+#### VI. Junto al transporte público (Alejandro, 35 s)
 
 **Decir:** Después acercamos cada estación, como mucho 150 m, a la parada de metro, tranvía o
 autobús más próxima, siempre que no perdiera viajes. 95 de las 128 quedan junto a una parada,
-a unos 61 m en la estación típica.
+a unos 61 m en la estación típica. Las demás van a la acera o la zona peatonal más cercana.
 
 **Si preguntan:** ¿más ingresos junto al metro? No lo hemos estimado; el criterio es de acceso.
 
-#### VIII. Flota y anclajes (Alejandro, 45 s)
+#### VII. Flota y anclajes (Alejandro, 45 s)
 
 **Decir:** 400 patinetes y 978 anclajes. Simulamos el mes viaje a viaje: si cada noche se
 llevan hasta 100 patinetes de las estaciones llenas a las vacías, el 95,6 % de los viajes con
@@ -129,34 +130,34 @@ batería.
 **Si preguntan:** del total de viajes, contando los que no tienen estación cerca, se sirve el
 80,7 %.
 
-#### IX. Movilidad en cifras (Alejandro, 25 s)
+#### VIII. Movilidad en cifras (Alejandro, 25 s)
 
 **Decir:** El resumen del capítulo: 128 estaciones, 978 anclajes, 400 patinetes, 95 junto al
 transporte público; el 90,7 % de orígenes y destinos a 300 m, por encima del 90 % de la norma, y
 18 861 viajes servidos en febrero.
 
-### Consumo (10 %)
+### Consumo
 
-#### X. Cómo calculamos el consumo (Alejandro, 50 s)
+#### IX. Cómo calculamos el consumo (Alejandro, 50 s)
 
 **Decir:** Los datos no dicen cuánta batería gasta un viaje, así que lo calculamos de dos formas.
-A, la del enunciado: 13,5 Wh por kilómetro. B, física: rodadura, aire, pendiente y aceleración,
-con el desnivel de cada viaje, calibrada para que la media del mes coincida con A. Los dos
-ordenan las estaciones casi igual. Elegimos A porque es la referencia del enunciado y la que más
-exige a la red: su pico es mayor.
+A, la del enunciado: 13,5 Wh por kilómetro, igual en todos los viajes. B, física: rodadura,
+aire, pendiente y aceleración de cada viaje, con la misma media que A. A la derecha, lo que da
+cada uno con la misma red y los mismos viajes: ordenan las estaciones casi igual. Elegimos A
+porque es la referencia del enunciado y la que más exige a la red: su pico es mayor.
 
 **Si preguntan:** el pico de 3,80 kW es la reposición en batería sin cola; con un cargador por
 estación, la red ve 3,35 kW. Con B baja el pico de toda la red, pero sube el de algunas estaciones.
 
-#### XI. Consumo: resultados (Alejandro, 30 s)
+#### X. Consumo: resultados (Alejandro, 30 s)
 
 **Decir:** Un viaje gasta de media 28 Wh, el 4,9 % de la batería; toda la flota, 18,6 kWh al
 día. Y más de la mitad de la recarga, el 54,6 %, ocurre con el sol por debajo de diez grados:
 la energía se pide por la tarde.
 
-### Estaciones (20 %)
+### Estaciones
 
-#### XII. La energía de toda la red (Javier, 40 s)
+#### XI. La energía de toda la red (Javier, 40 s)
 
 **Decir:** Cada estación tiene un solo cargador que va cargando los patinetes por orden de
 llegada. En el año simulado sirve el 95,61 % de los viajes cubiertos, igual que un cargador por
@@ -164,18 +165,23 @@ anclaje. Pasamos de 978 a 128 cargadores y de 89,4 a 11,7 kW instalados. Toda la
 kWh al año, unos 2 930 € de luz.
 
 **Si preguntan:** si la demanda sube un 25 %, el servicio cae al 88,58 % incluso con un
-cargador por anclaje. El reparto entre anclajes requiere validación física.
+cargador por anclaje. El reparto entre anclajes requiere validación física. El cargador
+compartido ahorra entre 25 500 y 51 000 € en equipos frente a uno por anclaje.
 
-#### XIII. Fotovoltaica en toda la red (Alejandro, 40 s)
+#### XII. Fotovoltaica en toda la red (Alejandro, 45 s)
 
 **Decir:** ¿Y paneles en todas? Simulamos hora a hora el sol de las 128 con la sombra de los
-edificios. La marquesina solo cabe en 40, y en ninguna de las 416 configuraciones la luz
-ahorrada paga la instalación. Así que todas van a la red eléctrica, salvo la estación autónoma
+edificios. La marquesina cabe en todas, lo comprobamos una a una en el satélite, pero ningún
+panel se paga con la luz que ahorra: en la mejor estación tardaría unos 193 años en
+recuperarse y dura 30. Para que compensara, la luz tendría que costar 1,06 €/kWh, casi el
+triple de los 0,39 de hoy. Así que todas van a la red eléctrica, salvo la estación autónoma
 que pide el enunciado, en Via del Colosseo.
 
-**Si preguntan:** en la estación típica la sombra quita el 23,6 % de la producción.
+**Si preguntan:** ni en el caso más favorable compensa: si toda la energía que se pide con sol
+saliera gratis, el mayor ahorro serían 36 € al año, menos que los 49 € que cuesta el panel al
+año. En la estación típica la sombra quita el 23,6 % de la producción.
 
-#### XIV. La estación solar (Alejandro, 50 s)
+#### XIII. La estación solar (Alejandro, 50 s)
 
 **Decir:** Va en Via del Colosseo, 10, junto al metro: los edificios le tapan el 1,5 % del sol
 de febrero, frente al 52 % o más de las otras candidatas. Probamos todas las combinaciones de
@@ -186,7 +192,7 @@ cargan por la tarde; la batería guarda la energía entre medias.
 **Si preguntan:** de los 4 kWh se usan 3,6; diciembre es el mes que más batería pide. Tiene 13
 anclajes.
 
-#### XV. Estaciones en cifras (Alejandro, 25 s)
+#### XIV. Estaciones en cifras (Alejandro, 25 s)
 
 **Decir:** Toda la red: 11,7 kW, 7 538 kWh y unos 2 930 € de luz al año. La estación solar: cero
 kWh de la red, 5 649 € de inversión y 25,9 kg de CO₂ evitados al año.
@@ -195,40 +201,49 @@ kWh de la red, 5 649 € de inversión y 25,9 kg de CO₂ evitados al año.
 de luz), sino si evita llevar la red eléctrica hasta la estación. La inversión no incluye la
 marquesina.
 
-### Conclusiones (10 %)
+### Conclusiones
 
-#### XVI. Cifras finales (Javier, 30 s)
+#### XV. Cifras finales (Javier, 45 s)
 
 **Decir:** Lo que proponemos, por capítulos. Movilidad: 128 estaciones, 400 patinetes y 978
 anclajes que sirven el 95,6 % de los viajes con estación cerca. Consumo: 18,6 kWh al día.
-Estaciones: 11,7 kW con un cargador en cada una, y Via del Colosseo autónoma todo el año.
+Estaciones: 11,7 kW con un cargador en cada una, y Via del Colosseo autónoma todo el año. Y lo
+que cuesta, con partidas publicadas: unos 5,5 millones de inversión, casi todo en estaciones, y
+1,3 millones al año entre personal, reposición de patinetes robados o rotos, piezas, app, carga
+y local. Cada viaje cuesta 5,46 € e ingresa 2,69 €: como los sistemas públicos de bici, necesita
+financiación pública o patrocinio.
 
-#### XVII. Alternativas según el acceso (Javier, 40 s)
+**Si preguntan:** el detalle está en el anexo E de la memoria. Las partidas de operación son
+de Abt y Krauss (2025), precios de Alemania; las estaciones, de 40 000 a 50 000 dólares cada una
+según el ITDP. No incluye el mantenimiento de las estaciones ni el canon por ocupar la acera.
+
+#### XVI. Alternativas según el acceso (Javier, 45 s)
 
 **Decir:** Si la distancia se mide por las calles y no en línea recta, cada estación alcanza
-menos. Para el 84 % de los viajes harían falta 155 estaciones a 400 m andando, o 102 a 500 m;
-a 300 m andando no encontramos ninguna red que llegue.
+menos. Para el 84 % de los viajes harían falta 155 estaciones a 400 m andando, o 102 a 500 m.
+A 300 m andando no sale ninguna red, por la separación de 375 m: cada estación llega a unos
+225 m en línea recta y entre vecinas quedan huecos, así que no se pasa del 75,1 %. Sin esa
+separación harían falta unas 255 estaciones.
 
-#### XVIII. Alternativas según el objetivo (Javier, 45 s)
+**Si preguntan:** 255 sale de una búsqueda voraz, así que es una cota superior, no el mínimo.
+
+#### XVII. Alternativas según el objetivo (Javier, 40 s)
 
 **Decir:** Nuestro objetivo es el servicio, pero cada objetivo da otra respuesta. Si se busca
 beneficio, añadir patinetes solo compensa hasta 175–225. Si se quieren más viajes, subir la meta
-al 90 o al 95 % pide 155 o 194 estaciones. Y si se carga con uno por anclaje, son 978 cargadores
-y 89,4 kW para servir los mismos viajes.
+al 90 o al 95 % pide 155 o 194 estaciones.
 
-#### XIX. Limitaciones (Alejandro, 35 s)
-
-**Decir:** Lo que queda abierto: un solo mes de invierno con toque de queda; una demanda que
-viene de un servicio sin estaciones; costes de otros mercados, sin presupuesto local; y la
-carga compartida, que necesita un prototipo.
+**Si preguntan:** lo que queda abierto está en la memoria, «Limitaciones y trabajo futuro»: un
+solo mes de invierno con toque de queda, una demanda que viene de un servicio sin estaciones,
+costes de otros mercados y la carga compartida, que necesita un prototipo.
 
 ### Demo y cierre
 
-#### XX. Demo (los dos, 3 min)
+#### XVIII. Demo (los dos, 3 min)
 
-Seguir [guion_demo.md](guion_demo.md). A la izquierda del mapa están las seis vistas con
-la pregunta que responde cada una; al pasar de capítulo, decir esa pregunta antes de
-explicar lo que se ve:
+Seguir [guion_demo.md](guion_demo.md). La caja grande de la lámina carga el mapa de la web;
+ahí irá también el vídeo grabado de la demo. Al pasar de capítulo, decir la pregunta que
+responde cada vista antes de explicar lo que se ve:
 
 1. **Demanda:** dónde empiezan y acaban los viajes.
 2. **Red:** qué zona cubre cada estación y cuántos anclajes tiene.
@@ -242,14 +257,15 @@ porque repetía el mapa de la red con tablas; está en `#/comparacion` de la web
 por los edificios en la vista Calle: ver [preguntas_defensa.md](preguntas_defensa.md) (E031 y
 E102).
 
-#### XXI. Cierre (los dos, 10 s)
+#### XIX. Cierre (los dos, 10 s)
 
-**Decir:** Grazie. La web y el código están en los enlaces de la lámina. ¿Preguntas?
+**Decir:** Grazie. Con los códigos QR se abren la web y el código. ¿Preguntas?
 
 ## Antes de la defensa
 
-- [ ] Abrir `presentacion.html` en el portátil que se va a usar y pasar las 21 láminas.
+- [ ] Abrir `presentacion.html` en el portátil que se va a usar y pasar las 19 láminas.
 - [ ] Acordar el reparto y ensayar con tiempo (T66, 14–16/12); si el turno es más corto,
-      acortar las láminas de cifras (IX, XV y XVI), no las de método.
-- [ ] Ensayar la demo y grabar el vídeo de respaldo (T75).
+      acortar las láminas de cifras (VIII y XIV), no las de método.
+- [ ] Ensayar la demo, grabar el vídeo de respaldo (T75) y ponerlo en la caja de la lámina XVIII.
+- [ ] Probar los dos QR del cierre con un móvil.
 - [ ] Confirmar con los profesores si la presentación vale en HTML o la quieren en PDF.
