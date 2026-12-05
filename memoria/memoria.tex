@@ -23,6 +23,8 @@
 \usepackage{graphicx}
 \usepackage{booktabs,tabularx,array,makecell}
 \usepackage[table]{xcolor}
+\usepackage{tikz}
+\definecolor{acento}{HTML}{C2452D}
 \usepackage{enumitem}
 \usepackage[font=small,labelfont=bf,labelsep=period]{caption}
 \usepackage{csquotes}
@@ -95,6 +97,14 @@
 \setcounter{biburlnumpenalty}{100}\setcounter{biburlucpenalty}{100}\setcounter{biburllcpenalty}{100}
 \newcommand\fechaversion{03/12/2026}
 
+\newcommand\fotoautor[2]{%
+  \begin{tikzpicture}[baseline=-0.5ex]
+    \begin{scope}\clip (0,0) circle (1.1cm);
+      \node at (0,0) {\includegraphics[width=2.2cm]{../presentacion/diapositivas/src/imagenes/#1.jpg}};
+    \end{scope}
+    \draw[acento, line width=1.6pt] (0,0) circle (1.1cm);
+  \end{tikzpicture}\hspace{0.9em}{\large\bfseries #2}}
+
 \title{Red de estaciones de recarga para patinetes eléctricos compartidos en Roma}
 \author{Alejandro Cuevas \and Javier Saguar}
 \date{\fechaversion}
@@ -114,6 +124,8 @@
   {\LARGE\bfseries Red de estaciones de recarga para patinetes\\[2pt] eléctricos compartidos en Roma\par}
   \vspace{0.6cm}
   {\large MEMORIA DEL PROYECTO\par}
+  \vspace{1.6cm}
+  \fotoautor{alejandro}{Alejandro Cuevas}\hspace{2cm}\fotoautor{javier}{Javier Saguar}\par
   \vfill
   \renewcommand{\arraystretch}{1.4}
   \begin{tabular}{@{}r@{\hspace{1.2em}}l@{}}
