@@ -131,6 +131,14 @@ patinete de más para que compense.
 mes (percentil 90).
 *Respaldo:* T31–T34; diapositiva «Flota y anclajes».
 
+**El barrido va de 25 en 25. ¿Cuál es el mínimo exacto?**
+Probando de uno en uno entre 375 y 400, bastan 376 patinetes: atienden 18 736 viajes, 2 más de
+los 18 734 que pide el 95 % (95,01 %). Con el reparto reajustado, 375 (95,00 %). Mantenemos 400
+porque 376 cumple por dos viajes en un solo mes: por semanas, 376 se queda por debajo del 95 %
+en dos de las cuatro (peor, 94,2 %) y 400 en una (94,9 %). Los 24 patinetes de diferencia
+atienden 125 viajes más en febrero, y la red, el consumo y la recarga están calculados con 400.
+*Respaldo:* T121; anexo E de la memoria.
+
 **¿Y si el criterio fuera ganar dinero? ¿No bastarían 300 patinetes?**
 Con 300 se atienden 774 viajes menos al mes (91,7 % de los cubiertos). Cada patinete de 300 a
 400 aporta unos 270 € al año de margen con la tarifa de febrero, y los últimos, de 375 a 400,
