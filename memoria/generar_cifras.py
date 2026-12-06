@@ -703,6 +703,30 @@ def cifras() -> dict[str, str]:
         "fina_peor_min": num(peor_min.min(), 1),
         "fina_peor_ref": num(peor_ref.min(), 1),
     }
+    # La menor flota con la que las cuatro semanas llegan al objetivo, de uno en uno hasta el
+    # máximo de servicio de T34 (T121).
+    peor_sem = sem_fina.groupby("flota")["pct_atendidos_cubiertos"].min()
+    todas = peor_sem.ge(95)
+    sem_min = int(todas.idxmax())
+    assert todas.any() and todas.loc[sem_min:].all() and sem_min > hasta
+    assert int(peor_sem.index.max()) == int(mejor["flota"])
+    mes_sem = leer("movilidad/T121_mes_semanas.csv").iloc[0]
+    assert int(mes_sem["flota"]) == sem_min
+    filas_min = sem_fina[sem_fina["flota"].eq(sem_min)].set_index("semana")
+    filas_ref = sem_fina[sem_fina["flota"].eq(hasta)].set_index("semana")
+    s_peor = int(filas_ref["pct_atendidos_cubiertos"].idxmin())
+    assert int(filas_min["pct_atendidos_cubiertos"].idxmin()) == s_peor
+    w = filas_ref.loc[s_peor]
+    c |= {
+        "sem_min": num(sem_min),
+        "sem_tope": num(int(peor_sem.index.max())),
+        "sem_extra": num(sem_min - hasta),
+        "sem_min_peor": num(filas_min["pct_atendidos_cubiertos"].min(), 2),
+        "sem_ref_peor": num(w["pct_atendidos_cubiertos"], 2),
+        "sem_ref_faltan": num(math.ceil(0.95 * int(w["cubiertas"])) - int(w["n_atendido"])),
+        "sem_mes_pct": num(mes_sem["pct_atendidos_cubiertos"], 2),
+        "sem_mes_mas": num(int(mes_sem["n_atendido"]) - int(ref_f["n_atendido"])),
+    }
     t33 = leer("movilidad/T33_politicas.csv")
     deficit = fila(t33, periodo="mes", politica="deficit", limite=base_reb)
     beneficio = fila(t33, periodo="mes", politica="beneficio", limite=base_reb)

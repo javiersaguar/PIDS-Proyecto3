@@ -682,7 +682,7 @@ uso de \cifra{flota_vpd_min} a \cifra{flota_vpd_max} viajes por patinete y día.
 \cifra{flota_peor_semana}.ª semana, la de menos servicio, \cifra{flota_min} patinetes atienden
 el \cifra{flota_peor_min}\pc{}, frente al \cifra{flota_peor_diseno}\pc{} de los
 \cifra{inv_flota_diseno} del diseño: la flota mínima se queda algo por debajo del objetivo en
-la semana punta, y el diseño queda como alternativa con más margen si crece la demanda.
+la semana punta (con \cifra{sem_min} ya llegan las cuatro semanas; anexo~\ref{anx:movilidad-detalle}), y el diseño queda como alternativa con más margen si crece la demanda.
 
 \begin{figure}[!htb]
   \centering
@@ -1661,16 +1661,37 @@ estaciones (apartado~\ref{sec:flota}) solo ahorra un patinete más (\cifra{flota
 El margen de \cifra{fina_min} es mínimo. Por semanas, se queda por debajo del objetivo en
 \cifra{fina_sem_bajo_min} de las cuatro (la peor, la \cifra{flota_peor_semana}.ª, en el
 \cifra{fina_peor_min}\pc{}), frente a \cifra{fina_sem_bajo_ref} con \cifra{fina_hasta}
-patinetes (\cifra{fina_peor_ref}\pc{}). Por eso se mantiene \cifra{fina_hasta} como flota de
-referencia, con la red, el consumo y la recarga calculados para ella: los \cifra{fina_ahorro}
-patinetes de diferencia atienden \cifra{fina_margen} viajes en febrero.
+patinetes (\cifra{fina_peor_ref}\pc{}). Los \cifra{fina_ahorro} patinetes de diferencia atienden
+\cifra{fina_margen} viajes en febrero.
+
+Para saber cuántos patinetes hacen falta para que también cada semana llegue al objetivo, se
+simula cada semana por separado, de uno en uno, desde \cifra{fina_desde} hasta los
+\cifra{sem_tope} patinetes del máximo de servicio. Con \textbf{\cifra{sem_min} patinetes las
+cuatro semanas llegan al \cifra{inv_objetivo}\pc{}} (la peor, la \cifra{flota_peor_semana}.ª, en
+el \cifra{sem_min_peor}\pc{}), y lo mismo pasa con todos los tamaños mayores del tramo. En el mes
+completo, \cifra{sem_min} patinetes atienden el \cifra{sem_mes_pct}\pc{}, \cifra{sem_mes_mas}
+viajes más que \cifra{fina_hasta}. Con \cifra{fina_hasta}, a la \cifra{flota_peor_semana}.ª
+semana le faltan \cifra{sem_ref_faltan} viajes para el objetivo (\cifra{sem_ref_peor}\pc{}).
+
+Se mantiene \textbf{\cifra{fina_hasta} como flota de referencia}, con la red, el consumo y la
+recarga calculados para ella. Cumple el criterio fijado antes de simular, el del mes completo, con
+\cifra{fina_ahorro} patinetes de margen sobre el mínimo exacto, y se queda a \cifra{sem_extra} del
+tamaño con el que cumplen todas las semanas. Además es una cifra redonda, como las que se usan al
+autorizar y comprar flotas. Roma autorizó a cada operador entre 2\,500 y 3\,000 vehículos y exigió
+experiencia previa con al menos mil~\cite{roma2022bando}. Las nuevas líneas guía fijan topes por
+zona de 30, 300, 70 y 800 vehículos~\cite{roma2026lineeguida}, y la propia Helbiz anunció una flota
+inicial de 2\,500 vehículos de un proveedor~\cite{helbizwheels2022}. Pasar a \cifra{sem_min}
+patinetes solo tendría sentido si se exigiera el objetivo semana a semana, un criterio más
+estricto que el fijado y medido con un único febrero.
 
 \begin{figure}[!htb]
   \centering
-  \graficaajustada{.8}{5cm}{T121_flota_fina}
-  \caption[Flota mínima de uno en uno]{Viajes cubiertos atendidos con cada tamaño de flota
-  entre \cifra{fina_desde} y \cifra{fina_hasta} patinetes, con el rebalanceo base. La línea
-  discontinua es el objetivo y la de puntos, el menor tamaño que lo cumple.}\label{fig:flota-fina}
+  \graficaajustada{1}{5.2cm}{T121_flota_fina}
+  \caption[Flota mínima de uno en uno]{Viajes cubiertos atendidos con cada tamaño de flota, de
+  uno en uno y con el rebalanceo base. A la izquierda, el mes completo entre \cifra{fina_desde} y
+  \cifra{fina_hasta} patinetes; a la derecha, cada semana por separado entre \cifra{fina_desde} y
+  \cifra{sem_tope}. La línea discontinua es el objetivo, la de puntos el menor tamaño que lo
+  cumple y la de rayas y puntos, la flota adoptada.}\label{fig:flota-fina}
 \end{figure}
 
 \subsection*{Otros criterios de acceso y tamaño de la red}

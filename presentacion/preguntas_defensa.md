@@ -137,6 +137,11 @@ los 18 734 que pide el 95 % (95,01 %). Con el reparto reajustado, 375 (95,00 %).
 porque 376 cumple por dos viajes en un solo mes: por semanas, 376 se queda por debajo del 95 %
 en dos de las cuatro (peor, 94,2 %) y 400 en una (94,9 %). Los 24 patinetes de diferencia
 atienden 125 viajes más en febrero, y la red, el consumo y la recarga están calculados con 400.
+Para que las cuatro semanas lleguen al 95 % harían falta 404 (la peor, 95,03 %); con 400, a la
+tercera semana le faltan 5 viajes. Nos quedamos en 400 porque cumple el criterio que fijamos
+(el mes completo) y es una cifra redonda, como las que se usan al autorizar y comprar flotas:
+Roma autorizó entre 2 500 y 3 000 vehículos por operador, con topes de 30, 300, 70 y 800 por
+zona en las nuevas líneas guía, y Helbiz anunció una flota inicial de 2 500 de un proveedor.
 *Respaldo:* T121; anexo E de la memoria.
 
 **¿Y si el criterio fuera ganar dinero? ¿No bastarían 300 patinetes?**
