@@ -669,6 +669,40 @@ def cifras() -> dict[str, str]:
         "flota_reajuste_pct": num(reajuste.pct_atendidos_cubiertos, 2),
         "flota_reajuste_margen": num(referencia85.n_atendido - reajuste.n_atendido),
     }
+    # Barrido de uno en uno entre los dos tamaños de T34 que rodean el objetivo (T121). No cambia
+    # la flota adoptada: es una referencia del anexo.
+    fina = leer("movilidad/T121_flota_fina.csv")
+    sem_fina = leer("movilidad/T121_semanas.csv")
+    desde, hasta = int(fina["flota"].min()), int(fina["flota"].max())
+    assert (desde, hasta) == (flota_min - 25, flota_min)
+    for f in (desde, hasta):
+        assert int(fila(fina, flota=f)["n_atendido"]) == int(fila(cb, flota=f)["n_atendido"])
+    fina_min = int(fina.loc[fina["pct_atendidos_cubiertos"].ge(95), "flota"].min())
+    assert fina.loc[fina["flota"].ge(fina_min), "pct_atendidos_cubiertos"].ge(95).all()
+    assert fina["n_atendido"].is_monotonic_increasing
+    min_f, ref_f = fila(fina, flota=fina_min), fila(fina, flota=hasta)
+    objetivo_viajes = math.ceil(0.95 * int(min_f["cubiertas"]))
+    peor_min = sem_fina[sem_fina["flota"].eq(fina_min)].set_index("semana")["pct_atendidos_cubiertos"]
+    peor_ref = sem_fina[sem_fina["flota"].eq(hasta)].set_index("semana")["pct_atendidos_cubiertos"]
+    assert peor_min.idxmin() == peor_ref.idxmin() == int(c["flota_peor_semana"])
+    assert int(reajuste.flota) == fina_min - 1
+    c |= {
+        "fina_desde": num(desde),
+        "fina_hasta": num(hasta),
+        "fina_min": num(fina_min),
+        "fina_min_pct2": num(min_f["pct_atendidos_cubiertos"], 2),
+        "fina_min_atendidos": num(min_f["n_atendido"]),
+        "fina_objetivo_viajes": num(objetivo_viajes),
+        "fina_min_sobra": num(min_f["n_atendido"] - objetivo_viajes),
+        "fina_desde_faltan": num(objetivo_viajes - fila(fina, flota=desde)["n_atendido"]),
+        "fina_ahorro": num(hasta - fina_min),
+        "fina_margen": num(ref_f["n_atendido"] - min_f["n_atendido"]),
+        "fina_viajes_patinete": num((ref_f["n_atendido"] - fila(fina, flota=desde)["n_atendido"]) / (hasta - desde), 1),
+        "fina_sem_bajo_min": num(int(peor_min.lt(95).sum())),
+        "fina_sem_bajo_ref": num(int(peor_ref.lt(95).sum())),
+        "fina_peor_min": num(peor_min.min(), 1),
+        "fina_peor_ref": num(peor_ref.min(), 1),
+    }
     t33 = leer("movilidad/T33_politicas.csv")
     deficit = fila(t33, periodo="mes", politica="deficit", limite=base_reb)
     beneficio = fila(t33, periodo="mes", politica="beneficio", limite=base_reb)

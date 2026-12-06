@@ -662,13 +662,15 @@ Con la red y los anclajes fijos, se ensaya la flota de 150 a 900 patinetes de 25
 reglas. El criterio es el mismo de antes: la menor flota que atiende el
 \cifra{inv_objetivo}\pc{} de los viajes cubiertos con el rebalanceo base. En este barrido,
 \textbf{\cifra{flota_min} patinetes} es el menor tamaño que cumple (\cifra{flota_min_pct2}\pc{});
-con \cifra{flota_antes} se queda en el \cifra{flota_antes_pct2}\pc{}. Si después se reajusta el
-reparto entre estaciones para esa flota (anexo~\ref{anx:movilidad-detalle}), \cifra{flota_reajuste}
-patinetes atienden \cifra{flota_reajuste_atendidos} viajes y cumplen por poco
-(\cifra{flota_reajuste_pct}\pc{}). Se mantiene \cifra{flota_min} como flota de referencia por su
-margen de servicio: atiende \cifra{flota_reajuste_margen} viajes más en febrero y el
-\cifra{flota_min_pct2}\pc{} de los cubiertos, y es la que se ha probado con la operación, la
-carga y la estación solar.
+con \cifra{flota_antes} se queda en el \cifra{flota_antes_pct2}\pc{}. Probando de uno en uno
+los tamaños intermedios (anexo~\ref{anx:movilidad-detalle}), el mínimo exacto con este reparto es
+\cifra{fina_min} patinetes (\cifra{fina_min_pct2}\pc{}). Si además se reajusta el reparto entre
+estaciones para la flota, \cifra{flota_reajuste} patinetes atienden
+\cifra{flota_reajuste_atendidos} viajes y cumplen por poco (\cifra{flota_reajuste_pct}\pc{}).
+Se mantiene \cifra{flota_min} como flota de referencia por su margen de servicio: atiende
+\cifra{fina_margen} viajes más en febrero que la de \cifra{fina_min} y
+\cifra{flota_reajuste_margen} más que la de \cifra{flota_reajuste}, y es la que se ha probado
+con la operación, la carga y la estación solar.
 
 El servicio tiene un máximo, el \cifra{flota_max_pct}\pc{} con \cifra{flota_max} patinetes.
 Con más, empeora (\cifra{flota_700_pct}\pc{} con 700), porque las estaciones se llenan y los
@@ -994,9 +996,9 @@ recolocaciones y el umbral de rentabilidad.
 \textbf{Movilidad.} La red propuesta tiene \cifra{red_estaciones} estaciones con radio de
 acceso de \cifra{red_radio}~m, separadas al menos \cifra{red_separacion}~m, con
 \cifra{cierre_anc} anclajes y \cifra{flota_min} patinetes, el menor tamaño que cumple en el
-barrido de flota; con el reparto reajustado bastarían \cifra{flota_reajuste} por muy poco
-(\cifra{flota_reajuste_pct}\pc{}), y se mantienen \cifra{flota_min} por los
-\cifra{flota_reajuste_margen} viajes más que atienden. El \cifra{red_extremos_pct}\pc{} de
+barrido de 25 en 25. Probando de uno en uno bastarían \cifra{fina_min}, y con el reparto
+reajustado, \cifra{flota_reajuste}, los dos por muy poco (\cifra{fina_min_pct2} y
+\cifra{flota_reajuste_pct}\pc{}); se mantienen \cifra{flota_min} por su margen de servicio. El \cifra{red_extremos_pct}\pc{} de
 los orígenes y destinos queda a menos de \cifra{red_radio}~m en línea recta de una estación,
 y el \cifra{acc_cub_despues}\pc{} de los viajes tiene cubiertos los dos extremos, que es lo que
 necesita un viaje completo. Medida la misma red por las calles de OpenStreetMap con un límite de
@@ -1640,6 +1642,36 @@ un módulo en las estaciones que se llenan. Sin ampliar se perderían
 \cifra{t81_ampliaciones} ampliaciones (\cifra{t81_modulos} módulos, \cifra{t81_anc_final}
 anclajes) la pérdida baja a \cifra{t81_perdida_final} viajes, así que el despliegue por etapas
 es una alternativa viable.
+
+\subsection*{Flota mínima, de uno en uno}
+El barrido de flota del apartado~\ref{sec:flota} va de 25 en 25: con \cifra{fina_desde}
+patinetes faltan \cifra{fina_desde_faltan} viajes para el objetivo y con \cifra{fina_hasta} se
+supera. Para saber dónde está el mínimo exacto se simulan todos los tamaños intermedios, de uno
+en uno, con la misma red, los mismos anclajes, el mismo reparto proporcional al stock de diseño y
+el rebalanceo base (figura~\ref{fig:flota-fina}). Los dos extremos reproducen exactamente el
+barrido original.
+
+Con \textbf{\cifra{fina_min} patinetes ya se cumple}: se atienden \cifra{fina_min_atendidos}
+viajes, \cifra{fina_min_sobra} más de los \cifra{fina_objetivo_viajes} que pide el
+\cifra{inv_objetivo}\pc{} (\cifra{fina_min_pct2}\pc{}). En este tramo el servicio no baja al
+añadir patinetes, así que todos los tamaños desde \cifra{fina_min} cumplen; cada patinete de más
+atiende de media \cifra{fina_viajes_patinete} viajes más en el mes. Reajustar el reparto entre
+estaciones (apartado~\ref{sec:flota}) solo ahorra un patinete más (\cifra{flota_reajuste}).
+
+El margen de \cifra{fina_min} es mínimo. Por semanas, se queda por debajo del objetivo en
+\cifra{fina_sem_bajo_min} de las cuatro (la peor, la \cifra{flota_peor_semana}.ª, en el
+\cifra{fina_peor_min}\pc{}), frente a \cifra{fina_sem_bajo_ref} con \cifra{fina_hasta}
+patinetes (\cifra{fina_peor_ref}\pc{}). Por eso se mantiene \cifra{fina_hasta} como flota de
+referencia, con la red, el consumo y la recarga calculados para ella: los \cifra{fina_ahorro}
+patinetes de diferencia atienden \cifra{fina_margen} viajes en febrero.
+
+\begin{figure}[!htb]
+  \centering
+  \graficaajustada{.8}{5cm}{T121_flota_fina}
+  \caption[Flota mínima de uno en uno]{Viajes cubiertos atendidos con cada tamaño de flota
+  entre \cifra{fina_desde} y \cifra{fina_hasta} patinetes, con el rebalanceo base. La línea
+  discontinua es el objetivo y la de puntos, el menor tamaño que lo cumple.}\label{fig:flota-fina}
+\end{figure}
 
 \subsection*{Otros criterios de acceso y tamaño de la red}
 Exigir una estación a \cifra{red_radio}~m en cada extremo es una decisión, y conviene saber
