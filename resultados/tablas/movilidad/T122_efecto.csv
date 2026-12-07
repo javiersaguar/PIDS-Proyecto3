@@ -1,0 +1,3 @@
+caso,flota,viajes,cubiertos,anclajes,rebalanceo_max,solicitudes,cubiertas,n_atendido,n_sin_cobertura,n_sin_patinete,n_sin_anclaje,pct_atendidos_cubiertos,pct_atendidos_total,viajes_con_desvio,desvio_medio_m,dias,viajes_por_patinete_dia,pct_tiempo_en_viaje,patinetes_movidos,km_rebalanceo
+diseno,400,23370,19719,978,100,23370,19719,18861,3651,688,170,95.648866575,80.706033376,117,52.225508069,28.000000000,1.684017857,1.315458209,2630,3527.629655448
+sitios,400,23370,19707,978,100,23370,19707,18846,3663,690,171,95.630994063,80.641848524,113,52.654772086,28.000000000,1.682678571,1.314230634,2631,3512.011982819

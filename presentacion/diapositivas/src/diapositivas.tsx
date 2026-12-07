@@ -408,7 +408,7 @@ export const DIAPOSITIVAS: Diapositiva[] = [
         <div>
           <Titular texto="Paneles en todas: *no compensa.*" />
           <Texto>
-            Sol hora a hora en las {c(d, "fv_red_red")} estaciones, con la sombra de los edificios. La marquesina cabe en todas, pero
+            Sol hora a hora en las {c(d, "fv_red_red")} estaciones, con la sombra de los edificios. Revisada a mano en OpenStreetMap, la marquesina cabría en todas, pero
             ningún panel se paga con la luz que ahorra: van a la red, salvo la estación autónoma.
           </Texto>
           <Cifras items={[

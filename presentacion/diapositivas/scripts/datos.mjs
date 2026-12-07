@@ -220,7 +220,7 @@ const meta101 = (opcion) => {
 };
 const metas = { actual: meta101("recta_r300_referencia:archivado"), m90: meta101("recta_r300_90:fijo"), m95: meta101("recta_r300_95:fijo") };
 if (metas.actual.estaciones !== cifra("red_estaciones")) throw new Error("T101 y la memoria no usan la misma red");
-// Sombra de invierno y sitio para la marquesina en cada estación (T109).
+// Sombra de invierno en cada estación (T109).
 const fv = new Map(csv(join(TABLAS, "estacion_recarga", "T109_estaciones.csv")).map((f) => [f.station_id, f]));
 if (estaciones.some((e) => !fv.has(e.station_id))) throw new Error("T109 no tiene todas las estaciones de T32");
 // Energía media de un viaje: la del mes entre los viajes elegibles; cuadra con el % de batería de la memoria.
@@ -315,7 +315,7 @@ const datos = {
     extremos: recomendada.pct_extremos_cubiertos },
   objetivo: t30.objetivo_pct,
   estaciones: estaciones.map((e) => ({ id: e.station_id, lon: e.lon, lat: e.lat, anclajes: e.anclajes, stock: e.stock_inicial, salidas: e.salidas,
-    sombra: fv.get(e.station_id).sombra_base_pct, marquesina: fv.get(e.station_id).modulos_caben > 0 })),
+    sombra: fv.get(e.station_id).sombra_base_pct })),
   lineas: t31.pares_top.map((p) => ({ o: p.origen, d: p.destino, n: p.atendidos })),
   asignacion: {
     conciliacion: t31.conciliacion.map((f) => ({ resultado: f.resultado, viajes: f.viajes, pct: f.pct_solicitudes })),

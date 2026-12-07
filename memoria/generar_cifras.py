@@ -443,8 +443,25 @@ def cifras() -> dict[str, str]:
     c |= {
         "calle_dentro_antes": num(calle["dentro_edificio_antes"].sum()),
         "calle_dentro": num(len(dentro)),
-        "calle_libre_mediana": num(calle["libre_15m_pct"].median()),
-        "calle_fachada_mediana": num(calle["fachada_m"].median()),
+    }
+    # Sitio de instalación de las que caen en un bloque de viviendas (movilidad/sitio_viviendas.py).
+    sitios = leer("movilidad/T122_sitios.csv").set_index("estacion")
+    efecto = leer("movilidad/T122_efecto.csv").set_index("caso")
+    viviendas = dentro.loc[dentro["edificio_tipo"].eq("apartments"), "estacion"]
+    assert sorted(sitios.index) == sorted(viviendas) == ["E031", "E102"], "El texto nombra E031 y E102"
+    diseno, movidas = efecto.loc["diseno"], efecto.loc["sitios"]
+    assert int(diseno["n_atendido"]) == int(leer("movilidad/T34_curva_flota.csv").query(
+        "flota == @diseno.flota and rebalanceo_max == @mov['rebalanceo_base_patinetes_dia']")["n_atendido"].iloc[0])
+    assert movidas["pct_atendidos_cubiertos"] >= 95, "El texto dice que con los sitios se sigue cumpliendo"
+    emp_v = yaml.safe_load((RAIZ.parent / "estacion_recarga/config.yaml").read_text(encoding="utf-8"))["emplazamiento"]
+    c |= {
+        "viv_e031_m": num(sitios.at["E031", "desplazamiento_m"], 1),
+        "viv_e102_m": num(sitios.at["E102", "desplazamiento_m"], 1),
+        "viv_fachada_min": num(emp_v["fondo_marquesina_m"] + 1.8, 1),
+        "viv_cubiertos_menos": num(diseno["cubiertos"] - movidas["cubiertos"]),
+        "viv_atendidos": num(movidas["n_atendido"]),
+        "viv_atendidos_menos": num(diseno["n_atendido"] - movidas["n_atendido"]),
+        "viv_pct": num(movidas["pct_atendidos_cubiertos"], 2),
     }
     dia_gtfs = str(acc["dia_gtfs"].iloc[0])
     assert dia_gtfs[4:6] == "12", "El texto de la memoria da el día de referencia del GTFS en diciembre"
@@ -883,7 +900,6 @@ def cifras() -> dict[str, str]:
     c |= {
         "rec_cubierta_paso": num(emp["paso_anclaje_m"], 1),
         "rec_cubierta_fondo": num(emp["fondo_marquesina_m"], 1),
-        "rec_radio_superficie": num(emp["radio_superficie_m"]),
     }
     c |= {
         "rec_red_kwh": num(t50["servida_kwh"], 2),
@@ -904,7 +920,6 @@ def cifras() -> dict[str, str]:
         "rec_eje": num(t51.eje_grados),
         "rec_cubierta_m2": num(t51.marquesina_m2),
         "rec_cubierta_largo": num(t51.marquesina_m, 1),
-        "rec_libre_m2": num(t51.libre_m2),
         "rec_modulos": num(t52.modulos_marquesina_minima),
         "rec_modulo_w": num(t52.modulo_w),
         "rec_kwp": num(t52.kwp_marquesina_minima, 2),
@@ -1096,9 +1111,7 @@ def cifras() -> dict[str, str]:
     colosseo = fila(c105, demanda="compartidos", clima="poco_sol")
     fotovoltaica = leer("estacion_recarga/T109_resumen.csv").iloc[0]
     emplazamientos = leer("estacion_recarga/T109_estaciones.csv")
-    configuraciones = leer("estacion_recarga/T109_opciones.csv")
     contraste = leer("estacion_recarga/T107_contraste.csv")
-    experimental = fila(leer("estacion_recarga/T108_movilidad.csv"), red="candidata")
     panel = leer("estacion_recarga/T109_mejor_fv.csv").iloc[0]
     c |= {
         "alt_ingreso_viaje": num(ref101.ingreso_feb_eur / ref101.n_atendido, 2),
@@ -1145,15 +1158,10 @@ def cifras() -> dict[str, str]:
         "carga_colosseo_t50_autonomia": num(fila(c105, demanda="T55", clima="poco_sol").autonomia_horas_pct),
         "fv_red_solar": num(fotovoltaica.con_solar),
         "fv_red_red": num(fotovoltaica.solo_red),
-        "fv_red_encaje": num(fotovoltaica.con_encaje),
-        "fv_red_movidas": num(fotovoltaica.candidatas_movidas),
-        "fv_red_opciones": num(configuraciones.modulos.gt(0).sum()),
         "fv_red_sombra": num(emplazamientos.sombra_base_pct.median(), 1),
         "fv_red_pvgis_muestra": num(len(contraste)),
         "fv_red_pvgis_min": num(-contraste.diferencia_pct.max(), 1),
         "fv_red_pvgis_max": num(-contraste.diferencia_pct.min(), 1),
-        "fv_red_candidata_pct": num(experimental.cobertura_pct, 2),
-        "fv_red_candidata_atendidos": num(experimental.atendidas),
         "fv_red_mejor_coste": num(panel.coste_fv_anual_eur, 2),
         "fv_red_mejor_ahorro": num(panel.ahorro_eur, 2),
         "fv_red_mejor_brecha": num(-panel.saldo_eur, 2),
@@ -1375,14 +1383,6 @@ def tablas_anexo_solar() -> dict[str, str]:
         r"\textbf{Total anual}", num(mensual.red_kwh.sum(), 2), num(mensual.pico_red_kw.max(), 2),
         num(mensual.coste_eur.sum(), 2),
     ))
-    simuladas = leer("estacion_recarga/T109_estaciones.csv")
-    traslados = simuladas.loc[simuladas.movida_m.gt(0)].sort_values("movida_m", ascending=False)
-    geometria = (
-        (r"\texttt{" + r.station_id + "}", num(r.movida_m, 1),
-         num(r.sombra_base_pct, 1), num(r.sombra_candidata_pct, 1),
-         num(r.sombra_base_pct - r.sombra_candidata_pct, 1))
-        for r in traslados.itertuples()
-    )
     muestra = leer("estacion_recarga/T107_contraste.csv")
     contraste = (
         (r"\texttt{" + r.station_id + "}", num(r.pvwatts_kwh_kwp, 1), num(r.pvgis_kwh_kwp, 1),
@@ -1393,7 +1393,6 @@ def tablas_anexo_solar() -> dict[str, str]:
         nombre: "\n".join(" & ".join(valores) + r" \\" for valores in filas) + FIN_TABLA
         for nombre, filas in (
             ("tabla_solar_mensual", actividad),
-            ("tabla_solar_traslados", geometria),
             ("tabla_solar_contraste", contraste),
         )
     }

@@ -267,11 +267,14 @@ cambios en sus notebooks.
   necesarios: su ventaja depende de su catálogo. En 90 minutos no se resuelven la vecindad de
   150 m ampliada con esa red (3 647 sitios, cota 127), la de 250 m (6 878 sitios, cota 125) ni
   el catálogo completo (cota 124, la misma que antes). El mínimo sigue entre 124 y 128.
-- Las posiciones se han ajustado con OpenStreetMap y el GTFS; falta comprobar sobre el
-  terreno el espacio libre y los avisos cartográficos de cada emplazamiento.
-- E031 (Corso del Rinascimento, 40) y E102 (Via del Corso, 232) requieren reubicación y
-  validación antes de implantarse. El tercer cruce cartográfico, E098, coincide con la
-  cubierta de autobuses de Termini. [Comprobación de las huellas OSM](../resultados/tablas/movilidad/T28_ubicacion_edificios.csv)
+- Las posiciones se han ajustado con OpenStreetMap y el GTFS. Revisada a mano en
+  OpenStreetMap, la marquesina cabría en todas las estaciones.
+- E031 (Corso del Rinascimento, 40) y E102 (Via del Corso, 232) caían en bloques de viviendas:
+  se instalan en el punto de calle o plaza más cercano fuera de los edificios y a 4,3 m o más
+  de la fachada, E031 a 6,8 m (Piazza di Sant'Eustachio) y E102 a 12,7 m (Via Marco Minghetti).
+  Las cifras siguen con la posición del diseño; con los dos sitios febrero atendería 18 846
+  viajes (95,63 %), 15 menos ([T122](../resultados/tablas/movilidad/T122_efecto.csv)). El
+  tercer cruce cartográfico, E098, coincide con la cubierta de autobuses de Termini. [Comprobación de las huellas OSM](../resultados/tablas/movilidad/T28_ubicacion_edificios.csv)
 - El diseño mide el acceso en línea recta. T94 lo mide andando en toda Roma: con la regla de
   300 m solo el 54,0 % de los extremos tiene estación (90,7 % en recta) y la red atiende
   6 874 viajes en lugar de 18 861 ([comparación de criterios](comparacion_acogida.md)).

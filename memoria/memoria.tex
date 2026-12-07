@@ -195,7 +195,7 @@ defensa. El mapa sigue el orden de esta memoria en seis vistas, cada una para re
 pregunta: \emph{demanda}, dónde empiezan y acaban los viajes; \emph{red}, qué cubre cada
 estación y con cuántos anclajes; \emph{jornada}, qué viajes se pierden en un día y por qué;
 \emph{energía}, cuánto pide cada estación y dónde va la solar; \emph{cierre}, a quién deja sin
-servicio cerrar una estación; y \emph{calle}, si la estación cabe en su sitio
+servicio cerrar una estación; y \emph{calle}, cómo queda la estación entre los edificios
 (apartado~\ref{sec:accesible}).
 
 % ------------------------------------------------------------------------------------------
@@ -555,11 +555,15 @@ Para ver cómo quedaría cada estación, el mapa 3D de la defensa dibuja una maq
 mediana del barrio. La misma cartografía sirve para comprobar el sitio. Antes de moverlas,
 la huella de un edificio se solapaba con \cifra{calle_dentro_antes} estaciones. Tras el ajuste
 quedan \cifra{calle_dentro} cruces. E098 se apoya en la huella de la marquesina de autobuses de
-Termini. E031 (Corso del Rinascimento, 40) y E102 (Via del Corso, 232) caen dentro de bloques de
-viviendas y requieren reubicación y validación antes de implantarse. En un círculo de 15~m
-alrededor de cada estación, la mediana de suelo sin edificar es del \cifra{calle_libre_mediana}\pc{},
-y la fachada más cercana está a \cifra{calle_fachada_mediana}~m. La comprobación cartográfica
-debe completarse con una visita para verificar el espacio útil de cada acera.
+Termini. E031 (Corso del Rinascimento, 40) y E102 (Via del Corso, 232) caían dentro de bloques de
+viviendas, así que se instalan en el punto de calle o plaza más cercano que queda fuera de los
+edificios y a \cifra{viv_fachada_min}~m o más de la fachada (el fondo de la marquesina más el paso
+libre que pide NACTO \cite{nacto2016}): E031 a \cifra{viv_e031_m}~m, en la Piazza di
+Sant'Eustachio, y E102 a \cifra{viv_e102_m}~m, en Via Marco Minghetti (T122). Las cifras de la
+memoria se calculan con la posición del diseño. Con estos dos sitios, febrero cubriría
+\cifra{viv_cubiertos_menos} viajes menos y atendería \cifra{viv_atendidos}
+(\cifra{viv_pct}\pc{} de los cubiertos), \cifra{viv_atendidos_menos} menos, y se seguiría
+cumpliendo el objetivo del 95\pc{}.
 
 \subsection{Acceso a pie y variación en el mes}
 Quedan dos comprobaciones: si la red sigue sirviendo cuando se anda por las calles en lugar de en
@@ -892,8 +896,8 @@ que además es la más sencilla de instalar. El método, las tablas y la evaluac
 el anexo~\ref{anx:politicas-carga}.
 
 \subsection{Caso de diseño autónomo en Via del Colosseo}
-Se elige \cifra{rec_direccion} por su menor sombra entre las candidatas con espacio para
-marquesina y acceso al transporte.
+Se elige \cifra{rec_direccion} por su menor sombra entre las candidatas junto al transporte
+público.
 
 \subsubsection{Producción fotovoltaica}
 Aquí se calcula cuánta electricidad daría un panel en ese sitio, con herramientas públicas que
@@ -974,21 +978,20 @@ anexo~\ref{anx:consumo-recarga}.
 \subsection{Fotovoltaica en toda la red}
 El año típico simulado por estación y la sombra de los edificios dan una pérdida anual
 mediana del \cifra{fv_red_sombra}\pc{}. Con la tarifa y los costes de equipo utilizados,
-ninguna de las \cifra{fv_red_opciones} configuraciones con paneles recupera su coste con el
+ninguna configuración con paneles recupera su coste con el
 ahorro eléctrico, así que el estudio de red elige suministro eléctrico para las
 \cifra{fv_red_red} estaciones. La propuesta final lo mantiene en todas salvo Via del Colosseo,
 que lleva el módulo y la batería del apartado anterior porque lo pide el enunciado. Revisadas
-una a una en la vista de satélite de Google Maps, en todas las estaciones parece caber la
-marquesina, así que el espacio no se usa para descartar paneles; el paso peatonal libre y el
-mobiliario urbano quedan por medir sobre el terreno. Aun suponiendo que cabe, ningún panel compensa: aunque toda la energía
+a mano en OpenStreetMap, la marquesina cabría en todas las estaciones, y aun así ningún panel
+compensa: aunque toda la energía
 que pide una estación en las horas de sol saliera gratis, el mayor ahorro posible serían
 \cifra{paneles_cota_ahorro}~€ al año, por debajo de los \cifra{paneles_coste_anual}~€ que cuesta
 el panel al año. La mejor opción estudiada tardaría unos \cifra{paneles_amort} años en recuperar
 los \cifra{paneles_inversion}~€ del módulo, y el módulo dura \cifra{paneles_vida}. Para que
 compensara, la luz tendría que costar \cifra{fv_red_mejor_tarifa}~€/kWh en lugar de
 \cifra{paneles_tarifa}.
-El anexo~\ref{anx:solar-red} documenta el mapa de sombras, el contraste con PVGIS, las
-recolocaciones y el umbral de rentabilidad.
+El anexo~\ref{anx:solar-red} documenta el mapa de sombras, el contraste con PVGIS y el
+umbral de rentabilidad.
 
 \section{Conclusiones}
 
@@ -1158,7 +1161,7 @@ requiere \cifra{peatonal_400_k} estaciones entre los diseños ensayados.
         la acometida.
 \end{itemize}
 
-\textbf{Trabajo futuro.} Comprobar sobre el terreno el acceso, el espacio libre y las sombras de
+\textbf{Trabajo futuro.} Comprobar sobre el terreno el acceso y las sombras de
 los emplazamientos, con la autorización urbanística que pida el centro histórico; probar en un prototipo el equipo que conmuta el
 cargador entre anclajes y presupuestarlo; obtener la ficha de la batería y el coste de una
 acometida en Via del Colosseo; validar con las mismas pruebas la red con una estación menos del
@@ -1202,7 +1205,7 @@ para que el óptimo no quede en el borde.
     \midrule
     Limpieza y exploración & Carpeta \nb{exploracion/}: \nb{T10_limpieza.ipynb} a \nb{T18_tarifa_ingresos.ipynb} \\
     Matrices origen-destino & \nb{movilidad/T20_matrices_od.ipynb} a \nb{T23_indicadores_lineas_deseo.ipynb} \\
-    Localización de estaciones & \nb{movilidad/T24_candidatos_estacion.ipynb} a \nb{T30_validacion_temporal.ipynb}, \nb{movilidad/ubicacion.py}, \nb{movilidad/accesibilidad.py} y \nb{movilidad/minimo_estaciones.py} (cota del mínimo) \\
+    Localización de estaciones & \nb{movilidad/T24_candidatos_estacion.ipynb} a \nb{T30_validacion_temporal.ipynb}, \nb{movilidad/ubicacion.py}, \nb{movilidad/accesibilidad.py}, \nb{movilidad/sitio_viviendas.py} (sitio de E031 y E102) y \nb{movilidad/minimo_estaciones.py} (cota del mínimo) \\
     Inventario y flota & \nb{movilidad/inventario.py}, \nb{T31_asignacion_estaciones.ipynb}, \nb{T32_inventario.ipynb} y \nb{T34_curva_flota.ipynb} \\
     Operación y despliegue & \nb{movilidad/T33_T39_cierre.ipynb} y \nb{movilidad/T80_T81_capacidad.ipynb} \\
     Criterios de acceso & \nb{movilidad/criterios.yaml}, \nb{acogida.py}, \nb{redes_acogida.py}, \nb{dimensionado_acogida.py} y \nb{barrido_acogida.py} \\
@@ -1453,7 +1456,7 @@ La alternativa solar más cercana al equilibrio cuesta \cifra{fv_red_mejor_coste
 en equipo y operación y ahorra \cifra{fv_red_mejor_ahorro}~€ de electricidad, con una
 diferencia de \cifra{fv_red_mejor_brecha}~€ al año: con un ahorro neto de operación tan pequeño,
 recuperar los \cifra{paneles_inversion}~€ del módulo llevaría unos \cifra{paneles_amort} años, frente a
-\cifra{paneles_vida} de vida útil. Como en la revisión con la vista de satélite la marquesina parece caber en todas las estaciones, se acota también
+\cifra{paneles_vida} de vida útil. Como, revisada a mano en OpenStreetMap, la marquesina cabría en todas las estaciones, se acota también
 el caso más favorable en cada una de ellas: si toda la energía pedida con sol fuera gratis, el
 ahorro máximo serían \cifra{paneles_cota_ahorro}~€ al año en la mejor estación, menos que los
 \cifra{paneles_coste_anual}~€ del panel; no compensa en ninguna (T117). El criterio del estudio
@@ -1463,7 +1466,7 @@ cubre el servicio exigido. En Via del Colosseo, el presupuesto para una instalac
 y la valoración de esa acometida corresponden al caso de diseño del apartado~\ref{sec:recarga}.
 
 \clearpage
-\subsection*{Contraste de producción y ubicaciones candidatas}
+\subsection*{Contraste de producción}
 La tabla~\ref{tab:solar-red-contraste} compara los rendimientos sin sombra urbana. Se usan
 las mismas coordenadas y la misma orientación en PVWatts y PVGIS \cite{pvgis}. Con la consulta
 original de Via del Colosseo se reproduce la producción anual de T52 de
@@ -1480,30 +1483,12 @@ original de Via del Colosseo se reproduce la producción anual de T52 de
   \end{tabular}
 \end{table}
 
-Se ensayan desplazamientos cortos a espacios peatonales donde cabe la marquesina. La
-selección conserva los extremos ya cubiertos y exige respetar la separación mínima respecto
-a las demás estaciones. En el balance se conserva la demanda asignada a cada estación en
-la red oficial para aislar el efecto del lugar sobre la producción. La prueba conjunta de
-movilidad alcanza \cifra{fv_red_candidata_pct}\pc{} de cobertura y
-\cifra{fv_red_candidata_atendidos} viajes atendidos en febrero.
-
-\begin{table}[H]
-  \centering\small
-  \caption[Desplazamientos candidatos y sombra]{Desplazamientos candidatos y pérdidas anuales por sombra de edificios. Los porcentajes se calculan respecto a la producción sin sombra urbana.}\label{tab:solar-red-traslados}
-  \begin{tabular}{@{}lrrrr@{}}
-    \toprule
-    Estación & Desplazamiento (m) & Sombra original (\%) & Sombra candidata (\%) & Mejora (pp) \\
-    \midrule
-    \input{generado/tabla_solar_traslados.tex}
-  \end{tabular}
-\end{table}
-
 \begin{figure}[!htb]
   \centering
   \includegraphics[width=0.46\linewidth]{T110_sombra_roma}
   \hfill
   \includegraphics[width=0.51\linewidth]{T110_coste_autonomia}
-  \caption[Sombras y coste de la fotovoltaica]{Sombra anual en los puntos originales y coste frente a autonomía de las opciones con paneles.}
+  \caption[Sombras y coste de la fotovoltaica]{Sombra anual en las estaciones y coste frente a autonomía de las opciones con paneles.}
   \label{fig:solar-red}
 \end{figure}
 
@@ -1875,10 +1860,8 @@ necesita almacenamiento o una carga desplazada a las horas de sol.
 \subsection*{Emplazamiento de la estación}
 Hay que elegir una estación para diseñarle los paneles. Se comparan las tres candidatas que
 destacan en energía total, en potencia máxima y en energía pedida sin sol. En cada una se mira
-cómo se llega a pie, si hay suelo libre para una marquesina (la cubierta que sostiene los paneles)
-y cuánta sombra le dan los edificios en febrero según OpenStreetMap \cite{osmroma}. Las tres están
-en acera, junto a una parada, y en las tres la cartografía deja suelo libre para la marquesina,
-así que decide la sombra. La de más energía está en una calle
+cómo se llega a pie y cuánta sombra le dan los edificios en febrero según OpenStreetMap
+\cite{osmroma}. Las tres están en acera, junto a una parada, así que decide la sombra. La de más energía está en una calle
 estrecha entre edificios de cinco plantas, y las otras pierden al menos el
 \cifra{rec_t51_otras_sombra}\pc{} de la radiación directa de cielo despejado de febrero
 \cite{meinel1976}. \textbf{Se elige la estación de \cifra{rec_direccion}}
@@ -1892,11 +1875,9 @@ Los \cifra{rec_cubierta_m2}~m$^2$ son la planta de la marquesina mínima: una cu
 \cifra{rec_cubierta_fondo}~m de fondo sobre los anclajes en fila, con \cifra{rec_cubierta_paso}~m
 por anclaje, es decir, \cifra{rec_cubierta_largo}~m de largo para \cifra{rec_anclajes} anclajes.
 Son medidas de diseño supuestas, sin norma. Su eje forma \cifra{rec_eje}\textdegree{} con el
-norte. Lo que permite afirmar la cartografía es que hay unos \cifra{rec_libre_m2}~m$^2$ sin
-edificios ni calzada a menos de \cifra{rec_radio_superficie}~m de la estación y que ese
-rectángulo cabe en ellos; en la revisión manual con la vista de satélite también parece caber. Ninguna de las dos
-mide el mobiliario urbano, las terrazas ni el ancho de paso peatonal que queda libre, que hay que
-comprobar sobre el terreno junto con los permisos del centro histórico. El tamaño eléctrico no
+norte. Revisada a mano en OpenStreetMap, la marquesina (la cubierta que sostiene los paneles)
+cabe en la acera junto a la estación; la instalación necesita los permisos del centro histórico.
+El tamaño eléctrico no
 depende de esa superficie: el módulo elegido ocupa \cifra{rec_t55_m2}~m$^2$ y el dimensionado
 se comprueba aparte (apartado~\ref{sec:recarga}). Con el cargador compartido, que es el perfil con el que se dimensiona, la demanda
 de febrero queda en \cifra{carga_colosseo_kwh}~kWh AC y el pico horario en \cifra{carga_colosseo_w}~W.

@@ -87,7 +87,7 @@ export type Datos = {
   finalistas: { id: string; rol: string; radio: number; k: number; pct: number; p90: number }[];
   red: { id: string; radio: number; k: number; pct: number; p90: number; extremos: number };
   objetivo: number;
-  estaciones: { id: string; lon: number; lat: number; anclajes: number; stock: number; salidas: number; sombra: number; marquesina: boolean }[];
+  estaciones: { id: string; lon: number; lat: number; anclajes: number; stock: number; salidas: number; sombra: number }[];
   lineas: { o: string; d: string; n: number }[];
   asignacion: {
     conciliacion: { resultado: string; viajes: number; pct: number }[];

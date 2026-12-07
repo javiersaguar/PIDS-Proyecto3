@@ -79,11 +79,14 @@ estimado ingresos por parada; el criterio es de acceso, no económico.
 **¿Cómo sabéis que la estación cabe donde la ponéis? ¿No cae dentro de un edificio?**
 La comprobación con OpenStreetMap detecta 20 cruces con huellas de edificios antes del ajuste
 y 3 después. E098 corresponde a la cubierta de autobuses de Termini. E031 (Corso del
-Rinascimento, 40) y E102 (Via del Corso, 232) caen en bloques de viviendas y requieren reubicación.
-La mediana de suelo libre en 15 m alrededor es del 79 % según el mapa y 76 puntos están en
-espacio peatonal. El espacio útil se debe confirmar sobre el terreno.
-*Respaldo:* `movilidad/edificios_web.py`, `resultados/tablas/movilidad/T28_ubicacion_edificios.csv`;
-capítulo 6 de la demo (Calle).
+Rinascimento, 40) y E102 (Via del Corso, 232) caían en bloques de viviendas, así que se instalan
+en el punto de calle o plaza más cercano fuera de los edificios y a 4,3 m o más de la fachada
+(fondo de la marquesina más el paso libre de NACTO): E031 a 6,8 m, en la Piazza di Sant'Eustachio,
+y E102 a 12,7 m, en Via Marco Minghetti. Las cifras se dan con la posición del diseño; con los dos
+sitios, febrero atendería 18 846 viajes (95,63 %), 15 menos, y se sigue cumpliendo el 95 %.
+Revisado a mano en OpenStreetMap, la marquesina cabría en todas las estaciones.
+*Respaldo:* T122, `movilidad/sitio_viviendas.py`, `resultados/tablas/movilidad/T122_sitios.csv` y
+`T122_efecto.csv`; `resultados/tablas/movilidad/T28_ubicacion_edificios.csv`; capítulo 6 de la demo (Calle).
 
 **¿Las alturas de los edificios son reales?**
 Las de OpenStreetMap: la etiqueta `height` si existe, si no plantas × 3 m (como en T51) y, si no,
@@ -225,8 +228,8 @@ vez no queda energía sin servir en el año típico.
 Porque en ninguna estación los paneles recuperan su coste con la luz que ahorran: el estudio de
 toda la red elige la red eléctrica. Via del Colosseo lleva panel y batería aunque no sea rentable,
 porque el enunciado pide dimensionar una estación autónoma. La batería solo entra cuando el panel
-no cubre la demanda, sobre todo por la tarde. La marquesina cabe en todas (comprobado una a una
-en la vista de satélite), pero no compensa en ninguna: la mejor opción tardaría unos 193 años en
+no cubre la demanda, sobre todo por la tarde. La marquesina cabría en todas (revisado a mano
+en OpenStreetMap), pero no compensa en ninguna: la mejor opción tardaría unos 193 años en
 recuperar los 1 103 € del panel, que dura 30, y aunque toda la energía pedida con sol saliera
 gratis el ahorro máximo serían 36 € al año frente a 49 € de coste anual del panel.
 *Respaldo:* T109 y T117, `resultados/tablas/estacion_recarga/T117_resumen.csv`; T55.
