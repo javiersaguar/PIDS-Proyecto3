@@ -171,7 +171,7 @@ compartido ahorra entre 25 500 y 51 000 € en equipos frente a uno por anclaje.
 #### XII. Fotovoltaica en toda la red (Alejandro, 45 s)
 
 **Decir:** ¿Y paneles en todas? Simulamos hora a hora el sol de las 128 con la sombra de los
-edificios. La marquesina cabe en todas, lo comprobamos una a una en el satélite, pero ningún
+edificios. Revisada a mano en OpenStreetMap, la marquesina cabría en todas, pero ningún
 panel se paga con la luz que ahorra: en la mejor estación tardaría unos 193 años en
 recuperarse y dura 30. Para que compensara, la luz tendría que costar 1,06 €/kWh, casi el
 triple de los 0,39 de hoy. Así que todas van a la red eléctrica, salvo la estación autónoma
