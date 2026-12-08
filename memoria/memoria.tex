@@ -574,71 +574,61 @@ estaciones frente a \cifra{red_estaciones}, lo que la hace mucho más cara. La r
 \FloatBarrier
 
 \subsubsection{Emplazamiento accesible}\label{sec:accesible}
-El cálculo coloca las estaciones donde hubo viajes, que a veces es en mitad de la calzada o en
-un patio, donde no se puede instalar nada. Por eso cada estación se lleva a un espacio público y,
-si hay una parada de transporte cerca, hacia ella, para que se pueda combinar el patinete con el
-metro o el autobús, como recomienda la guía de NACTO \cite{nacto2016}.
-Se usan las calles, zonas peatonales,
-aparcamientos y bocas de metro de OpenStreetMap \cite{osmroma} y las paradas con servicio
-el \cifra{acc_dia_gtfs} según los datos abiertos de Roma Mobilità \cite{gtfsroma}, un día
-laborable de otro año. Cada estación se mueve como mucho 150~m, sin bajar el número de viajes cubiertos
-y sin romper la separación de 375~m; busca primero metro o tren, después tranvía y
-después autobús.
+\textbf{El problema.} El cálculo pone cada estación donde hubo viajes, y a veces ese punto cae en
+mitad de la calzada o en un patio, donde no se puede instalar nada.
 
-\cifra{acc_junto} estaciones se acercan a una parada (\cifra{acc_junto_metro} de metro,
-\cifra{acc_junto_tranvia} de tranvía y \cifra{acc_junto_bus} de autobús),
-\cifra{acc_publico} van al espacio público más cercano y \cifra{acc_quietas} se quedan. Las que se acercan quedan a una mediana de \cifra{acc_junto_mediana}~m de esa parada, y \cifra{acc_junto_50} a menos de 50~m.
-El desplazamiento mediano es de \cifra{acc_desplaz_mediana}~m (máximo,
-\cifra{acc_desplaz_max}~m). La distancia mediana a la parada más cercana baja de
-\cifra{acc_parada_antes} a \cifra{acc_parada_despues}~m, y las estaciones a menos de 50~m
-de una parada pasan de \cifra{acc_50_antes} a \cifra{acc_50_despues}. La cobertura sube del
-\cifra{acc_cub_antes} al \cifra{acc_cub_despues}\pc{}. Los apartados siguientes usan ya
-estas posiciones.
+\textbf{La solución.} Cada estación se mueve como mucho 150~m hasta un espacio público, como una
+acera, una plaza o una zona peatonal. Si hay cerca una parada de metro, tranvía o autobús, se
+lleva junto a ella, para que se pueda combinar el patinete con el transporte público, como
+recomienda NACTO \cite{nacto2016}. Al moverla no se puede perder ningún viaje cubierto ni romper
+la distancia mínima de 375~m entre estaciones. Los espacios salen de OpenStreetMap
+\cite{osmroma} y las paradas, de los datos abiertos de Roma Mobilità \cite{gtfsroma}.
 
-Para ver cómo quedaría cada estación, el mapa 3D de la defensa dibuja una maqueta a escala
-(marquesina, anclajes y patinetes) entre los edificios y árboles de OpenStreetMap
-\cite{osmroma}, con la altura etiquetada de cada edificio o, si falta, la de sus plantas o la
-mediana del barrio. La misma cartografía sirve para comprobar el sitio. Antes de moverlas,
-la huella de un edificio se solapaba con \cifra{calle_dentro_antes} estaciones. Tras el ajuste
-quedan \cifra{calle_dentro} cruces. E098 se apoya en la huella de la marquesina de autobuses de
-Termini. E031 (Corso del Rinascimento, 40) y E102 (Via del Corso, 232) caían dentro de bloques de
-viviendas, así que se instalan en el punto de calle o plaza más cercano que queda fuera de los
-edificios y a \cifra{viv_fachada_min}~m o más de la fachada (el fondo de la marquesina más el paso
-libre que pide NACTO \cite{nacto2016}). E031 queda a \cifra{viv_e031_m}~m, en la Piazza di
-Sant'Eustachio, y E102 a \cifra{viv_e102_m}~m, en Via Marco Minghetti (T122). Las cifras de la
-memoria se calculan con la posición del diseño. Con estos dos sitios, febrero cubriría
-\cifra{viv_cubiertos_menos} viajes menos y atendería \cifra{viv_atendidos}
-(\cifra{viv_pct}\pc{} de los cubiertos), \cifra{viv_atendidos_menos} menos, y se seguiría
-cumpliendo el objetivo del 95\pc{}.
+\textbf{Resultado.} \cifra{acc_junto} estaciones se acercan a una parada
+(\cifra{acc_junto_metro} de metro, \cifra{acc_junto_tranvia} de tranvía y \cifra{acc_junto_bus}
+de autobús), \cifra{acc_publico} van al espacio público más cercano y \cifra{acc_quietas} ya
+estaban bien. La mitad se mueve menos de \cifra{acc_desplaz_mediana}~m y ninguna más de
+\cifra{acc_desplaz_max}~m. Las estaciones a menos de 50~m de una parada pasan de
+\cifra{acc_50_antes} a \cifra{acc_50_despues}, y la cobertura sube un poco, del
+\cifra{acc_cub_antes} al \cifra{acc_cub_despues}\pc{}. Desde aquí, toda la memoria usa estas
+posiciones.
+
+\textbf{Comprobación con los edificios.} Con los edificios de OpenStreetMap se comprueba que
+ninguna estación quede dentro de uno. Antes del ajuste pasaba con \cifra{calle_dentro_antes}
+estaciones y después con \cifra{calle_dentro}. E098 no es un problema, porque está bajo la
+marquesina de autobuses de Termini. E031 y E102 caían dentro de bloques de viviendas, así que se
+llevan a la calle o plaza más cercana con sitio para la marquesina y el paso de peatones, E031 a
+la Piazza di Sant'Eustachio y E102 a Via Marco Minghetti. Las cifras de la memoria se calculan
+con su posición anterior. Con los sitios nuevos se atenderían \cifra{viv_atendidos_menos} viajes
+menos en febrero y se seguiría cumpliendo el objetivo del 95\pc{}. El mapa 3D de la defensa
+muestra cada estación a escala entre los edificios.
 
 \subsection{Acceso a pie y variación en el mes}
-Quedan dos comprobaciones, si la red sigue sirviendo cuando se anda por las calles en lugar de en
-línea recta, y si funciona igual en todas las semanas y días del mes.
+Quedan dos comprobaciones. La primera es si la red sigue sirviendo cuando se anda por las calles
+y no en línea recta. La segunda, si funciona igual todas las semanas y todos los días del mes.
 
-En Tíber y Termini se midió la ruta más corta por vías transitables, con cartografía
-de OpenStreetMap archivada en noviembre de 2026 \cite{osmroma}. Cada extremo y
-estación se conecta a un tramo a un máximo de 60~m. El acceso usa los puentes y pasos
-que figuran en el mapa. Solo se comparan los viajes con ambos extremos dentro de una de las
-dos zonas y con ruta medible.
+\textbf{Andando por la calle.} Hasta ahora las distancias se han medido en línea recta, pero para
+llegar a una estación hay que rodear manzanas y cruzar por puentes. Por eso se mide la ruta real
+a pie, con el mapa de calles de OpenStreetMap \cite{osmroma}, en las dos zonas con más barreras,
+junto al río Tíber y alrededor de las vías de Termini. Se comparan \cifra{red_pie_comparables}
+viajes. Con el mismo límite de \cifra{red_radio}~m, los viajes cubiertos bajan del
+\cifra{red_pie_linea_pct}\pc{} en línea recta al \cifra{red_pie_pct}\pc{} andando. Si se aceptan
+\cifra{red_pie_umbral_max}~m andando, la distancia de referencia de Toronto
+(apartado~\ref{sec:objetivo}), se llega al \cifra{red_pie_sensibilidad_pct}\pc{}
+(figura~\ref{fig:validacion-red}), y 9 de cada 10 orígenes o destinos tienen estación a menos de
+\cifra{red_ruta_p90}~m andando. La diferencia muestra cuánto alargan el camino el río y las vías
+en estas dos zonas.
 
-En los \cifra{red_pie_comparables} viajes comparables se pasa del
-\cifra{red_pie_linea_pct}\pc{} en recta al \cifra{red_pie_pct}\pc{} a pie con el mismo
-límite de \cifra{red_radio}~m (\cifra{red_pie_delta} puntos porcentuales). Entre quienes
-cumplían en recta, \cifra{red_pierde_o} pierden la cobertura solo en el origen,
-\cifra{red_pierde_d} solo en el destino y \cifra{red_pierde_ambos} en ambos. El P90 a pie de
-los extremos es de \cifra{red_ruta_p90}~m. Con el límite de referencia de la TTC,
-\cifra{red_pie_umbral_max}~m andando, la cobertura sube al
-\cifra{red_pie_sensibilidad_pct}\pc{} en esos mismos viajes (figura~\ref{fig:validacion-red}).
-La diferencia frente a la medición en recta muestra el efecto de las barreras en los dos sectores.
-
-Sin semana apartada, la estabilidad se mide dentro del mes. La cobertura por semanas va del
+\textbf{A lo largo del mes.} Como no se apartó ninguna semana para comprobar el diseño, se mira si
+la cobertura cambia de una semana o de un día a otro. Por semanas va del
 \cifra{red_semana_min_pct}\pc{} de la \cifra{red_semana_min}.ª al
-\cifra{red_semana_max_pct}\pc{} de la \cifra{red_semana_max}.ª (figura~\ref{fig:semanas}).
-Por días va del \cifra{red_dia_min_pct}\pc{} del \cifra{red_dia_min} al
-\cifra{red_dia_max_pct}\pc{} del \cifra{red_dia_max}, y \cifra{red_dias_bajo} días quedan por
-debajo del objetivo (figura~\ref{fig:cobertura-diaria}). La correlación entre viajes del día
-y cobertura es de \cifra{red_correlacion}, porque los días con más demanda la reparten por más
-sitios y cubren algo menos. La franja peor cubierta es \cifra{red_franja_min}
+\cifra{red_semana_max_pct}\pc{} de la \cifra{red_semana_max}.ª (figura~\ref{fig:semanas}). Por
+días, del \cifra{red_dia_min_pct}\pc{} del \cifra{red_dia_min} al \cifra{red_dia_max_pct}\pc{} del
+\cifra{red_dia_max}, y \cifra{red_dias_bajo} días quedan por debajo del objetivo del
+\cifra{objetivo_pct}\pc{} (figura~\ref{fig:cobertura-diaria}). Los días con más viajes cubren
+algo menos, porque la gente va a más sitios distintos (la correlación es de
+\cifra{red_correlacion}; un valor negativo indica que cuando suben los viajes baja la
+cobertura). La franja horaria peor cubierta es \cifra{red_franja_min}
 (\cifra{red_franja_min_pct}\pc{}).
 
 \begin{figure}[!htb]
