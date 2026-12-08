@@ -706,35 +706,51 @@ de la \cifra{inv_peor_semana}.ª al \cifra{inv_mejor_semana_pct}\pc{} de la
 \FloatBarrier
 
 \subsection{Flota frente a nivel de servicio}\label{sec:flota}
-Aquí se busca cuántos patinetes hacen falta en total, ya que pocos dejan estaciones vacías y
-demasiados las llenan.
+El apartado anterior fija los anclajes de cada estación. Ahora se busca cuántos patinetes hacen
+falta en total. Con pocos, las estaciones se vacían y la gente se queda sin patinete. Con
+demasiados, se llenan y no hay dónde dejarlos al acabar el viaje.
 
-Con la red y los anclajes fijos, se ensaya la flota de 150 a 900 patinetes de 25 en
-25, repartida en proporción al stock de diseño, y se simula cada tamaño con las mismas
-reglas. El criterio es el mismo de antes, la menor flota que atiende el
-\cifra{inv_objetivo}\pc{} de los viajes cubiertos con el rebalanceo base. En este barrido,
-\textbf{\cifra{flota_min} patinetes} es el menor tamaño que cumple (\cifra{flota_min_pct2}\pc{});
-con \cifra{flota_antes} se queda en el \cifra{flota_antes_pct2}\pc{}. Probando de uno en uno
-los tamaños intermedios (anexo~\ref{anx:movilidad-detalle}), el mínimo exacto con este reparto es
-\cifra{fina_min} patinetes (\cifra{fina_min_pct2}\pc{}). Si además se reajusta el reparto entre
-estaciones para la flota, \cifra{flota_reajuste} patinetes atienden
-\cifra{flota_reajuste_atendidos} viajes y cumplen por poco (\cifra{flota_reajuste_pct}\pc{}).
-Se mantiene \cifra{flota_min} como flota de referencia por su margen de servicio, ya que atiende
-\cifra{fina_margen} viajes más en febrero que la de \cifra{fina_min} y
-\cifra{flota_reajuste_margen} más que la de \cifra{flota_reajuste}, y es la que se ha probado
-con la operación, la carga y la estación solar.
+\textbf{Cómo se busca.} Se simula febrero con flotas de distinto tamaño, con la misma red, los
+mismos anclajes y las mismas reglas. Cada flota se reparte entre las estaciones en proporción a lo
+que pide cada una según el apartado anterior. La búsqueda se hace en dos pasos.
+\begin{itemize}
+  \item \textbf{Primero, de 25 en 25}, de 150 a 900 patinetes. Cada tamaño exige simular el mes
+        entero, así que no se prueban todos. Con saltos de 25 bastan 31 simulaciones para ver la
+        forma de toda la curva y saber en qué tramo está el mínimo.
+  \item \textbf{Después, de uno en uno}, solo dentro de ese tramo, para dar el mínimo exacto
+        (anexo~\ref{anx:movilidad-detalle}).
+\end{itemize}
+El criterio es el de siempre, la flota más pequeña que atiende el \cifra{inv_objetivo}\pc{} de
+los viajes cubiertos.
 
-El servicio tiene un máximo, el \cifra{flota_max_pct}\pc{} con \cifra{flota_max} patinetes.
-Con más, empeora (\cifra{flota_700_pct}\pc{} con 700), porque las estaciones se llenan y los
-rechazos por falta de anclaje pasan de \cifra{flota_min_anclaje} a
-\cifra{flota_700_anclaje} (figura~\ref{fig:flota}), así que flota y anclajes se dimensionan juntos.
-Sin rebalanceo, el máximo se queda en el \cifra{flota_sin_reb_pct}\pc{}. Pasar de
-\cifra{flota_min} a \cifra{flota_max} patinetes da poco más de un punto de servicio y baja el
-uso de \cifra{flota_vpd_min} a \cifra{flota_vpd_max} viajes por patinete y día. En la
-\cifra{flota_peor_semana}.ª semana, la de menos servicio, \cifra{flota_min} patinetes atienden
-el \cifra{flota_peor_min}\pc{}, frente al \cifra{flota_peor_diseno}\pc{} de los
-\cifra{inv_flota_diseno} del diseño. La flota mínima se queda algo por debajo del objetivo en
-la semana punta (con \cifra{sem_min} ya llegan las cuatro semanas; anexo~\ref{anx:movilidad-detalle}), y el diseño queda como alternativa con más margen si crece la demanda.
+\textbf{Resultado.} De 25 en 25, \cifra{flota_antes} patinetes se quedan en el
+\cifra{flota_antes_pct2}\pc{} y \textbf{\cifra{flota_min}} ya cumplen
+(\cifra{flota_min_pct2}\pc{}), así que el mínimo está entre los dos. De uno en uno, el mínimo
+exacto es \cifra{fina_min} patinetes, que cumplen por solo \cifra{fina_min_sobra} viajes
+(\cifra{fina_min_pct2}\pc{}). Si además se recalcula el reparto entre estaciones para esa flota
+más pequeña, \cifra{flota_reajuste} patinetes llegan justo al \cifra{flota_reajuste_pct}\pc{}.
+
+\textbf{Por qué se adoptan \cifra{flota_min} y no \cifra{fina_min}.} \cifra{fina_min} patinetes
+cumplen en el conjunto del mes, pero por dos viajes, sin ningún margen. Mirando semana a semana,
+se quedan por debajo del \cifra{inv_objetivo}\pc{} en \cifra{fina_sem_bajo_min} de las cuatro,
+y \cifra{flota_min} solo en \cifra{fina_sem_bajo_ref}. Los \cifra{fina_ahorro} patinetes de
+diferencia atienden \cifra{fina_margen} viajes más en febrero. Además, la operación, la carga de
+baterías y la estación solar se han calculado con \cifra{flota_min}.
+
+\textbf{Por qué no más patinetes.} Más patinetes no siempre es mejor. El servicio llega a su
+máximo, el \cifra{flota_max_pct}\pc{}, con \cifra{flota_max}, y a partir de ahí empeora
+(\cifra{flota_700_pct}\pc{} con 700). Las estaciones se llenan y los viajes que no encuentran
+plaza al llegar pasan de \cifra{flota_min_anclaje} a \cifra{flota_700_anclaje}
+(figura~\ref{fig:flota}). Por eso flota y anclajes se tienen que dimensionar juntos. Pasar de
+\cifra{flota_min} a \cifra{flota_max} patinetes solo gana algo más de un punto de servicio, y cada
+patinete se usa menos, de \cifra{flota_vpd_min} a \cifra{flota_vpd_max} viajes al día. Sin
+rebalanceo nocturno, ninguna flota pasa del \cifra{flota_sin_reb_pct}\pc{}.
+
+\textbf{Margen por semanas.} En la semana con menos servicio, la \cifra{flota_peor_semana}.ª,
+\cifra{flota_min} patinetes atienden el \cifra{flota_peor_min}\pc{}, a pocos viajes del objetivo.
+Para que las cuatro semanas pasen del \cifra{inv_objetivo}\pc{} harían falta \cifra{sem_min}
+(anexo~\ref{anx:movilidad-detalle}). Si la demanda crece, la flota de \cifra{inv_flota_diseno}
+del apartado anterior da más margen, con el \cifra{flota_peor_diseno}\pc{} en esa misma semana.
 
 \begin{figure}[!htb]
   \centering
