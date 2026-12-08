@@ -118,6 +118,9 @@ balance:
 diseno:
   # El máximo de módulos es el que cabe en la marquesina orientada de T51 (T52_resumen.csv).
   produccion_baja: 0.60  # Estrés del plan (sección 7): un 40 % menos de producción solar.
+  # Perfil de demanda del caso de diseño (T54–T61): `compartidos`, un cargador por estación con cola
+  # por orden de llegada (T106, estrategia de la red); `t50`, un cargador por anclaje (T50, sensibilidad).
+  perfil_demanda: compartidos
   objetivos_autonomia_pct: [90, 95, 100]  # 90 y 95 del plan; 100 para el coste marginal del siguiente.
   # Regla fijada antes de ver el barrido: el diseño más pequeño que cumple el objetivo con la
   # producción baja; primero la batería de menor capacidad nominal y después el menor número de módulos.
@@ -162,7 +165,9 @@ costes:
     anio_dolar: 2022
   # Se excluyen los costes comerciales y generales del ATB (venta al cliente doméstico) y la marquesina,
   # que la estación necesita igual para los anclajes (hipótesis).
-  precio_electricidad: X_VAT  # Eurostat nrg_pc_205, Italia, banda IA, sin IVA, media de 2021.
+  # Eurostat nrg_pc_205, Italia, banda IA, sin IVA. Central: 2026-S1, la misma tarifa que valora la
+  # red (carga_red_anual). Sensibilidad: X_VAT, media de 2021, año de los datos de movilidad.
+  precio_electricidad: X_VAT_2026S1
   factor_co2_g_kwh: 259.0  # ISPRA, Rapporti 413/2025, tabla 1.3: consumos eléctricos, 2021.
   factor_co2_sensibilidad_g_kwh: [234.7]  # El mismo factor en 2023.
 

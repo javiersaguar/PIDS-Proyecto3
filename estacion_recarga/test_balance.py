@@ -56,7 +56,9 @@ def test_referencias():
 
 def test_mes_cierra():
     d, s = demanda_febrero(), solar_febrero_kwp()
-    assert len(d) == len(s) == 672 and np.isclose(d.sum(), 10.444877, atol=1e-4)
+    # Carga compartida (T106) en el diseño; un cargador por anclaje (T50) como sensibilidad.
+    assert len(d) == len(s) == 672 and np.isclose(d.sum(), 7.680320, atol=1e-4)
+    assert np.isclose(demanda_febrero(perfil="t50").sum(), 10.444877, atol=1e-4)
     b = Bateria.del_enunciado("b4")
     t = simular(d, s * 1.0, b)
     ok, residuo = cierre(t)

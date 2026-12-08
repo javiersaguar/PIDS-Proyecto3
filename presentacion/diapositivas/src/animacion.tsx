@@ -53,8 +53,9 @@ export function Palabras({ texto, retardo = 0, paso = 0.055 }: { texto: string; 
 }
 
 // Cifra que cuenta desde cero hasta su valor. Recibe el texto ya formateado («12 750», «95,1 %»,
-// «−0,40») y conserva sus decimales, prefijo y sufijo.
-const CIFRA = /^(.*?)(−?\d(?:[\d ]*\d)?)(,\d+)?(.*)$/s;
+// «−0,40») y conserva sus decimales, prefijo y sufijo. Los miles van separados por el espacio fino
+// de num() (U+202F) o por un espacio normal.
+const CIFRA = /^(.*?)(−?\d(?:[\d  ]*\d)?)(,\d+)?(.*)$/s;
 
 export function Contador({ texto, retardo = 0, duracion = 1.6, svg = false }: { texto: string; retardo?: number; duracion?: number; svg?: boolean }) {
   const estatico = useEstatico();
@@ -64,7 +65,7 @@ export function Contador({ texto, retardo = 0, duracion = 1.6, svg = false }: { 
     if (estatico || !m || !ref.current) return;
     const [, antes, entero, decimales = "", despues] = m;
     const n = decimales.length ? decimales.length - 1 : 0;
-    const valor = Number(entero.replace(/ /g, "").replace("−", "-") + (n ? "." + decimales.slice(1) : ""));
+    const valor = Number(entero.replace(/[  ]/g, "").replace("−", "-") + (n ? "." + decimales.slice(1) : ""));
     const el = ref.current;
     const pintar = (v: number) => (el.textContent = antes + num(v, n) + despues);
     pintar(0);

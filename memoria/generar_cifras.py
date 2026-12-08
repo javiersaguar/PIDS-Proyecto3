@@ -188,6 +188,9 @@ def cifras() -> dict[str, str]:
         "velocidad_pie": num(t15["velocidad_pie_ms"], 1),
         "dis_mediana_m": num(dist.loc["dis_m", "p50"]), "tt_mediana_min": num(dist.loc["tt_s", "p50"] / 60, 1),
         "vel_mediana": num(dist.loc["vel_kmh", "p50"], 1),
+        # Caso medio: viajes en los que andar a las dos estaciones tarda más que el propio viaje.
+        "andar_supera_300_pct": num(leer("exploracion/T15_radios_acceso.csv").set_index("radio_m")
+                                    .loc[300, "pct_t_pie_supera_viaje_medio"], 1),
     }
 
     # T16. Energía de referencia.
@@ -331,6 +334,10 @@ def cifras() -> dict[str, str]:
         "red_alternativa_pct": num(alternativa["pct_viajes_cubiertos"], 2),
         "red_radio_menor": num(radio_menor["radio_m"]),
         "red_radio_menor_k": num(radio_menor["k"]),
+        "red_radio_menor_sep": num(radio_menor["separacion_m"]),
+        "red_alternativa_sep": num(alternativa["separacion_m"]),
+        # Radio de la alternativa pasado a distancia por la calle con el rodeo mediano de T15.
+        "red_alternativa_pie_m": num(alternativa["radio_m"] * t15["rodeo_mediana"]),
         "red_lscp_cota": num(cota["cota_inferior"]),
         "red_lscp_factible": num(cota["k_factible"]),
         "red_lscp_margen": num(cota["viajes_margen"]),
@@ -342,7 +349,17 @@ def cifras() -> dict[str, str]:
     exacto = leer("movilidad/T28_ubicacion_exacto.csv").set_index("network_id")
     base_id = red["network_id"].removesuffix("_final")
     milp = exacto.loc[base_id]
-    resolucion = leer("movilidad/T28_ubicacion_resolucion.csv")
+    # Prueba del mínimo (movilidad/minimo_estaciones.py): en la vecindad, k <= 127 es infactible;
+    # en el catálogo completo se agota el tiempo sin solución ni prueba.
+    minimo = leer("movilidad/T112_minimo_estaciones.csv").set_index("caso")
+    k_descartado = int(minimo.at["vec150", "metodo"].split("≤")[1])
+    assert k_descartado == int(red["k"]) - 1 == int(milp["k_vecindad"]) - 1
+    assert int(minimo.at["vec150", "candidatos"]) == int(milp["candidatos_vecindad"])
+    assert "Infeasible" in minimo.at["vec150", "mensaje"]
+    assert "Time limit" in minimo.at["completo", "mensaje"]
+    c |= {"ubic_k_descartado": num(k_descartado),
+          "ubic_minimo_h": num(minimo.at["completo", "segundos"] / 3600, 1)}
+    resolucion =leer("movilidad/T28_ubicacion_resolucion.csv")
     t24_libre = fila(resolucion, candidatos=615, separacion_m=0)
     t24_sep = fila(resolucion, candidatos=615, separacion_m=int(red["separacion_m"]))
     exacta = leer("movilidad/T28_ubicacion_exacta.csv").set_index("network_id")
@@ -384,6 +401,7 @@ def cifras() -> dict[str, str]:
         "ubic_nocub_origen": num(poco.loc["falta el origen", "viajes"]),
         "ubic_nocub_ambos": num(poco.loc["faltan los dos extremos", "viajes"]),
         "ubic_nocub_dos": num(no_cub.loc[no_cub["motivo"].str.startswith("necesita"), "viajes"].sum()),
+        "ubic_nocub_total": num(no_cub["viajes"].sum()),
         "ubic_pie_r250": num(decision.loc[radio_menor["network_id"], "pct_a_pie_400"], 1),
         "ubic_pie_r350": num(decision.loc[alternativa["network_id"], "pct_a_pie_400"], 1),
         "ubic_topsis_r350_primera": num(decision.loc[alternativa["network_id"], "pct_veces_primera"], 1),
@@ -425,8 +443,25 @@ def cifras() -> dict[str, str]:
     c |= {
         "calle_dentro_antes": num(calle["dentro_edificio_antes"].sum()),
         "calle_dentro": num(len(dentro)),
-        "calle_libre_mediana": num(calle["libre_15m_pct"].median()),
-        "calle_fachada_mediana": num(calle["fachada_m"].median()),
+    }
+    # Sitio de instalación de las que caen en un bloque de viviendas (movilidad/sitio_viviendas.py).
+    sitios = leer("movilidad/T122_sitios.csv").set_index("estacion")
+    efecto = leer("movilidad/T122_efecto.csv").set_index("caso")
+    viviendas = dentro.loc[dentro["edificio_tipo"].eq("apartments"), "estacion"]
+    assert sorted(sitios.index) == sorted(viviendas) == ["E031", "E102"], "El texto nombra E031 y E102"
+    diseno, movidas = efecto.loc["diseno"], efecto.loc["sitios"]
+    assert int(diseno["n_atendido"]) == int(leer("movilidad/T34_curva_flota.csv").query(
+        "flota == @diseno.flota and rebalanceo_max == @mov['rebalanceo_base_patinetes_dia']")["n_atendido"].iloc[0])
+    assert movidas["pct_atendidos_cubiertos"] >= 95, "El texto dice que con los sitios se sigue cumpliendo"
+    emp_v = yaml.safe_load((RAIZ.parent / "estacion_recarga/config.yaml").read_text(encoding="utf-8"))["emplazamiento"]
+    c |= {
+        "viv_e031_m": num(sitios.at["E031", "desplazamiento_m"], 1),
+        "viv_e102_m": num(sitios.at["E102", "desplazamiento_m"], 1),
+        "viv_fachada_min": num(emp_v["fondo_marquesina_m"] + 1.8, 1),
+        "viv_cubiertos_menos": num(diseno["cubiertos"] - movidas["cubiertos"]),
+        "viv_atendidos": num(movidas["n_atendido"]),
+        "viv_atendidos_menos": num(diseno["n_atendido"] - movidas["n_atendido"]),
+        "viv_pct": num(movidas["pct_atendidos_cubiertos"], 2),
     }
     dia_gtfs = str(acc["dia_gtfs"].iloc[0])
     assert dia_gtfs[4:6] == "12", "El texto de la memoria da el día de referencia del GTFS en diciembre"
@@ -583,6 +618,16 @@ def cifras() -> dict[str, str]:
     ind31 = leer("movilidad/T31_indicadores.csv").set_index("indicador")
     est31 = leer("movilidad/T31_estaciones.csv")
     rech = est31["rechazos_sin_patinete"] + est31["rechazos_sin_anclaje"]
+    # El desglose de los no cubiertos (T28) es de la red antes del ajuste a espacios accesibles.
+    acc_antes = leer("movilidad/T28_ubicacion_accesible_resumen.csv").set_index("momento").loc["antes"]
+    no_cub_total = int(leer("movilidad/T28_ubicacion_no_cubiertos_resumen.csv")["viajes"].sum())
+    assert no_cub_total == round(int(conc["viajes"].sum()) * (1 - acc_antes.pct_viajes_cubiertos / 100))
+    c |= {
+        "asig_sin_cobertura": num(conc.loc["sin_cobertura", "viajes"]),
+        "asig_no_atendidas": num(conc.loc[conc.index != "atendido", "viajes"].sum()),
+        "asig_sin_patinete": num(conc.loc["sin_patinete", "viajes"]),
+        "asig_sin_anclaje": num(conc.loc["sin_anclaje", "viajes"]),
+    }
     c |= {
         "asig_atendidos": num(conc.loc["atendido", "viajes"]),
         "asig_pct_total": num(conc.loc["atendido", "pct_solicitudes"], 1),
@@ -626,6 +671,78 @@ def cifras() -> dict[str, str]:
         "flota_peor_min": num(peor34["pct_atendidos_cubiertos"], 1),
         "flota_peor_semana": peor34["periodo"].removeprefix("semana "),
         "flota_peor_diseno": num(fila(comp, periodo=peor34["periodo"], caso="diseño T32")["pct_atendidos_cubiertos"], 1),
+        "flota_min_pct2": num(fila(cb, flota=flota_min)["pct_atendidos_cubiertos"], 2),
+        "flota_antes_pct2": num(fila(cb, flota=flota_min - 25)["pct_atendidos_cubiertos"], 2),
+    }
+    # La misma red con el reparto reajustado (T85, un solo perfil): la flota mínima baja de la
+    # del primer barrido y cumple por poco.
+    t85 = leer("movilidad/T85_comparacion.csv")
+    reajuste = fila(t85, escenario="actual_300_recta", politica="unico")
+    referencia85 = fila(t85, escenario="actual_300_recta", politica="unico_archivado")
+    assert int(referencia85.flota) == flota_min and int(reajuste.flota) < flota_min
+    c |= {
+        "flota_reajuste": num(reajuste.flota),
+        "flota_reajuste_atendidos": num(reajuste.n_atendido),
+        "flota_reajuste_pct": num(reajuste.pct_atendidos_cubiertos, 2),
+        "flota_reajuste_margen": num(referencia85.n_atendido - reajuste.n_atendido),
+    }
+    # Barrido de uno en uno entre los dos tamaños de T34 que rodean el objetivo (T121). No cambia
+    # la flota adoptada: es una referencia del anexo.
+    fina = leer("movilidad/T121_flota_fina.csv")
+    sem_fina = leer("movilidad/T121_semanas.csv")
+    desde, hasta = int(fina["flota"].min()), int(fina["flota"].max())
+    assert (desde, hasta) == (flota_min - 25, flota_min)
+    for f in (desde, hasta):
+        assert int(fila(fina, flota=f)["n_atendido"]) == int(fila(cb, flota=f)["n_atendido"])
+    fina_min = int(fina.loc[fina["pct_atendidos_cubiertos"].ge(95), "flota"].min())
+    assert fina.loc[fina["flota"].ge(fina_min), "pct_atendidos_cubiertos"].ge(95).all()
+    assert fina["n_atendido"].is_monotonic_increasing
+    min_f, ref_f = fila(fina, flota=fina_min), fila(fina, flota=hasta)
+    objetivo_viajes = math.ceil(0.95 * int(min_f["cubiertas"]))
+    peor_min = sem_fina[sem_fina["flota"].eq(fina_min)].set_index("semana")["pct_atendidos_cubiertos"]
+    peor_ref = sem_fina[sem_fina["flota"].eq(hasta)].set_index("semana")["pct_atendidos_cubiertos"]
+    assert peor_min.idxmin() == peor_ref.idxmin() == int(c["flota_peor_semana"])
+    assert int(reajuste.flota) == fina_min - 1
+    c |= {
+        "fina_desde": num(desde),
+        "fina_hasta": num(hasta),
+        "fina_min": num(fina_min),
+        "fina_min_pct2": num(min_f["pct_atendidos_cubiertos"], 2),
+        "fina_min_atendidos": num(min_f["n_atendido"]),
+        "fina_objetivo_viajes": num(objetivo_viajes),
+        "fina_min_sobra": num(min_f["n_atendido"] - objetivo_viajes),
+        "fina_desde_faltan": num(objetivo_viajes - fila(fina, flota=desde)["n_atendido"]),
+        "fina_ahorro": num(hasta - fina_min),
+        "fina_margen": num(ref_f["n_atendido"] - min_f["n_atendido"]),
+        "fina_viajes_patinete": num((ref_f["n_atendido"] - fila(fina, flota=desde)["n_atendido"]) / (hasta - desde), 1),
+        "fina_sem_bajo_min": num(int(peor_min.lt(95).sum())),
+        "fina_sem_bajo_ref": num(int(peor_ref.lt(95).sum())),
+        "fina_peor_min": num(peor_min.min(), 1),
+        "fina_peor_ref": num(peor_ref.min(), 1),
+    }
+    # La menor flota con la que las cuatro semanas llegan al objetivo, de uno en uno hasta el
+    # máximo de servicio de T34 (T121).
+    peor_sem = sem_fina.groupby("flota")["pct_atendidos_cubiertos"].min()
+    todas = peor_sem.ge(95)
+    sem_min = int(todas.idxmax())
+    assert todas.any() and todas.loc[sem_min:].all() and sem_min > hasta
+    assert int(peor_sem.index.max()) == int(mejor["flota"])
+    mes_sem = leer("movilidad/T121_mes_semanas.csv").iloc[0]
+    assert int(mes_sem["flota"]) == sem_min
+    filas_min = sem_fina[sem_fina["flota"].eq(sem_min)].set_index("semana")
+    filas_ref = sem_fina[sem_fina["flota"].eq(hasta)].set_index("semana")
+    s_peor = int(filas_ref["pct_atendidos_cubiertos"].idxmin())
+    assert int(filas_min["pct_atendidos_cubiertos"].idxmin()) == s_peor
+    w = filas_ref.loc[s_peor]
+    c |= {
+        "sem_min": num(sem_min),
+        "sem_tope": num(int(peor_sem.index.max())),
+        "sem_extra": num(sem_min - hasta),
+        "sem_min_peor": num(filas_min["pct_atendidos_cubiertos"].min(), 2),
+        "sem_ref_peor": num(w["pct_atendidos_cubiertos"], 2),
+        "sem_ref_faltan": num(math.ceil(0.95 * int(w["cubiertas"])) - int(w["n_atendido"])),
+        "sem_mes_pct": num(mes_sem["pct_atendidos_cubiertos"], 2),
+        "sem_mes_mas": num(int(mes_sem["n_atendido"]) - int(ref_f["n_atendido"])),
     }
     t33 = leer("movilidad/T33_politicas.csv")
     deficit = fila(t33, periodo="mes", politica="deficit", limite=base_reb)
@@ -720,6 +837,8 @@ def cifras() -> dict[str, str]:
         "consumo_factor": num(fisica["k"], 4),
         "consumo_b": num(fisica["b_wh_km"], 2),
         "consumo_a_max": num(fisica["max_a_wh"], 2),
+        "consumo_viaje_bateria_pct": num(fila(leer("consumo/T40_energia_viaje.csv").groupby("periodo")["bateria_pct"]
+                                              .mean().rename("media").reset_index(), periodo="mes")["media"], 1),
         "consumo_mae": num(fisica["mae_wh"], 2),
         "consumo_desnivel": num(desnivel["p95_abs_m"], 1),
         "consumo_desnivel_kwh": num(desnivel["aporte_kwh"], 2),
@@ -742,6 +861,8 @@ def cifras() -> dict[str, str]:
             f"consumo_estacion_{m}": str(s["estacion_energia_max"]),
         }
     conc_mes = fila(conciliacion, periodo="mes", modelo="a", red="habitual")
+    # Los «sin destino» de T44 son todas las solicitudes no atendidas de T31.
+    assert num(conc_mes["sin_destino_en_red"]) == c["asig_no_atendidas"]
     z_a = fila(soc, periodo="mes", modelo="a")
     c |= {"consumo_sin_destino": num(conc_mes["sin_destino_en_red"]),
           "consumo_sin_destino_kwh": num(conc_mes["sin_destino_wh"] / 1000, 2),
@@ -774,6 +895,12 @@ def cifras() -> dict[str, str]:
     t51 = leer("estacion_recarga/T51_ficha.csv").iloc[0]
     t52 = fila(leer("estacion_recarga/T52_resumen.csv"), station_id=t51.station_id, network_id=t51.network_id)
     contraste = leer("estacion_recarga/T53_contraste.csv").set_index("serie")
+    emp = yaml.safe_load((RAIZ.parent / "estacion_recarga/config.yaml").read_text(encoding="utf-8"))["emplazamiento"]
+    assert abs(t51.marquesina_m2 - t51.anclajes * emp["paso_anclaje_m"] * emp["fondo_marquesina_m"]) < 1e-6
+    c |= {
+        "rec_cubierta_paso": num(emp["paso_anclaje_m"], 1),
+        "rec_cubierta_fondo": num(emp["fondo_marquesina_m"], 1),
+    }
     c |= {
         "rec_red_kwh": num(t50["servida_kwh"], 2),
         "rec_red_pico": num(t50["pico_red_kw"], 2),
@@ -792,6 +919,7 @@ def cifras() -> dict[str, str]:
         "rec_sombra_alta": num(t51.sombra_planta_4m_pct, 2),
         "rec_eje": num(t51.eje_grados),
         "rec_cubierta_m2": num(t51.marquesina_m2),
+        "rec_cubierta_largo": num(t51.marquesina_m, 1),
         "rec_modulos": num(t52.modulos_marquesina_minima),
         "rec_modulo_w": num(t52.modulo_w),
         "rec_kwp": num(t52.kwp_marquesina_minima, 2),
@@ -876,6 +1004,7 @@ def cifras() -> dict[str, str]:
         "peatonal_300_base": num(peatonal.at[("r300", "T86"), "pct_cubiertas"], 2),
         "peatonal_300_nueva": num(peatonal.at[("r300", "128"), "pct_cubiertas"], 2),
         "peatonal_ref_400_extremos": num(peatonal.at[("r400", "T86"), "pct_extremos_cubiertos"], 2),
+        "peatonal_ref_400_viajes": num(peatonal.at[("r400", "T86"), "pct_cubiertas"], 2),
         "peatonal_400_k": num(peatonal.at[("r400", "objetivo"), "estaciones"]),
         "peatonal_500_k": num(peatonal.at[("r500", "objetivo"), "estaciones"]),
         "peatonal_relativa_p90": num(peatonal.at[("x25", "objetivo"), "p90_pie_m"]),
@@ -915,6 +1044,21 @@ def cifras() -> dict[str, str]:
         "metas_recta_ref_k": num(meta_recta.estaciones),
         "metas_recta_ref_pct": num(meta_recta.pct_cubiertas, 2),
         "metas_recta_ref_extremos": num(meta_recta.pct_extremos, 2),
+    }
+    # La red de 127 frente a la adoptada (T101): mismo radio y meta, dimensionada al 95 % de sus cubiertos.
+    d127 = dimensionado.loc[meta_recta.red_id]
+    adoptada = leer("movilidad/T101_beneficio.csv").set_index("opcion").loc["recta_r300_referencia:archivado"]
+    assert num(adoptada.estaciones) == c["red_estaciones"] and int(d127.estaciones) == int(meta_recta.estaciones)
+    alternativa127 = leer("movilidad/T101_beneficio.csv").set_index("opcion").loc[f"{meta_recta.red_id}:fijo"]
+    c |= {
+        "alt127_flota": num(d127.flota),
+        "alt127_anclajes": num(d127.anclajes),
+        "alt127_atendidos": num(d127.n_atendido),
+        "alt127_servicio": num(d127.pct_atendidos_cubiertos, 2),
+        "alt127_atendidos_menos": num(adoptada.n_atendido - d127.n_atendido),
+        "alt127_patinetes_menos": num(adoptada.flota - d127.flota),
+        "alt127_anclajes_menos": num(adoptada.anclajes - d127.anclajes),
+        "alt127_margen_menos": num(round(adoptada.margen_parcial_anio_eur - alternativa127.margen_parcial_anio_eur, -1)),
     }
     for meta in (90, 95):
         red_meta = metas.loc[("pie", "r500", meta)]
@@ -967,9 +1111,7 @@ def cifras() -> dict[str, str]:
     colosseo = fila(c105, demanda="compartidos", clima="poco_sol")
     fotovoltaica = leer("estacion_recarga/T109_resumen.csv").iloc[0]
     emplazamientos = leer("estacion_recarga/T109_estaciones.csv")
-    configuraciones = leer("estacion_recarga/T109_opciones.csv")
     contraste = leer("estacion_recarga/T107_contraste.csv")
-    experimental = fila(leer("estacion_recarga/T108_movilidad.csv"), red="candidata")
     panel = leer("estacion_recarga/T109_mejor_fv.csv").iloc[0]
     c |= {
         "alt_ingreso_viaje": num(ref101.ingreso_feb_eur / ref101.n_atendido, 2),
@@ -1012,17 +1154,14 @@ def cifras() -> dict[str, str]:
         "carga_colosseo_kwh": num(colosseo.demanda_kwh, 2),
         "carga_colosseo_w": num(colosseo.pico_demanda_w),
         "carga_colosseo_autonomia": num(colosseo.autonomia_horas_pct),
+        # El mismo diseño con un cargador por anclaje (perfil de T50) y poco sol.
+        "carga_colosseo_t50_autonomia": num(fila(c105, demanda="T55", clima="poco_sol").autonomia_horas_pct),
         "fv_red_solar": num(fotovoltaica.con_solar),
         "fv_red_red": num(fotovoltaica.solo_red),
-        "fv_red_encaje": num(fotovoltaica.con_encaje),
-        "fv_red_movidas": num(fotovoltaica.candidatas_movidas),
-        "fv_red_opciones": num(configuraciones.modulos.gt(0).sum()),
         "fv_red_sombra": num(emplazamientos.sombra_base_pct.median(), 1),
         "fv_red_pvgis_muestra": num(len(contraste)),
         "fv_red_pvgis_min": num(-contraste.diferencia_pct.max(), 1),
         "fv_red_pvgis_max": num(-contraste.diferencia_pct.min(), 1),
-        "fv_red_candidata_pct": num(experimental.cobertura_pct, 2),
-        "fv_red_candidata_atendidos": num(experimental.atendidas),
         "fv_red_mejor_coste": num(panel.coste_fv_anual_eur, 2),
         "fv_red_mejor_ahorro": num(panel.ahorro_eur, 2),
         "fv_red_mejor_brecha": num(-panel.saldo_eur, 2),
@@ -1046,6 +1185,48 @@ def cifras() -> dict[str, str]:
             f"alt_flota_eco_{vida}_pct": num(fila(cb, flota=flota_eco)["pct_atendidos_cubiertos"], 1),
         }
     c["alt_marg_375_400"] = num(fila(marg, flota=flota_min)["extra"])
+
+    # Red a 300 m andando con y sin la separación mínima entre estaciones (T116).
+    pie = leer("movilidad/T116_pie300_separacion.csv")
+    con_sep, sin_sep = pie[pie.separacion_m.gt(0)], pie[pie.separacion_m.eq(0)]
+    assert not con_sep.cumple.any() and sin_sep.cumple.all()
+    c |= {
+        "pie300_sep_m": num(con_sep.separacion_m.iloc[0]),
+        "pie300_sep_max_pct": num(con_sep.pct_cubiertas.max(), 1),
+        "pie300_sep_max_k": num(con_sep.estaciones.max()),
+        "pie300_sin_sep_k": num(sin_sep.estaciones.min()),
+        "pie300_sin_sep_k_max": num(sin_sep.estaciones.max()),
+    }
+
+    # Cota de lo que ahorraría un panel en cualquier estación y años para recuperarlo (T117).
+    cota = leer("estacion_recarga/T117_resumen.csv").iloc[0]
+    c |= {
+        "paneles_compensan": num(cota.compensan),
+        "paneles_inversion": num(cota.inversion_panel_eur),
+        "paneles_vida": num(cota.vida_anios),
+        "paneles_coste_anual": num(cota.coste_anual_panel_eur, 2),
+        "paneles_cota_ahorro": num(cota.cota_ahorro_max_eur, 2),
+        "paneles_cota_amort": num(cota.cota_amortizacion_anios),
+        "paneles_amort": num(cota.mejor_amortizacion_anios),
+        "paneles_tarifa": num(cota.tarifa_eur_kwh, 2),
+    }
+
+    # Inversión y coste anual de todo el sistema (T118).
+    sistema = leer("movilidad/T118_resumen.csv").iloc[0]
+    c |= {
+        "coste_inversion_m": num(sistema.inversion_eur / 1e6, 1),
+        "coste_inversion_bajo_m": num(sistema.inversion_bajo_eur / 1e6, 1),
+        "coste_inversion_alto_m": num(sistema.inversion_alto_eur / 1e6, 1),
+        "coste_estaciones_pct": num(100 * sistema.estaciones_eur / sistema.inversion_eur),
+        "coste_anual_m": num(sistema.anual_eur / 1e6, 1),
+        "coste_anual_bajo_m": num(sistema.anual_bajo_eur / 1e6, 1),
+        "coste_personal_pct": num(100 * sistema.personal_eur / sistema.anual_eur),
+        "coste_viaje": num(sistema.coste_viaje_eur, 2),
+        "coste_ingreso_viaje": num(sistema.ingreso_viaje_eur, 2),
+        "coste_ingresos_k": num(sistema.ingresos_anio_eur / 1e3),
+        "coste_saldo_k": num(-sistema.saldo_anio_eur / 1e3),
+        "coste_usd_eur": num(sistema.usd_por_eur, 4),
+    }
     return c
 
 
@@ -1087,7 +1268,8 @@ def tabla_estaciones() -> str:
 
 def tabla_acogida() -> str:
     disenos = leer("movilidad/T90_comparacion.csv")
-    etiquetas = {"r300": "300 m", "r400": "400 m", "r500": "500 m", "x25": "Relativo (2,5 veces)"}
+    etiquetas = {"r300": "300 m en recta", "r400": "400 m en recta", "r500": "500 m en recta",
+                 "x25": "Relativo (2,5 veces), pie estimado"}
     filas = []
     for f in disenos.itertuples(index=False):
         filas.append(
@@ -1100,7 +1282,8 @@ def tabla_acogida() -> str:
 
 def tabla_peatonal() -> str:
     filas = []
-    etiquetas = {"r300": "300 m", "r400": "400 m", "r500": "500 m", "x25": "Relativo (2,5 veces)"}
+    etiquetas = {"r300": "300 m a pie", "r400": "400 m a pie", "r500": "500 m a pie",
+                 "x25": "Relativo (2,5 veces), a pie"}
     for criterio, t in leer("movilidad/T99_comparacion.csv").groupby("criterio", sort=False):
         g = t.set_index("escenario")
         v = g.drop(index=["T86", "128"]).iloc[0]
@@ -1168,10 +1351,10 @@ def tabla_alternativas() -> str:
                 f.n_atendido, f.pct_atendidos_cubiertos)
 
     grupos = [
-        ("Flota", [carga("Elegida, carga compartida", "compartidos"),
-                   de_t101("Mínima para el 95 \\%", "recta_r300_referencia:fijo"),
-                   de_t95("350 patinetes", "r300-recta-f350"),
-                   de_t95("300 patinetes", "r300-recta-f300")]),
+        ("Flota", [carga("Elegida, cargador compartido", "compartidos"),
+                   de_t101("Mínima, reparto reajustado", "recta_r300_referencia:fijo"),
+                   de_t95("350, reparto de la elegida", "r300-recta-f350"),
+                   de_t95("300, reparto de la elegida", "r300-recta-f300")]),
         ("Carga", [de_t95("Un cargador cada 4 anclajes", "r300-recta-c4"),
                    carga("Un cargador por anclaje", "anclaje")]),
         ("Cobertura", [de_t101("84 \\% a 500 m a pie", "pie_r500_84:fijo"),
@@ -1200,14 +1383,6 @@ def tablas_anexo_solar() -> dict[str, str]:
         r"\textbf{Total anual}", num(mensual.red_kwh.sum(), 2), num(mensual.pico_red_kw.max(), 2),
         num(mensual.coste_eur.sum(), 2),
     ))
-    simuladas = leer("estacion_recarga/T109_estaciones.csv")
-    traslados = simuladas.loc[simuladas.movida_m.gt(0)].sort_values("movida_m", ascending=False)
-    geometria = (
-        (r"\texttt{" + r.station_id + "}", num(r.movida_m, 1),
-         num(r.sombra_base_pct, 1), num(r.sombra_candidata_pct, 1),
-         num(r.sombra_base_pct - r.sombra_candidata_pct, 1))
-        for r in traslados.itertuples()
-    )
     muestra = leer("estacion_recarga/T107_contraste.csv")
     contraste = (
         (r"\texttt{" + r.station_id + "}", num(r.pvwatts_kwh_kwp, 1), num(r.pvgis_kwh_kwp, 1),
@@ -1218,10 +1393,25 @@ def tablas_anexo_solar() -> dict[str, str]:
         nombre: "\n".join(" & ".join(valores) + r" \\" for valores in filas) + FIN_TABLA
         for nombre, filas in (
             ("tabla_solar_mensual", actividad),
-            ("tabla_solar_traslados", geometria),
             ("tabla_solar_contraste", contraste),
         )
     }
+
+
+def tablas_coste_sistema() -> dict[str, str]:
+    """Inversión y coste anual (T118). El título del primer bloque va en la memoria, porque un
+    \\multicolumn no puede ser lo primero que lee un \\input dentro de una tabla."""
+    partidas = leer("movilidad/T118_coste_sistema.csv")
+    lineas = []
+    for tipo in ("inversion", "anual"):
+        t = partidas[partidas.tipo.eq(tipo)]
+        if tipo == "anual":
+            lineas += [r"\midrule", r"\multicolumn{3}{@{}l}{\textbf{Coste anual}} \\"]
+        for r in t.itertuples():
+            rango = "" if r.eur_bajo == r.eur_alto else f" ({num(r.eur_bajo)}--{num(r.eur_alto)})"
+            lineas.append(f"{r.partida} & {num(r.eur)}{rango} & {r.fuente} " + r"\\")
+        lineas.append(r"\textit{Total} & \textit{" + num(t.eur.sum()) + r"} & \\")
+    return {"tabla_coste_sistema": "\n".join(lineas) + FIN_TABLA}
 
 
 POLITICAS_CARGA = {
@@ -1273,7 +1463,7 @@ def main() -> None:
         cabecera + tabla_operacion_peatonal(), encoding="utf-8", newline="\n")
     (SALIDA / "tabla_stock_dia.tex").write_text(cabecera + tabla_stock_dia(), encoding="utf-8", newline="\n")
     (SALIDA / "tabla_alternativas.tex").write_text(cabecera + tabla_alternativas(), encoding="utf-8", newline="\n")
-    for nombre, contenido in (tablas_anexo_solar() | tablas_politicas_carga()).items():
+    for nombre, contenido in (tablas_anexo_solar() | tablas_politicas_carga() | tablas_coste_sistema()).items():
         (SALIDA / f"{nombre}.tex").write_text(cabecera + contenido, encoding="utf-8", newline="\n")
     print(f"Cifras y tablas escritas en {SALIDA}")
 

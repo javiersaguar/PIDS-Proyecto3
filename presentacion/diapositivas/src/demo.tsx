@@ -60,7 +60,7 @@ export function DemoEnVivo() {
         <div className="demo-marco vacio">Buscando el mapa…</div>
       )}
       <div className="demo-barra">
-        <span>{origen ? (origen.local ? "Mapa local · sin conexión" : "Web publicada · necesita conexión") : ""}</span>
+        <span />
         <button type="button" onClick={sinPasar(() => setAmpliada(!ampliada))}>{ampliada ? "Reducir" : "Ampliar"}</button>
         <button type="button" onClick={sinPasar(volver)}>Volver a las láminas</button>
       </div>

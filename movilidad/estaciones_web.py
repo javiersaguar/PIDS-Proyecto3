@@ -142,6 +142,14 @@ def fichas_t86():
                        "lineas": texto(a["parada_cercana_lineas"]).split(), "m": redondear(a["parada_cercana_m"], 0)},
             "foto": foto_de(f),
         })
+    t122 = MOV / "T122_sitios.csv"
+    if t122.exists():
+        # Las que caen en un bloque de viviendas se dibujan en su sitio de instalación (T122);
+        # la simulación sigue con la posición del diseño de T32.
+        from sitio_viviendas import sitio_web
+        for s in pd.read_csv(t122, dtype={"station_id": str}).itertuples():
+            fila = next(x for x in filas if x["id"] == s.station_id)
+            fila |= sitio_web(fila, s)
     return t32, pd.DataFrame(filas)
 
 

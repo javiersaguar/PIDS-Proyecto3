@@ -4,7 +4,7 @@ import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react
 import { AnimatePresence, MotionConfig, motion } from "motion/react";
 import { Estatico } from "./animacion";
 import DATOS from "./datos.json";
-import { CAPITULOS, DIAPOSITIVAS } from "./diapositivas";
+import { CAPITULOS, DIAPOSITIVAS, type Capitulo } from "./diapositivas";
 import type { Datos } from "./tipos";
 
 // Las cifras van dentro de la compilación (las reúne scripts/datos.mjs), así el HTML se abre sin servidor.
@@ -56,7 +56,7 @@ function BarraCapitulos({ i }: { i: number }) {
 }
 
 // Telón rojo que cruza la lámina al empezar un capítulo nuevo, con el nombre del capítulo.
-function Telon({ capitulo, n }: { capitulo: string; n: number }) {
+function Telon({ capitulo, n }: { capitulo: Capitulo; n: number }) {
   return (
     <motion.div
       className="telon"
@@ -155,8 +155,9 @@ export function App() {
           if (Math.abs(dx) > 50) ir(dx < 0 ? i + 1 : i - 1);
         }}
       >
-        {/* Cambio de lámina: un fundido corto, sin desplazamientos; lo que se mueve es el contenido. */}
-        <AnimatePresence mode="wait" initial={false}>
+        {/* Cambio de lámina: un fundido corto, sin desplazamientos; lo que se mueve es el contenido.
+            Sin initial={false}: bloquearía la entrada y los bucles de la primera lámina al cargar. */}
+        <AnimatePresence mode="wait">
           <motion.div key={i} className="capa" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={{ duration: 0.3, ease: "easeOut" }}>
             <Lienzo i={i} escala={escala} desde={anterior.current} />
           </motion.div>

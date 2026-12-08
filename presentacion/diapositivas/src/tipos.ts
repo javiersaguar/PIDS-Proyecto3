@@ -18,7 +18,13 @@ export type Cargadores = {
   solar: { red: number; directa: number; bateria: number; peor: number };
 };
 
+export type Meta = { estaciones: number; atendidos: number; flota: number; anclajes: number };
+
 export type Datos = {
+  // Cifras de la memoria (memoria/generado/cifras.tex), ya con su redondeo y sus espacios.
+  m: Record<string, string>;
+  objetivos: { objetivo: number; k: number; cota: number; viajes: number; extremos: number; cumple: boolean }[];
+  metas: { actual: Meta; m90: Meta; m95: Meta };
   decisiones: {
     separacion: number;
     solape: number;
@@ -42,7 +48,7 @@ export type Datos = {
   };
   soluciones: Solucion[] | null;
   conclusiones: string[];
-  consumo: { a_wh_km: number; a_kwh_dia: number; b_kwh_dia: number; cambia_estacion: boolean };
+  consumo: { a_wh_km: number; wh_viaje: number; a_kwh_dia: number; b_kwh_dia: number; cambia_estacion: boolean };
   recarga: {
     horas: number[];
     mes: number[];
@@ -81,7 +87,7 @@ export type Datos = {
   finalistas: { id: string; rol: string; radio: number; k: number; pct: number; p90: number }[];
   red: { id: string; radio: number; k: number; pct: number; p90: number; extremos: number };
   objetivo: number;
-  estaciones: { id: string; lon: number; lat: number; anclajes: number; stock: number; salidas: number }[];
+  estaciones: { id: string; lon: number; lat: number; anclajes: number; stock: number; salidas: number; sombra: number }[];
   lineas: { o: string; d: string; n: number }[];
   asignacion: {
     conciliacion: { resultado: string; viajes: number; pct: number }[];
@@ -141,3 +147,13 @@ export function num(x: number, decimales = 0): string {
     .replaceAll(".", " ");
 }
 export const pc = (x: number, decimales = 1) => `${num(x, decimales)} %`;
+
+// Cifra de la memoria por su clave; si falta, la lámina falla en vez de enseñar «undefined».
+export function cifra(d: Datos, clave: string): string {
+  const v = d.m[clave];
+  if (v === undefined) throw new Error(`Falta la cifra ${clave} en memoria/generado/cifras.tex`);
+  return v;
+}
+// La misma cifra como número, para dibujar con ella.
+export const valor = (d: Datos, clave: string) =>
+  Number(cifra(d, clave).replace(/[ \s]/g, "").replace("−", "-").replace(",", "."));

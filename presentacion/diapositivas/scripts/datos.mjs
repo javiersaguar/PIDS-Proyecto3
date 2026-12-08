@@ -1,5 +1,7 @@
 // Reúne en src/datos.json las cifras de las diapositivas (van dentro del HTML). Lee solo lo
-// que generan los notebooks (resultados/tablas y frontend/public/datos), así que se regenera con ellos.
+// que generan los notebooks (resultados/tablas y frontend/public/datos) y las cifras que
+// memoria/generar_cifras.py saca de esas tablas (memoria/generado/cifras.tex), así que se
+// regenera con ellos y cada cifra sale con el mismo redondeo que en la memoria.
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -32,6 +34,32 @@ function csv(ruta) {
   return resto.map((f) => Object.fromEntries(cab.map((k, j) => [k, valor(f[j] ?? "")])));
 }
 const json = (ruta) => JSON.parse(readFileSync(join(WEB, ruta), "utf8"));
+
+// Cifras de la memoria: \defcifra{clave}{valor}, con llaves anidadas (\textminus{}). Los miles
+// llevan el mismo espacio fino que num() en tipos.ts.
+function cifrasMemoria() {
+  const texto = readFileSync(join(RAIZ, "memoria", "generado", "cifras.tex"), "utf8");
+  const salida = {};
+  const clave = /\\defcifra\{([^}]+)\}\{/g;
+  let m;
+  while ((m = clave.exec(texto))) {
+    let nivel = 1, v = "";
+    for (let i = clave.lastIndex; i < texto.length; i++) {
+      if (texto[i] === "{") nivel++;
+      else if (texto[i] === "}" && --nivel === 0) break;
+      v += texto[i];
+    }
+    salida[m[1]] = v.replace(/\\,/g, " ").replace(/\\textminus\{\}/g, "−").replace(/~/g, " ");
+  }
+  const raras = Object.entries(salida).filter(([, v]) => v.includes("\\"));
+  if (raras.length) throw new Error(`Cifras con LaTeX sin traducir: ${raras.map(([k]) => k).join(", ")}`);
+  return salida;
+}
+const m = cifrasMemoria();
+const cifra = (clave) => {
+  if (!(clave in m)) throw new Error(`Falta la cifra ${clave} en memoria/generado/cifras.tex`);
+  return Number(m[clave].replace(/[ \s]/g, "").replace("−", "-").replace(",", "."));
+};
 const indicadores = (filas) => Object.fromEntries(filas.map((f) => [f.indicador, f.valor]));
 
 const embudo = csv(join(TABLAS, "exploracion", "T10_embudo.csv"));
@@ -180,7 +208,29 @@ const decisiones = {
   })(),
 };
 
+// Objetivo de viajes del 82 al 86 %: estaciones y orígenes y destinos a 300 m (norma: 90 %).
+const objetivos = csv(join(TABLAS, "movilidad", "T28_ubicacion_objetivo.csv")).map((f) => ({
+  objetivo: f.objetivo_pct, k: f.k, cota: f.cota_inferior, viajes: f.pct_viajes_cubiertos, extremos: f.pct_extremos_cubiertos, cumple: f.cumple_norma,
+}));
+// Subir la meta de viajes con el mismo criterio (300 m en recta), dimensionando cada red al 95 %.
+const t101b = csv(join(TABLAS, "movilidad", "T101_beneficio.csv"));
+const meta101 = (opcion) => {
+  const f = busca(t101b, { opcion });
+  return { estaciones: f.estaciones, atendidos: f.n_atendido, flota: f.flota, anclajes: f.anclajes };
+};
+const metas = { actual: meta101("recta_r300_referencia:archivado"), m90: meta101("recta_r300_90:fijo"), m95: meta101("recta_r300_95:fijo") };
+if (metas.actual.estaciones !== cifra("red_estaciones")) throw new Error("T101 y la memoria no usan la misma red");
+// Sombra de invierno en cada estación (T109).
+const fv = new Map(csv(join(TABLAS, "estacion_recarga", "T109_estaciones.csv")).map((f) => [f.station_id, f]));
+if (estaciones.some((e) => !fv.has(e.station_id))) throw new Error("T109 no tiene todas las estaciones de T32");
+// Energía media de un viaje: la del mes entre los viajes elegibles; cuadra con el % de batería de la memoria.
+const whViaje = (1000 * cifra("consumo_obs_a")) / embudo.at(-1).quedan;
+if (Math.abs((100 * whViaje) / 576 - cifra("consumo_viaje_bateria_pct")) > 0.05) throw new Error("Energía por viaje distinta de la memoria");
+
 const datos = {
+  m,
+  objetivos,
+  metas,
   decisiones,
   candidatas,
   dia,
@@ -200,6 +250,7 @@ const datos = {
   conclusiones: json("fase3/t61_conclusiones.json").conclusiones.map((t) => t.replace(/\s*\(T\d+(–T\d+)?\)/g, "")),
   consumo: {
     a_wh_km: busca(consumo.fisico, { periodo: "mes" }).a_wh_km,
+    wh_viaje: whViaje,
     a_kwh_dia: consumoA.kwh_dia,
     b_kwh_dia: consumoB.kwh_dia,
     cambia_estacion: consumoA.estacion_energia_max !== consumoB.estacion_energia_max,
@@ -263,7 +314,8 @@ const datos = {
   red: { id: recomendada.network_id, radio: recomendada.radio_m, k: recomendada.k, pct: recomendada.pct_viajes_cubiertos, p90: recomendada.d_p90_m,
     extremos: recomendada.pct_extremos_cubiertos },
   objetivo: t30.objetivo_pct,
-  estaciones: estaciones.map((e) => ({ id: e.station_id, lon: e.lon, lat: e.lat, anclajes: e.anclajes, stock: e.stock_inicial, salidas: e.salidas })),
+  estaciones: estaciones.map((e) => ({ id: e.station_id, lon: e.lon, lat: e.lat, anclajes: e.anclajes, stock: e.stock_inicial, salidas: e.salidas,
+    sombra: fv.get(e.station_id).sombra_base_pct })),
   lineas: t31.pares_top.map((p) => ({ o: p.origen, d: p.destino, n: p.atendidos })),
   asignacion: {
     conciliacion: t31.conciliacion.map((f) => ({ resultado: f.resultado, viajes: f.viajes, pct: f.pct_solicitudes })),

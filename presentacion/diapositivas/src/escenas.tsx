@@ -1,6 +1,9 @@
 // Escenas en SVG con la animación del tema de cada diapositiva: los patinetes que se anclan, el
 // radio de acceso que se traza, la sombra que avanza, el sol que carga la batería, el camino a pie
-// que se alarga y los cargadores que se apagan. En impresión se pintan en su estado final.
+// que se alarga, los cargadores que se apagan, el objetivo que cumple la norma, la red que se
+// optimiza, los dos modelos de consumo y el sol de toda la red. En impresión se pintan en su
+// estado final.
+import type { CSSProperties } from "react";
 import { motion } from "motion/react";
 import { Contador, Onda, SUAVE, azar, useEstatico } from "./animacion";
 import type { Datos } from "./tipos";
@@ -92,9 +95,9 @@ export function Radio({ radio }: { radio: number }) {
 
 // Sombra de invierno en las tres candidatas: una barra que se oscurece con la parte del sol que tapan
 // los edificios, mientras un sol cruza por encima.
-export function Sombra({ candidatas }: { candidatas: Datos["candidatas"] }) {
+export function Sombra({ candidatas, fila = 150 }: { candidatas: Datos["candidatas"]; fila?: number }) {
   const estatico = useEstatico();
-  const W = 860, fila = 150, izq = 0, ancho = 700;
+  const W = 860, izq = 0, ancho = 700, grueso = fila >= 150 ? 44 : 34;
   const H = 110 + candidatas.length * fila;
   const orden = [...candidatas].sort((a, b) => a.sombra - b.sombra);
   return (
@@ -117,11 +120,11 @@ export function Sombra({ candidatas }: { candidatas: Datos["candidatas"] }) {
         return (
           <g key={c.direccion}>
             <text x={izq} y={y} className={c.elegida ? "rotulo-fuerte" : "rotulo"}>{c.direccion}{c.elegida ? " · elegida" : ""}</text>
-            <rect x={izq} y={y + 18} width={ancho} height={44} rx={8} className="barra-sol" />
-            <motion.rect x={izq} y={y + 18} height={44} rx={8} className="barra-sombra"
+            <rect x={izq} y={y + 18} width={ancho} height={grueso} rx={8} className="barra-sol" />
+            <motion.rect x={izq} y={y + 18} height={grueso} rx={8} className="barra-sombra"
               initial={estatico ? false : { width: 0 }} animate={{ width: Math.max(4, (ancho * c.sombra) / 100) }}
               transition={{ delay: 0.6 + 0.3 * k, duration: 1.6, ease: SUAVE }} />
-            <text x={izq + ancho + 20} y={y + 50} className={c.elegida ? "valor-escena acento" : "valor-escena"}>
+            <text x={izq + ancho + 20} y={y + 28 + grueso / 2} className={c.elegida ? "valor-escena acento" : "valor-escena"}>
               <Contador texto={pc(c.sombra, c.sombra < 10 ? 1 : 0)} retardo={0.6 + 0.3 * k} svg />
             </text>
           </g>
@@ -133,15 +136,15 @@ export function Sombra({ candidatas }: { candidatas: Datos["candidatas"] }) {
 
 // Un día medio de febrero en la estación: el sol del mediodía, la carga de los patinetes por la
 // tarde y la batería que lo une. Un sol recorre las horas.
-export function DiaEstacion({ dia }: { dia: Datos["dia"] }) {
+export function DiaEstacion({ dia, compacta = false }: { dia: Datos["dia"]; compacta?: boolean }) {
   const estatico = useEstatico();
-  const W = 900, H = 560, izq = 40, der = 20, base = 330;
+  const W = 900, H = compacta ? 440 : 560, izq = 40, der = 20, base = compacta ? 260 : 330;
   const x = (h: number) => izq + ((h + 0.5) / 24) * (W - izq - der);
   const maxE = Math.max(...dia.solar, ...dia.demanda);
-  const alto = 230;
+  const alto = compacta ? 180 : 230;
   const yE = (v: number) => base - (v / maxE) * alto;
   const curva = dia.solar.map((v, h) => `${h ? "L" : "M"}${x(h).toFixed(1)},${yE(v).toFixed(1)}`).join("");
-  const bTop = 400, bAlto = 110;
+  const bTop = compacta ? 320 : 400, bAlto = compacta ? 76 : 110;
   const yB = (v: number) => bTop + bAlto * (1 - v / dia.util);
   const bateria = dia.bateria.map((v, h) => `${h ? "L" : "M"}${x(h).toFixed(1)},${yB(v).toFixed(1)}`).join("");
   return (
@@ -291,5 +294,285 @@ export function Transporte({ mediana }: { mediana: number }) {
       </motion.text>
       <text x={ox} y={oy + 58} textAnchor="middle" className="rotulo con-halo">donde se dejaban los patinetes</text>
     </svg>
+  );
+}
+
+// Objetivo de viajes del 82 al 86 %: qué parte de los orígenes y destinos queda a 300 m con cada
+// uno. La línea de la norma (90 %) separa los que no llegan de los que sí; el 84 % se enciende
+// como el menor que cumple.
+export function Criterio84({ objetivos, elegido }: { objetivos: Datos["objetivos"]; elegido: number }) {
+  const estatico = useEstatico();
+  const W = 860, H = 620, izq = 96, der = 40, arr = 70, abj = 150;
+  const [o0, o1] = [objetivos[0].objetivo - 0.5, objetivos.at(-1)!.objetivo + 0.5];
+  const x = (v: number) => izq + ((v - o0) / (o1 - o0)) * (W - izq - der);
+  const [e0, e1] = [88.5, 92.5];
+  const y = (v: number) => H - abj - ((v - e0) / (e1 - e0)) * (H - abj - arr);
+  const d = objetivos.map((o, i) => `${i ? "L" : "M"}${x(o.objetivo)},${y(o.extremos)}`).join("");
+  const el = objetivos.find((o) => o.objetivo === elegido)!;
+  const fin = 1 + 0.25 * objetivos.length;
+  return (
+    <svg className="escena" viewBox={`0 0 ${W} ${H}`} role="img"
+      aria-label={`Orígenes y destinos a 300 m según el objetivo de viajes: el ${elegido} % es el menor que llega al 90 %`}>
+      {[89, 90, 91, 92].map((v) => (
+        <g key={v}>
+          <line x1={izq} x2={W - der} y1={y(v)} y2={y(v)} className="eje-linea" />
+          <text x={izq - 16} y={y(v) + 7} textAnchor="end" className="rotulo">{v} %</text>
+        </g>
+      ))}
+      <motion.line x1={izq} x2={W - der} y1={y(90)} y2={y(90)} className="linea-norma"
+        initial={estatico ? false : { pathLength: 0 }} animate={{ pathLength: 1 }} transition={{ delay: 0.3, duration: 0.9, ease: SUAVE }} />
+      <motion.text x={W - der} y={y(90) + 36} textAnchor="end" className="rotulo-fuerte norma-texto con-halo"
+        initial={estatico ? false : { opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay: 0.9 }}>
+        Norma: 90 % a 400 m andando (TTC 2024)
+      </motion.text>
+      <motion.path d={d} className="linea-objetivo" initial={estatico ? false : { pathLength: 0 }} animate={{ pathLength: 1 }}
+        transition={{ delay: 1, duration: 0.25 * objetivos.length, ease: "easeInOut" }} />
+      {objetivos.map((o, i) => (
+        <g key={o.objetivo}>
+          <motion.circle cx={x(o.objetivo)} cy={y(o.extremos)} className={o.cumple ? "punto-cumple" : "punto-no"}
+            initial={estatico ? false : { r: 0 }} animate={{ r: o.objetivo === elegido ? 15 : 11 }}
+            transition={{ delay: 1 + 0.25 * i, type: "spring", stiffness: 300, damping: 15 }} />
+          <motion.text x={x(o.objetivo)} y={y(o.extremos) + (o.cumple ? -26 : 42)} textAnchor="middle" className={o.objetivo === elegido ? "rotulo-fuerte con-halo" : "rotulo con-halo"}
+            initial={estatico ? false : { opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay: 1.1 + 0.25 * i }}>
+            {pc(o.extremos, 1)}
+          </motion.text>
+          <text x={x(o.objetivo)} y={H - abj + 40} textAnchor="middle" className={o.objetivo === elegido ? "rotulo-fuerte" : "rotulo"}>{num(o.objetivo)} %</text>
+          <text x={x(o.objetivo)} y={H - abj + 70} textAnchor="middle" className="rotulo">{num(o.k)} est.</text>
+        </g>
+      ))}
+      <Onda cx={x(el.objetivo)} cy={y(el.extremos)} r={15} color="var(--azul)" retardo={fin} />
+      <motion.text x={x(el.objetivo) + 28} y={y(el.extremos) + 34} className="rotulo-fuerte acento con-halo"
+        initial={estatico ? false : { opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: fin, duration: 0.6, ease: SUAVE }}>
+        el menor que cumple
+      </motion.text>
+      <text x={(izq + W - der) / 2} y={H - 22} textAnchor="middle" className="rotulo">
+        Objetivo: viajes con estación a 300 m al salir y al llegar
+      </text>
+      <text x={izq - 80} y={arr - 34} className="rotulo">Orígenes y destinos a 300 m</text>
+    </svg>
+  );
+}
+
+// Cómo se eligió la red: la malla de sitios candidatos, las estaciones sin separación que se
+// pisan, las que salen con 375 m entre ellas y, debajo, dónde queda el mínimo de estaciones.
+export function Optimizacion({ candidatos, sinSep, sinSepSolape, conSep, conSepSolape, cota, separacion }: {
+  candidatos: string; sinSep: number; sinSepSolape: string; conSep: number; conSepSolape: string; cota: number; separacion: number;
+}) {
+  const estatico = useEstatico();
+  const W = 860, H = 720, lado = 15, ancho = Math.sqrt(3) * lado, alto = 1.5 * lado;
+  const [x0, y0, x1, y1] = [30, 70, 830, 440];
+  // Malla de hexágonos con actividad: más densa hacia el centro, como la ciudad.
+  const filas: { y: number; hex: { x: number; y: number }[] }[] = [];
+  for (let j = 0; y0 + j * alto <= y1; j++) {
+    const y = y0 + j * alto, hex = [];
+    for (let k = 0, x = x0 + (j % 2) * ancho / 2; x <= x1; k++, x += ancho) {
+      const centro = Math.hypot((x - 430) / 420, (y - 255) / 200);
+      if (azar(j * 61 + k) > 0.25 + 0.55 * centro) hex.push({ x, y });
+    }
+    filas.push({ y, hex });
+  }
+  const hexagono = (cx: number, cy: number) =>
+    Array.from({ length: 6 }, (_, i) => {
+      const a = (Math.PI / 3) * i + Math.PI / 6;
+      return `${i ? "L" : "M"}${(cx + (lado - 1.5) * Math.cos(a)).toFixed(1)},${(cy + (lado - 1.5) * Math.sin(a)).toFixed(1)}`;
+    }).join("") + "Z";
+  const R = 62;
+  // Con separación: centros a ~1,7 radios, se rozan poco. Sin ella: amontonadas donde hay más viajes.
+  const separadas = Array.from({ length: 3 }, (_, j) => Array.from({ length: 6 }, (_, k) => ({
+    x: 150 + 108 * k + (j % 2) * 54 + 10 * (azar(j * 7 + k) - 0.5), y: 150 + 100 * j + 10 * (azar(j * 7 + k + 30) - 0.5) })))
+    .flat().filter((c) => c.x < 800);
+  const juntas = Array.from({ length: 26 }, (_, i) => {
+    const a = azar(i + 200) * 2 * Math.PI, r = Math.sqrt(azar(i + 260));
+    return { x: 430 + Math.cos(a) * r * 330, y: 255 + Math.sin(a) * r * 150 };
+  });
+  const t1 = 1.4, t2 = 3.4;
+  const escala = (v: number) => 150 + ((v - 115) / (165 - 115)) * (W - 190);
+  const yl = 620;
+  return (
+    <svg className="escena" viewBox={`0 0 ${W} ${H}`} role="img"
+      aria-label={`De ${candidatos} sitios candidatos a ${conSep} estaciones separadas al menos ${separacion} m; el mínimo está entre ${cota} y ${conSep}`}>
+      {filas.map((f, j) => (
+        <motion.g key={j} initial={estatico ? false : { opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay: 0.2 + 0.05 * j, duration: 0.5 }}>
+          {f.hex.map((h, k) => <path key={k} d={hexagono(h.x, h.y)} className="hex" />)}
+        </motion.g>
+      ))}
+      {!estatico && juntas.map((c, i) => (
+        <motion.circle key={`j${i}`} cx={c.x} cy={c.y} className="circulo-junto"
+          initial={{ r: 0, opacity: 0 }} animate={{ r: [0, R, R, R], opacity: [0, 1, 1, 0] }}
+          transition={{ duration: t2 + 0.6 - t1, times: [0, 0.18, 0.85, 1], delay: t1 + 0.02 * i, ease: "easeOut" }} />
+      ))}
+      {!estatico && (
+        <motion.text x={W / 2} y={34} textAnchor="middle" className="rotulo-fuerte con-halo"
+          initial={{ opacity: 0 }} animate={{ opacity: [0, 1, 1, 0] }} transition={{ delay: t1, duration: t2 + 0.4 - t1, times: [0, 0.15, 0.85, 1] }}>
+          Sin separación: {num(sinSep)} estaciones, {sinSepSolape} % del área pisada dos veces
+        </motion.text>
+      )}
+      {separadas.map((c, i) => (
+        <motion.circle key={`s${i}`} cx={c.x} cy={c.y} className="circulo-separado"
+          initial={estatico ? false : { r: 0, opacity: 0 }} animate={{ r: R, opacity: 1 }}
+          transition={{ delay: t2 + 0.3 + 0.05 * i, type: "spring", stiffness: 200, damping: 18 }} />
+      ))}
+      {separadas.map((c, i) => (
+        <motion.rect key={`e${i}`} x={c.x - 7} y={c.y - 7} width={14} height={14} rx={3} className="estacion-icono"
+          initial={estatico ? false : { opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay: t2 + 0.3 + 0.05 * i }} />
+      ))}
+      <motion.text x={W / 2} y={34} textAnchor="middle" className="rotulo-fuerte acento con-halo"
+        initial={estatico ? false : { opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay: t2 + 0.4 }}>
+        Con {num(separacion)} m entre estaciones: {num(conSep)}, {conSepSolape} % del área pisada
+      </motion.text>
+      <text x={x0} y={y1 + 52} className="rotulo">Cada hexágono, un sitio donde ya se dejaban patinetes ({candidatos} en total)</text>
+
+      {/* Dónde está el mínimo: la cota inferior y la red encontrada. */}
+      <motion.g initial={estatico ? false : { opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay: t2 + 1.4, duration: 0.6 }}>
+        <line x1={escala(115)} x2={escala(165)} y1={yl} y2={yl} className="eje-numeros" />
+        {[120, 130, 140, 150, 160].map((v) => (
+          <g key={v}>
+            <line x1={escala(v)} x2={escala(v)} y1={yl - 6} y2={yl + 6} className="eje-numeros" />
+            <text x={escala(v)} y={yl + 36} textAnchor="middle" className="rotulo">{v}</text>
+          </g>
+        ))}
+        <rect x={escala(cota)} y={yl - 16} width={escala(conSep) - escala(cota)} height={32} rx={6} className="franja-minimo" />
+        <text x={(escala(cota) + escala(conSep)) / 2} y={yl - 30} textAnchor="middle" className="rotulo-fuerte acento">el mínimo está aquí</text>
+        <circle cx={escala(sinSep)} cy={yl} r={9} className="punto-no" />
+        <text x={escala(sinSep)} y={yl - 24} textAnchor="middle" className="rotulo">sin separación</text>
+        <text x={escala(115) - 16} y={yl + 7} textAnchor="end" className="rotulo">Estaciones</text>
+      </motion.g>
+    </svg>
+  );
+}
+
+// Consumo: el modelo físico (las cuatro fuerzas que vence el motor en una cuesta) y lo que da
+// cada modelo con la red. Al final, A queda elegido y B se atenúa.
+export function ModelosConsumo({ filas, motivo, whKm }: { filas: { nombre: string; a: string; b: string }[]; motivo: string; whKm: string }) {
+  const estatico = useEstatico();
+  const W = 860, H = 760;
+  const ang = -14; // grados de la cuesta (exagerada para que se vea)
+  const fuerzas = [
+    { nombre: "rodadura", y: -6, largo: 120 },
+    { nombre: "pendiente", y: -46, largo: 150 },
+    { nombre: "aceleración", y: -86, largo: 95 },
+    { nombre: "aire", y: -126, largo: 130 },
+  ];
+  const n = (s: string) => Number(s.replace(/[ \s]/g, "").replace(",", "."));
+  const tB = 2.6, tElige = 4.2;
+  const bloque = 150, y0 = 400, barra = 26;
+  return (
+    <svg className="escena" viewBox={`0 0 ${W} ${H}`} role="img" aria-label={`Modelo físico de consumo y comparación de los modelos A y B. ${motivo}`}>
+      {/* Cuesta con el patinete y las fuerzas que frenan; el motor las vence todas. */}
+      <path d={`M20,330 L${20 + 600},${330 + 600 * Math.tan((ang * Math.PI) / 180)} L620,330 Z`} className="cuesta" />
+      <g transform={`translate(330 ${330 + 310 * Math.tan((ang * Math.PI) / 180)}) rotate(${ang})`}>
+        <g className="patinete-dibujo">
+          <line x1={-34} y1={-14} x2={20} y2={-14} className="tablero" />
+          <line x1={24} y1={-12} x2={15} y2={-96} className="manillar" />
+          <line x1={6} y1={-96} x2={26} y2={-96} className="manillar" />
+          <circle cx={-30} cy={-9} r={9} className="rueda" />
+          <circle cx={26} cy={-9} r={9} className="rueda" />
+        </g>
+        <line x1={-14} y1={-70} x2={-18} y2={-20} className="silueta" />
+        <line x1={-14} y1={-70} x2={-6} y2={-20} className="silueta" />
+        <line x1={-10} y1={-118} x2={-14} y2={-70} className="silueta gruesa" />
+        <line x1={-10} y1={-110} x2={16} y2={-96} className="silueta" />
+        <circle cx={-6} cy={-134} r={13} className="silueta-cabeza" />
+        {fuerzas.map((f, i) => (
+          <motion.g key={f.nombre} initial={estatico ? false : { opacity: 0, x: 30 }} animate={{ opacity: 1, x: 0 }}
+            transition={{ delay: 0.5 + 0.35 * i, duration: 0.6, ease: SUAVE }}>
+            <line x1={-46} y1={f.y} x2={-46 - f.largo} y2={f.y} className="fuerza" />
+            <path d={`M${-46 - f.largo - 2},${f.y} l14,-8 l0,16 Z`} className="fuerza-punta" />
+            <text x={-56 - f.largo} y={f.y + 7} textAnchor="end" className="rotulo con-halo" transform={`rotate(${-ang} ${-56 - f.largo} ${f.y})`}>{f.nombre}</text>
+          </motion.g>
+        ))}
+        <motion.g initial={estatico ? false : { opacity: 0, x: -20 }} animate={{ opacity: 1, x: 0 }} transition={{ delay: 0.5 + 0.35 * fuerzas.length, duration: 0.7, ease: SUAVE }}>
+          <line x1={44} y1={-50} x2={190} y2={-50} className="fuerza-motor" />
+          <path d={`M${194},-50 l-16,-10 l0,20 Z`} className="fuerza-motor-punta" />
+          <text x={206} y={-28} className="rotulo-fuerte acento con-halo" transform={`rotate(${-ang} 206 -28)`}>motor = la suma</text>
+        </motion.g>
+      </g>
+      <motion.g initial={estatico ? false : { opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay: 0.3 }}>
+        <text x={470} y={52} className="formula">Modelo B, físico</text>
+        <text x={470} y={92} className="formula-pequena">
+          F = F<tspan className="sub" dy={6}>rr</tspan><tspan dy={-6}> + F</tspan><tspan className="sub" dy={6}>a</tspan>
+          <tspan dy={-6}> + F</tspan><tspan className="sub" dy={6}>hc</tspan><tspan dy={-6}> + F</tspan><tspan className="sub" dy={6}>la</tspan>
+        </text>
+        <text x={470} y={128} className="formula-pequena">E = F · v · Δt / η</text>
+      </motion.g>
+
+      {/* Resultados de cada modelo con la misma red y los mismos viajes. */}
+      <motion.g initial={estatico ? false : { opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay: tB - 0.2 }}>
+        <rect x={250} y={y0 - 50} width={18} height={18} rx={4} className="marca-a" />
+        <text x={276} y={y0 - 34} className="rotulo-fuerte">A · {whKm} Wh/km fijos</text>
+        <rect x={580} y={y0 - 50} width={18} height={18} rx={4} className="marca-b" />
+        <text x={606} y={y0 - 34} className="rotulo">B · físico, viaje a viaje</text>
+      </motion.g>
+      {filas.map((f, i) => {
+        const y = y0 + 10 + i * (bloque - 50);
+        const max = Math.max(n(f.a), n(f.b)) * 1.12;
+        const largo = (v: string) => (520 * n(v)) / max;
+        return (
+          <g key={f.nombre}>
+            <text x={0} y={y + 36} className="rotulo">{f.nombre}</text>
+            {(["a", "b"] as const).map((m, k) => (
+              <motion.g key={m} initial={estatico ? false : { opacity: 1 }} animate={{ opacity: m === "a" ? 1 : estatico ? 0.45 : [1, 1, 0.45] }}
+                transition={{ duration: tElige + 0.6, times: [0, tElige / (tElige + 0.6), 1] }}>
+                <motion.rect x={250} y={y + k * (barra + 8)} height={barra} rx={5} className={m === "a" ? "barra-a" : "barra-b"}
+                  initial={estatico ? false : { width: 0 }} animate={{ width: largo(f[m]) }}
+                  transition={{ delay: tB + 0.2 * i + 0.1 * k, duration: 1, ease: SUAVE }} />
+                <text x={250 + largo(f[m]) + 12} y={y + k * (barra + 8) + 21} className={m === "a" ? "rotulo-fuerte" : "rotulo"}>
+                  <Contador texto={f[m]} retardo={tB + 0.2 * i + 0.1 * k} duracion={1} svg />
+                </text>
+              </motion.g>
+            ))}
+          </g>
+        );
+      })}
+      <motion.g initial={estatico ? false : { opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: tElige, duration: 0.7, ease: SUAVE }}>
+        <rect x={0} y={H - 64} width={W} height={60} rx={10} className="sello-elegido" />
+        <text x={24} y={H - 25} className="rotulo-fuerte">
+          <tspan className="acento-texto">Elegimos A.</tspan> {motivo}
+        </text>
+      </motion.g>
+    </svg>
+  );
+}
+
+// Producción solar en toda la red: cada estación según el sol de invierno que le dejan los
+// edificios. Via del Colosseo, señalada.
+export function PanelesRed({ estaciones, elegida, nombre }: { estaciones: Datos["estaciones"]; elegida: string; nombre: string }) {
+  const estatico = useEstatico();
+  const lon = estaciones.map((e) => e.lon), lat = estaciones.map((e) => e.lat);
+  const kx = Math.cos((41.89 * Math.PI) / 180);
+  const [x0, x1, y0, y1] = [Math.min(...lon), Math.max(...lon), Math.min(...lat), Math.max(...lat)];
+  const W = 900, margen = 40;
+  const esc = (W - 2 * margen) / ((x1 - x0) * kx);
+  const H = (y1 - y0) * esc + 2 * margen;
+  const px = (l: number) => margen + (l - x0) * kx * esc;
+  const py = (l: number) => margen + (y1 - l) * esc;
+  const smax = Math.max(...estaciones.map((e) => e.sombra));
+  const el = estaciones.find((e) => e.id === elegida)!;
+  const [cx, cy] = [px((x0 + x1) / 2), py((y0 + y1) / 2)];
+  const dmax = Math.max(...estaciones.map((e) => Math.hypot(px(e.lon) - cx, py(e.lat) - cy)));
+  return (
+    <div className="figura">
+      <svg viewBox={`0 0 ${W} ${H}`} role="img" aria-label={`Sol de invierno en las ${estaciones.length} estaciones`}>
+        {estaciones.map((e) => {
+          const d = Math.hypot(px(e.lon) - cx, py(e.lat) - cy) / dmax;
+          return (
+            <motion.circle key={e.id} cx={px(e.lon)} cy={py(e.lat)} r={9} className="estacion-sol"
+              style={{ fillOpacity: 0.18 + 0.82 * (1 - e.sombra / smax) }}
+              initial={estatico ? false : { scale: 0 }} animate={{ scale: 1 }}
+              transition={{ delay: 0.2 + 0.8 * d, type: "spring", stiffness: 260, damping: 16 }} />
+          );
+        })}
+        <Onda cx={px(el.lon)} cy={py(el.lat)} r={12} color="var(--azul)" retardo={2.8} />
+        <motion.g initial={estatico ? false : { opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay: 2.6 }}>
+          <circle cx={px(el.lon)} cy={py(el.lat)} r={12} className="estacion-elegida" />
+          <text x={px(el.lon)} y={py(el.lat) + 70} textAnchor="middle" className="rotulo-fuerte rotulo-mapa con-halo">{nombre}</text>
+          <text x={px(el.lon)} y={py(el.lat) + 120} textAnchor="middle" className="rotulo rotulo-mapa con-halo">con panel y batería</text>
+        </motion.g>
+      </svg>
+      <div className="leyenda">
+        <span style={{ "--c": "var(--sol)" } as CSSProperties}>más sol en invierno</span>
+        <span style={{ "--c": "rgba(217, 154, 18, .25)" } as CSSProperties}>más sombra de los edificios</span>
+      </div>
+    </div>
   );
 }

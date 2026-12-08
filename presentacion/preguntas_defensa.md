@@ -61,12 +61,12 @@ Tres apoyos. La TTC pide servicio a 400 m andando para el 90 % de la población;
 unos 300 m (cinco minutos) lo que se camina hasta una bici compartida; y en nuestros datos, a
 400 m el 55 % de los viajes tardaría más en llegar andando a las estaciones que en hacer el
 viaje (41 % a 300 m). Con el rodeo de Roma (×1,331), 400 m a pie son 300 m en recta.
-*Respaldo:* `docs/objetivo_cobertura.md`; T15, `resultados/tablas/exploracion/T15_radios_acceso.csv`; diapositiva «La distancia de acceso».
+*Respaldo:* `docs/objetivo_cobertura.md`; T15, `resultados/tablas/exploracion/T15_radios_acceso.csv`; diapositiva «Criterios de partida».
 
 **¿Cómo evitáis estaciones que se pisan?**
 Con una regla de separación: dos estaciones nunca a menos de 375 m (1,25 veces el radio). Sin
 ella la red tenía 159 estaciones y el 20,7 % del área cubierta solapada; con ella, 128 y el 6,2 %.
-*Respaldo:* `docs/estudio_ubicacion.md`, «De dónde viene el solape»; diapositiva «La red».
+*Respaldo:* `docs/estudio_ubicacion.md`, «De dónde viene el solape»; diapositivas «Optimización de las estaciones» y «La red».
 
 **¿Por qué junto a paradas de metro y autobús?**
 Porque es donde la gente ya llega o se va en transporte público, y NACTO recomienda situar las
@@ -79,11 +79,14 @@ estimado ingresos por parada; el criterio es de acceso, no económico.
 **¿Cómo sabéis que la estación cabe donde la ponéis? ¿No cae dentro de un edificio?**
 La comprobación con OpenStreetMap detecta 20 cruces con huellas de edificios antes del ajuste
 y 3 después. E098 corresponde a la cubierta de autobuses de Termini. E031 (Corso del
-Rinascimento, 40) y E102 (Via del Corso, 232) caen en bloques de viviendas y requieren reubicación.
-La mediana de suelo libre en 15 m alrededor es del 79 % según el mapa y 76 puntos están en
-espacio peatonal. El espacio útil se debe confirmar sobre el terreno.
-*Respaldo:* `movilidad/edificios_web.py`, `resultados/tablas/movilidad/T28_ubicacion_edificios.csv`;
-diapositiva «A pie de calle»; capítulo 6 de la demo.
+Rinascimento, 40) y E102 (Via del Corso, 232) caían en bloques de viviendas, así que se instalan
+en el punto de calle o plaza más cercano fuera de los edificios y a 4,3 m o más de la fachada
+(fondo de la marquesina más el paso libre de NACTO): E031 a 6,8 m, en la Piazza di Sant'Eustachio,
+y E102 a 12,7 m, en Via Marco Minghetti. Las cifras se dan con la posición del diseño; con los dos
+sitios, febrero atendería 18 846 viajes (95,63 %), 15 menos, y se sigue cumpliendo el 95 %.
+Revisado a mano en OpenStreetMap, la marquesina cabría en todas las estaciones.
+*Respaldo:* T122, `movilidad/sitio_viviendas.py`, `resultados/tablas/movilidad/T122_sitios.csv` y
+`T122_efecto.csv`; `resultados/tablas/movilidad/T28_ubicacion_edificios.csv`; capítulo 6 de la demo (Calle).
 
 **¿Las alturas de los edificios son reales?**
 Las de OpenStreetMap: la etiqueta `height` si existe, si no plantas × 3 m (como en T51) y, si no,
@@ -96,11 +99,25 @@ separación mínima de 375 m, que busca el menor número de estaciones que cubre
 128 estaciones.
 *Respaldo:* `docs/estudio_ubicacion.md`; T27–T28.
 
+**¿No bastarían menos de 128?**
+Entre los 3 160 sitios cercanos a la red elegida no hay ninguna de 127 o menos que llegue al
+objetivo sin tolerancia; con el resto no se ha podido descartar y el mínimo queda entre 124 y 128.
+Con otros sitios candidatos salió una de 127 que cumple por muy poco (84,07 % de viajes y 90,25 %
+de extremos, con metas de 84 y 90) y que, llevada a nuestros sitios, no llega. Ahorraría una
+estación, 7 anclajes y 27 patinetes a cambio de 195 viajes atendidos menos en febrero, y podría
+salir algo más barata. Nos quedamos con la de 128 porque cubre el 84,4 % y atiende el 95,6 % de
+los cubiertos: ese margen protege el servicio si otros meses se comportan distinto, y es la única
+probada con la operación, la carga y la estación solar. Validar la de 127 queda como trabajo futuro.
+*Respaldo:* T112, `resultados/tablas/movilidad/T112_minimo_estaciones.csv`; T101,
+`resultados/tablas/movilidad/T101_beneficio.csv`; anexo E de la memoria.
+
 **¿Y si la distancia se mide andando por las calles?**
 Con la red actual, el 90,5 % de los extremos queda a menos de 400 m a pie. Si se exige el
-objetivo con distancias a pie, a 300 m no encontramos ninguna red que llegue al 84 % (la mejor
-cubre el 74 % con 256 estaciones); a 400 m bastan 155 y a 500 m, 102.
-*Respaldo:* T99 y T101, `resultados/tablas/movilidad/T101_matriz.csv`; diapositiva «Andando».
+objetivo con distancias a pie, a 400 m bastan 155 y a 500 m, 102. A 300 m no sale ninguna red por
+la separación de 375 m: andando 300 m cada estación alcanza unos 225 m en línea recta y entre
+vecinas quedan huecos, así que la búsqueda no pasa del 75,1 % de los viajes aunque añada
+estaciones. Sin la separación cumple con unas 255 (búsqueda voraz, cota superior).
+*Respaldo:* T99, T101 y T116, `resultados/tablas/movilidad/T116_pie300_separacion.csv`; diapositiva «Alternativas según el acceso».
 
 **¿Por qué no más estaciones?**
 Cada estación más acoge menos viajes que la anterior: de 160 a 200 estaciones con 300 m se ganan
@@ -116,6 +133,19 @@ patinete de más para que compense.
 95,6 % de las cubiertas por la red. Los anclajes de cada estación salen de su ocupación en el
 mes (percentil 90).
 *Respaldo:* T31–T34; diapositiva «Flota y anclajes».
+
+**El barrido va de 25 en 25. ¿Cuál es el mínimo exacto?**
+Probando de uno en uno entre 375 y 400, bastan 376 patinetes: atienden 18 736 viajes, 2 más de
+los 18 734 que pide el 95 % (95,01 %). Con el reparto reajustado, 375 (95,00 %). Mantenemos 400
+porque 376 cumple por dos viajes en un solo mes: por semanas, 376 se queda por debajo del 95 %
+en dos de las cuatro (peor, 94,2 %) y 400 en una (94,9 %). Los 24 patinetes de diferencia
+atienden 125 viajes más en febrero, y la red, el consumo y la recarga están calculados con 400.
+Para que las cuatro semanas lleguen al 95 % harían falta 404 (la peor, 95,03 %); con 400, a la
+tercera semana le faltan 5 viajes. Nos quedamos en 400 porque cumple el criterio que fijamos
+(el mes completo) y es una cifra redonda, como las que se usan al autorizar y comprar flotas:
+Roma autorizó entre 2 500 y 3 000 vehículos por operador, con topes de 30, 300, 70 y 800 por
+zona en las nuevas líneas guía, y Helbiz anunció una flota inicial de 2 500 de un proveedor.
+*Respaldo:* T121; anexo E de la memoria.
 
 **¿Y si el criterio fuera ganar dinero? ¿No bastarían 300 patinetes?**
 Con 300 se atienden 774 viajes menos al mes (91,7 % de los cubiertos). Cada patinete de 300 a
@@ -148,8 +178,9 @@ menos de 300 m.
 
 **¿Cuánta energía pide la red?**
 Con el modelo de referencia (13,5 Wh/km), unos 18,6 kWh al día en batería; 578 kWh en febrero
-desde la red, con un pico de 4,22 kW. Más de la mitad (53 %) llega sin sol.
-*Respaldo:* T40, T50; diapositiva «La energía de la red».
+desde la red con un cargador compartido por estación, con un pico de cuarto de hora de 3,35 kW.
+Más de la mitad (54,6 %) se consume con el sol por debajo de 10°.
+*Respaldo:* T40, T50; diapositivas «Consumo: resultados» y «La energía de toda la red».
 
 **¿Por qué dos modelos de consumo?**
 El de referencia es el del enunciado; el físico añade el desnivel y la velocidad. Cambia cuál es
@@ -167,36 +198,58 @@ Con demanda plana, la red de referencia atiende el 95,61 % de los viajes cubiert
 año simulado con un cargador compartido por estación. La potencia instalada pasa de 89,4 a
 11,7 kW. Con un 25 % más de solicitudes, ambas políticas atienden el 88,58 %. La limitación
 es el inventario de patinetes y plazas. El reparto de carga requiere validar el equipo físico.
-*Respaldo:* T105, `resultados/tablas/estacion_recarga/T105_resumen.csv` y lámina «Los cargadores».
+*Respaldo:* T105, `resultados/tablas/estacion_recarga/T105_resumen.csv` y diapositiva «La energía de toda la red».
 
 ## Estación de recarga
 
 **¿Por qué Via del Colosseo y no la estación de más energía?**
 Por la sombra. La de más energía pierde casi todo el sol de invierno por los edificios; la
 elegida, junto al metro Colosseo, pierde un 1,5 % frente al 52 % o más de las otras candidatas.
-*Respaldo:* T51, `frontend/public/datos/fase3/t51_emplazamientos.json`; diapositiva «El emplazamiento».
+*Respaldo:* T51, `frontend/public/datos/fase3/t51_emplazamientos.json`; diapositiva «La estación solar».
 
 **¿Por qué un solo módulo?**
 Con un módulo de 445 W y la batería de 4 kWh (3,6 útiles) se sirven sin red el 100 % de las
-horas con demanda de febrero, también con un 40 % menos de sol. Más módulos solo aumentan el
+horas con demanda de febrero con el cargador compartido, también con un 40 % menos de sol. Con
+un cargador por anclaje el mismo diseño también llega al 100 %. Más módulos solo aumentan el
 vertido.
-*Respaldo:* T54–T55; diapositiva «El diseño de la estación».
+*Respaldo:* T54–T55; diapositiva «La estación solar».
 
 **¿Para qué la batería si el sol sobra?**
 Porque la demanda es de tarde. Sin batería no se pasa de la mitad de las horas sin red; la
-batería guarda el sol del mediodía para la tarde. Diciembre pide 2,5 kWh útiles y fija su tamaño.
+batería guarda el sol del mediodía para la tarde. Diciembre pide 2,0 kWh útiles y fija su tamaño.
 *Respaldo:* T54, T58; ficha de la estación en el capítulo Energía del mapa.
 
 **¿Falla alguna vez?**
-Solo en el peor caso combinado de más demanda y menos sol: el 7 de diciembre quedan 0,10 kWh
-sin servir.
+No en los casos probados: con un 25 % más de demanda, un 40 % menos de sol o las dos cosas a la
+vez no queda energía sin servir en el año típico.
 *Respaldo:* T60, `resultados/tablas/estacion_recarga/T60_dias.csv` (análisis de estrés).
 
+**¿Por qué solo una estación con paneles?**
+Porque en ninguna estación los paneles recuperan su coste con la luz que ahorran: el estudio de
+toda la red elige la red eléctrica. Via del Colosseo lleva panel y batería aunque no sea rentable,
+porque el enunciado pide dimensionar una estación autónoma. La batería solo entra cuando el panel
+no cubre la demanda, sobre todo por la tarde. La marquesina cabría en todas (revisado a mano
+en OpenStreetMap), pero no compensa en ninguna: la mejor opción tardaría unos 193 años en
+recuperar los 1 103 € del panel, que dura 30, y aunque toda la energía pedida con sol saliera
+gratis el ahorro máximo serían 36 € al año frente a 49 € de coste anual del panel.
+*Respaldo:* T109 y T117, `resultados/tablas/estacion_recarga/T117_resumen.csv`; T55.
+
 **¿Compensa económicamente?**
-No por la energía: 5 649 € de inversión y 466 € al año, frente a 37 € al año cargando de la red.
-Evita 35 kg de CO₂ al año, a 12,2 € por kg. Se justifica si evita una acometida eléctrica en el
+No por la energía: 5 649 € de inversión y 466 € al año, frente a 39 € al año cargando de la red
+a 0,3887 €/kWh (Eurostat, Italia, 2026-S1). Evita 26 kg de CO₂ al año, a 16,5 € por kg. Se justifica si evita una acometida eléctrica en el
 centro histórico.
-*Respaldo:* T59, precios del ATB de NREL 2024; diapositiva «El diseño de la estación».
+*Respaldo:* T59, precios del ATB de NREL 2024; diapositiva «Estaciones en cifras».
+
+**¿Cuánto cuesta todo el sistema?**
+Unos 5,5 millones de euros de inversión (de 5,0 a 6,1), el 88 % en las 128 estaciones con
+anclajes, y 1,3 millones al año: gestión, operarios y mecánicos, reposición de patinetes (vida de
+un año; con dos, 1,2 millones), piezas, robos y vandalismo, app y web, telemática, marketing,
+atención al cliente, furgonetas, pasarela de pago, local, seguro, canon y electricidad. El
+personal es el 43 %. Cada viaje cuesta 5,46 € e ingresa 2,69 €: sin financiación pública o
+patrocinio no se sostiene. Las partidas de operación son de Abt y Krauss (2025), con precios de
+Alemania; las estaciones, de 40 000 a 50 000 dólares cada una (ITDP, 2018). No incluye el
+mantenimiento de las estaciones ni el canon por ocupar suelo.
+*Respaldo:* T118, `resultados/tablas/movilidad/T118_coste_sistema.csv`; anexo H de la memoria.
 
 **¿Por qué no cargar primero el que menos batería tiene, o repartir la potencia?**
 Se ha simulado con los mismos cargadores. Casi no cambia los viajes atendidos y, sin estrés de
@@ -217,6 +270,8 @@ web; los parámetros están en `config.yaml`. La memoria toma sus cifras de las 
 *Respaldo:* `README.md`, «Cómo ejecutar».
 
 **¿Qué limitaciones reconocéis?**
-Un mes de invierno en pandemia, una instantánea de OpenStreetMap para las rutas a pie, hipótesis
-de batería sin ficha del fabricante, sombras con alturas estimadas y precios de EE. UU.
+Un mes de invierno en pandemia, con toque de queda; una demanda que viene de un servicio sin
+estaciones; una instantánea de OpenStreetMap para las rutas a pie; hipótesis de batería sin ficha
+del fabricante; sombras con alturas estimadas; costes de otros mercados (Alemania y EE. UU.), sin
+presupuesto local; y la carga compartida, que necesita un prototipo.
 *Respaldo:* memoria, «Limitaciones y trabajo futuro».

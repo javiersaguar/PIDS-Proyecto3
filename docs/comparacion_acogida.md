@@ -530,8 +530,9 @@ congestión o elasticidad se necesitaría volver a simular las solicitudes.
 Para la comparación económica inicial se cuenta un cargador por anclaje,
 por lo que ambas partidas se mueven juntas.
 
-- **Electricidad.** T59 usa 0,2719 €/kWh para Italia en 2021, sin IVA, a partir
-  de Eurostat. [Ficha y huella](../datos/externos/eurostat/eurostat_nrg_pc_205_IT_2021.meta.json)
+- **Electricidad.** T59 y T101 usan 0,3887 €/kWh, la tarifa no doméstica de Italia (banda IA)
+  del primer semestre de 2026 sin IVA, de Eurostat. [Ficha y huella](../datos/externos/costes/eurostat_it_2026s1_ia.meta.json)
+  La de 2021, 0,2719 €/kWh, queda como sensibilidad. [Ficha y huella](../datos/externos/eurostat/eurostat_nrg_pc_205_IT_2021.meta.json)
 - **Equipo.** La guía de Clean Mobility Options de California publica rangos
   en USD para patinetes, estaciones de anclaje y cables de carga. Es un
   contraste para presupuestos de otro mercado, sin desglose de electrónica,

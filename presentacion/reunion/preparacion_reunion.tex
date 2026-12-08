@@ -1,0 +1,184 @@
+\documentclass[10pt,a4paper]{article}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage[spanish,es-noquoting,es-nodecimaldot]{babel}
+\usepackage{lmodern}
+\usepackage[margin=2cm,top=1.8cm,bottom=1.8cm]{geometry}
+\usepackage{booktabs,tabularx,array}
+\usepackage{enumitem}
+\usepackage{amssymb}
+\usepackage{titlesec}
+\usepackage{fancyhdr}
+\usepackage[hidelinks]{hyperref}
+
+\setlist{nosep,leftmargin=1.4em}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{3pt}
+\newcolumntype{Y}{>{\raggedright\arraybackslash}X}
+\titleformat{\section}{\large\bfseries}{\thesection.}{0.5em}{}
+\titlespacing*{\section}{0pt}{9pt}{2pt}
+
+\pagestyle{fancy}
+\fancyhf{}
+\renewcommand{\headrulewidth}{0pt}
+\fancyfoot[L]{\small Grupo 05 · Proyecto 3 · Preparación de la reunión}
+\fancyfoot[R]{\small\thepage}
+
+% Bloque de cada fase: qué hemos hecho, qué enseñamos y la cifra que hay que decir
+\newcommand{\fase}[4]{%
+  \section{#1}
+  \textbf{Qué hemos hecho.}\par #2\par
+  \textbf{Qué enseñamos.} #3\par
+  \textbf{Cifra para decir.} #4\par}
+
+\begin{document}
+
+{\Large\bfseries Preparación de la última reunión de seguimiento}\\[2pt]
+Proyecto 3 · Patinetes con estaciones de recarga en Roma (Helbiz, febrero de 2021)\\
+Grupo 05 · Javier Saguar y Alejandro Cuevas
+
+\medskip
+\rule{\linewidth}{0.8pt}
+
+\textbf{En una frase.} Con los viajes de febrero de 2021 proponemos 128 estaciones, 978
+anclajes y 400 patinetes que atienden el 95,65\,\% de los viajes con estación cerca, un cargador
+por estación conectado a la red eléctrica y una estación autónoma con un panel y una batería en
+Via del Colosseo, 10.
+
+\textbf{Qué llevar abierto.} \texttt{presentacion/presentacion.html} (19 láminas), la web con
+el mapa 3D (\texttt{\#/mapa}, seis vistas) y la memoria \texttt{memoria/G05-P3.pdf}
+(42 páginas: cuerpo de 15 a 20 y anexos).
+
+\textbf{Orden propuesto (unos 10 minutos).} Contexto 1 min · Fases 0 a 4, 6 min · Mapa 3D 2 min
+· Dudas 1 min. Si va corto de tiempo, pasar rápido por las láminas de cifras (VIII, XIV) y no
+por las de método.
+
+\begin{center}\small
+\begin{tabularx}{\linewidth}{@{}l Y l Y@{}}
+  \toprule
+  \multicolumn{4}{@{}l}{\textbf{Cifras clave}} \\
+  \midrule
+  Viajes de diseño & 23\,370 de 25\,186 registros & Estaciones & 128 (radio 300 m, separación 375 m) \\
+  Viajes cubiertos & 84,38\,\% (origen y destino) & Extremos a 300 m & 90,7\,\% (norma: 90\,\%) \\
+  Atendidos & 18\,861: 95,65\,\% de los cubiertos & Del total & 80,71\,\% \\
+  Flota y anclajes & 400 patinetes, 978 anclajes & Energía de la flota & 18,6 kWh al día \\
+  Carga de la red & 128 cargadores, 11,7 kW & Energía al año & 7\,538 kWh, unos 2\,930 € \\
+  Estación solar & 1 panel de 445 W, batería de 4 kWh & Coste del sistema & 5,5 M€ + 1,3 M€ al año \\
+  \bottomrule
+\end{tabularx}
+\end{center}
+
+% ------------------------------------------------------------------------------------------
+\fase{Fase 0. Datos, limpieza y exploración}{
+\begin{itemize}
+  \item Comprobamos el fichero (sin vacíos, repetidos ni solapes; duración, velocidad y precio
+        cuadran) y marcamos cada exclusión con su motivo, sin borrar ningún viaje.
+  \item Cada análisis de la exploración fija un parámetro de las fases siguientes: rodeo de las
+        calles medido en Roma (×1,331), rejilla H3, franjas horarias y saldo de cada zona.
+  \item Antes de calcular fijamos los criterios con fuente: 400 m a pie (TTC y NACTO), que son
+        300 m en línea recta, y el 90\,\% de orígenes y destinos cubiertos.
+\end{itemize}}{
+Láminas II y III. Memoria, «Resumen de decisiones» (tabla de decisiones) y el embudo de
+limpieza.}{
+25\,186 registros, 23\,370 viajes de diseño. El 90\,\% de extremos de la norma equivale a
+cubrir el 84\,\% de los viajes.}
+
+\fase{Fase 1. Movilidad (60\,\%)}{
+\begin{itemize}
+  \item 30 matrices origen-destino por franja horaria y tipo de día; ningún par domina.
+  \item Programación lineal entera: el menor número de estaciones que cubre el 84\,\% de los
+        viajes sin dos a menos de 375 m. Salen 128 (sin separación, 159 solapadas); el mínimo
+        está entre 124 y 128. TOPSIS confirma la red entre las finalistas.
+  \item Cada estación se acerca hasta 150 m al transporte público sin perder viajes (95 junto a
+        una parada). E031 y E102, que caían en bloques de viviendas, pasan a la calle más
+        cercana (T122).
+  \item Simulación viaje a viaje del mes: 400 patinetes con rebalanceo nocturno de hasta 100.
+        Probando de uno en uno bastarían 376; se mantienen 400 por margen.
+\end{itemize}}{
+Láminas IV a VIII. Mapa 3D: vistas \emph{Demanda}, \emph{Red}, \emph{Jornada} y \emph{Cierre}.}{
+128 estaciones, 978 anclajes, 400 patinetes; 95,65\,\% de los cubiertos atendidos y 94,9\,\% en
+la peor semana.}
+
+\fase{Fase 2. Consumo (10\,\%)}{
+\begin{itemize}
+  \item Modelo A, el del enunciado: 13,5 Wh/km. Modelo B, físico: rodadura, aire, pendiente y
+        aceleración con el desnivel de cada viaje, calibrado a la misma media.
+  \item Agregado por viaje, patinete, flota y estación de llegada. Diseñamos con A: es la
+        referencia y la que más exige a la red.
+\end{itemize}}{
+Láminas IX y X. Mapa 3D: vista \emph{Energía}.}{
+Un viaje gasta 28 Wh (4,9\,\% de la batería); la flota, 18,6 kWh al día. Spearman entre
+modelos: 0,971. El 54,6\,\% de la recarga ocurre con el sol bajo.}
+
+\fase{Fase 3. Estaciones de recarga (20\,\%)}{
+\begin{itemize}
+  \item Potencia y energía de cada estación hora a hora. Un cargador por estación que atiende
+        por orden de llegada sirve el 95,61\,\% en el año simulado: de 978 a 128 cargadores y de
+        89,4 a 11,7 kW.
+  \item Sol hora a hora en las 128 con la sombra de los edificios: ningún panel recupera su
+        coste (193 años frente a 30 de vida; haría falta luz a 1,06 €/kWh, no 0,39).
+  \item Estación autónoma en Via del Colosseo, 10, por su poca sombra (1,55\,\% en febrero).
+        Todas las combinaciones del enunciado: 1 panel de 445 W y batería de 4 kWh, sin red
+        todo el año, también con un 40\,\% menos de sol (PVWatts, contrastado con PVGIS).
+\end{itemize}}{
+Láminas XI a XIV. Mapa 3D: vistas \emph{Energía} y \emph{Calle}.}{
+5\,649 € de inversión, 25,9 kg de CO$_2$ evitados al año (16,5 €/kg): compensa si evita llevar
+la red eléctrica, no por la energía.}
+
+\fase{Fase 4. Conclusiones (10\,\%)}{
+\begin{itemize}
+  \item Coste con partidas publicadas: 5,5 M€ de inversión y 1,3 M€ al año; 5,46 € por viaje
+        frente a 2,69 € de ingreso. Necesita financiación pública o patrocinio.
+  \item Alternativas medidas: 155 estaciones a 400 m a pie o 102 a 500 m; por beneficio, la
+        flota se quedaría en 175 a 225 patinetes.
+  \item Límites: un solo mes de invierno con toque de queda, demanda de un servicio sin
+        estaciones y carga compartida pendiente de prototipo.
+\end{itemize}}{
+Láminas XV a XVII; memoria, «Limitaciones y trabajo futuro».}{
+Por cada viaje, 5,46 € de coste frente a 2,69 € de ingreso.}
+
+\section{Entregables y estado}
+\begin{itemize}
+  \item[$\checkmark$] Memoria \texttt{G05-P3.pdf}: compilada, 42 páginas, sin avisos; cada cifra sale
+        de las tablas de resultados.
+  \item[$\checkmark$] Código \texttt{G05-P3\_code/}: \texttt{ejecutar\_todo.py} regenera tablas,
+        figuras, web y memoria desde el CSV y las fuentes guardadas.
+  \item[$\checkmark$] Presentación en HTML (19 láminas) y mapa 3D en la web.
+  \item[$\square$] Falta grabar el vídeo de respaldo de la demo y ensayar los tiempos.
+\end{itemize}
+
+% ------------------------------------------------------------------------------------------
+\section{Preguntas para los profesores}
+\textbf{Entrega y defensa}
+\begin{enumerate}
+  \item ¿Vale la presentación en HTML o la queréis en PDF, como dice el enunciado?
+  \item ¿Cuánto dura el turno de defensa y podemos enseñar el mapa 3D en directo, o mejor el
+        vídeo grabado?
+  \item ¿La extensión de la memoria cuenta solo el cuerpo (15 a 20 páginas) o también los
+        anexos?
+  \item ¿El \texttt{.zip} debe incluir los datos externos descargados (OpenStreetMap, PVWatts,
+        PVGIS) para reproducir sin conexión, o basta con el script que los descarga?
+\end{enumerate}
+
+\textbf{Método}
+\begin{enumerate}[resume]
+  \item Fijamos la cobertura con una norma publicada (90\,\% de extremos, 84\,\% de viajes) en
+        lugar de ponderar los objetivos del enunciado. ¿Os parece un compromiso válido?
+  \item La red de 128 no está demostrada óptima (el mínimo está entre 124 y 128). ¿Es
+        suficiente con la cota inferior?
+  \item ¿Es aceptable suponer rebalanceo nocturno de hasta 100 patinetes, o queréis la flota
+        sin rebalanceo como caso principal?
+  \item ¿Preferís que diseñemos con el consumo del enunciado (13,5 Wh/km) o con el modelo físico?
+\end{enumerate}
+
+\textbf{Estación de recarga}
+\begin{enumerate}[resume]
+  \item El enunciado pide autonomía «la mayor parte del tiempo» y la nuestra lo es todo el año.
+        ¿Está bien, o esperabais un diseño más ajustado con apoyo de la red?
+  \item ¿Hay ficha técnica de las baterías BeeBattery (capacidad útil y rendimiento)? Ahora son
+        hipótesis con sensibilidad.
+  \item ¿Es válido un cargador compartido por estación, o queréis uno por anclaje como caso
+        principal?
+\end{enumerate}
+
+\end{document}

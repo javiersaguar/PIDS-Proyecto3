@@ -1,0 +1,3 @@
+estacion,station_id,direccion,lon_diseno,lat_diseno,lon,lat,desplazamiento_m,fachada_m,tipo_lugar,clase_osm,via_osm
+E031,8b1e80505250fff,"Corso del Rinascimento, 40",12.475040500,41.898357500,12.475109500,41.898324300,6.800167403,5.462806088,calle,residential,Piazza Di San Eustachio
+E102,8b1e8052a52afff,"Via del Corso, 232",12.481201000,41.899974000,12.481245786,41.899864686,12.707805764,4.513294824,calle,residential,Via Marco Minghetti

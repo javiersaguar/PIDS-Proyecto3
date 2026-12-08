@@ -17,7 +17,7 @@ from functools import cache
 import numpy as np
 import pandas as pd
 
-from demanda import TABLAS, cargar_ajustes
+from demanda import PROCESADOS, TABLAS, cargar_ajustes
 
 ROMA = "Europe/Rome"
 
@@ -152,9 +152,22 @@ def horas_febrero():
     return pd.date_range("2021-02-01", periods=672, freq="h", tz=ROMA)
 
 
-def demanda_febrero(station_id=None, modelo="a"):
-    """kWh AC por hora de la estación (T50, caso base), con ceros en las horas sin demanda."""
+def demanda_febrero(station_id=None, modelo="a", perfil=None):
+    """kWh AC por hora de la estación en las 672 horas de febrero, con ceros en las horas sin demanda.
+
+    `perfil` (por defecto, `diseno.perfil_demanda` de la configuración): `compartidos` toma la carga
+    con un cargador por estación y cola por orden de llegada (T106); `t50`, un cargador por anclaje (T50).
+    """
     sid = station_id or estacion()
+    perfil = perfil or cargar_ajustes()["diseno"]["perfil_demanda"]
+    if perfil == "compartidos":
+        if modelo != "a":
+            raise ValueError("El perfil compartido solo existe con el modelo de consumo A.")
+        with np.load(PROCESADOS / "T106_febrero_carga_ac.npz", allow_pickle=False) as p:
+            fila, = np.flatnonzero(p["station_id"] == sid)
+            return pd.Series(p["kwh_hora"][fila], index=horas_febrero())
+    if perfil != "t50":
+        raise ValueError(f"Perfil de demanda desconocido: {perfil}")
     p = pd.read_csv(TABLAS / "T50_perfil_hora.csv.gz", dtype={"station_id": str}, parse_dates=["t"])
     p = p.query("station_id == @sid and periodo == 'mes' and modelo == @modelo")
     s = p.set_index(p["t"].dt.tz_localize(ROMA))["kwh_ac"]
