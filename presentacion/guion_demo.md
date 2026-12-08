@@ -51,9 +51,10 @@ fachada más cercana y los edificios de alrededor se vuelven translúcidos para 
 maqueta es ilustrativa: medidas de T51 y T55, alturas de OSM (unos tres de cada cuatro edificios
 no la tienen y llevan la mediana del barrio).
 
-La comprobación cartográfica detecta tres cruces con huellas de edificios. E098 corresponde a
-la cubierta de autobuses de Termini. E031 y E102 siguen dentro de bloques de viviendas y
-requieren reubicación. La estación de Via del Colosseo, 10 es la que se muestra en el recorrido.
+La comprobación cartográfica detecta tres cruces con huellas de edificios. E098 queda bajo la
+cubierta sin paredes de las paradas de autobús de Via Marsala, junto a Termini. E031 y E102
+caían dentro de bloques de viviendas y se han llevado a la calle o plaza más cercana, E031 a la
+Piazza di Sant'Eustachio y E102 a Via Marco Minghetti. La estación de Via del Colosseo, 10 es la que se muestra en el recorrido.
 
 ## Si algo falla
 

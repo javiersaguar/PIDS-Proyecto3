@@ -64,9 +64,13 @@ viaje (41 % a 300 m). Con el rodeo de Roma (×1,331), 400 m a pie son 300 m en r
 *Respaldo:* `docs/objetivo_cobertura.md`; T15, `resultados/tablas/exploracion/T15_radios_acceso.csv`; diapositiva «Criterios de partida».
 
 **¿Cómo evitáis estaciones que se pisan?**
-Con una regla de separación: dos estaciones nunca a menos de 375 m (1,25 veces el radio). Sin
-ella la red tenía 159 estaciones y el 20,7 % del área cubierta solapada; con ella, 128 y el 6,2 %.
-*Respaldo:* `docs/estudio_ubicacion.md`, «De dónde viene el solape»; diapositivas «Optimización de las estaciones» y «La red».
+Con sitios candidatos finos y una regla de separación: dos estaciones nunca a menos de 375 m
+(1,25 veces el radio). Con solo los 615 centros de celda de resolución 9 harían falta 179
+estaciones y el 21,3 % del área cubierta quedaría solapada; con los 8 550 sitios finos y la regla,
+128 y el 6,2 %. Casi todo lo hacen los sitios finos (sin la regla también salen 128, con el 6,8 %
+solapado); la regla garantiza además que ninguna quede a menos de 375 m de otra (sin ella, las
+dos más cercanas quedaban a 338 m).
+*Respaldo:* `docs/estudio_ubicacion.md`, «De dónde viene el solape»; `resultados/tablas/movilidad/T28_ubicacion_resolucion.csv` y `T28_ubicacion_exacto.csv`; diapositivas «Optimización de las estaciones» y «La red».
 
 **¿Por qué junto a paradas de metro y autobús?**
 Porque es donde la gente ya llega o se va en transporte público, y NACTO recomienda situar las
@@ -140,8 +144,8 @@ cubiertos, y la regla de quedarnos con el nivel más bajo que lo cumpla. Con 0,8
 94,5 %, que no llega; con 0,9, el 96,8 %, y es el primero que cumple. Preparar cada estación
 para su peor día (q = 1) pediría 1 390 anclajes en vez de 978 (un 42 % más) y 690 patinetes,
 para atender solo 516 viajes más en todo febrero. El décimo día no queda sin resolver. El viaje
-puede salir de otra estación cercana, esa noche el rebalanceo repone la estación y los días malos
-no coinciden en todas. El simulador reproduce todo eso con los viajes reales del mes, así que el
+puede salir de otra estación cercana y esa noche el rebalanceo repone la estación. El simulador
+reproduce todo eso con los viajes reales del mes, así que el
 96,8 % ya incluye esos días. Lo que sostiene el servicio es el rebalanceo. Sin él, ni con q = 1
 se pasa del 87,1 %.
 *Respaldo:* T32; apartado «Stock inicial y anclajes» de la memoria; figura del dimensionado.

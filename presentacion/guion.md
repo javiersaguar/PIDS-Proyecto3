@@ -19,8 +19,9 @@ Más preguntas en [preguntas_defensa.md](preguntas_defensa.md). La demo tiene su
    NACTO), 300 m en recta con el rodeo medido en Roma, y el 90 % de orígenes y destinos de la
    TTC, que da el 84 % de los viajes. Solo el 95 % de servicio y los 375 m son decisión nuestra.
 2. **La red sale de una optimización exacta.** Programación lineal entera con cota inferior: el
-   mínimo está entre 124 y 128. Con la regla de separación de 375 m (1,25 × radio) pasamos de 159
-   estaciones con el 20,7 % de área pisada dos veces a 128 con el 6,2 %.
+   mínimo está entre 124 y 128. Con sitios candidatos más finos (8 550 en vez de los 615 centros
+   de celda) y la regla de separación de 375 m (1,25 × radio) pasamos de 179 estaciones con el
+   21,3 % de área pisada dos veces a 128 con el 6,2 %.
 3. **Junto al transporte público.** Cada estación se movió hacia la parada de metro, tranvía o
    bus más cercana sin perder viajes: 95 junto a una parada, a 61 m de mediana.
 4. **Dos modelos de consumo.** El del enunciado y uno físico con el desnivel de cada viaje;
@@ -103,7 +104,8 @@ que daría el azar.
 
 **Decir:** Partimos de 8 550 sitios reales donde ya se dejaban patinetes. Buscamos el menor
 número de estaciones que cubre el 84 % de los viajes sin que dos queden a menos de 375 m, con
-programación lineal entera. Sin esa regla salían 159, unas encima de otras; con ella, 128. Al
+programación lineal entera. Con solo el centro de cada celda salían 179, unas encima de otras;
+con los sitios finos y esa regla, 128. Al
 final comparamos redes de 250, 300 y 350 m con varios criterios a la vez y la nuestra queda
 primera. Resultado: el 84,4 % de los viajes tiene estación cerca al salir y al llegar.
 

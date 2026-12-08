@@ -353,10 +353,11 @@ export function Criterio84({ objetivos, elegido }: { objetivos: Datos["objetivos
   );
 }
 
-// Cómo se eligió la red: la malla de sitios candidatos, las estaciones sin separación que se
-// pisan, las que salen con 375 m entre ellas y, debajo, dónde queda el mínimo de estaciones.
-export function Optimizacion({ candidatos, sinSep, sinSepSolape, conSep, conSepSolape, cota, separacion }: {
-  candidatos: string; sinSep: number; sinSepSolape: string; conSep: number; conSepSolape: string; cota: number; separacion: number;
+// Cómo se eligió la red: la malla de sitios candidatos, las estaciones que se pisan cuando solo
+// se puede usar el centro de cada celda de resolución 9, las que salen con sitios finos y 375 m
+// entre ellas y, debajo, dónde queda el mínimo de estaciones.
+export function Optimizacion({ candidatos, centros, centrosSolape, conSep, conSepSolape, cota, separacion }: {
+  candidatos: string; centros: number; centrosSolape: string; conSep: number; conSepSolape: string; cota: number; separacion: number;
 }) {
   const estatico = useEstatico();
   const W = 860, H = 720, lado = 15, ancho = Math.sqrt(3) * lado, alto = 1.5 * lado;
@@ -386,7 +387,7 @@ export function Optimizacion({ candidatos, sinSep, sinSepSolape, conSep, conSepS
     return { x: 430 + Math.cos(a) * r * 330, y: 255 + Math.sin(a) * r * 150 };
   });
   const t1 = 1.4, t2 = 3.4;
-  const escala = (v: number) => 150 + ((v - 115) / (165 - 115)) * (W - 190);
+  const escala = (v: number) => 150 + ((v - 115) / (185 - 115)) * (W - 190);
   const yl = 620;
   return (
     <svg className="escena" viewBox={`0 0 ${W} ${H}`} role="img"
@@ -404,7 +405,7 @@ export function Optimizacion({ candidatos, sinSep, sinSepSolape, conSep, conSepS
       {!estatico && (
         <motion.text x={W / 2} y={34} textAnchor="middle" className="rotulo-fuerte con-halo"
           initial={{ opacity: 0 }} animate={{ opacity: [0, 1, 1, 0] }} transition={{ delay: t1, duration: t2 + 0.4 - t1, times: [0, 0.15, 0.85, 1] }}>
-          Sin separación: {num(sinSep)} estaciones, {sinSepSolape} % del área pisada dos veces
+          Solo centros de celda: {num(centros)} estaciones, {centrosSolape} % del área repetida
         </motion.text>
       )}
       {separadas.map((c, i) => (
@@ -418,14 +419,14 @@ export function Optimizacion({ candidatos, sinSep, sinSepSolape, conSep, conSepS
       ))}
       <motion.text x={W / 2} y={34} textAnchor="middle" className="rotulo-fuerte acento con-halo"
         initial={estatico ? false : { opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay: t2 + 0.4 }}>
-        Con {num(separacion)} m entre estaciones: {num(conSep)}, {conSepSolape} % del área pisada
+        Sitios finos y {num(separacion)} m de separación: {num(conSep)}, {conSepSolape} % del área repetida
       </motion.text>
       <text x={x0} y={y1 + 52} className="rotulo">Cada hexágono, un sitio donde ya se dejaban patinetes ({candidatos} en total)</text>
 
       {/* Dónde está el mínimo: la cota inferior y la red encontrada. */}
       <motion.g initial={estatico ? false : { opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay: t2 + 1.4, duration: 0.6 }}>
-        <line x1={escala(115)} x2={escala(165)} y1={yl} y2={yl} className="eje-numeros" />
-        {[120, 130, 140, 150, 160].map((v) => (
+        <line x1={escala(115)} x2={escala(185)} y1={yl} y2={yl} className="eje-numeros" />
+        {[120, 130, 140, 150, 160, 170, 180].map((v) => (
           <g key={v}>
             <line x1={escala(v)} x2={escala(v)} y1={yl - 6} y2={yl + 6} className="eje-numeros" />
             <text x={escala(v)} y={yl + 36} textAnchor="middle" className="rotulo">{v}</text>
@@ -433,8 +434,8 @@ export function Optimizacion({ candidatos, sinSep, sinSepSolape, conSep, conSepS
         ))}
         <rect x={escala(cota)} y={yl - 16} width={escala(conSep) - escala(cota)} height={32} rx={6} className="franja-minimo" />
         <text x={(escala(cota) + escala(conSep)) / 2} y={yl - 30} textAnchor="middle" className="rotulo-fuerte acento">el mínimo está aquí</text>
-        <circle cx={escala(sinSep)} cy={yl} r={9} className="punto-no" />
-        <text x={escala(sinSep)} y={yl - 24} textAnchor="middle" className="rotulo">sin separación</text>
+        <circle cx={escala(centros)} cy={yl} r={9} className="punto-no" />
+        <text x={escala(centros)} y={yl - 24} textAnchor="middle" className="rotulo">centros de celda</text>
         <text x={escala(115) - 16} y={yl + 7} textAnchor="end" className="rotulo">Estaciones</text>
       </motion.g>
     </svg>

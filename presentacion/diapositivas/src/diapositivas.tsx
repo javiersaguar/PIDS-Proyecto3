@@ -254,7 +254,7 @@ export const DIAPOSITIVAS: Diapositiva[] = [
           <Cifras retardo={1} items={[[pc(v(d, "red_pct")), "de los viajes con estación cerca al salir y al llegar"], [`${c(d, "red_separacion")} m`, "como mínimo entre dos estaciones"]]} />
         </div>
         <Escena>
-          <Optimizacion candidatos={c(d, "ubic_candidatos_h11")} sinSep={v(d, "ubic_anterior_k")} sinSepSolape={c(d, "ubic_anterior_solape_pct")}
+          <Optimizacion candidatos={c(d, "ubic_candidatos_h11")} centros={v(d, "ubic_t24_k")} centrosSolape={c(d, "ubic_t24_solape_pct")}
             conSep={v(d, "red_estaciones")} conSepSolape={c(d, "red_solape_pct")} cota={v(d, "ubic_cota")} separacion={v(d, "red_separacion")} />
         </Escena>
       </div>
