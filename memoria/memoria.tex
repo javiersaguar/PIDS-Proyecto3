@@ -429,56 +429,82 @@ cobertura máxima cubre \cifra{red_mclp_ganancia} viajes más que elegirlas una 
 cada vez con la mejor, y como mucho podrían ganarse \cifra{red_mclp_brecha} más.
 
 \subsubsection{Selección de la red con separación mínima}\label{sec:solape}
-El problema de las redes anteriores es que ponen estaciones tan juntas que sus zonas de
-alcance se pisan, y se paga dos veces por atender el mismo trozo de calle. La mejor solución exacta
-necesita \cifra{ubic_t24_k} estaciones (cota \cifra{ubic_t24_cota}), con el
-\cifra{ubic_t24_solape_pct}\pc{} del área solapada y el \cifra{ubic_t24_redundantes_pct}\pc{} de
-los extremos al alcance de dos o más estaciones. La causa está en los sitios candidatos, porque los
-centros de dos hexágonos vecinos de resolución~9 están a unos 350~m, así que con 300~m de radio
-ya se pisan. Si se prohíbe esa cercanía sin cambiar los candidatos, la mejor red solo cubre el
+\textbf{El problema.} Cada estación da servicio a los viajes que empiezan o acaban a menos de
+\cifra{red_radio}~m, es decir, dentro de un círculo de \cifra{red_radio}~m alrededor de ella. Si
+dos estaciones están muy juntas, sus círculos se pisan y una parte de la calle queda atendida dos
+veces, lo que obliga a pagar más estaciones de las necesarias. Es lo que pasa con los modelos del
+apartado anterior. Su mejor red necesita \cifra{ubic_t24_k} estaciones (y se demuestra que no
+bastan menos de \cifra{ubic_t24_cota}), pero el \cifra{ubic_t24_solape_pct}\pc{} del área
+cubierta está repetida y el \cifra{ubic_t24_redundantes_pct}\pc{} de los puntos de origen o
+destino tiene dos estaciones o más a su alcance.
+
+La causa son los sitios posibles. Hasta aquí solo se podía poner una estación en el centro de
+un hexágono de resolución~9, y los centros de dos hexágonos vecinos están a unos 350~m. Con
+círculos de \cifra{red_radio}~m, dos estaciones vecinas siempre se pisan. Si se les obliga a
+separarse sin dar más sitios donde elegir, la red se queda con huecos y solo cubre el
 \cifra{ubic_t24_sep_pct}\pc{} de los viajes.
 
-Por eso la red final parte de muchos más sitios posibles y más precisos, uno por cada hexágono
-pequeño (resolución~11) con actividad, \cifra{ubic_candidatos_h11} en total, colocado en un punto
-real donde ya se dejaban patinetes. Además se impone una regla nueva por la que dos estaciones no pueden
-estar a menos de 1,25 veces el radio, es decir, \cifra{red_separacion}~m.
+\textbf{La solución.} Se cambian dos cosas.
+\begin{itemize}
+  \item \textbf{Más sitios posibles.} En lugar del centro de cada hexágono de resolución~9, se
+        usan hexágonos mucho más pequeños (resolución~11, de unos 50~m de ancho). En cada uno
+        con actividad se toma como sitio posible un punto real donde ya se dejaban patinetes.
+        Salen \cifra{ubic_candidatos_h11} sitios, y así la estación se puede colocar con más
+        precisión.
+  \item \textbf{Una distancia mínima entre estaciones.} Dos estaciones no pueden estar a menos
+        de \cifra{red_separacion}~m (1,25 veces el radio). Así sus círculos se pisan poco,
+        y como es menos del doble del radio, dos estaciones vecinas pueden seguir tocándose sin
+        dejar huecos entre ellas.
+\end{itemize}
+Con estas dos reglas se busca la red con menos estaciones que cubra el
+\cifra{objetivo_pct}\pc{} de los viajes.
 
-Al alcanzar el límite de 40 minutos, HiGHS había encontrado una red de
-\cifra{ubic_k_completo} estaciones en el catálogo completo. Una segunda búsqueda entre los
-\cifra{ubic_candidatos_vecindad} sitios situados a menos de \cifra{ubic_vecindad_m}~m de
-las mejores redes encontró una solución de \textbf{\cifra{red_estaciones} estaciones} que
-cumple las restricciones. Para el catálogo original, el modelo completo certifica una
-cota inferior de \cifra{ubic_cota} estaciones. Junto con la solución encontrada, esta
-cota sitúa el mínimo del catálogo completo entre \cifra{ubic_cota} y \cifra{red_estaciones}.
-Repetida sin margen de tolerancia y con las mismas restricciones, la segunda búsqueda demuestra
-que entre esos \cifra{ubic_candidatos_vecindad} sitios no hay ninguna red de
-\cifra{ubic_k_descartado} estaciones o menos, así que dentro de esa vecindad \cifra{red_estaciones} es
-el mínimo. En el catálogo completo, quitar una estación y recolocar las demás no encuentra una
-red menor, y el modelo exacto con \cifra{ubic_k_descartado} o menos agota su límite de
-\cifra{ubic_minimo_h}~h sin dar una solución ni probar que no exista. Las redes de
-\cifra{ubic_cota} a \cifra{ubic_k_descartado} estaciones quedan, por tanto, sin descartar. La
-red de \cifra{metas_recta_ref_k} estaciones del anexo~\ref{anx:movilidad-detalle} sale de un
-catálogo de emplazamientos posterior y no forma parte de esta prueba.
+\textbf{Cómo se encuentra la red.} Con \cifra{ubic_candidatos_h11} sitios, las combinaciones
+posibles son tantas que el programa de optimización (HiGHS) no termina. Tras el límite de 40
+minutos, la mejor red que había encontrado tenía \cifra{ubic_k_completo} estaciones. Por eso se
+hace una segunda búsqueda más pequeña, solo entre los \cifra{ubic_candidatos_vecindad} sitios que
+están a menos de \cifra{ubic_vecindad_m}~m de las mejores redes ya encontradas. Esa búsqueda da
+la red final, de \textbf{\cifra{red_estaciones} estaciones}.
 
-Ya decidida la red, se afina la posición de cada estación sin salir de su entorno, para que la
-gente ande menos. La condición es no perder ningún viaje cubierto. Se mueven
-\cifra{ubic_movidas} estaciones y la distancia mediana de acceso (la mitad anda menos que eso)
-pasa de \cifra{ubic_dmed_antes} a \cifra{ubic_dmed_despues}~m. La otra posibilidad, mover para
-ganar viajes, solo desplaza \cifra{ubic_movidas_viajes} estaciones y deja la mediana en
-\cifra{ubic_dmed_viajes}~m.
+\textbf{¿Se podría hacer con menos?} Depende de cuántos sitios se miren.
+\begin{itemize}
+  \item Entre los \cifra{ubic_candidatos_vecindad} sitios de la segunda búsqueda, no. Repetida
+        hasta el final, sin margen de tolerancia, el programa demuestra que no existe ninguna
+        red de \cifra{ubic_k_descartado} estaciones o menos que cumpla las reglas.
+  \item Con los \cifra{ubic_candidatos_h11} sitios, no se sabe del todo. El programa demuestra
+        que hacen falta al menos \cifra{ubic_cota}, pero no consigue encontrar una red de
+        \cifra{ubic_cota} a \cifra{ubic_k_descartado} estaciones ni probar que no exista, ni
+        siquiera dejándolo \cifra{ubic_minimo_h}~h. Quitar una estación de la red y recolocar
+        las demás tampoco encuentra una red menor.
+\end{itemize}
+Por tanto, el mínimo real está entre \cifra{ubic_cota} y \cifra{red_estaciones} estaciones, y se
+adopta la red de \cifra{red_estaciones}. La red de \cifra{metas_recta_ref_k} estaciones del
+anexo~\ref{anx:movilidad-detalle} sale de una lista de sitios posterior y no forma parte de esta
+comparación.
 
-La red elegida cubre el \cifra{red_pct}\pc{} de los viajes y deja el
-\cifra{red_extremos_pct}\pc{} de los extremos a menos de \cifra{red_radio}~m; el 90\pc{} de los
-extremos tiene una estación a menos de \cifra{red_p90}~m (percentil 90, P90). El área solapada baja al \cifra{red_solape_pct}\pc{} y los extremos con
-dos estaciones al alcance, al \cifra{ubic_redundantes_pct}\pc{}. La estación vecina más
-cercana está a \cifra{red_vecino_min}~m, con una mediana de \cifra{ubic_vecino_mediana}~m.
+\textbf{Ajuste fino.} Con la red decidida, cada estación se mueve un poco dentro de su entorno
+para que la gente ande menos, sin perder ningún viaje cubierto. Se mueven \cifra{ubic_movidas}
+estaciones y la distancia mediana a pie hasta la estación (la mitad de la gente anda menos que
+eso) baja de \cifra{ubic_dmed_antes} a \cifra{ubic_dmed_despues}~m. Si en vez de eso se movieran
+para ganar viajes, solo cambiarían \cifra{ubic_movidas_viajes} estaciones y la mediana quedaría
+en \cifra{ubic_dmed_viajes}~m.
 
-Antes del ajuste a espacios accesibles quedaban fuera \cifra{ubic_nocub_total} viajes.
-De ellos, \cifra{ubic_nocub_destino} tienen sin cubrir solo el destino, \cifra{ubic_nocub_origen} solo el
-origen y \cifra{ubic_nocub_ambos} los dos, y en todos la estación que los cubriría rinde menos
-viajes que la menos productiva de la red; otros \cifra{ubic_nocub_dos} necesitarían dos
-estaciones nuevas. El ajuste sube la cobertura del \cifra{acc_cub_antes}\pc{} al
-\cifra{acc_cub_despues}\pc{} y en la red final quedan fuera \cifra{asig_sin_cobertura}
+\textbf{Resultado.} La red elegida cubre el \cifra{red_pct}\pc{} de los viajes. El
+\cifra{red_extremos_pct}\pc{} de los puntos de origen o destino tiene una estación a menos de
+\cifra{red_radio}~m, y 9 de cada 10 la tienen a menos de \cifra{red_p90}~m. La parte del área
+cubierta dos veces baja del \cifra{ubic_t24_solape_pct}\pc{} al \cifra{red_solape_pct}\pc{}, y los
+puntos con dos estaciones al alcance, del \cifra{ubic_t24_redundantes_pct}\pc{} al
+\cifra{ubic_redundantes_pct}\pc{}. Entre una estación y la más cercana hay como mínimo
+\cifra{red_vecino_min}~m, y \cifra{ubic_vecino_mediana}~m en la mitad de los casos.
+
+\textbf{Viajes que quedan fuera.} Antes de llevar las estaciones a sitios accesibles de la calle
+(apartado~\ref{sec:accesible}) quedaban sin cubrir \cifra{ubic_nocub_total} viajes. En
+\cifra{ubic_nocub_destino} falta estación solo en el destino, en \cifra{ubic_nocub_origen} solo
+en el origen y en \cifra{ubic_nocub_ambos} en los dos. Cubrir cualquiera de ellos exigiría una
+estación nueva que atendería menos viajes que la estación menos usada de la red, y otros
+\cifra{ubic_nocub_dos} necesitarían dos estaciones nuevas. No compensa añadirlas. Al llevar las
+estaciones a sitios accesibles la cobertura sube del \cifra{acc_cub_antes}\pc{} al
+\cifra{acc_cub_despues}\pc{}, y en la red final quedan fuera \cifra{asig_sin_cobertura}
 solicitudes.
 
 \begin{figure}[!htb]
@@ -488,37 +514,62 @@ solicitudes.
 \end{figure}
 
 \subsubsection{Finalistas y decisión}
-Para no quedarse con una sola opción, se calcula con el mismo método la red de 250~m
-(estaciones separadas al menos \cifra{red_radio_menor_sep}~m) y la de \cifra{red_alternativa_radio}~m
-(\cifra{red_alternativa_sep}~m); en cada radio se toma la separación
-a partir de la cual las pruebas dejan de compensar separar más. La de 250~m cumple el objetivo con
-\cifra{red_radio_menor_k} estaciones a \cifra{red_radio_menor}~m, y la de menos estaciones, con
-\cifra{red_alternativa_k} a \cifra{red_alternativa_radio}~m (\cifra{red_alternativa_pct}\pc{}).
-Se comparan en cuántos viajes cubren, cuántas estaciones usan y cuánto se anda. La
-figura~\ref{fig:pareto} señala las redes que ninguna otra supera en las tres a la vez (lo que se
-llama frente de Pareto).
+\textbf{Por qué se comparan varias redes.} La red de \cifra{red_estaciones} estaciones parte de
+una decisión previa, que la gente ande como mucho \cifra{red_radio}~m en línea recta hasta la
+estación. Con otra distancia saldría otra red, así que, para no quedarse con una sola opción, se
+calculan con el mismo método otras dos.
+\begin{itemize}
+  \item \textbf{Red de \cifra{red_radio_menor}~m.} Se anda menos, pero hacen falta más
+        estaciones. Cumple el objetivo con \cifra{red_radio_menor_k}.
+  \item \textbf{Red de \cifra{red_alternativa_radio}~m.} Se anda más, pero bastan menos
+        estaciones. Cumple el objetivo con \cifra{red_alternativa_k}
+        (\cifra{red_alternativa_pct}\pc{} de los viajes cubiertos).
+\end{itemize}
+En cada una, la distancia mínima entre estaciones (\cifra{red_radio_menor_sep} y
+\cifra{red_alternativa_sep}~m) se fija igual que en la red elegida. Se prueba a separar las
+estaciones cada vez más y se para cuando separarlas más ya no mejora la red.
 
-Quedan varias redes buenas y ninguna gana en todo. Para compararlas con un criterio explícito y reproducible, se puntúa
-cada una según lo cerca que está de la mejor en cuatro aspectos (el método se llama TOPSIS), que son el
-número de estaciones, cuánto se pisan sus zonas, viajes atendidos con sus patinetes y cuántos
-tienen estación a 400~m andando. Primero se da la misma importancia a los cuatro; después se
-repite 10\,000 veces repartiendo la importancia al azar, para ver si la ganadora cambia mucho
-con los pesos que se den a cada aspecto.
+\textbf{Primer filtro, las redes que no pierden en todo.} Cada red se mide en tres cosas, cuántos
+viajes cubre, cuántas estaciones necesita y cuánto se anda. Una red se descarta si hay otra que
+es igual o mejor en las tres a la vez, porque no hay ningún motivo para elegirla. Las que quedan
+forman lo que se llama el \emph{frente de Pareto} (figura~\ref{fig:pareto}). Ninguna de ellas
+gana en todo, porque mejorar en una cosa obliga a empeorar en otra.
 
-La red elegida queda primera con la misma importancia (puntuación \cifra{ubic_topsis}) y gana en
-el \cifra{ubic_topsis_primera}\pc{} de los sorteos; entre las de \cifra{red_radio}~m, en el
-\cifra{ubic_topsis_r300_primera}\pc{}. La de \cifra{red_alternativa_radio}~m gana más sorteos
-(\cifra{ubic_topsis_r350_primera}\pc{}) porque tiene menos estaciones, pero obliga a andar más de
-lo que marca la referencia del apartado~\ref{sec:objetivo}, ya que \cifra{red_alternativa_radio}~m en
-recta son unos \cifra{red_alternativa_pie_m}~m por la calle, y en las zonas con barreras solo deja el \cifra{ubic_pie_r350}\pc{} de los viajes medidos
-a menos de 400~m a pie, frente al \cifra{ubic_pie_pct}\pc{} de la elegida. La de
-\cifra{red_radio_menor}~m llega al \cifra{ubic_pie_r250}\pc{}, pero necesita
-\cifra{red_radio_menor_k} estaciones.
+\textbf{Segundo filtro, una puntuación.} Para elegir entre ellas con una regla clara que
+cualquiera pueda repetir, se usa un método llamado TOPSIS. Se comparan siete redes, las tres
+anteriores y otras cuatro de los pasos previos, en cuatro aspectos.
+\begin{itemize}
+  \item Número de estaciones (cuantas menos, mejor, porque cuestan menos).
+  \item Parte del área que cubren dos estaciones a la vez (cuanto menos, mejor).
+  \item Viajes que se atienden de verdad con los patinetes de la red (cuantos más, mejor).
+  \item Viajes con una estación a menos de 400~m andando por la calle (cuantos más, mejor).
+\end{itemize}
+TOPSIS imagina una red ideal, la que tendría lo mejor de cada aspecto, y una red pésima, con lo
+peor de cada uno. Cada red recibe una nota de 0 a 1 según lo cerca que está de la ideal y lo lejos
+que está de la pésima. La nota depende de cuánta importancia se dé a cada aspecto, así que se
+calcula de dos formas. Primero, con la misma importancia para los cuatro. Después se repite
+10\,000 veces repartiendo la importancia al azar, y se cuenta cuántas veces gana cada red. Si una
+red gana casi siempre, la elección no depende de qué aspecto se considere más importante.
+
+\textbf{Resultado.} Con la misma importancia para todo, la red elegida queda primera, con una
+nota de \cifra{ubic_topsis}. En los sorteos gana el \cifra{ubic_topsis_primera}\pc{} de las veces
+contra las siete, y el \cifra{ubic_topsis_r300_primera}\pc{} si solo se comparan las redes de
+\cifra{red_radio}~m.
+
+La red de \cifra{red_alternativa_radio}~m gana más sorteos que ella
+(\cifra{ubic_topsis_r350_primera}\pc{}), porque necesita muchas menos estaciones. Aun así se
+descarta, porque obliga a andar demasiado. \cifra{red_alternativa_radio}~m en línea recta son unos
+\cifra{red_alternativa_pie_m}~m por la calle, más de los 400~m que marca la norma del
+apartado~\ref{sec:objetivo}. En las zonas con barreras, como el río o las vías del tren, solo el
+\cifra{ubic_pie_r350}\pc{} de los viajes tiene estación a menos de 400~m andando, frente al
+\cifra{ubic_pie_pct}\pc{} de la red elegida. La red de \cifra{red_radio_menor}~m es la que menos
+hace andar, con el \cifra{ubic_pie_r250}\pc{}, pero necesita \cifra{red_radio_menor_k}
+estaciones frente a \cifra{red_estaciones}, lo que la hace mucho más cara. La red de \cifra{red_radio}~m queda en medio y es la que se elige.
 
 \begin{figure}[!htb]
   \centering
   \graficaajustada{.90}{6.2cm}{T28_pareto}
-  \caption[Frente de Pareto de las redes]{Redes de febrero por radio y frente no dominado en estaciones, cobertura y P90. La estrella señala la red elegida.}\label{fig:pareto}
+  \caption[Frente de Pareto de las redes]{Cada punto es una red. Se comparan sus estaciones, los viajes que cubre y la distancia que no superan 9 de cada 10 personas (P90). Las redes que ninguna otra mejora en las tres cosas a la vez forman el frente de Pareto. La estrella señala la red elegida.}\label{fig:pareto}
 \end{figure}
 \FloatBarrier
 
