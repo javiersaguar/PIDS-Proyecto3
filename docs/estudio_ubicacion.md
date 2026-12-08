@@ -248,8 +248,8 @@ Se revisaron las entradas de los nueve notebooks y sus resultados publicados.
 | T50 | Traspaso de movilidad a recarga | Las 18 861 devoluciones de T44 se asignan al mismo catálogo de T39 con las mismas coordenadas y anclajes. El caso ideal del modelo A suma 578,146 kWh en corriente alterna. |
 
 La comprobación cubre las tablas, las entradas de los notebooks y la reproducción del
-caso de referencia del inventario. Queda pendiente el visto bueno de Alejandro a los
-cambios en sus notebooks.
+caso de referencia del inventario. Alejandro ha dado el visto bueno a los cambios en sus
+notebooks.
 
 ## 7. Limitaciones
 
