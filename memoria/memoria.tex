@@ -1067,22 +1067,44 @@ luz a partir del cual compensaría.
 
 \subsection{Respuesta a las preguntas iniciales}
 \textbf{Movilidad.} La red propuesta tiene \cifra{red_estaciones} estaciones, separadas al menos
-\cifra{red_separacion}~m, con \cifra{cierre_anc} anclajes y \cifra{flota_min} patinetes. Cada
-estación atiende los viajes que empiezan o acaban a menos de \cifra{red_radio}~m en línea recta.
-Con esa distancia, el \cifra{red_extremos_pct}\pc{} de los orígenes y destinos tiene una estación
-cerca, y el \cifra{acc_cub_despues}\pc{} de los viajes la tiene en los dos extremos, que es lo que
-hace falta para poder hacer el viaje. En febrero se atienden \cifra{cierre_atendidos} de los
-\cifra{cierre_solicitudes} viajes, el \cifra{cierre_pct_total}\pc{} de todos y el
-\cifra{cierre_pct_cub}\pc{} de los que la red cubre. En la peor semana se atiende el
-\cifra{inv_peor_semana_pct}\pc{} de los cubiertos. La flota mínima exacta sería de
-\cifra{fina_min} patinetes, pero cumple por solo dos viajes, así que se mantienen
+\cifra{red_separacion}~m, con \cifra{cierre_anc} anclajes y \cifra{flota_min} patinetes.
+
+Para leer sus cifras hacen falta tres palabras. Los \emph{extremos} de un viaje son su origen y su
+destino. Un viaje está \emph{cubierto} si tiene una estación a menos de \cifra{red_radio}~m en
+línea recta de sus dos extremos, porque solo así se puede coger el patinete en una estación y
+dejarlo en otra. Un viaje cubierto está además \emph{atendido} si, al llegar a la estación, hay un
+patinete disponible y en la de destino queda un anclaje libre. Que un viaje esté cubierto depende
+de dónde se ponen las estaciones. Que esté atendido depende de cuántos patinetes y anclajes tienen.
+
+Con esas palabras, febrero se resume en dos pasos.
+\begin{itemize}
+  \item \textbf{Cubiertos.} El \cifra{red_extremos_pct}\pc{} de los extremos tiene una estación
+        cerca, pero tenerla en uno solo no sirve. Los viajes con estación en los dos son
+        \cifra{cierre_cubiertos} de \cifra{cierre_solicitudes}, el \cifra{acc_cub_despues}\pc{}.
+        Es el objetivo del \cifra{objetivo_pct}\pc{} con el que se eligieron los sitios
+        (apartado~\ref{sec:objetivo}). Los otros \cifra{cierre_sin_cobertura} no podrían hacerse con
+        ninguna flota, porque les falta la estación.
+  \item \textbf{Atendidos.} De los \cifra{cierre_cubiertos} cubiertos se atienden
+        \cifra{cierre_atendidos}, el \cifra{cierre_pct_cub}\pc{}. Es el objetivo del
+        \cifra{inv_objetivo}\pc{} con el que se fijaron los anclajes y los patinetes
+        (apartado~\ref{sec:inventario}). Los \cifra{cierre_perdidos_cub} restantes se pierden porque
+        la estación de salida está vacía (\cifra{cierre_sin_patinete}) o la de llegada, llena
+        (\cifra{cierre_sin_anclaje}).
+\end{itemize}
+El \cifra{objetivo_pct}\pc{} y el \cifra{inv_objetivo}\pc{} miden, por tanto, cosas distintas y
+se aplican uno detrás de otro. El primero dice a cuántos viajes llega la red por su ubicación y el
+segundo, cuántos de esos se sirven de verdad con el material que tiene. Sobre todos los viajes de
+febrero se atiende el \cifra{cierre_pct_total}\pc{}.
+
+En la peor semana se atiende el \cifra{inv_peor_semana_pct}\pc{} de los cubiertos. La flota mínima
+exacta sería de \cifra{fina_min} patinetes, pero cumple por solo dos viajes, así que se mantienen
 \cifra{flota_min} para tener margen. El servicio depende de mover patinetes cada noche entre
 estaciones y de que cada estación tenga un cargador.
 
 Hay un punto débil. Si la distancia se mide andando por la calle y se aceptan 400~m, el
-\cifra{peatonal_ref_400_extremos}\pc{} de los orígenes y destinos sigue teniendo estación cerca,
-pero solo el \cifra{peatonal_ref_400_viajes}\pc{} de los viajes la tiene en los dos extremos.
-Las manzanas, las vías y el río alargan el camino más de lo que supone la línea recta.
+\cifra{peatonal_ref_400_extremos}\pc{} de los extremos sigue teniendo estación cerca, pero solo
+el \cifra{peatonal_ref_400_viajes}\pc{} de los viajes está cubierto. Las manzanas, las vías y el
+río alargan el camino más de lo que supone la línea recta.
 
 \textbf{Consumo.} Recargar lo que gastan los viajes pide \cifra{consumo_sim_a}~kWh al día en toda
 la red. Los dos modelos de consumo dan casi el mismo resultado. El físico cambia cuál es la
