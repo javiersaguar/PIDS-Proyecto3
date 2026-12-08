@@ -134,6 +134,18 @@ patinete de más para que compense.
 mes (percentil 90).
 *Respaldo:* T31–T34; diapositiva «Flota y anclajes».
 
+**¿Por qué el percentil 90 (q = 0,9)? ¿Y el día de cada diez que no llega?**
+No lo elegimos a ojo. Antes de simular fijamos el objetivo, atender el 95 % de los viajes
+cubiertos, y la regla de quedarnos con el nivel más bajo que lo cumpla. Con 0,85 se atiende el
+94,5 %, que no llega; con 0,9, el 96,8 %, y es el primero que cumple. Preparar cada estación
+para su peor día (q = 1) pediría 1 390 anclajes en vez de 978 (un 42 % más) y 690 patinetes,
+para atender solo 516 viajes más en todo febrero. El décimo día no queda sin resolver. El viaje
+puede salir de otra estación cercana, esa noche el rebalanceo repone la estación y los días malos
+no coinciden en todas. El simulador reproduce todo eso con los viajes reales del mes, así que el
+96,8 % ya incluye esos días. Lo que sostiene el servicio es el rebalanceo. Sin él, ni con q = 1
+se pasa del 87,1 %.
+*Respaldo:* T32; apartado «Stock inicial y anclajes» de la memoria; figura del dimensionado.
+
 **El barrido va de 25 en 25. ¿Cuál es el mínimo exacto?**
 Probando de uno en uno entre 375 y 400, bastan 376 patinetes: atienden 18 736 viajes, 2 más de
 los 18 734 que pide el 95 % (95,01 %). Con el reparto reajustado, 375 (95,00 %). Mantenemos 400

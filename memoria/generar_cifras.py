@@ -574,6 +574,7 @@ def cifras() -> dict[str, str]:
     base = dim[dim["rebalanceo_max"].eq(base_reb)].reset_index(drop=True)
     q = float(inv["cuantil"])
     i_q = int(base.index[base["cuantil"].eq(q)][0])
+    p100 = fila(base, cuantil=1.0)
     est = leer("movilidad/T32_estaciones.csv")
     noches = leer("movilidad/T32_noches.csv")
     ref = leer("movilidad/T32_referencia.csv")
@@ -589,6 +590,13 @@ def cifras() -> dict[str, str]:
         "inv_anclajes_mediana": num(est["anclajes"].median()),
         "inv_pct": num(float(inv["pct_atendidos_cubiertos"]), 1),
         "inv_pct_anterior": num(base.loc[i_q - 1, "pct_atendidos_cubiertos"], 1),
+        "inv_q": num(q, 2 if round(100 * q) % 10 else 1),
+        "inv_q_anterior": num(base.loc[i_q - 1, "cuantil"], 2),
+        "inv_p100_anclajes": num(float(p100["anclajes"])),
+        "inv_p100_flota": num(float(p100["flota"])),
+        "inv_p100_pct": num(float(p100["pct_atendidos_cubiertos"]), 1),
+        "inv_p100_anclajes_mas_pct": num(100 * (float(p100["anclajes"]) / float(base.loc[i_q, "anclajes"]) - 1)),
+        "inv_p100_viajes_mas": num(float(p100["n_atendido"]) - float(base.loc[i_q, "n_atendido"])),
         "inv_mes_flota": num(ref["stock_mes"].sum()),
         "inv_mes_anclajes": num(ref["anclajes_mes"].sum()),
         "inv_sin_reb_max_pct": num(fila(dim, rebalanceo_max=0, cuantil=1.0)["pct_atendidos_cubiertos"], 1),
