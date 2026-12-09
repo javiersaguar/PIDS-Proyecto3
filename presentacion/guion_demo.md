@@ -25,7 +25,8 @@ de Helbiz en febrero de 2021.
    `?sin-ayuda` evita la ventana de ayuda; `&tema=claro` delante de `#` abre el tema claro, que
    se lee mejor en un proyector.
 3. Comprobar antes de salir: el escenario es «300 m · en recta» (botón de escenario en el
-   capítulo Red), el día es el jueves 11 de febrero y la velocidad del reloj, ×1.
+   capítulo Red), la carga es «1 por estación» (la del diseño), el día es el jueves 11 de febrero
+   y la velocidad del reloj, ×1.
 4. Dejar abierto también `#/estaciones` en otra pestaña (alternativa sin WebGL) y el vídeo de
    respaldo en el escritorio.
 
@@ -41,7 +42,7 @@ Cinco vistas; la de cierre de una estación se salta y se enseña solo si pregun
 | 0:00–0:15 | 1 · Demanda | Nada; la cámara vuela sola. | «Cada hexágono es una celda; su altura, los orígenes y destinos al día. Son 23 370 viajes en febrero, concentrados en el centro.» |
 | 0:15–0:30 | 2 · Red | → | «Esta es la red: 128 estaciones. El contorno de cada columna son sus anclajes y el relleno, los patinetes al empezar el mes. Cubren el 84,4 % de los viajes.» |
 | 0:30–1:00 | 3 · Jornada | → y espacio (el reloj arranca solo). | «Jueves 11 de febrero, a su hora. Si hay patinete con batería en la salida y anclaje libre en la llegada, el viaje se hace; si no, se marca. Ese día atendemos 662 de 828 solicitudes; la mayoría de las perdidas no tienen estación cerca, no es falta de patinetes.» |
-| 1:00–1:15 | 4 · Energía | →. Pulsar la estación de Via del Colosseo. | «Altura: energía que cargan los patinetes en cada estación, unos 18,6 kWh al día en toda la red. Esta es la estación solar: el sol carga la batería a mediodía y la batería, los patinetes por la tarde.» |
+| 1:00–1:15 | 4 · Energía | →. Pulsar la estación de Via del Colosseo. | «Altura: energía que cargan los patinetes en cada estación, 18,6 kWh al día en toda la red; con las pérdidas del cargador se piden 20,6 a la red, con un cargador por estación y 11,7 kW instalados. Esta es la estación solar: el sol carga la batería a mediodía y la batería, los patinetes por la tarde.» |
 | 1:15–1:30 | 6 · Calle | → → (se salta Cierre); girar la cámara con el botón derecho. | «Y así se vería en Via del Colosseo, 10, con los edificios de alrededor: marquesina, 13 anclajes, el panel hacia el sur y la batería.» |
 
 Si preguntan por el cierre de una estación: capítulo 5, «Ir al cierre». Cerrando de 16 a 20 h la
