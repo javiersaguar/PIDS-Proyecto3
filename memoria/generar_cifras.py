@@ -119,6 +119,26 @@ def cifras() -> dict[str, str]:
         "lentos_cob_despues": num(rl["cobertura_despues_pct"], 2),
     }
 
+    # Cobertura de la red fija sobre todos los excluidos, por regla (exploracion/cobertura_excluidos.py).
+    ce = leer("exploracion/T10_cobertura_excluidos.csv").set_index("grupo")
+    cr = leer("exploracion/T10_cobertura_excluidos_resumen.csv").set_index("clave")["valor"]
+    assert abs(cr["cobertura_elegibles_pct"] - rl["cobertura_antes_pct"]) < 1e-6
+    for regla in ("tt_largo", "vel_alta", "tt_corto", "dis_corta", "vel_baja", "excluidos", "elegibles"):
+        g, clave = ce.loc[regla], "excl_" + regla.replace("_", "")
+        c |= {
+            f"{clave}_n": num(g["viajes"]),
+            f"{clave}_cub": num(g["cubiertos"]),
+            f"{clave}_cub_pct": num(g["pct_cubiertos"], 1),
+            f"{clave}_misma": num(g["cubiertos_misma_estacion"]),
+            f"{clave}_misma_pct": num(g["pct_misma_estacion_de_cubiertos"], 1),
+            f"{clave}_recta": num(g["recta_mediana_m"]),
+        }
+    c |= {
+        "excl_cob_todos": num(cr["cobertura_todos_pct"], 2),
+        "excl_distintas": num(cr["excluidos_estaciones_distintas"]),
+        "excl_viajes_todos": num(ce.loc["todos", "viajes"]),
+    }
+
     # T11. Recolocaciones.
     t11 = indicadores("exploracion/T11_resumen.csv")
     c |= {

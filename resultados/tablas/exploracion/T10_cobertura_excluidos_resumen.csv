@@ -1,0 +1,8 @@
+clave,valor
+cobertura_elegibles_pct,84.377407
+cobertura_todos_pct,84.622409
+excluidos,1816.000000
+excluidos_cubiertos,1594.000000
+excluidos_misma_estacion,1462.000000
+excluidos_estaciones_distintas,132.000000
+elegibles_misma_estacion_pct,14.087935

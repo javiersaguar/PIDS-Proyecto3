@@ -272,8 +272,8 @@ de viajes y los indicadores principales no cambian.
 
 En una revisión individual, \cifra{lentos_grupo_b} viajes lentos tuvieron desplazamiento
 confirmado. Al añadirlos solo a la prueba con la red fija, la cobertura pasa del
-\cifra{lentos_cob_antes} al \cifra{lentos_cob_despues}\pc{}. Los casos ambiguos y la revisión
-de viajes cortos se documentan en el anexo~\ref{anx:figuras}.
+\cifra{lentos_cob_antes} al \cifra{lentos_cob_despues}\pc{}. Los casos ambiguos, la revisión
+de viajes cortos y la cobertura con todos los excluidos se documentan en el anexo~\ref{anx:figuras}.
 
 \begin{table}[htb]
   \centering\small
@@ -1350,6 +1350,49 @@ del \cifra{cortos_cob}\pc{}, prácticamente la misma.
 La red cumple el objetivo con las mismas estaciones y no se ha vuelto a optimizar con ninguno
 de estos viajes. Salvo la cobertura indicada arriba, las cifras de la memoria usan los
 \cifra{viajes_elegibles} viajes elegibles.
+
+\subsection*{Cobertura de la red con todos los excluidos}
+Para ver cuánto cambiaría la cobertura si no se hubiera limpiado nada, se mantienen fijas las
+\cifra{red_estaciones} estaciones y se mide la cobertura de los \cifra{excl_excluidos_n} viajes
+excluidos, cada uno en la primera regla que incumple (tabla~\ref{tab:cobertura-excluidos}).
+Además de mirar si el origen y el destino tienen estación a 300~m o menos, se comprueba si la
+estación más cercana es la misma en los dos extremos. En ese caso el patinete no sale del área de
+esa estación y el viaje no pide llevarlo a otra.
+
+\begin{table}[htb]
+  \centering\small
+  \caption[Cobertura de los viajes excluidos]{Cobertura de la red elegida sobre los viajes
+  excluidos, por la primera regla que incumplen. «Misma estación» cuenta los cubiertos cuya
+  estación más cercana es la misma en el origen y en el destino.}\label{tab:cobertura-excluidos}
+  \begin{tabular}{@{}lrrrr@{}}
+    \toprule
+    Regla & Viajes & \makecell[r]{Cubiertos\\(\%)} & \makecell[r]{Misma estación\\(\% de cubiertos)} & \makecell[r]{Recta\\mediana (m)} \\
+    \midrule
+    Duración mayor de 2 h & \cifra{excl_ttlargo_n} & \cifra{excl_ttlargo_cub_pct} & \cifra{excl_ttlargo_misma_pct} & \cifra{excl_ttlargo_recta} \\
+    Velocidad mayor de 25 km/h & \cifra{excl_velalta_n} & \cifra{excl_velalta_cub_pct} & \cifra{excl_velalta_misma_pct} & \cifra{excl_velalta_recta} \\
+    Duración menor de 60 s & \cifra{excl_ttcorto_n} & \cifra{excl_ttcorto_cub_pct} & \cifra{excl_ttcorto_misma_pct} & \cifra{excl_ttcorto_recta} \\
+    Distancia menor de 100 m & \cifra{excl_discorta_n} & \cifra{excl_discorta_cub_pct} & \cifra{excl_discorta_misma_pct} & \cifra{excl_discorta_recta} \\
+    Velocidad menor de 2 km/h & \cifra{excl_velbaja_n} & \cifra{excl_velbaja_cub_pct} & \cifra{excl_velbaja_misma_pct} & \cifra{excl_velbaja_recta} \\
+    \midrule
+    Todos los excluidos & \cifra{excl_excluidos_n} & \cifra{excl_excluidos_cub_pct} & \cifra{excl_excluidos_misma_pct} & \cifra{excl_excluidos_recta} \\
+    Viajes elegibles & \cifra{excl_elegibles_n} & \cifra{excl_elegibles_cub_pct} & \cifra{excl_elegibles_misma_pct} & \cifra{excl_elegibles_recta} \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+Los excluidos salen más cubiertos que los elegibles (\cifra{excl_excluidos_cub_pct} frente al
+\cifra{excl_elegibles_cub_pct}\pc), pero casi siempre por la misma estación. En los de menos de
+60~s y en los de menos de 100~m, la mitad acaba a menos de \cifra{excl_ttcorto_recta} y
+\cifra{excl_discorta_recta}~m en línea recta de donde empezó, así que en su mayoría el patinete
+se coge y se deja en el mismo sitio. De los \cifra{excl_excluidos_cub} excluidos cubiertos,
+\cifra{excl_excluidos_misma} (\cifra{excl_excluidos_misma_pct}\pc) tienen la misma estación más
+cercana en los dos extremos, y solo \cifra{excl_distintas} unen dos estaciones distintas. Entre
+los elegibles cubiertos, esa proporción es del \cifra{excl_elegibles_misma_pct}\pc.
+
+Si se contaran los \cifra{excl_viajes_todos} viajes del fichero, la cobertura pasaría del
+\cifra{lentos_cob_antes} al \cifra{excl_cob_todos}\pc. La subida vendría casi entera de viajes
+que no sacan el patinete del área de su estación, que inflarían la cifra sin añadir
+desplazamientos entre estaciones. Por eso la red se diseña y se evalúa solo con los elegibles.
 
 \subsection*{Recogida de patinetes en el piloto}
 Interesa saber si la empresa movía los patinetes y para qué, porque eso condiciona cómo se operará.
