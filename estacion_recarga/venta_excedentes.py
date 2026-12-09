@@ -1,0 +1,168 @@
+"""T129. ¿Compensan los paneles si se vende a la red la energía que sobra?
+
+T109 y T117 valoran la fotovoltaica de las estaciones conectadas solo por la electricidad que
+dejan de comprar; la que vierten a la red no cuenta. Aquí se le da precio con las dos
+referencias publicadas del mercado italiano:
+
+- Precio mínimo garantizado del GSE para 2026 en el Ritiro Dedicato (fotovoltaica hasta
+  1 MW y hasta 1 500 000 kWh al año). Es lo mínimo que se cobra.
+- Media de 2025 del PUN Index GME. Si los precios zonales horarios valen más que el mínimo, el
+  GSE paga esos precios. La fotovoltaica vende en las horas de sol, que suelen ser las más
+  baratas, así que la media del año es una cota superior.
+
+Con cada precio se repite la elección de T109 en las 40 estaciones con sitio para paneles
+(balance horario con sombras) y la cota de T117 en las 128 (un panel sin sombra; la energía
+gastada con sol se valora a la tarifa y el resto de la producción al precio de venta). También
+se da lo que ingresaría la estación solar de Via del Colosseo si estuviera conectada a la red.
+
+Uso: `python estacion_recarga/venta_excedentes.py`.
+"""
+
+import argparse
+
+import numpy as np
+import pandas as pd
+import yaml
+
+import solar
+from comun.config import ruta
+from comun.figuras import guardar_figura, plt
+from fuentes_solar_red import PV, RAIZ, estaciones, valida_pv
+from solar_red_anual import reloj_demanda
+
+TABLAS = RAIZ / "resultados/tablas/estacion_recarga"
+# GSE, «Prezzi minimi garantiti 2026» (comunicado de ARERA de 29/01/2026): solar fotovoltaica.
+PRECIO_MINIMO_EUR_MWH = 47.5
+# GME, Relazione annuale 2025: media anual del PUN Index GME.
+PUN_2025_EUR_MWH = 115.94
+PRECIOS = {"minimo_gse": PRECIO_MINIMO_EUR_MWH, "pun_2025": PUN_2025_EUR_MWH}
+
+
+def opciones_con_venta(opciones, precio):
+    """Mejor opción de T109 por estación cuando el vertido se cobra a `precio` (€/MWh)."""
+    o = opciones.assign(venta_eur=opciones.vertido_kwh * precio / 1000)
+    o["saldo_venta_eur"] = o.saldo_eur + o.venta_eur
+    # Como en T109: entre las opciones que se pagan, la de menor coste total, que es la de mayor
+    # saldo; la opción sin paneles tiene saldo cero. A igualdad, menos módulos.
+    o = o.sort_values(["station_id", "saldo_venta_eur", "modulos"], ascending=[True, False, True])
+    return o.groupby("station_id", sort=False).head(1).set_index("station_id")
+
+
+def precio_equilibrio(opciones):
+    """Precio de venta (€/MWh) a partir del cual alguna opción con paneles se paga en cada estación."""
+    o = opciones[opciones.modulos.gt(0) & opciones.vertido_kwh.gt(0)]
+    p = 1000 * (o.coste_fv_anual_eur - o.ahorro_eur) / o.vertido_kwh
+    return p.clip(lower=0).groupby(o.station_id).min()
+
+
+def cota(tarifa, coste_anual, kw_modulo):
+    """Cota de T117 con venta: un panel sin sombra en cada una de las 128 estaciones."""
+    red = estaciones()
+    with np.load(ruta("viajes_limpios").parent / "T106_plana_carga_ac.npz", allow_pickle=False) as p:
+        np.testing.assert_array_equal(p["station_id"], red.station_id)
+        demanda = p["kwh_hora"]
+    filas = []
+    for i, e in enumerate(red.itertuples()):
+        f = solar._marco_pvwatts(valida_pv(solar._leer(PV, e.station_id)))
+        d = reloj_demanda(demanda[i], f.index)
+        con_sol = float(d[f.ac.to_numpy() > 0].sum())
+        produccion = f.ac.sum() / 1000 * kw_modulo
+        propia = min(produccion, con_sol)
+        fila = dict(station_id=e.station_id, produccion_kwh=produccion, demanda_con_sol_kwh=con_sol,
+                    ahorro_max_eur=propia * tarifa, vendible_kwh=produccion - propia,
+                    precio_equilibrio_eur_mwh=max(0., 1000 * (coste_anual - propia * tarifa) / (produccion - propia)))
+        for nombre, precio in PRECIOS.items():
+            beneficio = propia * tarifa + (produccion - propia) * precio / 1000
+            fila |= {f"beneficio_max_{nombre}_eur": beneficio, f"compensa_{nombre}": bool(beneficio >= coste_anual)}
+        filas.append(fila)
+    return pd.DataFrame(filas)
+
+
+def colosseo():
+    """Ingreso anual por el excedente de la estación solar si tuviera conexión a la red (T58)."""
+    t = pd.read_csv(TABLAS / "T58_resumen.csv").query("escenario == 'plana' and bateria == 'diseno'")
+    return pd.DataFrame([{"produccion": r.produccion, "solar_kwh": r.solar_kwh, "vertido_kwh": r.vertido_kwh,
+                          "vertido_pct": 100 * r.vertido_kwh / r.solar_kwh,
+                          **{f"ingreso_{n}_eur": r.vertido_kwh * p / 1000 for n, p in PRECIOS.items()}}
+                         for r in t.itertuples()])
+
+
+def figura(equilibrio, cota_128):
+    fig, ax = plt.subplots(figsize=(7.2, 3.4), layout="constrained")
+    for serie, color, etiqueta in ((np.sort(cota_128.precio_equilibrio_eur_mwh), "#9ecae1",
+                                    "Cota con un panel sin sombra (128 estaciones)"),
+                                   (np.sort(equilibrio), "#2171b5", "Balance horario de T109 (40 con sitio)")):
+        ax.plot(100 * (np.arange(len(serie)) + 1) / len(serie), serie, "o-", ms=3, lw=1.6, color=color, label=etiqueta)
+    for precio, texto, x, ha, dy, va in ((PRECIO_MINIMO_EUR_MWH, "mínimo garantizado GSE 2026", 99, "right", -3, "top"),
+                                         (PUN_2025_EUR_MWH, "PUN medio 2025", 1, "left", 4, "bottom")):
+        ax.axhline(precio, color="#555", ls="--", lw=.8)
+        ax.text(x, precio + dy, f"{texto} ({precio:g} €/MWh)".replace(".", ","), fontsize=8, color="#333",
+                ha=ha, va=va)
+    ax.set(xlabel="Estaciones con precio de equilibrio menor o igual (%)", ylabel="Precio de venta de equilibrio (€/MWh)",
+           xlim=(0, 101))
+    ax.grid(alpha=.25, lw=.5)
+    ax.legend(fontsize=8, loc="upper left", bbox_to_anchor=(0, .86))
+    guardar_figura(fig, "estacion_recarga", "T129_venta_excedentes")
+
+
+def main():
+    energia = yaml.safe_load((RAIZ / "estacion_recarga/config.yaml").read_text(encoding="utf-8"))
+    tarifa = energia["carga_red_anual"]["tarifa_eurostat_ia_eur_kwh"]
+    kw_modulo = solar.ajustes()["modulo"]["potencia_w"] / 1000
+    opciones = pd.read_csv(TABLAS / "T109_opciones.csv", dtype={"station_id": str})
+    t117 = pd.read_csv(TABLAS / "T117_resumen.csv").iloc[0]
+    coste_anual = t117.coste_anual_panel_eur
+
+    # Sin venta se reproduce la elección de T109.
+    t109 = pd.read_csv(TABLAS / "T109_estaciones.csv", dtype={"station_id": str}).set_index("station_id")
+    sin_venta = opciones_con_venta(opciones, 0.)
+    assert (sin_venta.modulos.reindex(t109.index) == t109.modulos).all()
+
+    con_sitio = opciones.loc[opciones.modulos.gt(0), "station_id"].unique()
+    equilibrio = precio_equilibrio(opciones)
+    estaciones_t = pd.DataFrame({"precio_equilibrio_eur_mwh": equilibrio})
+    resumen = []
+    for nombre, precio in {"sin_venta": 0., **PRECIOS}.items():
+        m = opciones_con_venta(opciones, precio).loc[con_sitio]
+        if nombre != "sin_venta":
+            estaciones_t = estaciones_t.join(m[["modulos", "bateria_kwh", "vertido_kwh", "venta_eur", "saldo_venta_eur"]]
+                                             .add_suffix(f"_{nombre}"))
+        paneles = m.modulos.gt(0)
+        resumen.append(dict(precio=nombre, eur_mwh=precio, estaciones_con_sitio=len(con_sitio),
+                            estaciones_con_paneles=int(paneles.sum()), modulos=int(m.modulos.sum()),
+                            con_bateria=int((paneles & m.bateria_kwh.gt(0)).sum()),
+                            vendido_kwh=m.loc[paneles, "vertido_kwh"].sum(), venta_eur=m.loc[paneles, "venta_eur"].sum(),
+                            saldo_eur=m.loc[paneles, "saldo_venta_eur"].sum()))
+    resumen = pd.DataFrame(resumen)
+    assert resumen.estaciones_con_paneles.iloc[0] == 0
+
+    cota_128 = cota(tarifa, coste_anual, kw_modulo)
+    t117_cota = pd.read_csv(TABLAS / "T117_cota_paneles.csv", dtype={"station_id": str})
+    assert (cota_128.station_id == t117_cota.station_id).all()
+    np.testing.assert_allclose(cota_128.demanda_con_sol_kwh, t117_cota.demanda_con_sol_kwh)
+    for nombre in PRECIOS:
+        resumen.loc[resumen.precio.eq(nombre), "cota_compensan_de_128"] = int(cota_128[f"compensa_{nombre}"].sum())
+    resumen["cota_compensan_de_128"] = resumen.cota_compensan_de_128.fillna(0).astype(int)
+
+    sol = colosseo()
+    precios = pd.DataFrame([
+        dict(precio="minimo_gse", eur_mwh=PRECIO_MINIMO_EUR_MWH,
+             fuente="GSE, Prezzi minimi garantiti 2026 (ARERA, 29/01/2026), solare fotovoltaica fino a 1.500.000 kWh"),
+        dict(precio="pun_2025", eur_mwh=PUN_2025_EUR_MWH, fuente="GME, Relazione annuale 2025, PUN Index GME medio"),
+        dict(precio="tarifa_compra", eur_mwh=1000 * tarifa, fuente="Tarifa de compra de T105 (Eurostat)"),
+    ])
+    for nombre, tabla in dict(T129_precios=precios, T129_resumen=resumen, T129_cota=cota_128,
+                              T129_colosseo=sol).items():
+        tabla.to_csv(TABLAS / f"{nombre}.csv", index=False, lineterminator="\n", float_format="%.8f")
+    estaciones_t.reset_index().to_csv(TABLAS / "T129_estaciones.csv", index=False, lineterminator="\n",
+                                      float_format="%.8f")
+    figura(equilibrio, cota_128)
+    print(resumen.round(2).T.to_string())
+    print(equilibrio.describe().round(1).to_string())
+    print(cota_128.precio_equilibrio_eur_mwh.describe().round(1).to_string())
+    print(sol.round(2).T.to_string())
+
+
+if __name__ == "__main__":
+    argparse.ArgumentParser(description=__doc__).parse_args()
+    main()

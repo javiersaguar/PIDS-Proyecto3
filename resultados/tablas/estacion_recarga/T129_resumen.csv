@@ -1,0 +1,4 @@
+precio,eur_mwh,estaciones_con_sitio,estaciones_con_paneles,modulos,con_bateria,vendido_kwh,venta_eur,saldo_eur,cota_compensan_de_128
+sin_venta,0.00000000,40,0,0,0,0.00000000,0.00000000,0.00000000,0
+minimo_gse,47.50000000,40,0,0,0,0.00000000,0.00000000,0.00000000,19
+pun_2025,115.94000000,40,33,82,0,42544.78552826,4932.64243415,1254.87476830,128
