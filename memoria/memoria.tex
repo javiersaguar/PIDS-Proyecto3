@@ -1042,7 +1042,9 @@ patinetes llegan por la tarde, cuando ya no hay sol. Con cualquier batería bast
 \end{figure}
 
 \textbf{El diseño es \cifra{rec_t55_modulos} panel de 445~W y la batería de
-\cifra{rec_t55_bat}~kWh}, la más pequeña del enunciado. El panel ocupa \cifra{rec_t55_m2}~m$^2$.
+\cifra{rec_t55_bat}~kWh}, la más pequeña del enunciado. Como modelo comercial se elige la BYD
+Battery-Box Premium LVS 4.0, con 4~kWh útiles e instalable al aire libre
+(anexo~\ref{anx:consumo-recarga}). El panel ocupa \cifra{rec_t55_m2}~m$^2$.
 Con este equipo la estación no toma nada de la red en ninguna hora de febrero, ni siquiera con un
 40\pc{} menos de sol. La batería va sobrada. Con el sol de referencia, en febrero bastaría con
 \cifra{rec_t55_util100}~kWh útiles, y diciembre, el mes más exigente porque junta poco sol y la
@@ -2120,6 +2122,49 @@ frente a \cifra{rec_t59_red}~€ de cargar de la red a la tarifa no doméstica i
 consumos eléctricos de Italia \cite{ispra2025}, a \cifra{rec_t61_eur_kg}~€ por kg. La
 autonomía solar se justifica si evita una acometida eléctrica en el emplazamiento, no por la
 energía ni por el CO$_2$.
+
+\subsection*{Batería comercial}
+El balance usa la batería de \cifra{rec_t55_bat}~kWh del enunciado con dos supuestos, que se
+puede usar el 90\pc{} de su capacidad y que se recupera el 90\pc{} de lo que se guarda, y le
+permite hasta \cifra{rec_t55_bat_kw}~kW. Para comprobar que hay una batería real que cumple, se
+comparan tres modelos de litio-ferrofosfato de entre 4 y 5~kWh con ficha técnica publicada
+(tabla~\ref{tab:baterias}). Lo que se les pide sale del diseño. Deben guardar al menos los
+\cifra{rec_t58_dic}~kWh útiles de diciembre, y en potencia nunca tienen que cargar más de lo que
+da el panel (\cifra{rec_modulo_w}~W de pico) ni dar más que el pico instantáneo de la estación
+(\cifra{rec_pico_w}~W). Como van en la calle, bajo la marquesina, tienen que poder instalarse al
+aire libre.
+
+\begin{table}[htb]
+  \centering\small
+  \caption[Baterías comerciales comparadas]{Baterías comerciales de un solo módulo comparadas con
+  la del balance, según sus fichas técnicas. La potencia es la continua de descarga.}\label{tab:baterias}
+  \begin{tabular}{@{}lrrrll@{}}
+    \toprule
+    Modelo & \makecell[r]{Útil\\(kWh)} & \makecell[r]{Potencia\\(kW)} & \makecell[r]{Ida y\\vuelta (\%)} & Protección & Tensión \\
+    \midrule
+    Supuesta en el balance & \cifra{rec_t55_bat_util} & \cifra{rec_t55_bat_kw} & 90 & & \\
+    BYD Battery-Box Premium LVS 4.0 \cite{byd_lvs} & 4,0 & 3,3\textsuperscript{a} & 95 & IP55, exterior & 51,2~V \\
+    Huawei LUNA2000-5-S0 \cite{huawei_luna} & 5,0 & 2,5 & sin dato & IP66, exterior & 450~V \\
+    Pylontech US5000 \cite{pylontech_us5000} & 4,56 & 2,4\textsuperscript{b} & sin dato & IP20, interior & 48~V \\
+    \bottomrule
+    \multicolumn{6}{@{}l}{\footnotesize \textsuperscript{a} 65~A continuos a 51,2~V. \textsuperscript{b} 50~A recomendados (100~A como máximo) a 48~V.}
+  \end{tabular}
+\end{table}
+
+Las tres guardan más energía útil de la que pide el diseño y dan varias veces la potencia que
+hace falta, así que lo que las separa es dónde se pueden poner. La Pylontech es solo para
+interior (IP20) y habría que meterla en un armario cerrado. La Huawei es la más protegida
+(IP66), pero trabaja a 450~V con un inversor híbrido de la misma marca y tiene un 25\pc{} más de
+capacidad de la necesaria. \textbf{Se elige la BYD Battery-Box Premium LVS 4.0}, con 4~kWh
+útiles, más que los \cifra{rec_t55_bat_util} del balance, y un 95\pc{} de rendimiento de ida y
+vuelta, por encima del 90\pc{} supuesto. Admite instalación exterior (IP55), funciona entre
+\textminus{}10 y 50~°C, trabaja a 51,2~V, la tensión habitual de los inversores para baterías pequeñas,
+y tiene 10 años de garantía. Ocupa 65 por 30~cm de suelo y pesa 64~kg, así que cabe bajo la
+marquesina. Su potencia continua, unos 3,3~kW, es menor que los \cifra{rec_t55_bat_kw}~kW del
+balance, pero la estación nunca pide más de \cifra{rec_pico_w}~W. Como tiene más energía útil y
+mejor rendimiento que la batería supuesta, con ella la estación tampoco necesita la red. El
+coste del apartado anterior sigue calculado con los precios de referencia del ATB, no con el
+precio de este modelo.
 
 \subsection*{Sensibilidad del estudio fotovoltaico de red}
 
