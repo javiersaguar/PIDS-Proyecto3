@@ -89,6 +89,12 @@ export type Datos = {
   objetivo: number;
   estaciones: { id: string; lon: number; lat: number; anclajes: number; stock: number; salidas: number; sombra: number }[];
   lineas: { o: string; d: string; n: number }[];
+  // Base de OpenStreetMap recortada: coordenadas enteras, lon = origen[0] + x · escala.
+  fondo: {
+    origen: number[]; escala: number; atribucion: string;
+    rios: number[][]; murallas: number[][]; principales: number[][]; agua: number[][][]; verde: number[][][];
+    etiquetas: { nombre: string; lon: number; lat: number }[];
+  };
   asignacion: {
     conciliacion: { resultado: string; viajes: number; pct: number }[];
     pct_circulares: number;

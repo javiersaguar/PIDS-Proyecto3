@@ -1,5 +1,5 @@
 import { motion } from "motion/react";
-import { SUAVE, useDireccion, useEstatico } from "./animacion";
+import { SUAVE, azar, useDireccion, useEstatico } from "./animacion";
 import "./escenas-detalle.css";
 
 // Alzado del patinete para las ilustraciones esquemáticas de inventario y recarga.
@@ -72,15 +72,14 @@ function Estacion({ sentido, estatico }: { sentido: 1 | -1; estatico: boolean })
 }
 
 // Un dibujo junto al titular enlaza cada resumen con una decisión de movilidad.
-export function VinetaResumen({ tipo }: { tipo: "movilidad" | "acceso" | "estacion" }) {
+export function VinetaResumen({ tipo }: { tipo: "movilidad" | "estacion" }) {
   const estatico = useEstatico();
   const sentido = useDireccion();
   const inicio = sentido > 0 ? 50 : 294;
   const fin = sentido > 0 ? 294 : 50;
-  const calle = "M33 87 H117 V55 H188 V27 H301";
   return (
     <svg viewBox="0 0 344 108" className="vineta-resumen" aria-hidden="true">
-      {tipo === "estacion" ? <Estacion sentido={sentido} estatico={estatico} /> : tipo === "movilidad" ? (
+      {tipo === "estacion" ? <Estacion sentido={sentido} estatico={estatico} /> : (
         <>
           <path d="M15 88 H327" stroke="var(--linea)" strokeWidth="3" />
           <path d="M22 94 H320" stroke="var(--linea)" strokeDasharray="2 7" />
@@ -91,18 +90,113 @@ export function VinetaResumen({ tipo }: { tipo: "movilidad" | "acceso" | "estaci
             <g transform={`translate(0 85) scale(${sentido > 0 ? 1 : -1} 1)`}><PatineteEsquema /></g>
           </motion.g>
         </>
+      )}
+    </svg>
+  );
+}
+
+// Andar por las calles frente a la línea recta: unas manzanas, una persona que va de su origen a
+// la estación por la calle y una paloma que hace el mismo viaje en línea recta. Salen a la vez y a
+// la misma velocidad, así que la paloma llega antes: esa diferencia es la que mide el criterio a pie.
+const BLOQUES = [30, 166, 302, 438, 574].flatMap((x, c) => [14, 82, 150].map((y, f) => ({ x, y, c, f })));
+const ORIGEN = [40, 207] as const, ESTACION = [697, 71] as const;
+const RUTA: [number, number][] = [[40, 207], [289, 207], [289, 139], [561, 139], [561, 71], [697, 71]];
+const RUTA_D = "M" + RUTA.map(([x, y]) => `${x} ${y}`).join(" L");
+const RUTA_INV = "M" + [...RUTA].reverse().map(([x, y]) => `${x} ${y}`).join(" L");
+const TRAMOS = RUTA.slice(1).map(([x, y], i) => Math.hypot(x - RUTA[i][0], y - RUTA[i][1]));
+const LARGO = TRAMOS.reduce((a, b) => a + b, 0);
+const RECTA = Math.hypot(ESTACION[0] - ORIGEN[0], ESTACION[1] - ORIGEN[1]);
+const TIEMPOS = TRAMOS.reduce<number[]>((acc, l) => [...acc, acc[acc.length - 1] + l / LARGO], [0]);
+const ANDAR = 6.2, PAUSA = 1.4, ARRANQUE = 1.5;
+const VUELO = (ANDAR * RECTA) / LARGO;
+
+function Caminante() {
+  const pierna = (signo: 1 | -1) => (
+    <motion.path d="M0 -9 L0 0" stroke="var(--tinta)" strokeWidth="3.2" strokeLinecap="round" style={{ originX: 0.5, originY: 0 }}
+      animate={{ rotate: [22 * signo, -22 * signo, 22 * signo] }} transition={{ duration: 0.5, repeat: Infinity, ease: "easeInOut" }} />
+  );
+  return (
+    <g transform="scale(1.4)">
+      <ellipse cx="0" cy="1" rx="7" ry="2" fill="var(--tinta)" opacity=".15" />
+      {pierna(1)}
+      {pierna(-1)}
+      <path d="M0 -20 L0 -9" stroke="var(--azul)" strokeWidth="5" strokeLinecap="round" />
+      <path d="M-4 -17 L4 -12" stroke="var(--tinta)" strokeWidth="2.4" strokeLinecap="round" />
+      <circle cx="0" cy="-25" r="4.2" fill="var(--tinta)" />
+    </g>
+  );
+}
+
+function Paloma() {
+  return (
+    <g transform="scale(1.7)">
+      <motion.path d="M-10 0 Q-5 -7 0 0 Q5 -7 10 0" fill="none" stroke="var(--tinta)" strokeWidth="2.2" strokeLinecap="round"
+        animate={{ scaleY: [1, -0.7, 1] }} transition={{ duration: 0.32, repeat: Infinity, ease: "easeInOut" }} />
+      <ellipse cx="0" cy="0.5" rx="3.2" ry="2" fill="var(--tinta)" />
+    </g>
+  );
+}
+
+export function VinetaAcceso() {
+  const estatico = useEstatico();
+  const sentido = useDireccion();
+  const bucle = { repeat: Infinity, ease: "linear" as const, delay: ARRANQUE };
+  const angulo = (Math.atan2(ESTACION[1] - ORIGEN[1], ESTACION[0] - ORIGEN[0]) * 180) / Math.PI;
+  return (
+    <svg viewBox="0 0 720 232" className="vineta-acceso" aria-hidden="true">
+      {BLOQUES.map(({ x, y, c, f }, i) => {
+        const parque = c === 1 && f === 0;
+        return (
+          <motion.g key={i} initial={estatico ? false : { opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }}
+            transition={{ delay: 0.15 + 0.035 * (sentido > 0 ? i : BLOQUES.length - 1 - i), duration: 0.5, ease: SUAVE }}>
+            <rect x={x} y={y} width={110} height={46} rx="5" fill={parque ? "rgba(46,110,104,.12)" : "var(--niebla)"} stroke="var(--linea)" />
+            {parque
+              ? [[20, 14], [46, 30], [70, 16], [92, 32], [34, 34]].map(([dx, dy]) => <circle key={dx} cx={x + dx} cy={y + dy} r="7" fill="var(--naranja)" opacity=".35" />)
+              : [[8, 7, 38, 15], [52, 7, 50, 13], [8, 26, 26, 13], [40, 24, 62, 15]].map(([dx, dy, w, h], j) => (
+                <rect key={j} x={x + dx} y={y + dy} width={w} height={h} rx="2" fill="var(--rejilla)" opacity={0.6 + 0.4 * azar(i * 4 + j)} />
+              ))}
+          </motion.g>
+        );
+      })}
+      {/* Pasos de cebra en los cruces de la ruta. */}
+      {[[289, 196], [561, 128]].map(([x, y]) => [0, 1, 2, 3].map((k) => (
+        <rect key={`${x}-${k}`} x={x - 10 + k * 6} y={y + 1} width="3" height="9" fill="var(--papel)" opacity=".9" />
+      )))}
+      {/* La línea recta, con sus hormigas en marcha, y la ruta por las calles. */}
+      <motion.path d={`M${ORIGEN[0]} ${ORIGEN[1]} L${ESTACION[0]} ${ESTACION[1]}`} stroke="var(--pizarra)" strokeWidth="2" strokeDasharray="6 7"
+        initial={estatico ? false : { opacity: 0 }} animate={estatico ? { opacity: 1 } : { opacity: 1, strokeDashoffset: [0, -26] }}
+        transition={{ opacity: { delay: 0.5, duration: 0.5 }, strokeDashoffset: { duration: 1, repeat: Infinity, ease: "linear" } }} />
+      <motion.path d={sentido > 0 ? RUTA_D : RUTA_INV} fill="none" stroke="var(--azul)" strokeWidth="5" strokeLinecap="round" strokeLinejoin="round"
+        initial={estatico ? false : { pathLength: 0 }} animate={{ pathLength: 1 }} transition={{ delay: 0.5, duration: 1.1, ease: SUAVE }} />
+      <text x={ORIGEN[0] + 0.22 * (ESTACION[0] - ORIGEN[0])} y={ORIGEN[1] + 0.22 * (ESTACION[1] - ORIGEN[1]) - 10} fontSize="16" fill="var(--pizarra)" textAnchor="middle"
+        transform={`rotate(${angulo} ${ORIGEN[0] + 0.22 * (ESTACION[0] - ORIGEN[0])} ${ORIGEN[1] + 0.22 * (ESTACION[1] - ORIGEN[1])})`} className="vineta-rotulo">en línea recta</text>
+      <text x={300} y={228} fontSize="16" fill="var(--azul)" className="vineta-rotulo">andando por las calles</text>
+      {/* Origen y estación, con una onda cada vez que alguien llega. */}
+      <circle cx={ORIGEN[0]} cy={ORIGEN[1]} r="7" fill="var(--papel)" stroke="var(--tinta)" strokeWidth="2.6" />
+      {!estatico && (
+        <motion.circle cx={ESTACION[0]} cy={ESTACION[1]} fill="none" stroke="var(--azul)" strokeWidth="2"
+          initial={{ r: 12, opacity: 0 }} animate={{ r: [12, 12, 30], opacity: [0, 0.8, 0] }}
+          transition={{ duration: ANDAR + PAUSA, times: [0, (ANDAR - 0.05) / (ANDAR + PAUSA), (ANDAR + 0.9) / (ANDAR + PAUSA)], repeat: Infinity, delay: ARRANQUE }} />
+      )}
+      <rect x={ESTACION[0] - 12} y={ESTACION[1] - 12} width="24" height="24" rx="5" fill="var(--azul)" />
+      <g stroke="#fff8ee" strokeWidth="2" strokeLinecap="round" fill="none">
+        <path d={`M${ESTACION[0] - 7} ${ESTACION[1] + 4} H${ESTACION[0] + 5} L${ESTACION[0] + 2} ${ESTACION[1] - 7} M${ESTACION[0]} ${ESTACION[1] - 7} H${ESTACION[0] + 6}`} />
+        <circle cx={ESTACION[0] - 6} cy={ESTACION[1] + 6} r="2" /><circle cx={ESTACION[0] + 5} cy={ESTACION[1] + 6} r="2" />
+      </g>
+      {estatico ? (
+        <g transform={`translate(${ESTACION[0] - 32} ${ESTACION[1] + 1})`}><Caminante /></g>
       ) : (
         <>
-          {[0, 1, 2, 3].map((col) => [0, 1, 2].map((fila) => (
-            <rect key={`${col}-${fila}`} x={43 + col * 71} y={5 + fila * 28} width={63} height={17}
-              rx="3" fill="var(--niebla)" stroke="var(--linea)" />
-          )))}
-          <path d="M33 87 L301 27" stroke="var(--pizarra)" strokeWidth="1.8" strokeDasharray="5 6" />
-          <motion.path d={sentido > 0 ? calle : "M301 27 H188 V55 H117 V87 H33"} fill="none" stroke="var(--azul)"
-            strokeLinecap="round" strokeLinejoin="round" strokeWidth="4" initial={estatico ? false : { pathLength: 0 }}
-            animate={{ pathLength: 1 }} transition={{ delay: 0.4, duration: 1.4, ease: SUAVE }} />
-          <circle cx="33" cy="87" r="6" fill="var(--papel)" stroke="var(--tinta)" strokeWidth="2.5" />
-          <rect x="295" y="21" width="12" height="12" rx="3" fill="var(--azul)" />
+          <motion.g initial={{ x: ORIGEN[0], y: ORIGEN[1], opacity: 0 }}
+            animate={{ x: RUTA.map((p) => p[0]), y: RUTA.map((p) => p[1]), opacity: [0, 1, 1, 1, 1, 1] }}
+            transition={{ duration: ANDAR, times: TIEMPOS, repeatDelay: PAUSA, ...bucle }}>
+            <Caminante />
+          </motion.g>
+          <motion.g initial={{ x: ORIGEN[0], y: ORIGEN[1] - 14, opacity: 0 }}
+            animate={{ x: [ORIGEN[0], ESTACION[0]], y: [ORIGEN[1] - 14, ESTACION[1] - 16], opacity: [0, 1] }}
+            transition={{ duration: VUELO, repeatDelay: ANDAR + PAUSA - VUELO, ...bucle, opacity: { duration: 0.3, delay: ARRANQUE, repeat: Infinity, repeatDelay: ANDAR + PAUSA - 0.3 } }}>
+            <Paloma />
+          </motion.g>
         </>
       )}
     </svg>

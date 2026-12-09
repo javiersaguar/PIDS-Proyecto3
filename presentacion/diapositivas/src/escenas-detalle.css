@@ -10,3 +10,22 @@
   height: 98px;
   pointer-events: none;
 }
+
+.cabecera-con-vineta.grande { grid-template-columns: minmax(0, 1fr) 720px; }
+.vineta-acceso { width: 100%; height: auto; overflow: visible; pointer-events: none; }
+.vineta-rotulo { font-family: var(--fuente); font-weight: 600; letter-spacing: .04em; }
+
+/* Fondo de Roma bajo la red de la lámina de matrices. */
+.mapa-base .base-verde { fill: rgba(46, 110, 104, .1); }
+.mapa-base .base-agua { fill: rgba(90, 150, 160, .28); }
+.mapa-base .base-calle { fill: none; stroke: rgba(91, 80, 72, .14); stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
+.mapa-base .base-rio { fill: none; stroke: rgba(90, 150, 160, .5); stroke-width: 9; stroke-linecap: round; stroke-linejoin: round; }
+.mapa-base .base-muralla { fill: none; stroke: rgba(150, 110, 70, .5); stroke-width: 3.2; stroke-dasharray: 9 5; stroke-linejoin: round; }
+.mapa-base .base-hito { fill: var(--papel); stroke: var(--pizarra); stroke-width: 2; }
+.mapa-base .base-rotulo { font-family: var(--titulos); font-style: italic; font-size: 27px; fill: var(--pizarra); paint-order: stroke; stroke: var(--papel); stroke-width: 6px; stroke-linejoin: round; }
+.mapa .estacion { stroke: var(--papel); stroke-width: 1.5; }
+.mapa-leyenda text { font-family: var(--fuente); font-size: 24px; fill: var(--pizarra); }
+.mapa-leyenda .leyenda-caja { fill: var(--papel); fill-opacity: .82; stroke: var(--linea); }
+.base-atribucion { font-family: var(--fuente); font-size: 18px; fill: var(--tenue); }
+.figura.mapa { position: relative; }
+.figura.mapa .mapa-vivo { position: absolute; inset: 0; width: 100%; height: 100%; will-change: transform; pointer-events: none; }

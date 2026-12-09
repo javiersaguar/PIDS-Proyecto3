@@ -7,6 +7,7 @@ import DATOS from "./datos.json";
 import { CAPITULOS, DIAPOSITIVAS, type Capitulo } from "./diapositivas";
 import type { Datos } from "./tipos";
 import "./navegacion.css";
+import { Monumento, nombreMonumento } from "./telon";
 
 // Las cifras van dentro de la compilación (las reúne scripts/datos.mjs), así el HTML se abre sin servidor.
 const { sol, ...recarga } = DATOS.recarga;
@@ -57,7 +58,8 @@ function BarraCapitulos({ i }: { i: number }) {
   );
 }
 
-// Los arcos siguen al borde del telón según el capítulo de destino.
+// Telón de capítulo: barre en el sentido de la navegación y enseña un monumento de Roma con un
+// patinete que llega rodando y se aparca a su lado.
 function Telon({ capitulo, n }: { capitulo: Capitulo; n: number }) {
   const sentido = useDireccion();
   const izquierda = "inset(0 100% 0 0)";
@@ -70,19 +72,12 @@ function Telon({ capitulo, n }: { capitulo: Capitulo; n: number }) {
       aria-hidden
       initial={{ clipPath: entrada }}
       animate={{ clipPath: [entrada, "inset(0 0% 0 0%)", "inset(0 0% 0 0%)", salida] }}
-      transition={{ duration: 1.24, times: [0, 0.32, 0.62, 1], ease: [0.76, 0, 0.24, 1] }}
+      transition={{ duration: 2.1, times: [0, 0.17, 0.82, 1], ease: [0.76, 0, 0.24, 1] }}
     >
-      <svg className="telon-arcos" viewBox="0 0 1920 1080">
-        <motion.g initial={{ x: -sentido * 72 }} animate={{ x: sentido * 28 }} transition={{ duration: 1.24, ease: SUAVE }}>
-          {[-1, 0, 1, 2, 3, 4].map((vano) => (
-            <g key={vano} transform={`translate(${vano * 500},0)`}>
-              <path d="M0 1080V610a250 250 0 0 1 500 0v470 M22 1080V610a228 228 0 0 1 456 0v470" />
-              <path d="M-20 610H42 M458 610h62 M228 358l-4-25h52l-4 25" />
-            </g>
-          ))}
-        </motion.g>
-      </svg>
-      <motion.small initial={{ x: -sentido * 34 }} animate={{ x: 0 }} transition={{ duration: 0.65, ease: SUAVE }}>Capítulo {romano(n)}</motion.small>
+      <Monumento n={n} sentido={sentido} />
+      <motion.small initial={{ x: -sentido * 34, opacity: 0 }} animate={{ x: 0, opacity: 0.8 }} transition={{ duration: 0.65, ease: SUAVE }}>
+        Capítulo {romano(n)} · {nombreMonumento(n)}
+      </motion.small>
       <motion.b initial={{ x: sentido * 64 }} animate={{ x: 0 }} transition={{ duration: 0.8, ease: SUAVE }}>{capitulo}</motion.b>
     </motion.div>
   );

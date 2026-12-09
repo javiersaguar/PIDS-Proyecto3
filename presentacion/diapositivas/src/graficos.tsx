@@ -259,7 +259,60 @@ export function Pareto({ redes, finalistas, elegida, objetivo }: { redes: Datos[
 // Mapa esquemático de las estaciones (sin teselas, para que funcione sin red). Tres modos:
 // «lineas», con las líneas de deseo y patinetes circulando; «anclajes», con el tamaño de cada
 // estación; «fondo», la red tenue y en movimiento detrás de la portada.
-export function MapaRed({ estaciones, lineas, modo, retardo = 0 }: { estaciones: Datos["estaciones"]; lineas: Datos["lineas"]; modo: "lineas" | "anclajes" | "fondo"; retardo?: number }) {
+// Curva suave entre dos estaciones, siempre hacia el mismo lado: las líneas de ida y de vuelta
+// no se tapan y el mapa se lee como un mapa de flujos.
+function arcoOD(ax: number, ay: number, bx: number, by: number) {
+  const largo = Math.hypot(bx - ax, by - ay);
+  const [cx, cy] = [(ax + bx) / 2 - (by - ay) * 0.16, (ay + by) / 2 + (bx - ax) * 0.16];
+  const punto = (t: number) => [(1 - t) ** 2 * ax + 2 * (1 - t) * t * cx + t ** 2 * bx, (1 - t) ** 2 * ay + 2 * (1 - t) * t * cy + t ** 2 * by];
+  return { d: `M${ax.toFixed(1)},${ay.toFixed(1)} Q${cx.toFixed(1)},${cy.toFixed(1)} ${bx.toFixed(1)},${by.toFixed(1)}`, largo, punto };
+}
+
+// Nombres que se escriben a la izquierda de su marca para no chocar con el del vecino.
+const IZQUIERDA = new Set(["Circo Massimo"]);
+
+// Fondo de Roma (OpenStreetMap): parques, Tíber, calles principales, murallas y monumentos.
+function FondoRoma({ fondo, px, py, retardo, rotulos = false }: { fondo: Datos["fondo"]; px: (l: number) => number; py: (l: number) => number; retardo: number; rotulos?: boolean }) {
+  const estatico = useEstatico();
+  const [ox, oy] = fondo.origen, e = fondo.escala;
+  const linea = (l: number[]) => {
+    let d = "";
+    for (let k = 0; k < l.length; k += 2) d += `${k ? "L" : "M"}${px(ox + l[k] * e).toFixed(1)},${py(oy + l[k + 1] * e).toFixed(1)}`;
+    return d;
+  };
+  const poligono = (anillos: number[][]) => anillos.map((a) => linea(a) + "Z").join("");
+  const aparece = (r: number) => ({ initial: estatico ? false : { opacity: 0 }, animate: { opacity: 1 }, transition: { delay: retardo + r, duration: 0.8 } });
+  // Los nombres de los monumentos van en una segunda pasada, encima de las estaciones.
+  if (rotulos)
+    return (
+      <motion.g className="mapa-base" {...aparece(1.2)}>
+        {fondo.etiquetas.map((m) => (
+          <g key={m.nombre} transform={`translate(${px(m.lon).toFixed(1)} ${py(m.lat).toFixed(1)})`}>
+            <path d="M0,-7 L7,0 L0,7 L-7,0 Z" className="base-hito" />
+            <text x={IZQUIERDA.has(m.nombre) ? -12 : 12} y={8} textAnchor={IZQUIERDA.has(m.nombre) ? "end" : "start"} className="base-rotulo">{m.nombre}</text>
+          </g>
+        ))}
+      </motion.g>
+    );
+  return (
+    <g className="mapa-base">
+      <motion.g {...aparece(0)}>
+        {fondo.verde.map((v, i) => <path key={i} d={poligono(v)} className="base-verde" fillRule="evenodd" />)}
+        {fondo.agua.map((v, i) => <path key={i} d={poligono(v)} className="base-agua" fillRule="evenodd" />)}
+        {fondo.principales.map((l, i) => <path key={i} d={linea(l)} className="base-calle" />)}
+      </motion.g>
+      {fondo.rios.map((l, i) => (
+        <motion.path key={i} d={linea(l)} className="base-rio" initial={estatico ? false : { pathLength: 0 }} animate={{ pathLength: 1 }}
+          transition={{ delay: retardo + 0.1, duration: 1.6, ease: SUAVE }} />
+      ))}
+      <motion.g {...aparece(0.3)}>
+        {fondo.murallas.map((l, i) => <path key={i} d={linea(l)} className="base-muralla" />)}
+      </motion.g>
+    </g>
+  );
+}
+
+export function MapaRed({ estaciones, lineas, modo, retardo = 0, fondo }: { estaciones: Datos["estaciones"]; lineas: Datos["lineas"]; modo: "lineas" | "anclajes" | "fondo"; retardo?: number; fondo?: Datos["fondo"] }) {
   const estatico = useEstatico();
   const lon = estaciones.map((e) => e.lon), lat = estaciones.map((e) => e.lat);
   const kx = Math.cos((41.89 * Math.PI) / 180);
@@ -276,22 +329,30 @@ export function MapaRed({ estaciones, lineas, modo, retardo = 0 }: { estaciones:
   const [cx, cy] = [px((x0 + x1) / 2), py((y0 + y1) / 2)];
   const dmax = Math.max(...estaciones.map((e) => Math.hypot(px(e.lon) - cx, py(e.lat) - cy)));
   const conLineas = modo !== "anclajes";
+  const curvas = modo === "lineas";
   const radio = (e: Datos["estaciones"][number]) => (modo === "anclajes" ? 2 + 1.6 * e.anclajes : modo === "fondo" ? 2.5 + 5 * Math.sqrt(e.salidas / smax) : 3 + 9 * Math.sqrt(e.salidas / smax));
-  const viajeros = conLineas && !estatico ? lineas.slice(0, modo === "fondo" ? 90 : 70) : [];
+  const viajeros = conLineas && !estatico ? lineas.slice(0, modo === "fondo" ? 90 : 80) : [];
+  // Con el fondo de Roma la vista se ensancha hasta llenar la caja de la lámina (unos 836 × 780 px).
+  const ancho = fondo && curvas ? H * (836 / 780) : W;
+  const vx = (W - ancho) / 2;
+  // Las estaciones con más salidas laten mientras la lámina está en pantalla.
+  const latidos = curvas && !estatico ? [...estaciones].sort((a, b) => b.salidas - a.salidas).slice(0, 12) : [];
+  const trazo = (l: Datos["lineas"][number]) => {
+    const a = pos.get(l.o)!, b = pos.get(l.d)!;
+    return curvas ? arcoOD(px(a.lon), py(a.lat), px(b.lon), py(b.lat)).d : `M${px(a.lon)},${py(a.lat)} L${px(b.lon)},${py(b.lat)}`;
+  };
   return (
     <div className={`figura mapa mapa-${modo}`}>
-      <svg viewBox={`0 0 ${W} ${H}`}>
+      <svg viewBox={`${vx} 0 ${ancho} ${H}`}>
+        {fondo && curvas && <FondoRoma fondo={fondo} px={px} py={py} retardo={retardo} />}
         {conLineas &&
           [...lineas].reverse().map((l, i) => {
-            const a = pos.get(l.o)!, b = pos.get(l.d)!;
             const f = l.n / nmax;
             return (
-              <motion.line
+              <motion.path
                 key={i}
-                x1={px(a.lon)}
-                y1={py(a.lat)}
-                x2={px(b.lon)}
-                y2={py(b.lat)}
+                d={trazo(l)}
+                fill="none"
                 stroke="var(--azul)"
                 strokeOpacity={0.15 + 0.6 * f}
                 strokeWidth={1 + 6 * f}
@@ -316,7 +377,7 @@ export function MapaRed({ estaciones, lineas, modo, retardo = 0 }: { estaciones:
             />
           );
         })}
-        {viajeros.map((l, i) => {
+        {!curvas && viajeros.map((l, i) => {
           const a = pos.get(l.o)!, b = pos.get(l.d)!;
           const [ax, ay, bx, by] = [px(a.lon), py(a.lat), px(b.lon), py(b.lat)];
           const ida = azar(i) > 0.5;
@@ -340,7 +401,50 @@ export function MapaRed({ estaciones, lineas, modo, retardo = 0 }: { estaciones:
             />
           );
         })}
+        {fondo && curvas && <FondoRoma fondo={fondo} px={px} py={py} retardo={retardo} rotulos />}
+        {fondo && curvas && (
+          <g className="mapa-leyenda" transform={`translate(${vx + 26} ${H - 150})`}>
+            <rect x={-14} y={-34} width={470} height={160} rx={10} className="leyenda-caja" />
+            <circle cx={12} cy={0} r={10} className="estacion" />
+            <text x={36} y={8}>estación · tamaño según salidas</text>
+            <path d="M0,48 Q12,36 26,46" fill="none" stroke="var(--azul)" strokeWidth={5} strokeLinecap="round" strokeOpacity={0.7} />
+            <text x={36} y={54}>par origen-destino · grosor según viajes</text>
+            <circle cx={12} cy={94} r={6} className="patinete" />
+            <text x={36} y={102}>patinete en marcha</text>
+          </g>
+        )}
+        {fondo && curvas && <text x={vx + ancho - 16} y={H - 14} textAnchor="end" className="base-atribucion">© OpenStreetMap</text>}
       </svg>
+      {curvas && !estatico && (
+        // Capa propia con animación SVG nativa (animateMotion): moverlo todo desde JavaScript obligaba a
+        // repintar el mapa entero en cada fotograma. Los tiempos cuentan desde que se monta la lámina.
+        <svg viewBox={`${vx} 0 ${ancho} ${H}`} className="mapa-vivo" aria-hidden>
+          {latidos.map((e, i) => {
+            const r0 = radio(e), ciclo = 3.2, inicio = retardo + 1.6 + 0.27 * i;
+            return (
+              <circle key={e.id} cx={px(e.lon)} cy={py(e.lat)} r={r0} fill="none" stroke="var(--azul)" strokeWidth={2.5} opacity={0}>
+                <animate attributeName="r" values={`${r0};${r0 + 30};${r0 + 30}`} keyTimes="0;0.75;1" dur={`${ciclo}s`} begin={`${inicio}s`} repeatCount="indefinite" />
+                <animate attributeName="opacity" values="0.55;0;0" keyTimes="0;0.75;1" dur={`${ciclo}s`} begin={`${inicio}s`} repeatCount="indefinite" />
+              </circle>
+            );
+          })}
+          {viajeros.map((l, i) => {
+            const a = pos.get(l.o)!, b = pos.get(l.d)!;
+            const arco = arcoOD(px(a.lon), py(a.lat), px(b.lon), py(b.lat));
+            const ida = azar(i) > 0.5;
+            const viaje = 1.6 + arco.largo / 160, pausa = 0.6 + 2.4 * azar(i + 200), ciclo = viaje + pausa, f = viaje / ciclo;
+            const inicio = retardo + 1.8 + 4 * azar(i + 100);
+            return [0, 0.09].map((retraso, s) => (
+              <circle key={`${i}-${s}`} r={s ? 2.7 : 4.5} className="patinete" opacity={0}>
+                <animateMotion path={arco.d} keyPoints={ida ? "0;1;1" : "1;0;0"} keyTimes={`0;${f.toFixed(3)};1`} calcMode="linear"
+                  dur={`${ciclo.toFixed(2)}s`} begin={`${(inicio + retraso).toFixed(2)}s`} repeatCount="indefinite" />
+                <animate attributeName="opacity" values={s ? "0;0.45;0.45;0;0" : "0;1;1;0;0"} keyTimes={`0;${(0.1 * f).toFixed(3)};${(0.9 * f).toFixed(3)};${f.toFixed(3)};1`}
+                  dur={`${ciclo.toFixed(2)}s`} begin={`${(inicio + retraso).toFixed(2)}s`} repeatCount="indefinite" />
+              </circle>
+            ));
+          })}
+        </svg>
+      )}
     </div>
   );
 }

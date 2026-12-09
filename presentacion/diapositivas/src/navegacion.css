@@ -13,3 +13,10 @@
   position: absolute; inset: -2% -1.5% 2% -1%; border-radius: 4px; pointer-events: none;
   background: linear-gradient(90deg, var(--azul), var(--sol));
 }
+
+/* Telón de capítulo: el monumento ocupa la parte de arriba y el nombre del capítulo, la de abajo. */
+.telon { gap: 6px; }
+.telon-monumento { width: 1060px; height: auto; overflow: visible; margin-top: -40px; }
+.telon b { line-height: 1; }
+.telon .corriente { animation: corriente 0.9s linear infinite; }
+@keyframes corriente { to { stroke-dashoffset: -22; } }

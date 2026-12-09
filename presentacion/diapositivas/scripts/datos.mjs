@@ -366,6 +366,64 @@ const datos = {
   },
 };
 
+// Fondo del mapa de la lámina de matrices: el Tíber, las murallas Aurelianas, las calles
+// principales y los parques de la base de OpenStreetMap que ya usa la web (frontend/public/demo),
+// recortados a la zona de las estaciones (con margen a los lados, que la lámina enseña más ancha)
+// y simplificados a algo menos de un píxel, para que el HTML no crezca de más.
+function fondoRoma() {
+  const base = JSON.parse(readFileSync(join(RAIZ, "frontend", "public", "demo", "base", "roma.json"), "utf8"));
+  const [ox, oy] = base.origen, e = base.escala;
+  const lon = datos.estaciones.map((s) => s.lon), lat = datos.estaciones.map((s) => s.lat);
+  const caja = [(Math.min(...lon) - 0.045 - ox) / e, (Math.min(...lat) - 0.006 - oy) / e,
+    (Math.max(...lon) + 0.045 - ox) / e, (Math.max(...lat) + 0.006 - oy) / e];
+  const dentro = (x, y) => x >= caja[0] && x <= caja[2] && y >= caja[1] && y <= caja[3];
+  // Douglas-Peucker sobre una lista plana [x, y, x, y, ...].
+  const simplifica = (pts, tol = 15) => {
+    const n = pts.length / 2;
+    if (n <= 2) return pts;
+    const guarda = new Uint8Array(n); guarda[0] = guarda[n - 1] = 1;
+    const pila = [[0, n - 1]];
+    while (pila.length) {
+      const [i, j] = pila.pop();
+      const [ax, ay, bx, by] = [pts[2 * i], pts[2 * i + 1], pts[2 * j], pts[2 * j + 1]];
+      const largo = Math.hypot(bx - ax, by - ay) || 1;
+      let peor = -1, dmax = 0;
+      for (let k = i + 1; k < j; k++) {
+        const d = Math.abs((bx - ax) * (ay - pts[2 * k + 1]) - (ax - pts[2 * k]) * (by - ay)) / largo;
+        if (d > dmax) { dmax = d; peor = k; }
+      }
+      if (dmax > tol) { guarda[peor] = 1; pila.push([i, peor], [peor, j]); }
+    }
+    return pts.filter((_, q) => guarda[q >> 1]);
+  };
+  // Trozos de cada línea que caen dentro de la caja.
+  const recorta = (lineas) => lineas.flatMap((l) => {
+    const trozos = []; let actual = [];
+    for (let k = 0; k < l.length; k += 2) {
+      if (dentro(l[k], l[k + 1])) actual.push(l[k], l[k + 1]);
+      else { if (actual.length >= 4) trozos.push(actual); actual = []; }
+    }
+    if (actual.length >= 4) trozos.push(actual);
+    return trozos.map((tr) => simplifica(tr));
+  });
+  const cajaDe = (anillo) => {
+    const xs = anillo.filter((_, k) => k % 2 === 0), ys = anillo.filter((_, k) => k % 2 === 1);
+    return [Math.min(...xs), Math.min(...ys), Math.max(...xs), Math.max(...ys)];
+  };
+  const toca = ([a, b, c, d]) => a <= caja[2] && c >= caja[0] && b <= caja[3] && d >= caja[1];
+  const poligonos = (lista, minimo) => lista
+    .filter((pol) => { const k = cajaDe(pol[0]); return toca(k) && (k[2] - k[0]) * (k[3] - k[1]) >= minimo; })
+    .map((pol) => pol.map((anillo) => simplifica(anillo)));
+  const etiquetas = base.etiquetas.filter((x) => x.tipo === "monumento" && dentro((x.lon - ox) / e, (x.lat - oy) / e))
+    .map((x) => ({ nombre: x.nombre, lon: x.lon, lat: x.lat }));
+  return {
+    origen: base.origen, escala: e, atribucion: base.atribucion,
+    rios: recorta(base.rios), murallas: recorta(base.murallas), principales: recorta(base.principales),
+    agua: poligonos(base.agua, 0), verde: poligonos(base.verde, 220 * 220), etiquetas,
+  };
+}
+datos.fondo = fondoRoma();
+
 const salida = join(dirname(fileURLToPath(import.meta.url)), "..", "src", "datos.json");
 mkdirSync(dirname(salida), { recursive: true });
 writeFileSync(salida, JSON.stringify(datos));

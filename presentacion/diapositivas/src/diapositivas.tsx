@@ -7,7 +7,7 @@ import { motion, useReducedMotion } from "motion/react";
 import { Aparece, Contador, useDireccion, useEstatico } from "./animacion";
 import { EstacionColiseo } from "./coliseo";
 import { Cargadores, Criterio84, DiaEstacion, ModelosConsumo, Optimizacion, PanelesRed, Transporte } from "./escenas";
-import { VinetaResumen } from "./vinetas";
+import { VinetaAcceso, VinetaResumen } from "./vinetas";
 import { CurvaFlota, Embudo, MapaRed } from "./graficos";
 import { DemoEnVivo } from "./demo";
 import type { Datos } from "./tipos";
@@ -273,7 +273,7 @@ export const DIAPOSITIVAS: Diapositiva[] = [
           </Texto>
           <Cifras items={[[c(d, "od_pares"), "pares origen-destino con viajes"], [`${c(d, "od_top20_pct")} %`, "de los viajes en los 20 pares más frecuentes"]]} />
         </div>
-        <Escena><MapaRed estaciones={d.estaciones} lineas={d.lineas} modo="lineas" retardo={0.2} /></Escena>
+        <Escena><MapaRed estaciones={d.estaciones} lineas={d.lineas} modo="lineas" retardo={0.2} fondo={d.fondo} /></Escena>
       </div>
     ),
   },
@@ -487,7 +487,7 @@ export const DIAPOSITIVAS: Diapositiva[] = [
       const mas = (k: "atendidos" | "flota" | "anclajes" | "estaciones") => [num(m90[k] - actual[k]), num(m95[k] - actual[k])];
       return (
         <div className="una-columna">
-          <div className="cabecera-con-vineta"><Titular texto="Otro criterio, *otra red.*" /><VinetaResumen tipo="acceso" /></div>
+          <div className="cabecera-con-vineta grande"><Titular texto="Otro criterio, *otra red.*" /><VinetaAcceso /></div>
           <Tres items={[
             {
               rotulo: "Andando", cifra: `${celda84(d, "pie", 400)} o ${celda84(d, "pie", 500)}`, unidad: "estaciones",
