@@ -1303,6 +1303,82 @@ def cifras() -> dict[str, str]:
         "rent_anclajes_medios": num(final.anclajes / final.estaciones, 1),
         "rent_subida_minuto_pct": num(100 * (par.minuto_roma_eur / par.minuto_piloto_eur - 1)),
     }
+
+    # Frecuencia del rebalanceo (T128).
+    fr = leer("movilidad/T128_frecuencias.csv")
+    medias = fr.groupby(["cada", "esfuerzo"]).pct_atendidos_cubiertos.mean()
+    dia, nunca = fila(fr, cada=1), fila(fr, esfuerzo="nunca")
+    sem = fr[fr.cada.eq(7) & fr.esfuerzo.eq("semanal")]
+    mejor = sem.loc[sem.n_atendido.idxmax()]
+    assert mejor.primera == leer("movilidad/T128_parametros.csv").primera_semanal.item()
+    curva_f = leer("movilidad/T128_rediseno_curva.csv")
+    est_f = leer("movilidad/T128_rediseno_estaciones.csv")
+    bat = leer("movilidad/T128_baterias.csv").set_index("caso")
+    cos = leer("movilidad/T128_costes.csv").set_index("version")
+    adoptada, rediseno = cos.loc["semanal_red_adoptada"], cos.loc["semanal_rediseno"]
+    c |= {f"frec_{cada}_{esfuerzo}_pct": num(v, 1) for (cada, esfuerzo), v in medias.items() if cada > 1}
+    c |= {
+        "frec_nunca_pct": num(nunca.pct_atendidos_cubiertos, 1), "frec_dia_pct": num(dia.pct_atendidos_cubiertos, 1),
+        "frec_sem_noche": mejor.noche, "frec_sem_pct": num(mejor.pct_atendidos_cubiertos, 1),
+        "frec_sem_min_pct": num(fr[fr.cada.eq(7)].pct_atendidos_cubiertos.min(), 1),
+        "frec_sem_perdidos": num(dia.n_atendido - mejor.n_atendido),
+        "frec_sem_puntos": num(dia.pct_atendidos_cubiertos - mejor.pct_atendidos_cubiertos, 1),
+        "frec_dia_sin_patinete": num(dia.n_sin_patinete), "frec_sem_sin_patinete": num(mejor.n_sin_patinete),
+        "frec_dia_sin_anclaje": num(dia.n_sin_anclaje), "frec_sem_sin_anclaje": num(mejor.n_sin_anclaje),
+        "frec_dia_peor_semana": num(dia.peor_semana_pct, 1), "frec_sem_peor_semana": num(mejor.peor_semana_pct, 1),
+        "frec_dia_movidos": num(dia.patinetes_movidos), "frec_sem_movidos": num(mejor.patinetes_movidos),
+        "frec_dia_km": num(dia.km_rebalanceo), "frec_sem_km": num(mejor.km_rebalanceo),
+        "frec_red_anclajes": num(est_f.anclajes_semanal.sum()),
+        "frec_red_anclajes_mas": num(est_f.anclajes_semanal.sum() - est_f.anclajes_diario.sum()),
+        "frec_red_stock": num(est_f.stock_diseno_semanal.sum()),
+        "frec_red_anc_max": num(est_f.anclajes_semanal.max()), "frec_dia_anc_max": num(est_f.anclajes_diario.max()),
+        "frec_red_flota_mas": num(curva_f.flota.iloc[-1] - curva_f.flota.iloc[0]),
+        "frec_red_flota": num(curva_f.flota.iloc[-1]), "frec_red_pct": num(curva_f.pct_atendidos_cubiertos.iloc[-1], 1),
+        "frec_red_400_pct": num(curva_f.pct_atendidos_cubiertos.iloc[0], 1),
+        "frec_bat_sin": num(bat.n_sin_bateria.max()),
+        "frec_bat_dia": num(bat.at["diario", "salida_p_baja_pct"], 1),
+        "frec_bat_sem": num(bat.at["semanal_red_adoptada", "salida_p_baja_pct"], 1),
+        "frec_bat_red": num(bat.at["semanal_rediseno", "salida_p_baja_pct"], 1),
+        "frec_col_dia": num(bat.at["diario", "colosseo_demanda_kwh"], 2),
+        "frec_col_sem": num(bat.at["semanal_red_adoptada", "colosseo_demanda_kwh"], 2),
+        "frec_col_red": num(bat.at["semanal_rediseno", "colosseo_demanda_kwh"], 2),
+        "frec_col_red_kwh": num(bat[[c_ for c_ in bat if c_.endswith("_red_kwh")]].to_numpy().max()),
+        "frec_cos_reparto_k": num(cos.at["diario", "furgonetas_y_personal_eur"] / 1e3),
+        "frec_cos_ahorro_k": num(adoptada.ahorro_max_eur / 1e3),
+        "frec_cos_ingresos_k": num((cos.at["diario", "ingresos_anio_eur"] - adoptada.ingresos_anio_eur) / 1e3),
+        "frec_cos_viajes_k": num((cos.at["diario", "viajes_anio"] - adoptada.viajes_anio) / 1e3, 1),
+        "frec_cos_sem_mejora_k": num(adoptada.saldo_frente_diario_eur / 1e3),
+        "frec_cos_red_peor_k": num(-rediseno.saldo_frente_diario_eur / 1e3),
+        "frec_cos_red_anual_k": num((rediseno.coste_anual_eur - cos.at["diario", "coste_anual_eur"]) / 1e3),
+        "frec_cos_red_inv_k": num((rediseno.inversion_eur - cos.at["diario", "inversion_eur"]) / 1e3),
+    }
+
+    # Venta del excedente fotovoltaico (T129).
+    rv = leer("estacion_recarga/T129_resumen.csv").set_index("precio")
+    precios = leer("estacion_recarga/T129_precios.csv").set_index("precio").eur_mwh
+    ev = leer("estacion_recarga/T129_estaciones.csv").precio_equilibrio_eur_mwh
+    cv = leer("estacion_recarga/T129_cota.csv").precio_equilibrio_eur_mwh
+    colv = leer("estacion_recarga/T129_colosseo.csv").set_index("produccion")
+    c |= {
+        "venta_minimo": num(precios["minimo_gse"], 1), "venta_pun": num(precios["pun_2025"], 2),
+        "venta_sitio": num(rv.at["minimo_gse", "estaciones_con_sitio"]),
+        "venta_minimo_estaciones": num(rv.at["minimo_gse", "estaciones_con_paneles"]),
+        "venta_pun_estaciones": num(rv.at["pun_2025", "estaciones_con_paneles"]),
+        "venta_pun_modulos": num(rv.at["pun_2025", "modulos"]),
+        "venta_pun_mwh": num(rv.at["pun_2025", "vendido_kwh"] / 1e3, 1),
+        "venta_pun_ingreso": num(rv.at["pun_2025", "venta_eur"]),
+        "venta_pun_saldo": num(rv.at["pun_2025", "saldo_eur"]),
+        "venta_eq_min": num(ev.min()), "venta_eq_mediana": num(ev.median()), "venta_eq_max": num(ev.max()),
+        "venta_cota_minimo": num(rv.at["minimo_gse", "cota_compensan_de_128"]),
+        "venta_cota_pun": num(rv.at["pun_2025", "cota_compensan_de_128"]),
+        "venta_cota_eq_max": num(cv.max()),
+        "venta_col_kwh": num(colv.at["referencia", "vertido_kwh"]),
+        "venta_col_pct": num(colv.at["referencia", "vertido_pct"]),
+        "venta_col_baja_kwh": num(colv.at["baja", "vertido_kwh"]),
+        "venta_col_min_eur": num(colv.at["referencia", "ingreso_minimo_gse_eur"]),
+        "venta_col_pun_eur": num(colv.at["referencia", "ingreso_pun_2025_eur"]),
+        "venta_col_baja_min_eur": num(colv.at["baja", "ingreso_minimo_gse_eur"]),
+    }
     return c
 
 
@@ -1525,6 +1601,51 @@ def tablas_rentabilidad() -> dict[str, str]:
             "tabla_rentabilidad_partidas": "\n".join(lineas) + FIN_TABLA}
 
 
+VERSIONES_FRECUENCIA = {"diario": "Cada noche, red adoptada", "semanal_red_adoptada": "Semanal, red adoptada",
+                        "semanal_rediseno": "Semanal, rediseño"}
+PRECIOS_VENTA = {"sin_venta": "Sin venta (T109 y T117)", "minimo_gse": "Mínimo garantizado del GSE, 2026",
+                 "pun_2025": "PUN medio de 2025"}
+
+
+def tablas_frecuencia() -> dict[str, str]:
+    """Rebalanceo cada varias noches (T128): medias sobre las noches de inicio y versiones semanales."""
+    fr = leer("movilidad/T128_frecuencias.csv")
+    filas = []
+    for (cada, _), t in fr.groupby(["cada", "esfuerzo"], sort=False):
+        etiqueta = {0: "Nunca", 1: "Cada noche"}.get(cada, f"Cada {cada} noches")
+        p = t.pct_atendidos_cubiertos
+        rango = "--" if len(t) == 1 else f"{num(p.min(), 1)}--{num(p.max(), 1)}"
+        filas.append(" & ".join([
+            etiqueta, num(t.rebalanceo_max.iloc[0]), num(p.mean(), 1), rango, num(t.peor_semana_pct.min(), 1),
+            num(t.n_sin_patinete.mean()), num(t.n_sin_anclaje.mean()), num(t.patinetes_movidos.mean()),
+            num(t.km_rebalanceo.mean())]) + r" \\")
+    bat = leer("movilidad/T128_baterias.csv").set_index("caso")
+    cos = leer("movilidad/T128_costes.csv").set_index("version")
+    versiones = []
+    for clave, etiqueta in VERSIONES_FRECUENCIA.items():
+        b, k = bat.loc[clave], cos.loc[clave]
+        frente = "--" if clave == "diario" else num(k.saldo_frente_diario_eur / 1e3)
+        versiones.append(" & ".join([
+            etiqueta, num(k.anclajes), num(k.flota), num(k.pct_atendidos_cubiertos, 1), num(b.n_sin_bateria),
+            num(b.salida_p_baja_pct, 1), num(b.colosseo_demanda_kwh, 2), num(k.saldo_anio_eur / 1e3), frente]) + r" \\")
+    return {"tabla_frecuencia": "\n".join(filas) + FIN_TABLA,
+            "tabla_frecuencia_versiones": "\n".join(versiones) + FIN_TABLA}
+
+
+def tabla_venta() -> dict[str, str]:
+    """Paneles en las estaciones conectadas cuando se vende el excedente (T129)."""
+    rv = leer("estacion_recarga/T129_resumen.csv").set_index("precio")
+    assert list(rv.index) == list(PRECIOS_VENTA), "Faltan precios en la tabla"
+    filas = []
+    for clave, etiqueta in PRECIOS_VENTA.items():
+        r = rv.loc[clave]
+        precio = "--" if clave == "sin_venta" else num(r.eur_mwh, 2 if clave == "pun_2025" else 1)
+        filas.append(" & ".join([
+            etiqueta, precio, num(r.estaciones_con_paneles), num(r.modulos), num(r.vendido_kwh / 1e3, 1),
+            num(r.venta_eur), num(r.saldo_eur), num(r.cota_compensan_de_128)]) + r" \\")
+    return {"tabla_venta": "\n".join(filas) + FIN_TABLA}
+
+
 POLITICAS_CARGA = {
     "compartidos": "Cola por orden de llegada", "prioridad": "Prioridad sin interrumpir",
     "prioridad_interrumpe": "Prioridad que interrumpe", "reparto_2": "Reparto entre 2",
@@ -1575,7 +1696,7 @@ def main() -> None:
     (SALIDA / "tabla_stock_dia.tex").write_text(cabecera + tabla_stock_dia(), encoding="utf-8", newline="\n")
     (SALIDA / "tabla_alternativas.tex").write_text(cabecera + tabla_alternativas(), encoding="utf-8", newline="\n")
     for nombre, contenido in (tablas_anexo_solar() | tablas_politicas_carga() | tablas_coste_sistema()
-                             | tablas_rentabilidad()).items():
+                             | tablas_rentabilidad() | tablas_frecuencia() | tabla_venta()).items():
         (SALIDA / f"{nombre}.tex").write_text(cabecera + contenido, encoding="utf-8", newline="\n")
     print(f"Cifras y tablas escritas en {SALIDA}")
 

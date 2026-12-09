@@ -806,6 +806,21 @@ dimensionado anterior se hizo con la regla por déficit, que es la peor de las d
 de beneficio el servicio queda algo por encima de lo calculado. Sin ningún rebalanceo solo se
 atenderían \cifra{cierre_sin_reb_atendidos} viajes, \cifra{cierre_atendidos} con él.
 
+\textbf{¿Hace falta rebalancear cada noche?} Sí. Se repite febrero rebalanceando cada 2, 3, 4 y 7
+noches (anexo~\ref{anx:frecuencia}). Cada dos noches ya se baja al
+\cifra{frec_2_semanal_pct}\pc{} de los viajes cubiertos. Una vez por semana, con la mejor noche
+(el \cifra{frec_sem_noche}) y hasta siete veces más patinetes esa noche, se atiende el
+\cifra{frec_sem_pct}\pc{}, frente al \cifra{frec_dia_pct}\pc{} de cada noche y el
+\cifra{frec_nunca_pct}\pc{} sin rebalanceo. Son \cifra{frec_sem_perdidos} viajes menos al mes,
+sobre todo porque la estación de salida está vacía. Mover más patinetes esa noche apenas ayuda,
+porque en una semana las estaciones descompensadas se vacían o se llenan y pierden viajes igual.
+Para volver al \cifra{inv_objetivo}\pc{} con un rebalanceo semanal harían falta
+\cifra{frec_red_anclajes} anclajes y \cifra{frec_red_flota} patinetes. Las baterías no son el
+problema, porque ningún viaje se pierde por batería y la estación solar de Via del Colosseo sigue sin necesitar la red. Con la red
+actual, rebalancear una vez por semana mejora el saldo como mucho \cifra{frec_cos_sem_mejora_k}\,000~€
+al año, y el rediseño cuesta \cifra{frec_cos_red_peor_k}\,000~€ al año más aunque los anclajes
+nuevos fueran gratis. \textbf{Se mantiene el rebalanceo diario.}
+
 \textbf{La batería de los patinetes.} También se sigue la batería de cada patinete durante el
 mes. Si el patinete carga mientras está en el anclaje y no se alquila con menos del
 \cifra{consumo_reserva}\pc{}, no se pierde ningún viaje por falta de batería. Es lógico, porque
@@ -1068,6 +1083,14 @@ tardaría unos \cifra{paneles_amort} años en recuperar los \cifra{paneles_inver
 que dura \cifra{paneles_vida}. Para que compensara, la luz tendría que costar
 \cifra{fv_red_mejor_tarifa}~€/kWh en vez de \cifra{paneles_tarifa}.
 
+\textbf{¿Y vendiendo lo que sobra?} Los paneles vierten a la red la mayor parte de lo que
+producen. Al precio mínimo que garantiza el GSE, \cifra{venta_minimo}~€/MWh \cite{gse2026pmg},
+siguen sin pagarse en ninguna estación, porque harían falta al menos \cifra{venta_eq_min}~€/MWh.
+Al precio medio del mercado de 2025, \cifra{venta_pun}~€/MWh \cite{gme2026}, se pagarían en
+\cifra{venta_pun_estaciones} de las \cifra{venta_sitio} estaciones con sitio, pero ganarían
+\cifra{venta_pun_saldo}~€ al año entre todas, y esa media es una cota alta, porque en las horas
+de sol el precio suele ser más bajo (anexo~\ref{anx:venta}).
+
 \textbf{Decisión.} Todas las estaciones se conectan a la red eléctrica, salvo la de
 Via del Colosseo, que lleva el panel y la batería porque lo pide el enunciado. El
 anexo~\ref{anx:solar-red} recoge el mapa de sombras, la comparación con PVGIS y el precio de la
@@ -1205,6 +1228,14 @@ A cambio, atiende el \cifra{rent_corrales_pct}\pc{} de los viajes en lugar del
 \cifra{rent_actual_pct}\pc{}, y supone que subir la tarifa no reduce la demanda. \textbf{Es una
 alternativa para un operador que tenga que pagarse solo; la red elegida no cambia.}
 
+\textbf{Rebalanceo y venta de energía.} El rebalanceo tiene que ser diario. Una vez por semana se
+pierden \cifra{frec_sem_perdidos} viajes al mes (del \cifra{frec_dia_pct}\pc{} al
+\cifra{frec_sem_pct}\pc{} de los cubiertos), y recuperarlos pide \cifra{frec_red_anclajes_mas}
+anclajes y \cifra{frec_red_flota_mas} patinetes más, que cuestan más de lo que se ahorra en
+furgonetas (anexo~\ref{anx:frecuencia}). Vender el excedente de los paneles al precio garantizado
+no hace rentable ninguna estación, y en Via del Colosseo daría unos \cifra{venta_col_min_eur}~€ al
+año a cambio de conectarla a la red (anexo~\ref{anx:venta}).
+
 \textbf{Cubrir más viajes.} Si se aceptan 500~m andando, cubrir el 90\pc{} de los viajes en lugar
 del 84\pc{} necesita \cifra{alt_124_dk} estaciones, \cifra{alt_124_da} anclajes y
 \cifra{alt_124_df} patinetes más, y gana \cifra{alt_124_margen}~€ al año. Aunque solo se
@@ -1336,6 +1367,8 @@ para que el óptimo no quede en el borde.
     Carga compartida y fotovoltaica de la red & \nb{estacion_recarga/T105_T106_carga_red_anual.ipynb}, \nb{T107_T110_solar_red_anual.ipynb}, \nb{politicas_carga.py} y \nb{cota_paneles.py} \\
     Coste del sistema y red a 300~m & \nb{movilidad/coste_sistema.py} y \nb{movilidad/pie300_separacion.py} \\
     Versión cerca de la rentabilidad & \nb{movilidad/rentabilidad.py} \\
+    Frecuencia del rebalanceo & \nb{movilidad/rebalanceo_frecuencia.py} \\
+    Venta del excedente fotovoltaico & \nb{estacion_recarga/venta_excedentes.py} \\
     \bottomrule
   \end{tabularx}
 \end{table}
@@ -2471,5 +2504,185 @@ El sistema solo se acerca a la rentabilidad si deja de diseñarse para el servic
 corrales atiende el \cifra{rent_corrales_pct}\pc{} de los viajes en lugar del
 \cifra{rent_actual_pct}\pc{}, con un margen pequeño que depende de la tarifa. La red elegida, que
 atiende el \cifra{inv_objetivo}\pc{} de los viajes cubiertos, sigue necesitando dinero público.
+
+\clearpage
+\section{Frecuencia del rebalanceo}\label{anx:frecuencia}
+El diseño rebalancea cada noche hasta \cifra{rebalanceo_base} patinetes. Este anexo comprueba qué
+pasa si se rebalancea menos a menudo, con el mismo simulador que la curva de flota.
+
+\textbf{Método.}
+\begin{itemize}
+  \item Red adoptada, con \cifra{cierre_anc} anclajes y \cifra{flota_min} patinetes, y febrero
+        viaje a viaje. Se rebalancea cada 1, 2, 3, 4 y 7 noches y se prueban todas las noches de
+        inicio posibles.
+  \item Dos esfuerzos. El \emph{mismo camión} mueve hasta \cifra{rebalanceo_base} patinetes la
+        noche que toca. El \emph{mismo esfuerzo semanal} mueve hasta \cifra{rebalanceo_base} por
+        cada noche del periodo, es decir, 700 si se rebalancea una vez por semana.
+  \item Rediseño semanal. Stock y anclajes por estación con el método y el cuantil
+        (\cifra{inv_cuantil}) del apartado~\ref{sec:inventario}, pero con periodos de una semana entre
+        rebalanceos en lugar de un día y sin quitar anclajes a ninguna estación. Después se busca,
+        de 25 en 25, la menor flota que llega al \cifra{inv_objetivo}\pc{}.
+  \item Baterías. Cada versión se repite con la carga en las estaciones, un cargador por estación y
+        cola por orden de llegada (anexo~\ref{anx:politicas-carga}), y con su demanda se rehace el
+        balance de febrero de Via del Colosseo.
+  \item Coste. Modelo del anexo~\ref{anx:coste}. Las furgonetas y sus operarios se reducen en
+        proporción a los patinetes que dejan de moverse, como si solo sirvieran para rebalancear, lo
+        que da una cota alta del ahorro. Los anclajes nuevos no tienen precio publicado y cuentan
+        como gratis.
+\end{itemize}
+
+\begin{table}[!htb]
+  \centering\small
+  \caption[Rebalanceo cada varias noches]{Rebalanceo cada varias noches con la red adoptada, en
+  febrero. Medias sobre las noches de inicio. El rango va de la peor a la mejor noche de inicio y
+  la peor semana es la peor de todas ellas.}\label{tab:frecuencia}
+  \begin{tabular}{@{}lrrrrrrrr@{}}
+    \toprule
+    Rebalanceo & \makecell{Patinetes\\por noche} & \makecell{Atendidos\\(\%)} & \makecell{Rango\\(\%)}
+    & \makecell{Peor\\semana (\%)} & \makecell{Sin\\patinete} & \makecell{Sin\\anclaje} & Movidos & km \\
+    \midrule
+    \input{generado/tabla_frecuencia}
+  \end{tabular}
+\end{table}
+
+\begin{figure}[!htb]
+  \centering
+  \graficaajustada{.98}{5.5cm}{T128_rebalanceo}
+  \caption[Frecuencia del rebalanceo]{Izquierda, viajes cubiertos atendidos según cada cuántas
+  noches se rebalancea; la banda va de la peor a la mejor noche de inicio. Derecha, flota del
+  rediseño semanal. La línea discontinua es el objetivo del \cifra{inv_objetivo}\pc{}.}\label{fig:frecuencia}
+\end{figure}
+
+\textbf{Resultados.}
+\begin{itemize}
+  \item Cada noche que se salta cuesta servicio. Con el esfuerzo semanal se atiende el
+        \cifra{frec_2_semanal_pct}\pc{} cada dos noches, el \cifra{frec_3_semanal_pct}\pc{} cada tres,
+        el \cifra{frec_4_semanal_pct}\pc{} cada cuatro y el \cifra{frec_7_semanal_pct}\pc{} una vez
+        por semana (tabla~\ref{tab:frecuencia}). La noche de inicio cambia menos de un punto, y la
+        mejor para el rebalanceo semanal es la del \cifra{frec_sem_noche}, con el
+        \cifra{frec_sem_pct}\pc{}.
+  \item Mover más patinetes la noche que toca recupera poco, del \cifra{frec_7_camion_pct}\pc{} al
+        \cifra{frec_7_semanal_pct}\pc{} una vez por semana. Esa noche solo hay unos
+        \cifra{frec_sem_movidos} patinetes que mover al mes, frente a \cifra{frec_dia_movidos} cada
+        noche, porque las estaciones descompensadas se vacían o se llenan a los pocos días y desde
+        entonces pierden viajes.
+  \item Los viajes se pierden sobre todo por estación vacía (\cifra{frec_sem_sin_patinete} frente
+        a \cifra{frec_dia_sin_patinete}) y también por estación llena (\cifra{frec_sem_sin_anclaje}
+        frente a \cifra{frec_dia_sin_anclaje}). En la peor semana se atiende el
+        \cifra{frec_sem_peor_semana}\pc{}, frente al \cifra{frec_dia_peor_semana}\pc{} de cada noche.
+  \item Con periodos de una semana, el método pide \cifra{frec_red_anclajes} anclajes en lugar de
+        \cifra{cierre_anc}, hasta \cifra{frec_red_anc_max} en una estación frente a
+        \cifra{frec_dia_anc_max}, que habría que ver si caben en la acera. Solo con más anclajes y
+        la flota actual se atiende el \cifra{frec_red_400_pct}\pc{}, y hacen falta
+        \cifra{frec_red_flota} patinetes para llegar al \cifra{frec_red_pct}\pc{}.
+\end{itemize}
+
+\begin{table}[!htb]
+  \centering\small
+  \caption[Versiones con rebalanceo semanal]{Rebalanceo semanal (el \cifra{frec_sem_noche}) frente
+  al diseño. La batería al salir es el percentil~5 de la carga con la que se alquilan los
+  patinetes, y Colosseo, la demanda de la estación solar en febrero. El saldo es lo que se ingresa
+  menos el coste anual, con el ahorro máximo en furgonetas, en miles de euros al año.}\label{tab:frecuencia-versiones}
+  \begin{tabular}{@{}lrrrrrrrr@{}}
+    \toprule
+    Versión & Anclajes & Patinetes & \makecell{Atendidos\\(\%)} & \makecell{Sin\\batería}
+    & \makecell{Batería al\\salir (\%)} & \makecell{Colosseo\\(kWh)} & Saldo & \makecell{Frente a\\cada noche} \\
+    \midrule
+    \input{generado/tabla_frecuencia_versiones}
+  \end{tabular}
+\end{table}
+
+\textbf{Baterías y estación solar.} Ningún viaje se pierde por batería en ninguna versión y los
+patinetes salen con casi la misma carga (tabla~\ref{tab:frecuencia-versiones}), porque cargan en
+el anclaje mientras esperan, se rebalancee o no. Rebalancear menos baja un poco la demanda de Via
+del Colosseo, de \cifra{frec_col_dia} a \cifra{frec_col_sem}~kWh en febrero, y en el rediseño se
+queda en \cifra{frec_col_red}~kWh. El panel y la batería del diseño la cubren sin red en todas,
+también con poco sol.
+
+\textbf{Coste.} Con la red actual, rebalancear una vez por semana ahorra como mucho
+\cifra{frec_cos_ahorro_k}\,000~€ al año de los \cifra{frec_cos_reparto_k}\,000~€ de furgonetas y
+operarios, pero se pierden \cifra{frec_cos_viajes_k}\,000 viajes y \cifra{frec_cos_ingresos_k}\,000~€
+de ingresos al año. El saldo mejora como mucho \cifra{frec_cos_sem_mejora_k}\,000~€ y el sistema
+sigue con pérdidas. El rediseño necesita \cifra{frec_cos_red_inv_k}\,000~€ más de inversión, sin
+contar los anclajes, y \cifra{frec_cos_red_anual_k}\,000~€ más al año, sobre todo por los
+patinetes, así que pierde \cifra{frec_cos_red_peor_k}\,000~€ al año más que el diseño aunque los
+anclajes fueran gratis. Por eso se mantiene el rebalanceo diario.
+
+\clearpage
+\section{Venta del excedente fotovoltaico}\label{anx:venta}
+El anexo~\ref{anx:solar-red} valora los paneles solo por la electricidad que la estación deja de
+comprar. Este anexo añade lo que se cobraría por la energía que vierten a la red. Es solo el
+excedente de los paneles, porque los patinetes no devuelven energía a la red.
+
+\textbf{Precios.} En Italia, una instalación renovable de hasta 1~MW puede vender su energía al
+GSE con el \emph{Ritiro Dedicato}. En 2026 el GSE garantiza a la fotovoltaica un mínimo de
+\cifra{venta_minimo}~€/MWh hasta 1\,500\,000~kWh al año, y si los precios zonales de cada hora
+valen más, paga esos \cite{gse2026pmg}. Como referencia alta se toma la media de 2025 del PUN
+Index GME, \cifra{venta_pun}~€/MWh \cite{gme2026}. Es una cota, porque los paneles venden en las
+horas de sol, cuando el precio a menudo es más bajo. Los dos quedan muy por debajo de los
+\cifra{paneles_tarifa}~€/kWh a los que se compra la luz, así que gastar la energía en la estación
+sigue valiendo más que venderla. No se descuenta la tarifa de gestión del GSE.
+
+\textbf{Método.}
+\begin{itemize}
+  \item En las \cifra{venta_sitio} estaciones donde caben paneles según el estudio automático se
+        repite la elección del anexo~\ref{anx:solar-red}, con el balance horario y la sombra de cada
+        una, sumando al ahorro lo que se cobra por el vertido. Se elige la opción con mayor saldo,
+        que puede ser no poner paneles. Sin venta se reproduce la elección original.
+  \item Para cada estación se calcula el precio de venta a partir del cual alguna opción con
+        paneles se paga.
+  \item En las \cifra{red_estaciones} estaciones se repite la cota de T117 con un panel sin sombra.
+        La energía que la estación pide con sol se valora a la tarifa y el resto de la producción,
+        al precio de venta.
+\end{itemize}
+
+\begin{table}[!htb]
+  \centering\small
+  \caption[Venta del excedente fotovoltaico]{Paneles en las \cifra{venta_sitio} estaciones con sitio
+  según el precio de venta del excedente. El saldo es el ahorro más la venta menos el coste anual de
+  los paneles, sumado entre las estaciones que los ponen. La última columna es la cota con un panel
+  sin sombra en las \cifra{red_estaciones} estaciones.}\label{tab:venta}
+  \begin{tabular}{@{}lrrrrrrr@{}}
+    \toprule
+    Precio & €/MWh & \makecell{Estaciones\\con paneles} & Módulos & \makecell{Vendido\\(MWh/año)}
+    & \makecell{Venta\\(€/año)} & \makecell{Saldo\\(€/año)} & \makecell{Cota,\\compensan} \\
+    \midrule
+    \input{generado/tabla_venta}
+  \end{tabular}
+\end{table}
+
+\begin{figure}[!htb]
+  \centering
+  \graficaajustada{.8}{5cm}{T129_venta_excedentes}
+  \caption[Precio de venta de equilibrio]{Precio de venta del excedente a partir del cual se paga
+  alguna opción con paneles en cada estación, ordenado. Las líneas discontinuas son los dos precios
+  de referencia.}\label{fig:venta}
+\end{figure}
+
+\textbf{Resultados.}
+\begin{itemize}
+  \item Al precio garantizado no se pagan paneles en ninguna estación. El precio de equilibrio va
+        de \cifra{venta_eq_min} a \cifra{venta_eq_max}~€/MWh, con una mediana de
+        \cifra{venta_eq_mediana} (figura~\ref{fig:venta}).
+  \item Al PUN medio de 2025 se pagarían \cifra{venta_pun_modulos} módulos en
+        \cifra{venta_pun_estaciones} estaciones, todos sin batería. Venderían
+        \cifra{venta_pun_mwh}~MWh al año por \cifra{venta_pun_ingreso}~€ y ganarían
+        \cifra{venta_pun_saldo}~€ al año entre todas, muy poco frente al coste del sistema.
+  \item La cota sin sombra, que da por gastada en la estación toda la energía que pide con sol,
+        deja \cifra{venta_cota_minimo} estaciones que podrían compensar al precio garantizado y todas
+        al PUN medio, porque ningún equilibrio pasa de \cifra{venta_cota_eq_max}~€/MWh. En las que
+        tienen sitio, el balance horario con sombras no confirma ninguna al precio garantizado.
+  \item Lo que decide es el precio medio de las horas de sol, entre los dos de referencia. Sin la
+        serie horaria del mercado de la zona de Roma no se puede cerrar, pero aun en el mejor caso
+        la venta no cambia el balance económico del sistema.
+\end{itemize}
+
+\textbf{Via del Colosseo.} La estación solar vierte en un año unos \cifra{venta_col_kwh}~kWh, el
+\cifra{venta_col_pct}\pc{} de lo que produce. Venderlos daría \cifra{venta_col_min_eur}~€ al año al
+precio garantizado y \cifra{venta_col_pun_eur}~€ al PUN medio; con poco sol vierte
+\cifra{venta_col_baja_kwh}~kWh y daría \cifra{venta_col_baja_min_eur}~€. Para venderlos habría que
+conectarla a la red, que es justo lo que su diseño evita. Son ingresos del orden del coste anual de
+un solo panel (\cifra{paneles_coste_anual}~€), así que solo merecería la pena si la acometida ya
+existiera.
 
 \end{document}
