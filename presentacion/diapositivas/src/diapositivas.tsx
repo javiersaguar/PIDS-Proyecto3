@@ -6,8 +6,8 @@ import type { ReactNode } from "react";
 import { motion } from "motion/react";
 import { Aparece, Contador, useEstatico } from "./animacion";
 import { EstacionColiseo } from "./coliseo";
-import { Cargadores, Criterio84, DiaEstacion, ModelosConsumo, Optimizacion, PanelesRed, RectaPie, Sombra, Transporte } from "./escenas";
-import { CurvaFlota, DemandaRecarga, Embudo, MapaRed } from "./graficos";
+import { Cargadores, Criterio84, DiaEstacion, ModelosConsumo, Optimizacion, PanelesRed, Transporte } from "./escenas";
+import { CurvaFlota, Embudo, MapaRed } from "./graficos";
 import { DemoEnVivo } from "./demo";
 import type { Datos } from "./tipos";
 import { cifra as c, num, pc, valor as v } from "./tipos";
@@ -249,37 +249,23 @@ export const DIAPOSITIVAS: Diapositiva[] = [
               <li><b>Candidatos.</b> Sitios donde ya se dejaban patinetes.</li>
               <li><b>Optimización exacta.</b> El menor número de estaciones que cubre el {c(d, "objetivo_pct")}&nbsp;% de los viajes (MILP con HiGHS).</li>
               <li><b>Decisión.</b> TOPSIS entre redes de 250, 300 y 350&nbsp;m: la nuestra, primera con pesos iguales.</li>
+              <li><b>Junto al transporte.</b> Cada estación se acerca, como mucho 150&nbsp;m, a la parada de metro, tranvía o autobús más próxima, sin perder viajes.</li>
             </ol>
           </Aparece>
-          <Cifras retardo={1} items={[[pc(v(d, "red_pct")), "de los viajes con estación cerca al salir y al llegar"], [`${c(d, "red_separacion")} m`, "como mínimo entre dos estaciones"]]} />
+          <Cifras retardo={1} items={[
+            [pc(v(d, "red_pct")), "de los viajes con estación cerca al salir y al llegar"],
+            [num(d.decisiones.transporte.junto), `de las ${num(d.red.k)} estaciones, junto a una parada`],
+          ]} />
         </div>
         <Escena>
-          <Optimizacion candidatos={c(d, "ubic_candidatos_h11")} centros={v(d, "ubic_t24_k")} centrosSolape={c(d, "ubic_t24_solape_pct")}
-            conSep={v(d, "red_estaciones")} conSepSolape={c(d, "red_solape_pct")} cota={v(d, "ubic_cota")} separacion={v(d, "red_separacion")} />
+          <div className="pila">
+            <Optimizacion candidatos={c(d, "ubic_candidatos_h11")} centros={v(d, "ubic_t24_k")} centrosSolape={c(d, "ubic_t24_solape_pct")}
+              conSep={v(d, "red_estaciones")} conSepSolape={c(d, "red_solape_pct")} cota={v(d, "ubic_cota")} separacion={v(d, "red_separacion")} />
+            <Transporte mediana={d.decisiones.transporte.mediana_m} />
+          </div>
         </Escena>
       </div>
     ),
-  },
-  {
-    id: "transporte",
-    pregunta: "¿Dónde exactamente?",
-    titulo: "Junto al transporte público",
-    capitulo: "Movilidad",
-    contenido: (d) => {
-      const t = d.decisiones.transporte;
-      return (
-        <div className="dos-columnas">
-          <div>
-            <Titular texto="Donde la gente *sale del metro.*" />
-            <Texto>
-              Cada estación se acerca, como mucho 150&nbsp;m, a la parada de metro, tranvía o autobús más próxima, sin perder viajes.
-            </Texto>
-            <Cifras items={[[num(t.junto), `de las ${num(d.red.k)} estaciones, junto a una parada`], [`${num(t.mediana_m)} m`, "hasta la parada, en la estación típica"]]} />
-          </div>
-          <Escena><Transporte mediana={t.mediana_m} /></Escena>
-        </div>
-      );
-    },
   },
   {
     id: "flota",
@@ -344,7 +330,11 @@ export const DIAPOSITIVAS: Diapositiva[] = [
               </div>
             </dl>
           </Aparece>
-          <Cifras retardo={1} items={[[c(d, "consumo_spearman"), "parecido de A y B al ordenar las estaciones (Spearman)"]]} />
+          <Cifras retardo={1} items={[
+            [`${num(d.consumo.wh_viaje)} Wh`, `por viaje, el ${c(d, "consumo_viaje_bateria_pct")} % de la batería`],
+            [`${num(v(d, "consumo_sim_a"), 1)} kWh`, "al día para toda la flota"],
+            [c(d, "consumo_spearman"), "parecido de A y B al ordenar las estaciones"],
+          ]} />
         </div>
         <Escena>
           <ModelosConsumo whKm={c(d, "consumo_wh_km")}
@@ -355,25 +345,6 @@ export const DIAPOSITIVAS: Diapositiva[] = [
             ]}
             motivo="Es la referencia del enunciado y la que más exige a la red." />
         </Escena>
-      </div>
-    ),
-  },
-  {
-    id: "consumo",
-    pregunta: "¿Cuánta energía hace falta?",
-    titulo: "Consumo: resultados",
-    capitulo: "Consumo",
-    contenido: (d) => (
-      <div className="dos-columnas">
-        <div>
-          <Titular texto="Poca energía, y *de tarde.*" />
-          <Texto>
-            Un viaje gasta el {c(d, "consumo_viaje_bateria_pct")}&nbsp;% de la batería. El {c(d, "carga_feb_sombra_pct")}&nbsp;% de la recarga llega
-            con el sol ya bajo, y ningún viaje se pierde por falta de batería.
-          </Texto>
-          <Cifras items={[[`${num(d.consumo.wh_viaje)} Wh`, "por viaje, de media"], [`${num(v(d, "consumo_sim_a"), 1)} kWh`, "al día para toda la flota"]]} />
-        </div>
-        <Escena><DemandaRecarga r={d.recarga} /></Escena>
       </div>
     ),
   },
@@ -399,77 +370,31 @@ export const DIAPOSITIVAS: Diapositiva[] = [
     ),
   },
   {
-    id: "paneles-red",
-    pregunta: "¿Paneles en todas las estaciones?",
-    titulo: "Fotovoltaica en toda la red",
-    capitulo: "Estaciones",
-    contenido: (d) => (
-      <div className="dos-columnas">
-        <div>
-          <Titular texto="Paneles en todas: *no compensa.*" />
-          <Texto>
-            Sol hora a hora en las {c(d, "fv_red_red")} estaciones, con la sombra de los edificios. Revisada a mano en OpenStreetMap, la marquesina cabría en todas, pero
-            ningún panel se paga con la luz que ahorra: van a la red, salvo la estación autónoma.
-          </Texto>
-          <Cifras items={[
-            [`${c(d, "paneles_amort")} años`, `para recuperar el panel en la mejor estación; dura ${c(d, "paneles_vida")}`],
-            [`${c(d, "fv_red_mejor_tarifa")} €/kWh`, `tendría que costar la luz para que compense (hoy, ${c(d, "paneles_tarifa")})`],
-          ]} />
-        </div>
-        <Escena><PanelesRed estaciones={d.estaciones} elegida={d.emplazamiento.id} nombre={d.emplazamiento.direccion} /></Escena>
-      </div>
-    ),
-  },
-  {
     id: "estacion-solar",
-    pregunta: "¿Cómo es la estación solar?",
+    pregunta: "¿Paneles en las estaciones?",
     titulo: "La estación solar",
     capitulo: "Estaciones",
     contenido: (d) => (
       <div className="dos-columnas">
         <div>
-          <Titular texto="Un panel, una batería, *nada de red.*" />
+          <Titular texto="Paneles en una, *no en todas.*" />
           <Texto>
-            En {d.emplazamiento.direccion}, junto al metro: la candidata con menos sombra. Con un panel y una batería no necesita
-            la red en todo el año, ni con un 40&nbsp;% menos de sol.
+            Sol hora a hora en las {c(d, "fv_red_red")} estaciones, con la sombra de los edificios: en ninguna el panel se paga con la luz
+            que ahorra, así que van a la red. La autónoma, en {d.emplazamiento.direccion}, es la candidata con menos sombra: con un panel
+            y una batería no necesita la red en todo el año, ni con un 40&nbsp;% menos de sol.
           </Texto>
-          <Cifras items={[[`${num(v(d, "rec_t55_kwp") * 1000)} W`, "un panel solar"], [`${c(d, "rec_t55_bat")} kWh`, "de batería"], [`${c(d, "rec_t59_inversion")} €`, "de inversión"]]} />
+          <Cifras items={[
+            [`${c(d, "paneles_amort")} años`, `para recuperar un panel en la mejor estación; dura ${c(d, "paneles_vida")}`],
+            [`${num(v(d, "rec_t55_kwp") * 1000)} W`, "un panel solar en la autónoma"],
+            [`${c(d, "rec_t55_bat")} kWh`, "de batería"],
+          ]} />
         </div>
         <Escena>
           <div className="pila">
-            <Sombra candidatas={d.candidatas} fila={100} />
+            <PanelesRed estaciones={d.estaciones} elegida={d.emplazamiento.id} nombre={d.emplazamiento.direccion} />
             <DiaEstacion dia={d.dia} compacta />
           </div>
         </Escena>
-      </div>
-    ),
-  },
-  {
-    id: "estaciones-cifras",
-    pregunta: "¿Cómo quedan las estaciones?",
-    titulo: "Estaciones en cifras",
-    capitulo: "Estaciones",
-    contenido: (d) => (
-      <div className="una-columna">
-        <Titular texto="Las estaciones, *en cifras.*" />
-        <Aparece retardo={0.4}>
-          <p className="grupo-titulo">Toda la red <span>· {c(d, "fv_red_red")} estaciones con un cargador y conectadas a la red eléctrica</span></p>
-        </Aparece>
-        <Rejilla retardo={0.5} items={[
-          [`${c(d, "alt_pot_estacion")} kW`, "de potencia instalada en toda la red"],
-          [`${c(d, "carga_ano_kwh")} kWh`, "al año para cargar toda la flota"],
-          [`${c(d, "carga_ano_coste")} €`, `de luz al año, a ${c(d, "carga_precio_kwh")} €/kWh`],
-          [`${c(d, "carga_ano_servicio")} %`, "de los viajes cubiertos, servidos en el año simulado"],
-        ]} />
-        <Aparece retardo={0.9}>
-          <p className="grupo-titulo">Estación solar <span>· {d.emplazamiento.direccion}</span></p>
-        </Aparece>
-        <Rejilla retardo={1} items={[
-          [`${num(v(d, "rec_t58_red"))} kWh`, "de la red eléctrica en todo el año"],
-          [`${c(d, "rec_t59_inversion")} €`, "de inversión, sin contar la marquesina"],
-          [`${c(d, "rec_t59_co2")} kg`, "de CO₂ evitados al año"],
-          [`${c(d, "rec_t61_eur_kg")} €`, "por cada kg de CO₂ evitado"],
-        ]} />
       </div>
     ),
   },
@@ -494,7 +419,8 @@ export const DIAPOSITIVAS: Diapositiva[] = [
           },
           {
             rotulo: "Estaciones", cifra: `${c(d, "alt_pot_estacion")} kW`,
-            texto: <>Un cargador en cada estación, conectada a la red. {d.emplazamiento.direccion}, autónoma todo el año con un panel de {num(v(d, "rec_t55_kwp") * 1000)}&nbsp;W y {c(d, "rec_t55_bat")}&nbsp;kWh de batería.</>,
+            texto: <>Un cargador en cada estación: {c(d, "carga_ano_kwh")}&nbsp;kWh y {c(d, "carga_ano_coste")}&nbsp;€ de luz al año. {d.emplazamiento.direccion}, sin red todo
+              el año: {c(d, "rec_t59_inversion")}&nbsp;€ y {c(d, "rec_t59_co2")}&nbsp;kg de CO₂ evitados al año.</>,
           },
         ]} />
         <Aparece retardo={1.2}>
@@ -510,63 +436,31 @@ export const DIAPOSITIVAS: Diapositiva[] = [
     ),
   },
   {
-    id: "a-pie",
-    pregunta: "¿Y si se mide el acceso de otra forma?",
-    titulo: "Alternativas según el acceso",
-    capitulo: "Conclusiones",
-    contenido: (d) => (
-      <div className="dos-columnas">
-        <div>
-          <Titular texto="Otro criterio, *otra red.*" />
-          <Texto>
-            Por las calles cada estación alcanza menos. Estaciones para el {num(d.objetivo)}&nbsp;% de los viajes:
-          </Texto>
-          <Aparece retardo={0.8}>
-            <table className="tabla-simple" aria-label={`Estaciones necesarias para el ${d.objetivo} % de los viajes`}>
-              <thead>
-                <tr><th scope="col" />{[300, 400, 500].map((u) => <th scope="col" key={u}>{u}&nbsp;m</th>)}</tr>
-              </thead>
-              <tbody>
-                {(["recta", "pie"] as const).map((dist) => (
-                  <tr key={dist}>
-                    <th scope="row">{dist === "recta" ? "En línea recta" : "Andando"}</th>
-                    {[300, 400, 500].map((u) => <td key={u}>{dist === "recta" && u === d.red.radio ? num(d.red.k) : celda84(d, dist, u)}</td>)}
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-            <p className="nota">La nuestra: {num(d.red.radio)}&nbsp;m en línea recta. Andando {num(d.red.radio)}&nbsp;m (—), con {c(d, "pie300_sep_m")}&nbsp;m entre estaciones quedan huecos sin cubrir.</p>
-          </Aparece>
-          <Cifras retardo={1.1} items={[
-            [`${c(d, "pie300_sep_max_pct")} %`, `de los viajes como mucho, andando ${num(d.red.radio)} m con la separación`],
-            [`${c(d, "pie300_sin_sep_k")}`, `estaciones harían falta sin la separación mínima`],
-          ]} />
-        </div>
-        <Escena><RectaPie /></Escena>
-      </div>
-    ),
-  },
-  {
     id: "alternativas",
-    pregunta: "¿Servicio, beneficio o más viajes?",
-    titulo: "Alternativas según el objetivo",
+    pregunta: "¿Y con otro criterio u otro objetivo?",
+    titulo: "Alternativas",
     capitulo: "Conclusiones",
     contenido: (d) => {
       const { actual, m90, m95 } = d.metas;
       const mas = (k: "atendidos" | "flota" | "anclajes" | "estaciones") => [num(m90[k] - actual[k]), num(m95[k] - actual[k])];
       return (
         <div className="una-columna">
-          <Titular texto="Cada objetivo, *otra respuesta.*" />
+          <Titular texto="Otro criterio, *otra red.*" />
           <Tres items={[
             {
-              rotulo: "Más beneficio", cifra: `${c(d, "alt_flota_eco_1")}–${c(d, "alt_flota_eco_2")}`, unidad: "patinetes",
-              texto: <>Un patinete cuesta entre {c(d, "alt_coste_patinete_2")} y {c(d, "alt_coste_patinete_1")}&nbsp;€ al año. Con eso, añadir más solo compensa
-                hasta ahí, que sirve el {c(d, "alt_flota_eco_1_pct")}–{c(d, "alt_flota_eco_2_pct")}&nbsp;% de los viajes cubiertos (con {c(d, "inv_flota")}, el {c(d, "inv_pct")}&nbsp;%).</>,
+              rotulo: "Andando", cifra: `${celda84(d, "pie", 400)} o ${celda84(d, "pie", 500)}`, unidad: "estaciones",
+              texto: <>Midiendo por las calles, el {c(d, "objetivo_pct")}&nbsp;% de los viajes pide {celda84(d, "pie", 400)} estaciones a 400&nbsp;m andando
+                o {celda84(d, "pie", 500)} a 500&nbsp;m. A {num(d.red.radio)}&nbsp;m andando y {c(d, "pie300_sep_m")}&nbsp;m entre estaciones no sale ninguna red.</>,
             },
             {
               rotulo: "Más viajes", cifra: `${num(m90.estaciones)} o ${num(m95.estaciones)}`, unidad: "estaciones",
               texto: <>Subir la meta del {c(d, "objetivo_pct")}&nbsp;% al 90 o al 95&nbsp;% sirve {mas("atendidos").join(" o ")} viajes más en febrero, con
                 {" "}{mas("flota").join(" o ")} patinetes y {mas("anclajes").join(" o ")} anclajes más.</>,
+            },
+            {
+              rotulo: "Que se pague sola", cifra: `${c(d, "rent_corrales_anios")} años`, unidad: "de retorno",
+              texto: <>Con {c(d, "rent_corrales_flota")} patinetes que duren {c(d, "rent_vida_min")} años, corrales sin anclajes, app de plataforma y la tarifa de Lime
+                en Roma gana {num(v(d, "rent_corrales_saldo_k") * 1000)}&nbsp;€ al año, pero sirve el {c(d, "rent_corrales_pct")}&nbsp;% de los viajes en vez del {c(d, "rent_actual_pct")}&nbsp;%.</>,
             },
           ]} />
           <Aparece retardo={1.3}>

@@ -78,7 +78,7 @@ estaciones junto a las paradas. Cada estación se movió como mucho 150 m hacia 
 cercana (metro o tren, luego tranvía, luego bus) solo si no perdía viajes ni separación: 95
 quedan junto a una parada (9 de metro, 9 de tranvía y 77 de bus), a 61 m de mediana. No hemos
 estimado ingresos por parada; el criterio es de acceso, no económico.
-*Respaldo:* `docs/estudio_ubicacion.md`, «Ajuste a sitios accesibles»; T86; diapositiva «Junto al transporte público».
+*Respaldo:* `docs/estudio_ubicacion.md`, «Ajuste a sitios accesibles»; T86; diapositiva «Optimización de las estaciones» (paso IV).
 
 **¿Cómo sabéis que la estación cabe donde la ponéis? ¿No cae dentro de un edificio?**
 La comprobación con OpenStreetMap detecta 20 cruces con huellas de edificios antes del ajuste
@@ -121,7 +121,7 @@ objetivo con distancias a pie, a 400 m bastan 155 y a 500 m, 102. A 300 m no sal
 la separación de 375 m: andando 300 m cada estación alcanza unos 225 m en línea recta y entre
 vecinas quedan huecos, así que la búsqueda no pasa del 75,1 % de los viajes aunque añada
 estaciones. Sin la separación cumple con unas 255 (búsqueda voraz, cota superior).
-*Respaldo:* T99, T101 y T116, `resultados/tablas/movilidad/T116_pie300_separacion.csv`; diapositiva «Alternativas según el acceso».
+*Respaldo:* T99, T101 y T116, `resultados/tablas/movilidad/T116_pie300_separacion.csv`; diapositiva «Alternativas».
 
 **¿Por qué no más estaciones?**
 Cada estación más acoge menos viajes que la anterior: de 160 a 200 estaciones con 300 m se ganan
@@ -183,6 +183,28 @@ Sí. Con 100 traslados por noche el servicio sobre las cubiertas es del 95,6 %; 
 baja al 83,2 %.
 *Respaldo:* T33; diapositiva «Flota y anclajes».
 
+**¿Hace falta rebalancear todas las noches? ¿Y una vez por semana?**
+Hace falta cada noche. Simulando febrero con rebalanceo cada 2, 3, 4 y 7 noches y todas las
+noches de inicio, cada dos noches ya se baja al 92,4 % y una vez por semana al 86,8 % en la
+mejor noche (el jueves), aunque esa noche se muevan hasta 700 patinetes: 1 747 viajes menos al
+mes, sobre todo por estaciones vacías. Mover más ese día apenas ayuda, porque en una semana las
+estaciones descompensadas se vacían o se llenan y pierden viajes igual.
+*Respaldo:* T128, `resultados/tablas/movilidad/T128_frecuencias.csv`; anexo J de la memoria.
+
+**¿Cuántos anclajes y patinetes harían falta para rebalancear una vez por semana? ¿Y las baterías?**
+Dimensionando igual que la red elegida pero con periodos de una semana, 2 099 anclajes en vez de
+978 (hasta 38 en una estación) y 650 patinetes para volver al 95 %. Las baterías no son el
+problema: ningún viaje se pierde por batería y los patinetes salen con la misma carga, porque se
+cargan en el anclaje; la estación solar de Via del Colosseo sigue sin necesitar la red.
+*Respaldo:* T128, `T128_rediseno_curva.csv` y `T128_baterias.csv`; anexo J.
+
+**¿Sería viable económicamente rebalancear una vez por semana?**
+No compensa. Con la red actual, las furgonetas y sus operarios ahorrarían como mucho 88 000 € al
+año, pero se pierden unos 22 800 viajes y 64 000 € de ingresos: el saldo mejora como mucho
+36 000 € y el sistema sigue con pérdidas. El rediseño semanal cuesta 426 000 € al año más que el
+actual aunque los anclajes nuevos fueran gratis, sobre todo por los 250 patinetes de más.
+*Respaldo:* T128, `resultados/tablas/movilidad/T128_costes.csv`; modelo de costes de T118.
+
 **¿Qué pasa si se cierra una estación?**
 Cerrando de 16 a 20 h la estación de la que más viajes dependen en la punta de tarde, de 454
 solicitudes en la franja se pierden 19 y solo una se desvía a otra estación. En el mes son 18
@@ -196,7 +218,7 @@ menos de 300 m.
 Con el modelo de referencia (13,5 Wh/km), unos 18,6 kWh al día en batería; 578 kWh en febrero
 desde la red con un cargador compartido por estación, con un pico de cuarto de hora de 3,35 kW.
 Más de la mitad (54,6 %) se consume con el sol por debajo de 10°.
-*Respaldo:* T40, T50; diapositivas «Consumo: resultados» y «La energía de toda la red».
+*Respaldo:* T40, T50; diapositivas «Cómo calculamos el consumo» y «La energía de toda la red».
 
 **¿Por qué dos modelos de consumo?**
 El de referencia es el del enunciado; el físico añade el desnivel y la velocidad. Cambia cuál es
@@ -254,7 +276,25 @@ gratis el ahorro máximo serían 36 € al año frente a 49 € de coste anual d
 No por la energía: 5 649 € de inversión y 466 € al año, frente a 39 € al año cargando de la red
 a 0,3887 €/kWh (Eurostat, Italia, 2026-S1). Evita 26 kg de CO₂ al año, a 16,5 € por kg. Se justifica si evita una acometida eléctrica en el
 centro histórico.
-*Respaldo:* T59, precios del ATB de NREL 2024; diapositiva «Estaciones en cifras».
+*Respaldo:* T59, precios del ATB de NREL 2024; diapositiva «Cifras finales».
+
+**¿Y si se vende a la red la energía que sobra de los paneles?**
+Sigue sin compensar con el precio que se puede asegurar. En Italia el GSE compra la energía de
+instalaciones pequeñas con un mínimo garantizado de 47,5 €/MWh en 2026 (Ritiro Dedicato); con él
+no se paga ningún panel en ninguna de las 40 estaciones con sitio, porque harían falta de 65 a
+230 €/MWh. Al precio medio del mercado de 2025, 115,94 €/MWh, se pagarían 82 paneles en 33
+estaciones, pero ganarían 1 255 € al año entre todas, y esa media es una cota alta porque en las
+horas de sol el precio suele ser más bajo. Comprar la luz cuesta 0,39 €/kWh, así que gastar la
+energía en la estación vale mucho más que venderla. Solo es el excedente de los paneles; los
+patinetes no devuelven energía a la red.
+*Respaldo:* T129, `resultados/tablas/estacion_recarga/T129_resumen.csv`; anexo K de la memoria;
+GSE, «Prezzi minimi garantiti 2026», y GME, «Relazione annuale 2025».
+
+**¿Y la estación solar, si vendiera lo que le sobra?**
+Vierte unos 510 kWh al año, el 83 % de lo que produce. Venderlos daría 24 € al año al precio
+garantizado y 59 € al precio medio del mercado, pero para venderlos habría que conectarla a la
+red, que es justo lo que su diseño evita. Solo tendría sentido si la conexión ya existiera.
+*Respaldo:* T129, `resultados/tablas/estacion_recarga/T129_colosseo.csv`; T58.
 
 **¿Cuánto cuesta todo el sistema?**
 Unos 5,5 millones de euros de inversión (de 5,0 a 6,1), el 88 % en las 128 estaciones con
@@ -266,6 +306,16 @@ patrocinio no se sostiene. Las partidas de operación son de Abt y Krauss (2025)
 Alemania; las estaciones, de 40 000 a 50 000 dólares cada una (ITDP, 2018). No incluye el
 mantenimiento de las estaciones ni el canon por ocupar suelo.
 *Respaldo:* T118, `resultados/tablas/movilidad/T118_coste_sistema.csv`; anexo H de la memoria.
+
+**¿Podría pagarse solo?**
+La red elegida no: con las partidas publicadas ninguna de las 627 combinaciones de red y flota
+simuladas cubre el coste anual. Se acerca con 100 patinetes que duren tres años, una app de
+plataforma, la tarifa que ya cobra Lime en Roma (1 € y 0,25 € por minuto) y corrales sin anclajes
+en los 128 sitios: 0,24 millones de inversión, 85 000 € al año de saldo y la inversión devuelta en
+2,9 años. A cambio sirve el 51 % de los viajes en vez del 81 %, y supone que subir la tarifa no
+reduce la demanda. Sin pérdidas, la flota puede llegar a 170 patinetes (66 %).
+*Respaldo:* T127, `resultados/tablas/movilidad/T127_escenarios.csv`; anexo I de la memoria;
+diapositiva «Alternativas».
 
 **¿Por qué no cargar primero el que menos batería tiene, o repartir la potencia?**
 Se ha simulado con los mismos cargadores. Casi no cambia los viajes atendidos y, sin estrés de

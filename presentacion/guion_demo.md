@@ -1,8 +1,8 @@
 # Guion de la demo del mapa 3D (T75)
 
-Tres minutos sobre `#/mapa`, en la lámina XIII de la presentación. La demo enseña lo que una tabla no
+Noventa segundos sobre `#/mapa`, en la lámina XIII de la presentación. La demo enseña lo que una tabla no
 enseña: dónde está la demanda, cómo trabaja la red con los viajes reales de un día, qué energía
-pide cada estación y qué pasa cuando una se cierra. Las cifras son las de la red de referencia
+pide cada estación y cómo queda una en la calle. Las cifras son las de la red de referencia
 (128 estaciones, radio de 300 m en línea recta, 400 patinetes y 978 anclajes), con la demanda real
 de Helbiz en febrero de 2021.
 
@@ -32,16 +32,21 @@ de Helbiz en febrero de 2021.
 Teclas: ← → capítulo, espacio reproduce o pausa el reloj, H oculta el panel, T cambia el tema,
 P modo presentación, ? ayuda. Con el foco en el mapa, las flechas lo mueven; Tab vuelve al panel.
 
-## Guion (3:00)
+## Guion (1:30)
+
+Cinco vistas; la de cierre de una estación se salta y se enseña solo si preguntan.
 
 | Tiempo | Capítulo | Qué se hace | Qué se dice |
 |---|---|---|---|
-| 0:00–0:25 | 1 · Demanda | Nada; la cámara vuela sola. | «Cada hexágono es una celda de 0,1 km²; su altura, los orígenes y destinos al día. Son 23 370 solicitudes en febrero y se concentran en el centro.» |
-| 0:25–0:55 | 2 · Red | → | «Esta es la red: 128 estaciones. El contorno de cada columna son sus anclajes; el relleno, los patinetes al empezar el mes. Con una estación a menos de 300 m de origen y destino cubrimos el 84,4 % de las solicitudes.» |
-| 0:55–1:40 | 3 · Jornada | → y espacio (el reloj arranca solo). Pulsar una estación roja o vacía y luego cerrar la ficha (Esc). | «Jueves 11 de febrero, a su hora. Si hay patinete con batería en la salida y anclaje libre en la llegada, el viaje se hace; si no, se marca. Ese día atendemos 662 de 828 solicitudes; la mayoría de las perdidas no tienen estación cerca, no es falta de patinetes.» |
-| 1:40–2:15 | 4 · Energía | →. Bajar el panel hasta la ficha de la estación de la fase 3 y pulsar las 18 h en su gráfica. | «Altura: energía que cargan los patinetes en cada estación, unos 18,6 kWh al día para toda la red. Esta es la estación de la fase 3, en Via del Colosseo: un módulo de 445 W y una batería de 4 kWh. El sol carga la batería a mediodía y la batería carga los patinetes por la tarde, sin red.» |
-| 2:15–2:40 | 5 · Cierre | → y «Ir al cierre». Cambiar a «Red redundante». | «Cerramos de 16 a 20 h la estación de la que más viajes dependen en la punta de tarde. De 454 solicitudes en la franja se pierden 19 y solo uno se desvía: casi nadie tiene otra estación a menos de 300 m. Con la red redundante se pierden 17 en el mes en vez de 18.» |
-| 2:40–3:00 | 6 · Calle | →; girar la cámara con el botón derecho alrededor de la marquesina. | «Y así se vería en Via del Colosseo, 10, con los edificios de OpenStreetMap a su altura: marquesina de 10,4 m, 13 anclajes, el módulo inclinado hacia el sur y la batería. Cada anclaje tiene un piloto: verde con patinete cargando, blanco libre. Apenas tiene sombra: el 1,5 % del sol de febrero.» |
+| 0:00–0:15 | 1 · Demanda | Nada; la cámara vuela sola. | «Cada hexágono es una celda; su altura, los orígenes y destinos al día. Son 23 370 viajes en febrero, concentrados en el centro.» |
+| 0:15–0:30 | 2 · Red | → | «Esta es la red: 128 estaciones. El contorno de cada columna son sus anclajes y el relleno, los patinetes al empezar el mes. Cubren el 84,4 % de los viajes.» |
+| 0:30–1:00 | 3 · Jornada | → y espacio (el reloj arranca solo). | «Jueves 11 de febrero, a su hora. Si hay patinete con batería en la salida y anclaje libre en la llegada, el viaje se hace; si no, se marca. Ese día atendemos 662 de 828 solicitudes; la mayoría de las perdidas no tienen estación cerca, no es falta de patinetes.» |
+| 1:00–1:15 | 4 · Energía | →. Pulsar la estación de Via del Colosseo. | «Altura: energía que cargan los patinetes en cada estación, unos 18,6 kWh al día en toda la red. Esta es la estación solar: el sol carga la batería a mediodía y la batería, los patinetes por la tarde.» |
+| 1:15–1:30 | 6 · Calle | → → (se salta Cierre); girar la cámara con el botón derecho. | «Y así se vería en Via del Colosseo, 10, con los edificios de alrededor: marquesina, 13 anclajes, el panel hacia el sur y la batería.» |
+
+Si preguntan por el cierre de una estación: capítulo 5, «Ir al cierre». Cerrando de 16 a 20 h la
+estación de la que más viajes dependen en la punta de tarde, de 454 solicitudes en la franja se
+pierden 19 y solo uno se desvía; con la red redundante se pierden 17 en el mes en vez de 18.
 
 Si preguntan por los radios de 400 y 500 m o por medir la distancia a pie, se cambia el criterio
 en el panel del capítulo 2 (Red): las cifras dan la diferencia con la red de referencia. La
@@ -74,13 +79,11 @@ Cada plano se graba por separado y se monta en el orden del guion; la narración
 
 | Plano | Duración | Ruta | Qué se graba |
 |---|---|---|---|
-| 1 | 0:20 | `#/mapa/demanda` | Vuelo de la cámara hasta la vista del capítulo, sin tocar nada. |
-| 2 | 0:25 | `#/mapa/red` | Llegada al capítulo; zoom lento hacia el centro con la rueda. |
-| 3 | 0:40 | `#/mapa/jornada` | 08:00 → 10:00 a ×6; pausa; clic en una estación con la ficha abierta 5 s. |
-| 4 | 0:30 | `#/mapa/energia` | Vista general 5 s; bajar el panel a la ficha; clic en las 12 h y en las 18 h. |
-| 5 | 0:35 | `#/mapa/cierre` | «Ir al cierre», reloj a ×3 de 15:30 a 18:00; cambio a «Red redundante». |
-| 6 | 0:20 | `#/mapa/calle` | Llegada a la estación de la fase 3; giro lento con el botón derecho. |
-| 7 | 0:10 | `#/mapa/calle` | Modo presentación (P) con el título del capítulo. |
+| 1 | 0:15 | `#/mapa/demanda` | Vuelo de la cámara hasta la vista del capítulo, sin tocar nada. |
+| 2 | 0:15 | `#/mapa/red` | Llegada al capítulo; zoom lento hacia el centro con la rueda. |
+| 3 | 0:30 | `#/mapa/jornada` | 08:00 → 10:00 a ×6; pausa; clic en una estación con la ficha abierta 5 s. |
+| 4 | 0:15 | `#/mapa/energia` | Vista general 5 s; clic en la estación de Via del Colosseo. |
+| 5 | 0:15 | `#/mapa/calle` | Llegada a la estación de Via del Colosseo; giro lento con el botón derecho. |
 
 Antes de grabar: abrir con `?sin-ayuda&tema=claro`, borrar la selección (Esc) y esperar a que
 cargue cada capítulo. El vídeo terminado se guarda fuera del repositorio (pesa demasiado) y se

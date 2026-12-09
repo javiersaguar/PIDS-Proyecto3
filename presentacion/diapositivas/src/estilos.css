@@ -127,6 +127,7 @@ html, body { margin: 0; height: 100%; background: #1a1512; font-family: var(--fu
 /* Dos gráficos apilados en la misma columna. */
 .pila { height: 100%; width: 100%; display: flex; flex-direction: column; gap: 26px; justify-content: center; }
 .pila > .escena { height: auto; min-height: 0; flex: 1 1 0; }
+.pila > .figura { height: auto; flex: 1.7 1 0; }
 
 /* Consumo: los dos modelos, uno debajo de otro, con su letra y el color de sus barras. */
 .comparar { margin: 40px 0 0; display: grid; gap: 18px; max-width: 820px; }
