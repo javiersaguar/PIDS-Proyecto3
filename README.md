@@ -1,6 +1,6 @@
 # PIDS · Proyecto 3: micro-movilidad eléctrica
 
-[![Web de resultados](https://github.com/javiersaguar/PIDS-Proyecto3/actions/workflows/pages.yml/badge.svg)](https://github.com/javiersaguar/PIDS-Proyecto3/actions/workflows/pages.yml)
+<img src="docs/capturas/stack.svg" alt="Stack: Python 3.12, pandas, NumPy, SciPy con HiGHS, GeoPandas, Shapely, H3, pvlib, Matplotlib, Jupyter, React, TypeScript, Vite, Plotly, deck.gl, Motion, Radix UI, LaTeX, OpenStreetMap, GitHub Actions y GitHub Pages" width="100%">
 
 Planificación y optimización de un sistema de patinetes eléctricos compartidos con
 estaciones de recarga fotovoltaicas, a partir de los viajes de Helbiz en Roma
