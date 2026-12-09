@@ -234,7 +234,8 @@ class Resultado:
 
 
 def simular(dem, red, stock, anclajes, rebalanceo_max, *, desvio=True, hora_corte=HORA_CORTE,
-            factor_rodeo=None, objetivo=None, prioridad=None, carga=None, cierre=None, observacion=None):
+            factor_rodeo=None, objetivo=None, prioridad=None, carga=None, cierre=None, observacion=None,
+            cada_noches=1, primera_noche=0):
     """Simula el mes con patinetes y anclajes limitados.
 
     `stock` es el inventario de arranque y el objetivo del rebalanceo nocturno (salvo que
@@ -246,7 +247,11 @@ def simular(dem, red, stock, anclajes, rebalanceo_max, *, desvio=True, hora_cort
     `cierre` es (índice de estación, inicio incluido, fin excluido) en segundos locales.
     Durante el cierre se suspenden nuevas asignaciones y se mantienen las reservas.
     `observacion` acota una ventana para medir saturación con las mismas reglas.
+    `cada_noches` y `primera_noche` (T128): solo se rebalancea en los cortes `primera_noche`,
+    `primera_noche + cada_noches`, etc., contados desde el primero; por defecto, cada noche.
     """
+    if cada_noches < 1 or not 0 <= primera_noche < cada_noches:
+        raise ValueError("La frecuencia del rebalanceo debe ser de una noche o más.")
     if factor_rodeo is None:
         factor_rodeo = cargar_config()["movilidad"]["factor_rodeo"]
     perfiles = np.asarray(stock, int).copy()
@@ -355,7 +360,7 @@ def simular(dem, red, stock, anclajes, rebalanceo_max, *, desvio=True, hora_cort
                        "deficit_antes": antes, "deficit_despues": int(falta.sum()) + excluido,
                        "en_viaje": int(res.sum())})
 
-    pendientes = list(cortes)
+    pendientes = list(cortes)[primera_noche::cada_noches]
 
     def avanzar(hasta):
         # Llegadas y cortes hasta `hasta` incluido; en el mismo segundo, primero la llegada.
