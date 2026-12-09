@@ -283,6 +283,18 @@ code {
   color: var(--tenue);
 }
 
+/* Caso al que corresponden las cifras de encima de una sección */
+.cifras-caso {
+  font-size: 13px;
+  color: var(--tenue);
+  margin: 0 0 8px;
+}
+
+.cifras-caso b {
+  color: var(--texto);
+  font-weight: 600;
+}
+
 /* Bloque: gráfica a la izquierda, explicación a la derecha y conclusiones debajo */
 .bloque {
   padding: 26px 0 30px;

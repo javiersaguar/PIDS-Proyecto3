@@ -85,6 +85,9 @@ async function pedir<T>(ruta: string): Promise<T> {
 }
 
 const radioDe = (criterio: string) => (/^r\d+$/.test(criterio) ? Number(criterio.slice(1)) : 0);
+// Escenario elegido la última vez. La clave cambió al pasar el diseño al cargador compartido, para
+// que un navegador que ya había abierto el mapa no vuelva al caso de un cargador por anclaje.
+const CLAVE_ESCENARIO = "mapa-escenario-compartido";
 const fmtFecha = (iso: string) =>
   new Date(`${iso}T12:00:00Z`).toLocaleDateString("es-ES", { weekday: "long", day: "numeric", month: "long", timeZone: "UTC" });
 
@@ -116,7 +119,7 @@ export default function Mapa3D() {
   const [tema, setTema] = useState<Tema["nombre"]>(leerTema);
   useEffect(() => {
     cargarCatalogo().then((catalogo) => {
-      const pedido = new URLSearchParams(window.location.search).get("escenario") ?? leer("mapa-escenario");
+      const pedido = new URLSearchParams(window.location.search).get("escenario") ?? leer(CLAVE_ESCENARIO);
       const inicial = catalogo.escenarios.some((x) => x.id === pedido) ? pedido! : catalogo.por_defecto;
       return Promise.all([
         cargarBaseRoma("base/roma.json"),
@@ -204,7 +207,7 @@ function Escena({ datos, nombreTema, setTema }: { datos: Datos; nombreTema: Tema
       setRed(r);
       setDia(d ? { escenario: id, d } : null);
       setSeleccion(null);
-      guardar("mapa-escenario", id);
+      guardar(CLAVE_ESCENARIO, id);
     }).finally(() => setCargandoRed(false));
   }, [red.escenario.id, fecha]);
   useEffect(() => {
@@ -599,8 +602,12 @@ function Escena({ datos, nombreTema, setTema }: { datos: Datos; nombreTema: Tema
   } else if (capitulo.id === "energia") {
     cuerpo = (
       <p>
-        Altura y color: energía que cargan al día los patinetes en cada estación (modelo de consumo A, en batería), con la
-        política «{red.escenario.etiqueta_carga.toLowerCase()}». La batería más baja al llegar es del
+        Altura y color: energía que cargan al día los patinetes en cada estación (modelo de consumo A, en batería),
+        {" "}{num(escenario.kwh_dia_bateria, 1)} kWh al día en toda la red, con
+        {escenario.id === catalogo.por_defecto
+          ? <> el diseño final: <b>{red.escenario.etiqueta_carga.toLowerCase()}</b>, por orden de llegada.</>
+          : <> la política «{red.escenario.etiqueta_carga.toLowerCase()}».</>}
+        {" "}La batería más baja al llegar es del
         {" "}{pc(escenario.soc_min_pct, 0)} y la reserva, del {pc(red.reserva_pct, 0)}.
         {fase3 && <> La estación de la fase 3, {fase3.nombre}, carga {num(fase3.kwh_dia, 2)} kWh al día en este escenario; abajo, su diseño y su balance hora a hora.</>}
       </p>

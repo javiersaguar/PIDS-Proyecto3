@@ -255,9 +255,15 @@ el balance de febrero con la curva compartida. El consumo AC del sitio baja de 1
 7,68 kWh durante el mes y la configuración original mantiene la autonomía de todas las
 horas con demanda también en el escenario de menos sol.
 
+Al terminar, el script lleva a la web (`frontend/public/datos/fase3/t106_carga_compartida.json`)
+el febrero de las dos cargas de `T105_resumen.csv`, el día medio de T106 y la estación de
+T55 con su nombre del mapa: son las cifras de encima de `#/fase3`. Con `--web` solo hace
+esta exportación, sin repetir la simulación (T132).
+
 ```powershell
 $env:PYTHONPATH = ".;movilidad;estacion_recarga"
 .venv/Scripts/python.exe -X utf8 estacion_recarga/carga_red_anual.py
+.venv/Scripts/python.exe -X utf8 estacion_recarga/carga_red_anual.py --web
 .venv/Scripts/python.exe -X utf8 estacion_recarga/test_carga_red_anual.py
 ```
 

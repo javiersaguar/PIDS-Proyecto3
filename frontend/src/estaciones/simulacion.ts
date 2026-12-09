@@ -52,7 +52,7 @@ export type Medidas = {
 
 export type Objetivo = "referencia" | "ahorrar" | "acoger";
 export type Distancia = "recta" | "pie";
-export type Politica = "anclaje" | "c2" | "c4" | "umbral" | "sol";
+export type Politica = "anclaje" | "compartido" | "c2" | "c4" | "umbral" | "sol";
 
 export type InfoEscenario = {
   id: string; red: string; criterio: string; etiqueta_criterio: string; objetivo: Objetivo;

@@ -44,6 +44,17 @@ type Datos = {
   perfil_red: Record<Periodo, number[]>; perfil_estaciones: { periodo: Periodo; station_id: string; w: number[] }[];
   estaciones: Estacion[];
 };
+// Febrero con el cargador compartido del diseño final y con uno por anclaje (T105-T106).
+type CasoCarga = {
+  politica: "compartidos" | "anclaje"; etiqueta: string; diseno: boolean; cargadores: number; potencia_instalada_kw: number;
+  n_atendido: number; red_ac_kwh: number; kwh_dia: number; pico_red_kw_15min: number; fuera_sol_pct: number;
+  soc_min_pct: number; espera_p95_min: number; espera_max_min: number;
+};
+type CargaCompartida = {
+  dias: number; estaciones: number; eta_cargador: number; altura_solar_min: number; casos: CasoCarga[];
+  estacion: { station_id: string; nombre: string; direccion: string };
+  perfil: { minuto_central: number[]; potencia_kw: number[] };
+};
 
 const TAREAS = [
   { id: "t50", titulo: "Demanda por estación", objetivo: "Pasar de las llegadas con energía a curvas de potencia y energía de las estaciones de la red recomendada y elegir la estación que se dimensiona." },
@@ -63,15 +74,17 @@ const CASOS: Record<Caso, string> = {
   ideal: "Ideal (carga al llegar)", cargadores_100: "Un cargador por anclaje", cargadores_50: "Mitad de anclajes", cargadores_25: "Cuarta parte",
 };
 const BASE = "https://github.com/javiersaguar/PIDS-Proyecto3/blob/main/";
-const COLOR = { red: "#306eae", cola: "#a45c2f", sol: "rgba(242, 193, 78, 0.18)" };
-const corto = (s: string) => s.slice(-9, -4);
+const COLOR = { red: "#306eae", t50: "#8a94a3", cola: "#a45c2f", sol: "rgba(242, 193, 78, 0.18)" };
 
 export function Fase3() {
   const [, seccion] = useRuta();
   const actual = TAREAS.find((t) => t.id === seccion) ?? TAREAS[0];
   const { datos, error } = useDatos<Datos>("fase3/t50_demanda");
+  const { datos: carga } = useDatos<CargaCompartida>("fase3/t106_carga_compartida");
   const periodo: Periodo = "mes";
   const base = datos?.resumen.find((r) => r.periodo === periodo && r.modelo === "a" && r.caso === "cargadores_100");
+  const diseno = carga?.casos.find((c) => c.diseno);
+  const porAnclaje = carga?.casos.find((c) => c.politica === "anclaje");
   return <>
     <nav className="indice" aria-label="Secciones de la estación de recarga">
       {TAREAS.map((t) => <a href={"#/fase3/" + t.id} key={t.id} aria-current={t.id === actual.id ? "page" : undefined}>
@@ -79,16 +92,24 @@ export function Fase3() {
       {actual.id === "t50" && <a href="#/fase3/decisiones">Decisiones</a>}
     </nav>
     {actual.id === "t51" ? <T51 tarea={actual} /> : actual.id === "t52" ? <T52 tarea={actual} /> : actual.id === "t53" ? <T53 tarea={actual} /> : actual.id === "t54" ? <T54 tarea={actual} /> : actual.id === "t55" ? <T55 tarea={actual} /> : actual.id === "t56" ? <T56 tarea={actual} /> : actual.id === "t57" ? <T57 tarea={actual} /> : actual.id === "t58" ? <T58 tarea={actual} /> : actual.id === "t59" ? <T59 tarea={actual} /> : actual.id === "t60" ? <T60 tarea={actual} /> : actual.id === "t61" ? <T61 tarea={actual} /> : <>
-    {datos && base && <Cifras cifras={[
-      { valor: num(base.kwh_dia, 2) + " kWh/día", nombre: "Energía desde la red", detalle: datos.estaciones.filter((e) => e.periodo === periodo).length + " estaciones · cargador con η = " + num(datos.eta_cargador, 2) },
-      { valor: num(base.pico_red_kw, 2) + " kW", nombre: "Pico de la red", detalle: "P95 de " + num(base.p95_red_kw, 2) + " kW en 15 min" },
-      { valor: pc(base.fuera_sol_pct, 0), nombre: "Energía sin sol", detalle: "Sol por debajo de " + datos.altura_solar_min + "°" },
-      { valor: corto(datos.elegida), nombre: "Candidata de demanda T50", detalle: datos.elegida },
-    ]} />}
+    {carga && diseno && porAnclaje && <>
+      <p className="cifras-caso">
+        Caso de diseño: <b>{diseno.etiqueta.toLowerCase()}</b>, por orden de llegada, en febrero de 2021 con el Modelo A
+        (T105–T106). Las gráficas de T50 suponen un cargador en cada anclaje.
+      </p>
+      <Cifras cifras={[
+        { valor: num(diseno.kwh_dia, 2) + " kWh/día", nombre: "Energía desde la red",
+          detalle: num(diseno.red_ac_kwh, 0) + " kWh en febrero · " + carga.estaciones + " estaciones · η = " + num(carga.eta_cargador, 2) },
+        { valor: num(diseno.pico_red_kw_15min, 2) + " kW", nombre: "Pico de la red",
+          detalle: "En 15 min · " + num(diseno.potencia_instalada_kw, 1) + " kW de cargadores (" + num(porAnclaje.potencia_instalada_kw, 1) + " con uno por anclaje)" },
+        { valor: pc(diseno.fuera_sol_pct, 1), nombre: "Energía sin sol", detalle: "Sol por debajo de " + carga.altura_solar_min + "°" },
+        { valor: carga.estacion.nombre, nombre: "Estación con paneles", detalle: carga.estacion.direccion + " · elegida en T51" },
+      ]} />
+    </>}
     <Seccion id={actual.id} tarea={actual.id.toUpperCase()} titulo={actual.titulo} responsable="Alejandro Cuevas"
-      objetivo={actual.objetivo} valor="Ordena las candidatas por demanda. T51 elige el emplazamiento, y T54 usa su perfil horario.">
+      objetivo={actual.objetivo} valor="Ordena las candidatas por demanda. T51 elige el emplazamiento, y T54 usa el perfil horario del cargador compartido (T106).">
       {!datos || !base ? <Cargando error={error} /> : <>
-        <Red datos={datos} periodo={periodo} r={base} />
+        <Red datos={datos} periodo={periodo} r={base} carga={carga} />
         <Estaciones datos={datos} periodo={periodo} />
         <Cola datos={datos} periodo={periodo} />
         <p className="fuente"><a href={BASE + "estacion_recarga/T50_demanda_estaciones.ipynb"}>Notebook ejecutado y resultados</a></p>
@@ -102,8 +123,14 @@ export function Fase3() {
           ["Sesión a la potencia nominal del patinete", num(datos.potencia_bateria_w, 1) + " W en batería (576 Wh / 7 h); la duración se calcula en ese mismo lado",
             "El perfil ideal en batería coincide con T44"],
           ["Rendimiento del cargador " + num(datos.eta_cargador, 2), "Hipótesis; con 0,95 y 0,85 la energía va de un −5 % a un +6 %", "La energía y la potencia AC son las de batería / η"],
-          ["Un cargador por anclaje", "Ninguna sesión espera y el pico es el ideal", "Los cargadores no limitan el diseño; el pico pasa al inversor"],
-          ["Estación " + datos.elegida, "Mejor suma de puestos en energía, pico y energía sin sol en febrero",
+          ["Un cargador por anclaje en T50", "Ninguna sesión espera y el pico es el ideal", "Los cargadores no limitan el análisis de T50; el diseño final los comparte"],
+          ...(diseno && porAnclaje ? [[
+            "Diseño final: " + diseno.etiqueta.toLowerCase() + " (T105–T106)",
+            "Atiende los mismos " + num(diseno.n_atendido) + " viajes de febrero que con uno por anclaje, con " + num(diseno.cargadores) + " cargadores (" +
+              num(diseno.potencia_instalada_kw, 1) + " kW frente a " + num(porAnclaje.potencia_instalada_kw, 1) + " kW); espera P95 de " + num(diseno.espera_p95_min, 0) + " min",
+            "Pico de la red de " + num(diseno.pico_red_kw_15min, 2) + " kW; el balance de " + carga!.estacion.direccion + " usa este perfil (T113)",
+          ]] : []),
+          ["Candidata de T50 " + datos.elegida, "Mejor suma de puestos en energía, pico y energía sin sol en febrero",
             "T51 compara tres emplazamientos y T54 dimensiona paneles y batería"],
           ["Alternativa " + (datos.alternativa ?? "—"), "Siguiente en la suma de puestos, con energía parecida", "T51 compara su acceso, superficie y sombra"],
         ]} />}
@@ -112,8 +139,9 @@ export function Fase3() {
   </>;
 }
 
-function Red({ datos, periodo, r }: { datos: Datos; periodo: Periodo; r: Resumen }) {
+function Red({ datos, periodo, r, carga }: { datos: Datos; periodo: Periodo; r: Resumen; carga: CargaCompartida | null }) {
   const horas = datos.minutos.map((m) => (m + 7.5) / 60);
+  const diseno = carga?.casos.find((c) => c.diseno);
   const tramos: { x0: number; x1: number }[] = [];
   datos.sol.forEach((s, i) => {
     if (s && (i === 0 || !datos.sol[i - 1])) tramos.push({ x0: datos.minutos[i] / 60, x1: 24 });
@@ -121,16 +149,23 @@ function Red({ datos, periodo, r }: { datos: Datos; periodo: Periodo; r: Resumen
   });
   return <Bloque titulo="Día medio de la red y horas de sol" queMuestra="Potencia media que piden todas las estaciones a la red eléctrica en cada cuarto de hora, sumadas."
     porQue="La forma de la curva frente a las horas de sol decide cuánta energía tiene que guardar la batería."
-    comoLeer={"Un cargador por anclaje y Modelo A. La banda amarilla marca las horas con el sol a más de " + datos.altura_solar_min + "° en febrero."}
+    comoLeer={(diseno ? "Línea continua: el diseño final, " + diseno.etiqueta.toLowerCase() + " (T106). Discontinua: T50, un cargador por anclaje. " : "Un cargador por anclaje. ") +
+      "Modelo A. La banda amarilla marca las horas con el sol a más de " + datos.altura_solar_min + "° en febrero."}
     conclusiones={[num(r.pedida_kwh, 1) + " kWh para " + num(r.llegadas) + " llegadas: " + num(r.kwh_dia, 2) + " kWh/día. Con η entre 0,85 y 0,95, de " +
       num(r["pedida_kwh_eta_0.95"], 1) + " a " + num(r["pedida_kwh_eta_0.85"], 1) + " kWh.",
       "El " + pc(r.fuera_sol_pct, 0) + " de la energía llega sin sol: la demanda crece por la tarde y alcanza su máximo después de las 17 h, cuando la producción ya cae.",
-      "Pico de " + num(r.pico_red_kw, 2) + " kW para toda la red."]}
-    fuente="T50_resumen.csv y T50_estaciones.csv">
-    <Grafica descripcion="Potencia media diaria de la red por cuarto de hora" alto={320} trazas={[{
-      type: "scatter", mode: "lines", name: "Febrero", x: horas, y: datos.perfil_red[periodo].map((w) => w / 1000),
-      line: { color: COLOR.red, width: 2.6 },
-    }]} capa={{ xaxis: { title: { text: "Hora local de Roma" }, range: [0, 24], dtick: 3 }, yaxis: { title: { text: "kW AC" }, rangemode: "tozero" },
+      "Pico de " + num(r.pico_red_kw, 2) + " kW para toda la red con un cargador por anclaje.",
+      ...(diseno ? ["Con el cargador compartido del diseño, " + num(diseno.red_ac_kwh, 1) + " kWh en febrero y un pico de " + num(diseno.pico_red_kw_15min, 2) +
+        " kW: la cola de cada estación reparte las cargas en el tiempo."] : [])]}
+    fuente={"T50_resumen.csv y T50_estaciones.csv" + (diseno ? "; T105_resumen.csv y T106_perfil_red_febrero.csv" : "")}>
+    <Grafica descripcion="Potencia media diaria de la red por cuarto de hora" alto={320} trazas={[
+      ...(carga && diseno ? [{
+        type: "scatter" as const, mode: "lines" as const, name: "Diseño: 1 cargador por estación", x: carga.perfil.minuto_central.map((m) => m / 60),
+        y: carga.perfil.potencia_kw, line: { color: COLOR.red, width: 2.6 },
+      }] : []), {
+        type: "scatter", mode: "lines", name: "T50: 1 cargador por anclaje", x: horas, y: datos.perfil_red[periodo].map((w) => w / 1000),
+        line: carga ? { color: COLOR.t50, width: 1.8, dash: "dash" } : { color: COLOR.red, width: 2.6 },
+      }]} capa={{ xaxis: { title: { text: "Hora local de Roma" }, range: [0, 24], dtick: 3 }, yaxis: { title: { text: "kW AC" }, rangemode: "tozero" },
       shapes: tramos.map((t) => ({ type: "rect", xref: "x", yref: "paper", x0: t.x0, x1: t.x1, y0: 0, y1: 1, fillcolor: COLOR.sol, line: { width: 0 }, layer: "below" })) }} />
   </Bloque>;
 }

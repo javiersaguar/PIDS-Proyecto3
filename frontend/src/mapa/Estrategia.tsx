@@ -26,12 +26,15 @@ const DISTANCIAS = [
   { id: "recta", corto: "En recta", largo: "Distancia en línea recta, como en el diseño" },
   { id: "pie", corto: "A pie", largo: "Distancia andando por las calles de Roma (OpenStreetMap)" },
 ] as const;
+// Carga del diseño final (T105-T106, T113): un cargador por estación, por orden de llegada.
+export const CARGA_DISENO: Politica = "compartido";
 const CARGAS: { id: Politica; corto: string; largo: string }[] = [
-  { id: "anclaje", corto: "Siempre", largo: "Un cargador en cada anclaje: carga en cuanto llega (diseño)" },
-  { id: "c2", corto: "1 de 2", largo: "Un cargador cada 2 anclajes, compartido por orden de llegada" },
-  { id: "c4", corto: "1 de 4", largo: "Un cargador cada 4 anclajes, compartido por orden de llegada" },
-  { id: "umbral", corto: "< 80 %", largo: "Solo se enchufan los patinetes que llegan por debajo del 80 %" },
-  { id: "sol", corto: "Con sol", largo: "Solo carga con el sol a más de 10° (la regla de T50)" },
+  { id: "compartido", corto: "1 por estación", largo: "Un cargador compartido por estación, por orden de llegada (diseño)" },
+  { id: "anclaje", corto: "1 por anclaje", largo: "Un cargador en cada anclaje: carga en cuanto llega" },
+  { id: "c2", corto: "1 de cada 2", largo: "Un cargador cada 2 anclajes, compartido por orden de llegada" },
+  { id: "c4", corto: "1 de cada 4", largo: "Un cargador cada 4 anclajes, compartido por orden de llegada" },
+  { id: "umbral", corto: "Solo < 80 %", largo: "Solo se enchufan los patinetes que llegan por debajo del 80 %" },
+  { id: "sol", corto: "Solo con sol", largo: "Solo carga con el sol a más de 10° (la regla de T50)" },
 ];
 const FLOTAS = [null, 350, 300];
 // Los elementos flotantes se montan dentro del mapa para heredar sus variables de tema.
@@ -49,10 +52,15 @@ export function eleccionDe(x: Escenario): Eleccion {
   };
 }
 
-/** La elección con un cambio; si no se ha simulado, se quitan primero la flota y la carga y luego la distancia. */
+/**
+ * La elección con un cambio. Si el cambio no es de carga ni de flota, se prefiere la carga del
+ * diseño; si no se ha simulado, se quitan primero la flota y la carga y luego la distancia.
+ */
 function ajustar(catalogo: Catalogo, base: Eleccion, cambio: Partial<Eleccion>): Eleccion | null {
   const ids = new Set(catalogo.escenarios.map((x) => x.id));
+  const conDiseno: Eleccion[] = "carga" in cambio || "flota" in cambio ? [] : [{ ...base, carga: CARGA_DISENO, flota: null, ...cambio }];
   const intentos: Eleccion[] = [
+    ...conDiseno,
     { ...base, ...cambio },
     { ...base, carga: "anclaje", flota: null, ...cambio },
     { ...base, carga: "anclaje", flota: null, distancia: "recta", ...cambio },
@@ -62,19 +70,26 @@ function ajustar(catalogo: Catalogo, base: Eleccion, cambio: Partial<Eleccion>):
 
 export const etiquetaCriterio = (c: string) => CRITERIOS.find((x) => x.id === c)?.corto ?? c;
 
+const NOMBRE_CARGA: Record<Politica, string> = {
+  compartido: "1 cargador por estación", anclaje: "cargador en cada anclaje", c2: "1 cargador de 2", c4: "1 cargador de 4",
+  umbral: "carga < 80 %", sol: "carga con sol",
+};
+
 export function nombreEscenario(x: Escenario): string {
   const partes = [etiquetaCriterio(x.criterio)];
   if (x.objetivo !== "referencia") partes.push(x.objetivo === "ahorrar" ? "ahorrar" : "acoger más");
   partes.push(x.distancia === "pie" ? "a pie" : "en recta");
-  if (x.carga !== "anclaje") partes.push({ c2: "1 cargador de 2", c4: "1 cargador de 4", umbral: "carga < 80 %", sol: "carga con sol" }[x.carga as "c2"] ?? x.carga);
+  partes.push(NOMBRE_CARGA[x.carga] ?? x.carga);
   if (x.variante_flota) partes.push(`${x.variante_flota} patinetes`);
   return partes.join(" · ");
 }
 
-function Grupo<T extends string>({ titulo, ayuda, valor, opciones, elegir, desactivado }: {
+function Grupo<T extends string>({ titulo, ayuda, valor, opciones, elegir, desactivado, columnas }: {
   titulo: string; ayuda?: ReactNode; valor: T;
   opciones: { id: T; corto: string; largo?: string; posible: boolean }[];
   elegir: (v: T) => void; desactivado?: string;
+  // Con muchas opciones, en filas de este número de columnas en vez de una sola fila.
+  columnas?: number;
 }) {
   return (
     <div className="estrategia-grupo" data-desactivado={desactivado ? "" : undefined}>
@@ -83,6 +98,7 @@ function Grupo<T extends string>({ titulo, ayuda, valor, opciones, elegir, desac
         {ayuda && <Pista texto={ayuda} etiqueta={`Qué significa «${titulo}»`}><Info size={12} aria-hidden /></Pista>}
       </div>
       <ToggleGroup.Root type="single" className="estrategia-opciones" value={valor} aria-label={titulo}
+        style={columnas ? { gridAutoFlow: "row", gridTemplateColumns: `repeat(${columnas}, minmax(0, 1fr))` } : undefined}
         onValueChange={(v) => v && elegir(v as T)} disabled={!!desactivado}>
         {opciones.map((o) => (
           <ToggleGroup.Item key={o.id} value={o.id} disabled={!o.posible} title={o.largo} aria-label={o.corto}>{o.corto}</ToggleGroup.Item>
@@ -114,6 +130,8 @@ export function PanelEstrategia({ catalogo, actual, elegir, compacto = false }: 
   };
   const posible = (cambio: Partial<Eleccion>) => ajustar(catalogo, e, cambio) !== null;
   const variantes = e.criterio === "r300" && e.distancia === "recta";
+  // Las flotas de 350 y 300 se simularon con un cargador en cada anclaje; la del diseño, con su carga.
+  const flotaElegida = (f: number | null): Partial<Eleccion> => (f ? { flota: f, carga: "anclaje" } : { flota: null, carga: CARGA_DISENO });
   return (
     <div className={`estrategia${compacto ? " compacto" : ""}`}>
       <Grupo titulo="Criterio de acogida" valor={e.criterio} elegir={(criterio) => ir({ criterio })}
@@ -128,15 +146,15 @@ export function PanelEstrategia({ catalogo, actual, elegir, compacto = false }: 
         opciones={DISTANCIAS.map((d) => ({ ...d, posible: posible({ distancia: d.id }) }))} />
       {!compacto && (
         <>
-          <Grupo titulo="Carga de los patinetes" valor={e.carga} elegir={(carga) => ir({ carga, flota: null })}
+          <Grupo titulo="Carga de los patinetes" valor={e.carga} elegir={(carga) => ir({ carga, flota: null })} columnas={3}
             desactivado={variantes ? undefined : "Las estrategias de carga y de flota se comparan sobre la referencia de 300 m en recta."}
-            ayuda="Cargador en cada anclaje (diseño), un cargador compartido cada 2 o 4 anclajes, enchufar solo por debajo del 80 % o cargar solo con el sol a más de 10°."
+            ayuda="Un cargador compartido por estación (diseño), uno en cada anclaje, uno cada 2 o 4 anclajes, enchufar solo por debajo del 80 % o cargar solo con el sol a más de 10°. Las otras redes se simulan con un cargador en cada anclaje."
             opciones={CARGAS.map((c) => ({ ...c, posible: posible({ carga: c.id, flota: null }) }))} />
-          <Grupo titulo="Patinetes" valor={String(e.flota ?? "base")} elegir={(f) => ir({ flota: f === "base" ? null : Number(f), carga: "anclaje" })}
+          <Grupo titulo="Patinetes" valor={String(e.flota ?? "base")} elegir={(f) => ir(flotaElegida(f === "base" ? null : Number(f)))}
             desactivado={variantes ? undefined : " "}
             opciones={FLOTAS.map((f) => ({
-              id: String(f ?? "base"), corto: f ? String(f) : `Diseño (${actual.variante_flota ? catalogo.escenarios.find((x) => x.id === "r300-recta")?.flota ?? 400 : actual.flota})`,
-              posible: posible({ flota: f, carga: "anclaje" }),
+              id: String(f ?? "base"), corto: f ? String(f) : `Diseño (${actual.variante_flota ? catalogo.escenarios.find((x) => x.id === catalogo.por_defecto)?.flota ?? 400 : actual.flota})`,
+              posible: posible(flotaElegida(f)),
             }))} />
         </>
       )}
@@ -153,8 +171,8 @@ export const INDICADORES_RED: Indicador[] = [
 ];
 export const INDICADORES_ENERGIA: Indicador[] = [
   { clave: "kwh_dia_ac", nombre: "kWh al día desde la red eléctrica", decimales: 1, masEsMejor: false },
-  { clave: "pico_red_kw_ac", nombre: "kW de pico de toda la red", decimales: 1, masEsMejor: false },
-  { clave: "potencia_instalada_kw", nombre: "kW de cargadores instalados", decimales: 0, masEsMejor: false },
+  { clave: "pico_red_kw_ac", nombre: "kW de pico de toda la red", decimales: 2, masEsMejor: false },
+  { clave: "potencia_instalada_kw", nombre: "kW de cargadores instalados", decimales: 1, masEsMejor: false },
   { clave: "pct_fuera_sol", nombre: "% de la energía sin sol", decimales: 0, masEsMejor: false },
 ];
 
@@ -212,10 +230,12 @@ export function TablaEscenarios({ catalogo, actual, elegir }: { catalogo: Catalo
     ),
   };
   const distancia = (x: Escenario) => `${etiquetaCriterio(x.criterio)} · ${x.distancia === "pie" ? "a pie" : "recta"}`;
+  // Variantes de carga y flota de la referencia (300 m en recta); la del diseño es la que se abre.
+  const deReferencia = (x: Escenario) => x.red === ref.red && x.distancia === ref.distancia;
   const grupos: { titulo: string; filtro: (x: Escenario) => boolean; nombre: (x: Escenario) => string; columnas: Columna[] }[] = [
     {
       titulo: "Ahorrar: el mismo 84 % de viajes con menos estaciones",
-      filtro: (x) => x.objetivo !== "acoger" && x.carga === "anclaje" && !x.variante_flota, nombre: distancia,
+      filtro: (x) => x.objetivo !== "acoger" && !x.variante_flota && (deReferencia(x) ? x.id === ref.id : x.carga === "anclaje"), nombre: distancia,
       columnas: [atendidos, { titulo: "Estac.", valor: (x) => num(x.estaciones) }, { titulo: "Patin.", valor: (x) => num(x.flota) },
         { titulo: "Anclajes", valor: (x) => num(x.anclajes) }],
     },
@@ -227,12 +247,13 @@ export function TablaEscenarios({ catalogo, actual, elegir }: { catalogo: Catalo
     },
     {
       titulo: "Carga y flota sobre la referencia (300 m, en recta)",
-      filtro: (x) => x.carga !== "anclaje" || !!x.variante_flota || x.id === ref.id,
+      filtro: deReferencia,
       nombre: (x) => (x.variante_flota ? `${x.variante_flota} patinetes` : {
-        anclaje: "Referencia", c2: "1 cargador de cada 2", c4: "1 cargador de cada 4", umbral: "Solo < 80 %", sol: "Solo con sol",
+        compartido: "Diseño: 1 cargador por estación", anclaje: "1 cargador por anclaje", c2: "1 cargador de cada 2",
+        c4: "1 cargador de cada 4", umbral: "Solo < 80 %", sol: "Solo con sol",
       }[x.carga]),
       columnas: [atendidos, { titulo: "Pico kW", valor: (x) => num(x.pico_red_kw_ac, 1) },
-        { titulo: "Instal. kW", valor: (x) => num(x.potencia_instalada_kw, 0) }, { titulo: "SoC mín.", valor: (x) => `${num(x.soc_min_pct, 0)} %` }],
+        { titulo: "Instal. kW", valor: (x) => num(x.potencia_instalada_kw, 1) }, { titulo: "SoC mín.", valor: (x) => `${num(x.soc_min_pct, 0)} %` }],
     },
   ];
   return (
@@ -271,7 +292,7 @@ export function CurvasT91({ catalogo, actual }: { catalogo: Catalogo; actual: Es
   const X = (v: number) => m.i + ((v - x0) / (x1 - x0)) * (W - m.i - m.d);
   const Y = (v: number) => H - m.b - (v / y1) * (H - m.a - m.b);
   const marcas = Array.from({ length: y1 / 5000 + 1 }, (_, k) => k * 5000);
-  const enRecta = actual.distancia === "recta" && actual.carga === "anclaje" && !actual.variante_flota;
+  const enRecta = actual.distancia === "recta" && (actual.carga === "anclaje" || actual.carga === CARGA_DISENO) && !actual.variante_flota;
   const mover = (ev: PointerEvent<SVGRectElement>) => {
     const r = ev.currentTarget.getBoundingClientRect();
     const v = x0 + ((ev.clientX - r.left) / r.width) * (x1 - x0);

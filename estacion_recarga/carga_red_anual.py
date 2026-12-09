@@ -211,6 +211,8 @@ def publicar(febrero_solo=False):
     perfil_medio_febrero().to_csv(TABLAS / "T106_perfil_red_febrero.csv", index=False,
                                  lineterminator="\n", float_format="%.8f")
     control_colosseo().to_csv(TABLAS / "T106_colosseo.csv", index=False, lineterminator="\n", float_format="%.8f")
+    if not febrero_solo:
+        exportar_web()
     return salida
 
 
@@ -249,7 +251,44 @@ def control_colosseo():
     return tabla
 
 
+def exportar_web():
+    """Cifras de febrero del diseño (cargador compartido) y de un cargador por anclaje para `#/fase3`.
+
+    Lee las tablas ya publicadas, así que no repite la simulación. La estación de los paneles se
+    nombra como en el mapa: E y su posición entre las 128 estaciones ordenadas por identificador.
+    """
+    from comun.web import exportar
+
+    ajustes = cargar_ajustes()
+    t105 = pd.read_csv(TABLAS / "T105_resumen.csv").query("escenario == 'febrero'").set_index("politica")
+    dias = pd.Timestamp("2021-02-01").days_in_month
+    etiquetas = {"compartidos": "Un cargador compartido por estación", "anclaje": "Un cargador en cada anclaje"}
+    casos = [{
+        "politica": politica, "etiqueta": etiquetas[politica], "diseno": politica == "compartidos",
+        "cargadores": int(f.cargadores), "potencia_instalada_kw": f.potencia_instalada_kw,
+        "n_atendido": int(f.n_atendido), "red_ac_kwh": f.red_ac_kwh, "kwh_dia": f.red_ac_kwh / dias,
+        "pico_red_kw_15min": f.pico_red_kw_15min, "fuera_sol_pct": 100 * f.fuera_sol_ac_kwh / f.red_ac_kwh,
+        "soc_min_pct": f.soc_min_pct, "espera_p95_min": f.espera_p95_min, "espera_max_min": f.espera_max_min,
+    } for politica, f in t105.loc[["compartidos", "anclaje"]].iterrows()]
+    ficha = pd.read_csv(TABLAS / "T55_ficha_diseno.csv").iloc[0]
+    ids = leer("T39_estaciones").query("red == 'habitual' and periodo == 'mes'").station_id.sort_values().tolist()
+    perfil = pd.read_csv(TABLAS / "T106_perfil_red_febrero.csv")
+    np.testing.assert_allclose(perfil.potencia_kw.mean() * 24 * dias, casos[0]["red_ac_kwh"], rtol=1e-6)
+    exportar("fase3", "t106_carga_compartida", {
+        "dias": dias, "estaciones": len(ids), "eta_cargador": ajustes["demanda"]["eta_cargador"],
+        "altura_solar_min": ajustes["demanda"]["altura_solar_min_grados"], "casos": casos,
+        "estacion": {"station_id": ficha.station_id, "nombre": f"E{ids.index(ficha.station_id) + 1:03d}",
+                     "direccion": ficha.direccion},
+        "perfil": {"minuto_central": perfil.minuto_central, "potencia_kw": perfil.potencia_kw},
+    })
+
+
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--febrero", action="store_true", help="Ejecutar solo el control de febrero.")
-    print(publicar(parser.parse_args().febrero)[0].to_string(index=False))
+    parser.add_argument("--web", action="store_true", help="Solo exportar a la web las tablas ya publicadas.")
+    argumentos = parser.parse_args()
+    if argumentos.web:
+        exportar_web()
+    else:
+        print(publicar(argumentos.febrero)[0].to_string(index=False))

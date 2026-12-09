@@ -60,15 +60,20 @@ REDES = {
     "r400": ("r400", "ahorrar"), "r500": ("r500", "ahorrar"), "x25": ("x25", "ahorrar"),
     "r400-acoger": ("r400", "acoger"), "r500-acoger": ("r500", "acoger"), "x25-acoger": ("x25", "acoger"),
 }
-# Políticas de carga (T96): nombre, política del simulador y parámetros.
+# Políticas de carga (T96): nombre, política del simulador y parámetros. «compartido» es el caso
+# de diseño de T105-T106 y T113: un cargador por estación, por orden de llegada.
 POLITICAS = {
     "anclaje": ("Cargador en cada anclaje", "anclaje", {}),
+    "compartido": ("Un cargador compartido por estación", "compartidos", {"por_estacion": 1}),
     "c2": ("Un cargador cada 2 anclajes", "compartidos", {"fraccion": 0.5}),
     "c4": ("Un cargador cada 4 anclajes", "compartidos", {"fraccion": 0.25}),
     "umbral": ("Carga solo por debajo del 80 %", "umbral", {"umbral_pct": 80.0}),
     "sol": ("Carga solo con sol", "sol", {}),
 }
 FLOTAS = (350, 300)
+# Escenario con el que se abren el mapa y la tabla de escenarios: la red de 128 estaciones con el
+# cargador compartido del diseño final. Sus cifras se contrastan con T105 al exportar.
+POR_DEFECTO = "r300-recta-compartido"
 
 
 def escenarios():
@@ -266,7 +271,9 @@ def simular_escenario(red_nombre, dist, politica, flota, viajes, wh, ventanas):
         stock = repartir_flota(stock, anclajes, flota)
     _, tipo, extra = POLITICAS[politica]
     cargadores = anclajes.copy()
-    if tipo == "compartidos":
+    if "por_estacion" in extra:
+        cargadores = np.full_like(anclajes, extra["por_estacion"])
+    elif tipo == "compartidos":
         cargadores = np.maximum(1, np.ceil(anclajes * extra["fraccion"] - 1e-9)).astype(int)
     carga = Carga(wh, pat["bateria_wh"], pat["tiempo_recarga_h"], conf["diseno"]["reserva_bateria_pct"],
                   registrar_traza=True, registrar_sesiones=True, politica=tipo,
@@ -479,6 +486,20 @@ def barrido():
     return salida
 
 
+def contrastar_t105(filas):
+    """La referencia con cada política de carga reproduce el febrero de T105 (mismas cifras de la memoria)."""
+    t105 = pd.read_csv(RECARGA / "T105_resumen.csv").query("escenario == 'febrero'").set_index("politica")
+    for f in filas:
+        if f["red"] != "r300" or f["distancia"] != "recta" or f["variante_flota"] or f["carga"] not in ("anclaje", "compartido"):
+            continue
+        t = t105.loc[POLITICAS[f["carga"]][1]]
+        dias = pd.Timestamp("2021-02-01").days_in_month
+        pares = [(f["atendidos"], t.n_atendido), (f["cargadores"], t.cargadores),
+                 (f["potencia_instalada_kw"], t.potencia_instalada_kw), (f["pico_red_kw_ac"], t.pico_red_kw_15min),
+                 (f["kwh_dia_ac"] * dias, t.red_ac_kwh)]
+        assert all(np.isclose(a, b, rtol=1e-3) for a, b in pares), (f["id"], pares)
+
+
 def principal():
     pedidos = set(sys.argv[1:])
     viajes = viajes_mes().reset_index(drop=True)
@@ -490,6 +511,7 @@ def principal():
     trabajos = [(*e, viajes, wh, ventanas) for e in escenarios() if not pedidos or ident(*e) in pedidos]
     with ProcessPoolExecutor(max_workers=4) as ex:
         filas = list(ex.map(exportar, trabajos))
+    contrastar_t105(filas)
     catalogo = SALIDA / "escenarios.json"
     anterior = json.loads(catalogo.read_text(encoding="utf-8")) if pedidos and catalogo.exists() else {}
     previo = {e["id"]: e for e in anterior.get("escenarios", [])}
@@ -501,7 +523,7 @@ def principal():
     if actual:
         pd.DataFrame(actual).to_csv(MOV / "T95_red_actual.csv", index=False, lineterminator="\n")
     escribir(catalogo, {
-        "por_defecto": "r300-recta", "escenarios": [previo[i] for i in orden if i in previo],
+        "por_defecto": POR_DEFECTO, "escenarios": [previo[i] for i in orden if i in previo],
         "red_actual": actual, "barrido": barrido(),
         "politicas": {k: v[0] for k, v in POLITICAS.items()}, "ventanas_sol": len(ventanas),
     })
