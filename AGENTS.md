@@ -35,10 +35,10 @@ No debe quedar ningún rastro de herramientas de IA en el repositorio.
 
 ## Ramas
 
-- `main`: rama principal. Solo recibe trabajo ya revisado. Está protegida en GitHub y no admite
-  push directo (ni siquiera de un administrador), force push ni borrado. Los cambios entran solo
-  por pull request desde la rama de trabajo, con la aprobación del otro miembro; si se sube algo
-  nuevo a la PR, hay que volver a aprobarla.
+- `main`: rama principal. Solo recibe trabajo ya revisado. Está protegida en GitHub: no admite
+  force push ni borrado, y quien no es administrador solo puede cambiarla por pull request desde
+  su rama de trabajo, con la aprobación de Javier; si se sube algo nuevo a la PR, hay que volver
+  a aprobarla. Javier, administrador del repositorio, puede subir directamente.
 - `javier-saguar` y `alejandro-cuevas`: rama de trabajo de cada miembro.
 - Cada uno trabaja únicamente en su rama. Nunca se hacen commits en la rama de otro
   miembro ni se integra su rama sin que él lo pida.
