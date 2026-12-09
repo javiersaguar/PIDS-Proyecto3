@@ -1,18 +1,20 @@
 // Presentación: una lámina a pantalla completa con flechas, espacio, clic o deslizando.
 // Con ?imprimir se dibujan todas seguidas y sin animación (para imprimir desde el navegador).
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
-import { AnimatePresence, MotionConfig, motion } from "motion/react";
-import { Estatico } from "./animacion";
+import { AnimatePresence, MotionConfig, motion, useReducedMotion, type Variants } from "motion/react";
+import { Direccion, Estatico, IMPRIMIR, SUAVE, useDireccion, useEstatico, type Sentido } from "./animacion";
 import DATOS from "./datos.json";
 import { CAPITULOS, DIAPOSITIVAS, type Capitulo } from "./diapositivas";
 import type { Datos } from "./tipos";
+import "./navegacion.css";
 
 // Las cifras van dentro de la compilación (las reúne scripts/datos.mjs), así el HTML se abre sin servidor.
 const { sol, ...recarga } = DATOS.recarga;
 const d: Datos = { ...DATOS, recarga: { ...recarga, sol: [sol[0], sol[1]] } };
 
-const IMPRIMIR = new URLSearchParams(location.search).has("imprimir");
 const N = DIAPOSITIVAS.length;
+// ?fx=0 es el plan B si el proyector va lento: el cambio de lámina vuelve a ser un fundido corto.
+const SIN_EFECTOS = new URLSearchParams(location.search).get("fx") === "0";
 // Número de lámina en romanos: la presentación va de Roma.
 const ROMANOS: [number, string][] = [[10, "X"], [9, "IX"], [5, "V"], [4, "IV"], [1, "I"]];
 function romano(n: number): string {
@@ -21,7 +23,7 @@ function romano(n: number): string {
   return r;
 }
 
-const indiceDeRuta = () => Math.min(Math.max(Number(location.hash.replace("#/", "")) || 1, 1), N) - 1;
+const indiceDeRuta = () => Math.min(Math.max(Number(location.hash.match(/^#\/?(\d+)$/)?.[1]) || 1, 1), N) - 1;
 
 function useEscala() {
   const [escala, setEscala] = useState(1);
@@ -55,32 +57,49 @@ function BarraCapitulos({ i }: { i: number }) {
   );
 }
 
-// Telón rojo que cruza la lámina al empezar un capítulo nuevo, con el nombre del capítulo.
+// Los arcos siguen al borde del telón según el capítulo de destino.
 function Telon({ capitulo, n }: { capitulo: Capitulo; n: number }) {
+  const sentido = useDireccion();
+  const izquierda = "inset(0 100% 0 0)";
+  const derecha = "inset(0 0 0 100%)";
+  const entrada = sentido === 1 ? izquierda : derecha;
+  const salida = sentido === 1 ? derecha : izquierda;
   return (
     <motion.div
       className="telon"
       aria-hidden
-      initial={{ clipPath: "inset(0 100% 0 0)" }}
-      animate={{ clipPath: ["inset(0 100% 0 0)", "inset(0 0% 0 0)", "inset(0 0% 0 0)", "inset(0 0% 0 100%)"] }}
-      transition={{ duration: 1.5, times: [0, 0.32, 0.62, 1], ease: [0.76, 0, 0.24, 1] }}
+      initial={{ clipPath: entrada }}
+      animate={{ clipPath: [entrada, "inset(0 0% 0 0%)", "inset(0 0% 0 0%)", salida] }}
+      transition={{ duration: 1.24, times: [0, 0.32, 0.62, 1], ease: [0.76, 0, 0.24, 1] }}
     >
-      <small>Capítulo {romano(n)}</small>
-      <b>{capitulo}</b>
+      <svg className="telon-arcos" viewBox="0 0 1920 1080">
+        <motion.g initial={{ x: -sentido * 72 }} animate={{ x: sentido * 28 }} transition={{ duration: 1.24, ease: SUAVE }}>
+          {[-1, 0, 1, 2, 3, 4].map((vano) => (
+            <g key={vano} transform={`translate(${vano * 500},0)`}>
+              <path d="M0 1080V610a250 250 0 0 1 500 0v470 M22 1080V610a228 228 0 0 1 456 0v470" />
+              <path d="M-20 610H42 M458 610h62 M228 358l-4-25h52l-4 25" />
+            </g>
+          ))}
+        </motion.g>
+      </svg>
+      <motion.small initial={{ x: -sentido * 34 }} animate={{ x: 0 }} transition={{ duration: 0.65, ease: SUAVE }}>Capítulo {romano(n)}</motion.small>
+      <motion.b initial={{ x: sentido * 64 }} animate={{ x: 0 }} transition={{ duration: 0.8, ease: SUAVE }}>{capitulo}</motion.b>
     </motion.div>
   );
 }
 
 function Lienzo({ i, escala, desde }: { i: number; escala: number; desde?: number }) {
   const diapo = DIAPOSITIVAS[i];
-  const nuevoCapitulo = !IMPRIMIR && desde !== undefined && i > desde && DIAPOSITIVAS[desde].capitulo !== diapo.capitulo;
+  const estatico = useEstatico();
+  const sentido = useDireccion();
+  const nuevoCapitulo = !estatico && desde !== undefined && DIAPOSITIVAS[desde].capitulo !== diapo.capitulo;
   return (
-    <div className="lienzo" style={{ transform: `translate(-50%, -50%) scale(${escala})` }}>
+    <div className="lienzo" data-sentido={sentido === 1 ? "avance" : "retroceso"} style={{ transform: `translate(-50%, -50%) scale(${escala})` }}>
       <section className={`lamina${diapo.portada ? " es-portada" : ""}${diapo.oscura ? " oscura" : ""}`} aria-label={diapo.titulo}>
-        <motion.div className="progreso" style={{ width: "100%" }} initial={IMPRIMIR ? false : { scaleX: i / N }} animate={{ scaleX: (i + 1) / N }} transition={{ duration: 0.8, ease: [0.22, 1, 0.36, 1] }} />
+        <motion.div className="progreso" style={{ width: "100%" }} initial={estatico ? false : { scaleX: desde === undefined ? 0 : (desde + 1) / N }} animate={{ scaleX: (i + 1) / N }} transition={{ duration: 0.7, ease: SUAVE }} />
         <div className="numero">{romano(i + 1)}<small>/ {romano(N)}</small></div>
         {diapo.pregunta && (
-          <motion.p className="pregunta" initial={IMPRIMIR ? false : { opacity: 0, x: -24 }} animate={{ opacity: 1, x: 0 }} transition={{ duration: 0.6 }}>
+          <motion.p className="pregunta" initial={estatico ? false : { opacity: 0, x: -sentido * 32 }} animate={{ opacity: 1, x: 0 }} transition={{ duration: 0.6, ease: SUAVE }}>
             {diapo.pregunta}
           </motion.p>
         )}
@@ -92,11 +111,41 @@ function Lienzo({ i, escala, desde }: { i: number; escala: number; desde?: numbe
   );
 }
 
+// Cambio de lámina según el sentido: la que sale se va hacia atrás y se encoge; la nueva entra
+// por el lado al que se avanza y se descubre con una cortina. Hacia atrás, todo al revés.
+// s = 0 pide el fundido simple (plan B o «reducir movimiento»).
+const CAMBIO: Variants = {
+  entra: (s: Sentido | 0) => (SIN_EFECTOS || !s ? { opacity: 0 } : {
+    opacity: 0, x: s * 140, scale: 0.97,
+    clipPath: s === 1 ? "inset(0% 0% 0% 35%)" : "inset(0% 35% 0% 0%)",
+  }),
+  quieta: { opacity: 1, x: 0, scale: 1, clipPath: "inset(0% 0% 0% 0%)", transition: { duration: SIN_EFECTOS ? 0.3 : 0.62, ease: SUAVE } },
+  sale: (s: Sentido | 0) => (SIN_EFECTOS || !s ? { opacity: 0, transition: { duration: 0.3 } } : {
+    opacity: 0, x: -s * 110, scale: 0.93, transition: { duration: 0.26, ease: [0.64, 0, 0.78, 0] as const },
+  }),
+};
+
+// Franja de luz que cruza la pantalla en el sentido de la navegación: marca el paso de lámina.
+function Barrido({ sentido }: { sentido: Sentido }) {
+  const menos = useReducedMotion();
+  if (menos || SIN_EFECTOS) return null;
+  const [desde, hasta] = sentido === 1 ? ["-40vw", "140vw"] : ["140vw", "-40vw"];
+  return (
+    <motion.div className="barrido" aria-hidden initial={{ x: desde, skewX: -14 * sentido }} animate={{ x: hasta }}
+      transition={{ duration: 0.85, ease: [0.65, 0, 0.35, 1] }} />
+  );
+}
+
 export function App() {
   const [i, setI] = useState(indiceDeRuta());
+  const [sentido, setSentido] = useState<Sentido>(1);
+  const [vuelta, setVuelta] = useState(0);
   const anterior = useRef<number | undefined>(undefined);
   const escala = useEscala();
   const toque = useRef<number | null>(null);
+  // Con «reducir movimiento» cada lámina se pinta ya terminada, como en ?imprimir: sin cifras
+  // que cuentan ni gráficos que se dibujan. El cambio de lámina queda en un fundido.
+  const menos = !!useReducedMotion();
 
   const ir = useCallback(
     (n: number) => {
@@ -104,6 +153,7 @@ export function App() {
       if (j === i) return;
       history.replaceState(null, "", `#/${j + 1}`);
       anterior.current = i;
+      setSentido(j > i ? 1 : -1);
       setI(j);
     },
     [i],
@@ -117,8 +167,18 @@ export function App() {
       else if (e.key === "Home") ir(0);
       else if (e.key === "End") ir(N - 1);
       else if (e.key === "f") document.documentElement.requestFullscreen?.();
+      else if (e.key === "r") {
+        anterior.current = undefined;
+        setVuelta((v) => v + 1);
+      }
     };
-    const ruta = () => setI(indiceDeRuta());
+    const ruta = () => {
+      const j = indiceDeRuta();
+      if (j === i) return;
+      anterior.current = i;
+      setSentido(j > i ? 1 : -1);
+      setI(j);
+    };
     addEventListener("keydown", tecla);
     addEventListener("hashchange", ruta);
     return () => {
@@ -144,6 +204,8 @@ export function App() {
 
   return (
     <MotionConfig reducedMotion="user">
+      <Estatico.Provider value={menos}>
+      <Direccion.Provider value={sentido}>
       <div
         className="escenario"
         onClick={(e) => ir(e.clientX > innerWidth / 3 ? i + 1 : i - 1)}
@@ -155,14 +217,17 @@ export function App() {
           if (Math.abs(dx) > 50) ir(dx < 0 ? i + 1 : i - 1);
         }}
       >
-        {/* Cambio de lámina: un fundido corto, sin desplazamientos; lo que se mueve es el contenido.
-            Sin initial={false}: bloquearía la entrada y los bucles de la primera lámina al cargar. */}
-        <AnimatePresence mode="wait">
-          <motion.div key={i} className="capa" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={{ duration: 0.3, ease: "easeOut" }}>
+        {/* Sin initial={false}: bloquearía la entrada y los bucles de la primera lámina al cargar.
+            custom lleva el sentido nuevo a la lámina que sale, que se renderizó con el anterior. */}
+        <AnimatePresence mode="wait" custom={menos ? 0 : sentido}>
+          <motion.div key={`${i}-${vuelta}`} className="capa" custom={menos ? 0 : sentido} variants={CAMBIO} initial="entra" animate="quieta" exit="sale">
             <Lienzo i={i} escala={escala} desde={anterior.current} />
           </motion.div>
         </AnimatePresence>
+        {anterior.current !== undefined && <Barrido key={`b${i}-${vuelta}`} sentido={sentido} />}
       </div>
+      </Direccion.Provider>
+      </Estatico.Provider>
     </MotionConfig>
   );
 }

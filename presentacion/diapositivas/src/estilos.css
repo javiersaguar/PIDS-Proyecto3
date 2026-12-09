@@ -144,7 +144,44 @@ html, body { margin: 0; height: 100%; background: #1a1512; font-family: var(--fu
 .autores-fotos { margin: 48px 0 0; display: flex; gap: 48px; }
 .autores.grupo { margin-top: 32px; }
 .autor { margin: 0; display: flex; align-items: center; gap: 20px; }
-.autor img { width: 112px; height: 112px; border-radius: 50%; object-fit: cover; box-shadow: 0 0 0 3px var(--azul); }
+.medalla {
+  display: block; position: relative; flex: 0 0 112px; height: 112px;
+  perspective: 640px; border-radius: 50%;
+}
+.medalla-disco {
+  position: absolute; inset: 0; transform-style: preserve-3d;
+  --media-vuelta: 180deg; --vuelta: 360deg;
+  --metal: conic-gradient(from 25deg, #ffe9ba, #b27b40 16%, #543923 34%, #edbd79 48%, #fff0c1 57%, #8b5a31 76%, #efcb91);
+}
+.medalla-disco[data-giro="-1"] { --media-vuelta: -180deg; --vuelta: -360deg; }
+.medalla-disco[data-giro] { animation: vuelta-medalla 9s cubic-bezier(.65, 0, .35, 1) infinite; }
+.autor:nth-child(2) .medalla-disco { animation-delay: 2s; }
+.medalla-cara, .medalla-cruz, .medalla-canto {
+  position: absolute; inset: 0; border-radius: 50%; background: var(--metal);
+}
+.medalla-cara, .medalla-cruz {
+  backface-visibility: hidden;
+  box-shadow: inset 0 0 0 1px #fff0bf, inset 0 0 0 3px #8f643a;
+}
+.medalla-cara { padding: 5px; transform: translateZ(2.5px); }
+.medalla-cara img { display: block; width: 100%; height: 100%; object-fit: cover; border-radius: 50%; }
+.medalla-canto { background: repeating-conic-gradient(#946837 0deg 2deg, #c99b65 2deg 4deg); }
+.medalla-canto::before, .medalla-canto::after { content: ""; position: absolute; inset: 0; background: inherit; border-radius: inherit; }
+.medalla-canto::before { transform: translateZ(1.2px); }
+.medalla-canto::after { transform: translateZ(-1.2px); }
+.medalla-cruz { display: grid; place-items: center; transform: rotateY(180deg) translateZ(2.5px); }
+.medalla-cruz svg {
+  width: 88%; height: 88%; color: #70401e; border-radius: 50%;
+  background: linear-gradient(135deg, #d29d61, #efcb90 45%, #af743e);
+}
+@keyframes vuelta-medalla {
+  0%, 42% { transform: rotateY(0deg); }
+  51%, 55% { transform: rotateY(var(--media-vuelta)); }
+  66%, 100% { transform: rotateY(var(--vuelta)); }
+}
+@media (prefers-reduced-motion: reduce), print {
+  .medalla-disco[data-giro] { animation: none; }
+}
 .autor figcaption { font-size: 26px; font-weight: 600; color: var(--tinta); }
 .qrs { margin: 40px 0 0; display: flex; align-items: flex-end; gap: 32px; }
 .qr { margin: 0; display: grid; justify-items: center; gap: 10px; }

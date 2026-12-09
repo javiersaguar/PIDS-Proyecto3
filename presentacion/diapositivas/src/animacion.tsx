@@ -5,6 +5,10 @@ import { num } from "./tipos";
 
 export const Estatico = createContext(false);
 export const useEstatico = () => useContext(Estatico);
+export const IMPRIMIR = new URLSearchParams(location.search).has("imprimir");
+export type Sentido = 1 | -1;
+export const Direccion = createContext<Sentido>(1);
+export const useDireccion = () => useContext(Direccion);
 
 // Curva de salida rápida y frenada larga: el movimiento llega con fuerza y se posa suave.
 export const SUAVE = [0.22, 1, 0.36, 1] as const;
@@ -18,11 +22,19 @@ export function useEntrada(retardo = 0, duracion = 0.8) {
       : { initial: desde, animate: hasta, transition: { duration: duracion, delay: retardo, ease: SUAVE } };
 }
 
-// Bloque que sube y se enfoca al entrar.
+// Las tarjetas llegan por el lado al que se navega, algo giradas y pequeñas, y se posan con un
+// rebote corto: hacia delante entran por la derecha y hacia atrás por la izquierda.
 export function Aparece({ children, retardo = 0, className, style }: { children: ReactNode; retardo?: number; className?: string; style?: CSSProperties }) {
-  const anim = useEntrada(retardo, 0.8);
+  const estatico = useEstatico();
+  const sentido = useDireccion();
   return (
-    <motion.div className={className} style={style} {...anim({ opacity: 0, y: 36, filter: "blur(8px)" }, { opacity: 1, y: 0, filter: "blur(0px)" })}>
+    <motion.div className={className} style={style}
+      initial={estatico ? false : { opacity: 0, x: sentido * 96, y: 26, scale: 0.9, rotate: sentido * 2.2 }}
+      animate={{ opacity: 1, x: 0, y: 0, scale: 1, rotate: 0 }}
+      transition={{
+        default: { type: "spring", bounce: 0.32, duration: 0.95, delay: retardo },
+        opacity: { duration: 0.35, delay: retardo, ease: "easeOut" },
+      }}>
       {children}
     </motion.div>
   );
@@ -31,6 +43,7 @@ export function Aparece({ children, retardo = 0, className, style }: { children:
 // Texto que entra palabra a palabra desde debajo de una máscara.
 export function Palabras({ texto, retardo = 0, paso = 0.055 }: { texto: string; retardo?: number; paso?: number }) {
   const estatico = useEstatico();
+  const sentido = useDireccion();
   return (
     <span aria-label={texto}>
       {texto.split(" ").map((p, i, todas) => (
@@ -38,9 +51,9 @@ export function Palabras({ texto, retardo = 0, paso = 0.055 }: { texto: string; 
           <span className="mascara">
             <motion.span
               style={{ display: "inline-block", transformOrigin: "0 100%" }}
-              initial={estatico ? false : { y: "115%", rotate: 7 }}
+              initial={estatico ? false : { y: sentido === 1 ? "115%" : "-115%", rotate: 7 * sentido }}
               animate={{ y: "0%", rotate: 0 }}
-              transition={{ delay: retardo + paso * i, duration: 0.9, ease: SUAVE }}
+              transition={{ delay: retardo + paso * (sentido === 1 ? i : todas.length - 1 - i), duration: 0.9, ease: SUAVE }}
             >
               {p}
             </motion.span>
@@ -62,7 +75,11 @@ export function Contador({ texto, retardo = 0, duracion = 1.6, svg = false }: { 
   const ref = useRef<HTMLSpanElement & SVGTSpanElement>(null);
   const m = texto.match(CIFRA);
   useEffect(() => {
-    if (estatico || !m || !ref.current) return;
+    if (!m || !ref.current) return;
+    if (estatico) {
+      ref.current.textContent = texto;
+      return;
+    }
     const [, antes, entero, decimales = "", despues] = m;
     const n = decimales.length ? decimales.length - 1 : 0;
     const valor = Number(entero.replace(/[  ]/g, "").replace("−", "-") + (n ? "." + decimales.slice(1) : ""));

@@ -3,10 +3,11 @@
 // Una idea por lámina: titular, una o dos frases, unas pocas cifras y una escena animada. El orden
 // sigue los apartados de la nota del enunciado: movilidad, consumo, estaciones y conclusiones.
 import type { ReactNode } from "react";
-import { motion } from "motion/react";
-import { Aparece, Contador, useEstatico } from "./animacion";
+import { motion, useReducedMotion } from "motion/react";
+import { Aparece, Contador, useDireccion, useEstatico } from "./animacion";
 import { EstacionColiseo } from "./coliseo";
 import { Cargadores, Criterio84, DiaEstacion, ModelosConsumo, Optimizacion, PanelesRed, Transporte } from "./escenas";
+import { VinetaResumen } from "./vinetas";
 import { CurvaFlota, Embudo, MapaRed } from "./graficos";
 import { DemoEnVivo } from "./demo";
 import type { Datos } from "./tipos";
@@ -20,16 +21,29 @@ export const CAPITULOS = ["Introducción", "Movilidad", "Consumo", "Estaciones",
 export type Capitulo = (typeof CAPITULOS)[number];
 export type Diapositiva = { id: string; titulo: string; capitulo: Capitulo; contenido: (d: Datos) => ReactNode; portada?: boolean; pregunta?: string; oscura?: boolean };
 
-// Titular serif que se descubre de izquierda a derecha. Lo que va entre asteriscos («*128*
-// estaciones») sale en cursiva y en rojo: es la palabra que hay que recordar.
+// Titular: un bloque de color barre la línea en el sentido de la navegación y, al retirarse, deja
+// el texto descubierto. La palabra clave («a 128 estaciones») sale en cursiva y en rojo.
 function Titular({ texto, grande }: { texto: string; grande?: boolean }) {
-  const estatico = useEstatico();
+  // Con «reducir movimiento» el titular aparece sin el barrido de color.
+  const estatico = useEstatico() || !!useReducedMotion();
+  const s = useDireccion();
+  const cerrado = s === 1 ? "inset(-10% 100% -10% 0%)" : "inset(-10% 0% -10% 100%)";
+  const [desde, lleno, hasta] = s === 1
+    ? ["inset(0% 100% 0% 0%)", "inset(0% 0% 0% 0%)", "inset(0% 0% 0% 100%)"]
+    : ["inset(0% 0% 0% 100%)", "inset(0% 0% 0% 0%)", "inset(0% 100% 0% 0%)"];
   return (
-    <motion.h1 className={grande ? "titular grande" : "titular"}
-      initial={estatico ? false : { clipPath: "inset(-10% 100% -10% 0)" }} animate={{ clipPath: "inset(-10% -2% -10% 0)" }}
-      transition={{ duration: 1, ease: [0.65, 0, 0.35, 1] }}>
-      {texto.split("*").map((trozo, i) => (i % 2 ? <em key={i}>{trozo}</em> : trozo))}
-    </motion.h1>
+    <div className="titular-caja">
+      <motion.h1 className={grande ? "titular grande" : "titular"}
+        initial={estatico ? false : { clipPath: cerrado }} animate={{ clipPath: "inset(-10% -2% -10% 0%)" }}
+        transition={{ duration: 0.01, delay: 0.42 }}>
+        {texto.split("*").map((trozo, i) => (i % 2 ? <em key={i}>{trozo}</em> : trozo))}
+      </motion.h1>
+      {!estatico && (
+        <motion.span className="titular-bloque" aria-hidden initial={{ clipPath: desde }}
+          animate={{ clipPath: [desde, lleno, lleno, hasta] }}
+          transition={{ duration: 0.95, times: [0, 0.42, 0.5, 1], ease: [0.76, 0, 0.24, 1] }} />
+      )}
+    </div>
   );
 }
 
@@ -42,13 +56,19 @@ function Texto({ children, retardo = 0.5 }: { children: ReactNode; retardo?: num
 }
 
 // Cifras grandes y finas con su descripción debajo; el número cuenta hasta su valor.
+function useCascada(total: number, inicio: number, intervalo: number) {
+  const direccion = useDireccion();
+  return (i: number) => inicio + intervalo * (direccion === 1 ? i : total - 1 - i);
+}
+
 function Cifras({ items, retardo = 0.8 }: { items: [string, string][]; retardo?: number }) {
+  const entrada = useCascada(items.length, retardo, 0.15);
   return (
     <div className="cifras">
       {items.map(([valor, nombre], i) => (
-        <Aparece key={nombre} retardo={retardo + 0.15 * i}>
+        <Aparece key={nombre} retardo={entrada(i)}>
           <div className="cifra">
-            <Contador texto={valor} retardo={retardo + 0.15 * i} />
+            <Contador texto={valor} retardo={entrada(i)} />
           </div>
           <div className="cifra-nombre">{nombre}</div>
         </Aparece>
@@ -59,12 +79,13 @@ function Cifras({ items, retardo = 0.8 }: { items: [string, string][]; retardo?:
 
 // Las mismas tarjetas en rejilla de cuatro, para las láminas de cifras finales.
 function Rejilla({ items, retardo = 0.5 }: { items: [string, string][]; retardo?: number }) {
+  const entrada = useCascada(items.length, retardo, 0.08);
   return (
     <div className="rejilla-cifras">
       {items.map(([valor, nombre], i) => (
-        <Aparece key={nombre} retardo={retardo + 0.08 * i}>
+        <Aparece key={nombre} retardo={entrada(i)}>
           <div className="cifra">
-            <Contador texto={valor} retardo={retardo + 0.08 * i} />
+            <Contador texto={valor} retardo={entrada(i)} />
           </div>
           <div className="cifra-nombre">{nombre}</div>
         </Aparece>
@@ -75,13 +96,14 @@ function Rejilla({ items, retardo = 0.5 }: { items: [string, string][]; retardo?
 
 // Tres tarjetas con un rótulo, una cifra grande y su explicación.
 function Tres({ items, retardo = 0.5 }: { items: { rotulo: string; cifra: string; unidad?: string; texto: ReactNode }[]; retardo?: number }) {
+  const entrada = useCascada(items.length, retardo, 0.2);
   return (
     <div className="tres">
       {items.map((x, i) => (
-        <Aparece key={x.rotulo} retardo={retardo + 0.2 * i}>
+        <Aparece key={x.rotulo} retardo={entrada(i)}>
           <div className="cifra-nombre">{x.rotulo}</div>
           <div className="cifra">
-            <Contador texto={x.cifra} retardo={retardo + 0.2 * i} />
+            <Contador texto={x.cifra} retardo={entrada(i)} />
             {x.unidad && <small> {x.unidad}</small>}
           </div>
           <p className="ganas">{x.texto}</p>
@@ -91,11 +113,30 @@ function Tres({ items, retardo = 0.5 }: { items: { rotulo: string; cifra: string
   );
 }
 
-// Autor en la portada y en el cierre: su foto recortada en círculo y su nombre.
+// El reverso lleva un arco de travertino entre dos ramas de laurel.
 function Autor({ foto, nombre }: { foto: string; nombre: string }) {
+  const estatico = useEstatico();
+  const direccion = useDireccion();
   return (
     <figure className="autor">
-      <img src={foto} alt={nombre} />
+      <span className="medalla" aria-hidden="true">
+        <span className="medalla-disco" data-giro={estatico ? undefined : direccion}>
+          <span className="medalla-canto" />
+          <span className="medalla-cara"><img src={foto} alt="" /></span>
+          <span className="medalla-cruz">
+            <svg viewBox="0 0 80 80" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round">
+              <circle cx="40" cy="40" r="36" strokeDasharray="1 3.6" />
+              <path d="M25 51h30M28 49V33h24v16M26 32h28l-14-7-14 7Zm8 16v-7a6 6 0 0 1 12 0v7" />
+              {[false, true].map((espejo) => (
+                <g key={String(espejo)} transform={espejo ? "translate(80 0) scale(-1 1)" : undefined}>
+                  <path d="M39 61Q18 57 17 38" />
+                  <path fill="currentColor" stroke="none" d="M18 45q-6-3-5-9 5 1 5 9Zm3 6q-7 0-9-6 7 0 9 6Zm5 5q-7 2-11-3 6-2 11 3Zm7 3q-5 5-11 1 4-4 11-1ZM20 49q-1-8 3-10 2 6-3 10Zm7 7q-4-7-2-10 5 4 2 10Z" />
+                </g>
+              ))}
+            </svg>
+          </span>
+        </span>
+      </span>
       <figcaption>{nombre}</figcaption>
     </figure>
   );
@@ -131,13 +172,14 @@ function Criterios({ d }: { d: Datos }) {
     { valor: `${c(d, "inv_objetivo")} %`, texto: <>de los viajes cubiertos, servidos</> },
     { valor: `${c(d, "red_separacion")} m`, texto: <>como mínimo entre estaciones</> },
   ];
+  const entrada = useCascada(filas.length, 0.5, 0.15);
   return (
     <>
       <div className="criterios">
         {filas.map((f, i) => (
-          <Aparece key={f.valor} retardo={0.5 + 0.15 * i}>
+          <Aparece key={f.valor} retardo={entrada(i)}>
             <div className="criterio">
-              <div className="criterio-valor"><Contador texto={f.valor} retardo={0.5 + 0.15 * i} /></div>
+              <div className="criterio-valor"><Contador texto={f.valor} retardo={entrada(i)} /></div>
               <div className="criterio-texto">{f.texto}</div>
             </div>
           </Aparece>
@@ -293,7 +335,7 @@ export const DIAPOSITIVAS: Diapositiva[] = [
     capitulo: "Movilidad",
     contenido: (d) => (
       <div className="una-columna">
-        <Titular texto="La movilidad, *en cifras.*" />
+        <div className="cabecera-con-vineta"><Titular texto="La movilidad, *en cifras.*" /><VinetaResumen tipo="movilidad" /></div>
         <Rejilla items={[
           [c(d, "red_estaciones"), `estaciones, a ${c(d, "red_separacion")} m o más unas de otras`],
           [c(d, "inv_anclajes"), "anclajes"],
@@ -407,7 +449,7 @@ export const DIAPOSITIVAS: Diapositiva[] = [
     capitulo: "Conclusiones",
     contenido: (d) => (
       <div className="una-columna">
-        <Titular texto="Lo que *proponemos.*" />
+        <div className="cabecera-con-vineta"><Titular texto="Lo que *proponemos.*" /><VinetaResumen tipo="estacion" /></div>
         <Tres items={[
           {
             rotulo: "Movilidad", cifra: `${c(d, "red_estaciones")} estaciones`,
@@ -445,7 +487,7 @@ export const DIAPOSITIVAS: Diapositiva[] = [
       const mas = (k: "atendidos" | "flota" | "anclajes" | "estaciones") => [num(m90[k] - actual[k]), num(m95[k] - actual[k])];
       return (
         <div className="una-columna">
-          <Titular texto="Otro criterio, *otra red.*" />
+          <div className="cabecera-con-vineta"><Titular texto="Otro criterio, *otra red.*" /><VinetaResumen tipo="acceso" /></div>
           <Tres items={[
             {
               rotulo: "Andando", cifra: `${celda84(d, "pie", 400)} o ${celda84(d, "pie", 500)}`, unidad: "estaciones",

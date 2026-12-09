@@ -1,0 +1,15 @@
+/* Franja de luz del cambio de lámina: cruza toda la pantalla por encima de las láminas. */
+.barrido {
+  position: fixed; top: -10vh; left: 0; z-index: 30; width: 22vw; height: 120vh; pointer-events: none;
+  background: linear-gradient(90deg, transparent, rgba(194, 69, 45, .0) 8%, rgba(194, 69, 45, .55) 38%,
+    rgba(217, 154, 18, .75) 52%, rgba(255, 236, 200, .35) 62%, transparent);
+  mix-blend-mode: screen;
+}
+@media print { .barrido { display: none; } }
+
+/* Titular: el bloque de color ocupa exactamente la caja del texto mientras lo descubre. */
+.titular-caja { position: relative; width: fit-content; max-width: 100%; }
+.titular-bloque {
+  position: absolute; inset: -2% -1.5% 2% -1%; border-radius: 4px; pointer-events: none;
+  background: linear-gradient(90deg, var(--azul), var(--sol));
+}
