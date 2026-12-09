@@ -1131,6 +1131,12 @@ del \cifra{rec_t55_sinbat_max}\pc{} de las horas sin red. Ser autónoma cuesta
 donde llevar la red eléctrica sea caro, no por ahorrar energía ni por el CO$_2$. En el resto de
 estaciones los paneles no recuperan lo que cuestan, así que se conectan a la red eléctrica.
 
+\textbf{Coste.} El sistema elegido pide unos \cifra{coste_inversion_m}~millones de euros de
+inversión y pierde unos \cifra{coste_saldo_k}\,000~€ al año, porque se diseñó para dar servicio.
+Una versión con \cifra{rent_corrales_flota} patinetes, corrales sin anclajes y la tarifa actual de
+Roma se pagaría sola, pero atendería el \cifra{rent_corrales_pct}\pc{} de los viajes en vez del
+\cifra{rent_actual_pct}\pc{} (apartado~\ref{sec:alternativas}).
+
 \subsection{Alternativas según el criterio}\label{sec:alternativas}
 El diseño depende de tres decisiones fijadas antes de calcular. Andar como mucho
 \cifra{red_radio}~m en línea recta, cubrir el 84\pc{} de los viajes y atender el 95\pc{} de los
@@ -1181,7 +1187,23 @@ diseña para dar servicio.
 sistema completo pide unos \cifra{coste_inversion_m}~millones de euros de inversión, el
 \cifra{coste_estaciones_pct}\pc{} en estaciones, y \cifra{coste_anual_m}~millones al año para
 funcionar. Cada viaje cuesta \cifra{coste_viaje}~€ e ingresa \cifra{coste_ingreso_viaje}~€.
-\textbf{Sin dinero público o un patrocinador, el sistema no se sostiene.}
+\textbf{Sin dinero público o un patrocinador, el sistema elegido no se sostiene.}
+
+\textbf{Una versión que se pague sola.} El anexo~\ref{anx:rentabilidad} busca la versión más
+cercana a la rentabilidad entre \cifra{rent_simulaciones} combinaciones de red y flota. Con las
+partidas publicadas ninguna cubre el coste anual, y la que menos pierde, con
+\cifra{rent_publicado_flota} patinetes, deja un déficit de \cifra{rent_publicado_perdida_k}\,000~€
+al año. Cerrar estaciones no ayuda, porque en esas partidas una estación solo cuesta inversión y
+cada una que se cierra quita viajes. Lo que acerca al equilibrio es una flota de
+\cifra{rent_corrales_flota} patinetes que duren \cifra{rent_vida_min} años en vez de uno
+\cite{zag2024}, una app de plataforma en lugar de una propia \cite{joyride2026} y la tarifa que ya
+cobra Lime en Roma, \cifra{rent_minuto_roma}~€ por minuto en vez de \cifra{rent_minuto_piloto}
+\cite{romalike2026}. Si además las estaciones son corrales sin anclajes \cite{arlnow2022}, la
+inversión baja a \cifra{rent_corrales_inv_m}~millones y el sistema gana unos
+\cifra{rent_corrales_saldo_k}\,000~€ al año, que la devuelven en \cifra{rent_corrales_anios}~años.
+A cambio, atiende el \cifra{rent_corrales_pct}\pc{} de los viajes en lugar del
+\cifra{rent_actual_pct}\pc{}, y supone que subir la tarifa no reduce la demanda. \textbf{Es una
+alternativa para un operador que tenga que pagarse solo; la red elegida no cambia.}
 
 \textbf{Cubrir más viajes.} Si se aceptan 500~m andando, cubrir el 90\pc{} de los viajes en lugar
 del 84\pc{} necesita \cifra{alt_124_dk} estaciones, \cifra{alt_124_da} anclajes y
@@ -1313,6 +1335,7 @@ para que el óptimo no quede en el borde.
     Estación de recarga & \nb{T50_demanda_estaciones.ipynb} a \nb{T61_conclusiones.ipynb}, en \nb{estacion_recarga/} (caso de diseño) \\
     Carga compartida y fotovoltaica de la red & \nb{estacion_recarga/T105_T106_carga_red_anual.ipynb}, \nb{T107_T110_solar_red_anual.ipynb}, \nb{politicas_carga.py} y \nb{cota_paneles.py} \\
     Coste del sistema y red a 300~m & \nb{movilidad/coste_sistema.py} y \nb{movilidad/pie300_separacion.py} \\
+    Versión cerca de la rentabilidad & \nb{movilidad/rentabilidad.py} \\
     \bottomrule
   \end{tabularx}
 \end{table}
@@ -2300,5 +2323,153 @@ Unidos, no de Roma, así que el resultado da el orden de magnitud y el peso de c
 presupuesto de licitación. El
 \href{https://github.com/javiersaguar/PIDS-Proyecto3/blob/main/resultados/tablas/movilidad/T118_coste_sistema.csv}{desglose
 completo} recoge cada partida con su fuente.
+
+\section{Versión del sistema cerca de la rentabilidad}\label{anx:rentabilidad}
+El diseño elegido se dimensionó para dar servicio, y con las partidas publicadas del
+anexo~\ref{anx:coste} pierde unos \cifra{rent_actual_perdida_k}\,000~€ al año. Este anexo busca,
+como alternativa y sin cambiar la red elegida, la versión que más se acerca a pagarse sola,
+aunque atienda muchos menos viajes. Todas las partidas tienen una fuente publicada.
+
+\textbf{Método.}
+\begin{itemize}
+  \item Se parte de los \cifra{red_estaciones} sitios de la red elegida, con sus anclajes y el
+        reparto de la flota del apartado~\ref{sec:inventario}.
+  \item Las estaciones se cierran de una en una. Primero se cierra la que menos ingresos de viajes
+        cubiertos pierde, contando que un viaje deja de estar cubierto si uno de sus extremos se
+        queda sin estación a \cifra{red_radio}~m.
+  \item Cada \cifra{rent_paso_estaciones} estaciones cerradas se simula febrero con el mismo
+        simulador que la curva de flota, con flotas de \cifra{rent_paso_flota} en
+        \cifra{rent_paso_flota} hasta \cifra{rent_flota_max} patinetes o hasta llenar los
+        anclajes. Son \cifra{rent_simulaciones} simulaciones. Con la red entera y
+        \cifra{flota_min} patinetes reproduce la curva de flota y el presupuesto del
+        anexo~\ref{anx:coste}.
+  \item Cada combinación se valora con el modelo de costes del anexo~\ref{anx:coste}. Los recortes
+        se añaden por capas, y en cada capa se elige la combinación con mayor saldo anual, que es
+        lo que se ingresa menos el coste anual, sin la inversión.
+\end{itemize}
+
+Las capas, cada una sumada a las anteriores, son estas.
+\begin{itemize}
+  \item \textbf{Costes publicados.} Las partidas del anexo~\ref{anx:coste}, con el patinete de un
+        año de Abt y Krauss \cite{abt2025}.
+  \item \textbf{Patinete de tres años.} Movability encuentra que los patinetes compartidos
+        fabricados en 2021 duran de dos a cinco años \cite{zag2024}, y el ITDP da de tres a cinco a
+        las bicicletas compartidas \cite{itdp_activos}. Se toman \cifra{rent_vida_min}.
+  \item \textbf{App de plataforma.} En lugar de desarrollar la app y pagar su funcionamiento, se
+        alquila una plataforma de marca blanca con app, panel del operador y pagos, con los precios
+        publicados de Joyride \cite{joyride2026} pasados a euros con el cambio de
+        \cifra{rent_anio_cambio_app} \cite{bce_cambio}. Para \cifra{rent_corrales_flota} patinetes
+        son \cifra{rent_plataforma_k}\,000~€ al año. La web y la telemática se mantienen.
+  \item \textbf{Tarifa de Roma.} \cifra{rent_desbloqueo_roma}~€ al desbloquear y
+        \cifra{rent_minuto_roma}~€ por minuto, lo que cobra Lime en Roma desde 2020
+        \cite{roma2020lime,romalike2026}, en vez de los \cifra{rent_minuto_piloto}~€ por minuto de la
+        tarifa del piloto. Se supone la misma demanda.
+  \item \textbf{Corrales sin anclajes.} Las estaciones con anclajes, de 40\,000 a 50\,000 dólares
+        cada una \cite{itdp2018}, se cambian por corrales de aparcamiento como los de Arlington, de
+        unos \cifra{rent_corral_usd} dólares de \cifra{rent_corral_anio} \cite{arlnow2022}, unos
+        \cifra{rent_corral_eur}~€. Sin anclajes no se carga en la estación, así que, como en el
+        modelo de Abt y Krauss, la batería se cambia en la calle, con un
+        \cifra{rent_baterias_pct}\pc{} de baterías de más a \cifra{rent_bateria_eur}~€ cada una y
+        con la vida del patinete \cite{abt2025}. Se quitan los cargadores y la estación solar.
+\end{itemize}
+
+\begin{table}[H]
+  \centering\small
+  \caption[Versiones del sistema hacia la rentabilidad]{Versiones del sistema, de la elegida a la
+  más cercana a la rentabilidad. Cada capa suma un recorte a las anteriores y se queda con la red
+  y la flota de mayor saldo anual. Atendidos, porcentaje de los viajes de febrero. Inversión,
+  coste anual, ingresos y saldo, en miles de euros. Años, los que tarda el saldo en devolver la
+  inversión. Equilibrio, el precio por minuto que iguala ingresos y coste con la misma demanda y el
+  mismo desbloqueo.}\label{tab:rentabilidad}
+  \begin{tabular}{@{}lrrrrrrrrr@{}}
+    \toprule
+    Versión & \makecell{Esta-\\ciones} & \makecell{Pati-\\netes} & \makecell{Atendi-\\dos (\%)} & Inversión & \makecell{Coste\\anual} & Ingresos & Saldo & Años & \makecell{Equilibrio\\(€/min)} \\
+    \midrule
+    \input{generado/tabla_rentabilidad}
+  \end{tabular}
+\end{table}
+
+\begin{figure}[!htb]
+  \centering
+  \graficaajustada{1}{5.6cm}{T127_rentabilidad}
+  \caption[Saldo anual de cada versión]{Saldo anual de cada capa. A la izquierda, según la flota,
+  con la red de \cifra{rent_corrales_k} estaciones; los puntos marcan la mejor flota. A la
+  derecha, el mejor saldo de cada red según las estaciones que quedan abiertas.}
+  \label{fig:rentabilidad}
+\end{figure}
+
+\textbf{Resultado.} Con los costes publicados, ninguna de las \cifra{rent_simulaciones}
+combinaciones cubre el coste anual. La que menos pierde, \cifra{rent_publicado_flota} patinetes en
+las \cifra{rent_publicado_k} estaciones, deja un déficit de \cifra{rent_publicado_perdida_k}\,000~€
+al año. El patinete de tres años y la app de plataforma lo bajan a
+\cifra{rent_plataforma_perdida_k}\,000~€, y con la tarifa de Roma el saldo pasa a
+\cifra{rent_tarifa_saldo_k}\,000~€ al año. Con estaciones con anclajes, devolver la inversión
+llevaría \cifra{rent_tarifa_anios}~años, mucho más que la vida de una estación, que el ITDP sitúa
+por encima de 10 años \cite{itdp_activos}. Con corrales, la inversión baja de
+\cifra{rent_tarifa_inv_k}\,000 a \cifra{rent_corrales_inv_k}\,000~€ y se devuelve en
+\cifra{rent_corrales_anios}~años. Las baterías de recambio añaden \cifra{rent_baterias_anual_k}\,000~€
+al coste anual (tabla~\ref{tab:rentabilidad-partidas}).
+
+\textbf{Por qué estas cifras.}
+\begin{itemize}
+  \item Cerrar estaciones no mejora el saldo en ninguna capa (figura~\ref{fig:rentabilidad},
+        derecha). En las partidas publicadas una estación solo cuesta inversión, porque su
+        cargador y su electricidad son poca cosa, y cada estación que se cierra deja viajes sin
+        cubrir. Por eso la mejor red de cada capa conserva las \cifra{rent_corrales_k} estaciones.
+  \item La flota, en cambio, decide. En el diseño elegido cada patinete hace
+        \cifra{rent_actual_vpd} viajes al día y cuesta lo mismo que uno muy usado. Con
+        \cifra{rent_corrales_flota}, cada uno hace \cifra{rent_corrales_vpd}, por encima de los 3,7
+        de las ciudades alemanas con los que Abt y Krauss encuentran que el patinete compartido es
+        el único de los servicios que estudian con un negocio viable \cite{abt2025}.
+  \item Los saltos de la curva (figura~\ref{fig:rentabilidad}, izquierda) son el personal de
+        gestión, que en el modelo publicado crece por escalones, $\lceil 0{,}3\sqrt{F}\,\rceil$
+        personas para $F$ patinetes \cite{abt2025}. Con \cifra{rent_flota_tope_gestion} patinetes
+        bastan \cifra{rent_gestion_personas} y con uno más harían falta \cifra{rent_gestion_mas};
+        por eso la mejor flota se queda justo en \cifra{rent_corrales_flota}. Aun así, la gestión
+        es el \cifra{rent_gestion_pct}\pc{} del coste anual de esa versión.
+\end{itemize}
+
+\textbf{Más servicio sin pérdidas.} Con todos los recortes, la flota puede crecer hasta
+\cifra{rent_servicio_flota} patinetes sin perder dinero. Atienden el \cifra{rent_servicio_pct}\pc{}
+de los viajes, ganan \cifra{rent_servicio_saldo_k}\,000~€ al año y devuelven la inversión en
+\cifra{rent_servicio_anios}~años (última fila de la tabla~\ref{tab:rentabilidad}).
+
+\begin{table}[!htb]
+  \centering\small
+  \caption[Partidas de la versión rentable]{Partidas del diseño elegido y de la versión con corrales
+  (\cifra{rent_corrales_k} estaciones y \cifra{rent_corrales_flota} patinetes), en miles de euros.
+  Un guion indica que la partida no existe en esa versión.}\label{tab:rentabilidad-partidas}
+  \begin{tabular}{@{}lrrl@{}}
+    \toprule
+    Partida & \makecell{Diseño\\elegido} & \makecell{Versión\\rentable} & Fuente \\
+    \midrule
+    \multicolumn{4}{@{}l}{\textbf{Inversión inicial}} \\
+    \input{generado/tabla_rentabilidad_partidas}
+  \end{tabular}
+\end{table}
+
+\textbf{Límites.}
+\begin{itemize}
+  \item La tarifa es lo que más pesa. Sube el precio por minuto un
+        \cifra{rent_subida_minuto_pct}\pc{} y se supone la misma demanda, porque no hay una
+        elasticidad publicada para Roma. Los ingresos de la versión con corrales podrían bajar un
+        \cifra{rent_corrales_colchon}\pc{} antes de volver a pérdidas. Además, las líneas guía de
+        Roma de 2026 obligan a dar descuentos y viajes gratis a los abonados anuales de Metrebus
+        \cite{turismoroma2026}, que restan ingresos. Con la misma demanda, el equilibrio está en
+        \cifra{rent_corrales_minuto}~€ por minuto.
+  \item No hay una cifra publicada del mantenimiento de las estaciones ni de los corrales, así que
+        no se cuenta en ninguna versión.
+  \item Un corral de Arlington tiene seis plazas y las estaciones de la red tienen de media
+        \cifra{rent_anclajes_medios} anclajes. Se supone que el corral tiene las mismas plazas que
+        la estación y que los usuarios dejan el patinete dentro, cosa que sin anclaje nada asegura.
+  \item Los precios son de Alemania y Estados Unidos, y los de Joyride, de 2026 pasados con el
+        cambio de \cifra{rent_anio_cambio_app}. Como en el anexo~\ref{anx:coste}, el resultado da el
+        orden de magnitud, no un presupuesto.
+\end{itemize}
+
+El sistema solo se acerca a la rentabilidad si deja de diseñarse para el servicio. La versión con
+corrales atiende el \cifra{rent_corrales_pct}\pc{} de los viajes en lugar del
+\cifra{rent_actual_pct}\pc{}, con un margen pequeño que depende de la tarifa. La red elegida, que
+atiende el \cifra{inv_objetivo}\pc{} de los viajes cubiertos, sigue necesitando dinero público.
 
 \end{document}

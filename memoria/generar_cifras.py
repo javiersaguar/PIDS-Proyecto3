@@ -1260,6 +1260,49 @@ def cifras() -> dict[str, str]:
         "coste_saldo_k": num(-sistema.saldo_anio_eur / 1e3),
         "coste_usd_eur": num(sistema.usd_por_eur, 4),
     }
+
+    # Versión del sistema cerca de la rentabilidad (T127).
+    esc = leer("movilidad/T127_escenarios.csv").set_index("capa")
+    par = leer("movilidad/T127_parametros.csv").iloc[0]
+    partidas = leer("movilidad/T127_partidas.csv").set_index("partida")
+    for capa, r in esc.iterrows():
+        c |= {
+            f"rent_{capa}_k": num(r.estaciones),
+            f"rent_{capa}_flota": num(r.flota),
+            f"rent_{capa}_pct": num(r.pct_viajes_elegibles),
+            f"rent_{capa}_viajes_k": num(r.atendidos_anio / 1e3),
+            f"rent_{capa}_vpd": num(r.viajes_por_patinete_dia, 1),
+            f"rent_{capa}_inv_k": num(r.inversion_eur / 1e3),
+            f"rent_{capa}_inv_m": num(r.inversion_eur / 1e6, 2),
+            f"rent_{capa}_anual_k": num(r.coste_anual_eur / 1e3),
+            f"rent_{capa}_ingresos_k": num(r.ingresos_anio_eur / 1e3),
+            f"rent_{capa}_saldo_k": num(r.saldo_anio_eur / 1e3),
+            f"rent_{capa}_perdida_k": num(-r.saldo_anio_eur / 1e3),
+            f"rent_{capa}_anios": num(r.anios_recuperar, 1) if r.anios_recuperar > 0 else "--",
+            f"rent_{capa}_minuto": num(r.minuto_equilibrio_eur, 2),
+            f"rent_{capa}_colchon": num(r.colchon_ingresos_pct) if r.colchon_ingresos_pct > 0 else "--",
+            f"rent_{capa}_ingreso_viaje": num(r.ingreso_viaje_eur, 2),
+            f"rent_{capa}_coste_viaje": num(r.coste_viaje_eur, 2),
+        }
+    final = esc.loc["corrales"]
+    anual_final = partidas.loc[partidas.tipo.eq("anual"), "eur_version"].sum()
+    c |= {
+        "rent_vida_min": num(par.vida_min), "rent_vida_max": num(par.vida_max),
+        "rent_desbloqueo_roma": num(par.desbloqueo_roma_eur, 2), "rent_minuto_roma": num(par.minuto_roma_eur, 2),
+        "rent_minuto_piloto": num(par.minuto_piloto_eur, 2),
+        "rent_corral_usd": num(par.corral_usd), "rent_corral_anio": f"{par.corral_anio:.0f}",
+        "rent_corral_eur": num(par.corral_eur),
+        "rent_baterias_pct": num(100 * par.baterias_extra), "rent_bateria_eur": num(par.bateria_eur, 2),
+        "rent_plataforma_k": num(par.plataforma_eur_anio / 1e3, 1), "rent_anio_cambio_app": f"{par.anio_cambio_app:.0f}",
+        "rent_simulaciones": num(par.simulaciones), "rent_paso_flota": num(par.paso_flota),
+        "rent_flota_max": num(par.flota_max), "rent_paso_estaciones": num(par.paso_estaciones),
+        "rent_gestion_personas": num(par.gestion_personas), "rent_gestion_mas": num(par.gestion_personas + 1),
+        "rent_flota_tope_gestion": num(par.flota_tope_gestion),
+        "rent_gestion_pct": num(100 * partidas.at["Gestión y oficina", "eur_version"] / anual_final),
+        "rent_baterias_anual_k": num(partidas.at["Reposición de baterías", "eur_version"] / 1e3, 1),
+        "rent_anclajes_medios": num(final.anclajes / final.estaciones, 1),
+        "rent_subida_minuto_pct": num(100 * (par.minuto_roma_eur / par.minuto_piloto_eur - 1)),
+    }
     return c
 
 
@@ -1447,6 +1490,41 @@ def tablas_coste_sistema() -> dict[str, str]:
     return {"tabla_coste_sistema": "\n".join(lineas) + FIN_TABLA}
 
 
+VERSIONES = {"actual": "Diseño elegido", "publicado": "Costes publicados",
+             "vida": "+ patinete de tres años", "plataforma": "+ app de plataforma",
+             "tarifa": "+ tarifa de Roma", "corrales": "+ corrales sin anclajes",
+             "servicio": "Más servicio sin pérdidas"}
+
+
+def tablas_rentabilidad() -> dict[str, str]:
+    """Versiones del sistema y partidas de la versión rentable (T127). Euros en miles."""
+    esc = leer("movilidad/T127_escenarios.csv").set_index("capa")
+    assert list(esc.index) == list(VERSIONES), "Faltan versiones en la tabla"
+    versiones = []
+    for capa, etiqueta in VERSIONES.items():
+        r = esc.loc[capa]
+        anios = num(r.anios_recuperar, 1) if r.anios_recuperar > 0 else "--"
+        if capa == "servicio":
+            versiones.append(r"\midrule")
+        versiones.append(" & ".join([
+            etiqueta, num(r.estaciones), num(r.flota), num(r.pct_viajes_elegibles),
+            num(r.inversion_eur / 1e3), num(r.coste_anual_eur / 1e3), num(r.ingresos_anio_eur / 1e3),
+            num(r.saldo_anio_eur / 1e3), anios, num(r.minuto_equilibrio_eur, 2)]) + r" \\")
+    partidas = leer("movilidad/T127_partidas.csv")
+    lineas = []
+    for tipo in ("inversion", "anual"):
+        t = partidas[partidas.tipo.eq(tipo)]
+        if tipo == "anual":
+            lineas += [r"\midrule", r"\multicolumn{4}{@{}l}{\textbf{Coste anual}} \\"]
+        for r in t.itertuples():
+            a, b = ("--" if pd.isna(v) else num(v / 1e3, 1) for v in (r.eur_adoptado, r.eur_version))
+            lineas.append(f"{r.partida} & {a} & {b} & {r.fuente} " + r"\\")
+        lineas.append(r"\textit{Total} & \textit{" + num(t.eur_adoptado.sum() / 1e3, 1) + r"} & \textit{"
+                      + num(t.eur_version.sum() / 1e3, 1) + r"} & \\")
+    return {"tabla_rentabilidad": "\n".join(versiones) + FIN_TABLA,
+            "tabla_rentabilidad_partidas": "\n".join(lineas) + FIN_TABLA}
+
+
 POLITICAS_CARGA = {
     "compartidos": "Cola por orden de llegada", "prioridad": "Prioridad sin interrumpir",
     "prioridad_interrumpe": "Prioridad que interrumpe", "reparto_2": "Reparto entre 2",
@@ -1496,7 +1574,8 @@ def main() -> None:
         cabecera + tabla_operacion_peatonal(), encoding="utf-8", newline="\n")
     (SALIDA / "tabla_stock_dia.tex").write_text(cabecera + tabla_stock_dia(), encoding="utf-8", newline="\n")
     (SALIDA / "tabla_alternativas.tex").write_text(cabecera + tabla_alternativas(), encoding="utf-8", newline="\n")
-    for nombre, contenido in (tablas_anexo_solar() | tablas_politicas_carga() | tablas_coste_sistema()).items():
+    for nombre, contenido in (tablas_anexo_solar() | tablas_politicas_carga() | tablas_coste_sistema()
+                             | tablas_rentabilidad()).items():
         (SALIDA / f"{nombre}.tex").write_text(cabecera + contenido, encoding="utf-8", newline="\n")
     print(f"Cifras y tablas escritas en {SALIDA}")
 
