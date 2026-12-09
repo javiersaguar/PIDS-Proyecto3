@@ -165,10 +165,13 @@ html, body { margin: 0; height: 100%; background: #1a1512; font-family: var(--fu
 }
 .medalla-cara { padding: 5px; transform: translateZ(2.5px); }
 .medalla-cara img { display: block; width: 100%; height: 100%; object-fit: cover; border-radius: 50%; }
-.medalla-canto { background: repeating-conic-gradient(#946837 0deg 2deg, #c99b65 2deg 4deg); }
-.medalla-canto::before, .medalla-canto::after { content: ""; position: absolute; inset: 0; background: inherit; border-radius: inherit; }
-.medalla-canto::before { transform: translateZ(1.2px); }
-.medalla-canto::after { transform: translateZ(-1.2px); }
+.medalla-canto { transform-style: preserve-3d; background: none; }
+.medalla-canto i {
+  position: absolute; top: calc(50% - 2.5px); left: calc(50% - 5.6px);
+  width: 11.2px; height: 5px;
+  background: repeating-linear-gradient(90deg, #936538, #f7d8a5 1px, #b7854a 2px, #936538 3px);
+  backface-visibility: hidden;
+}
 .medalla-cruz { display: grid; place-items: center; transform: rotateY(180deg) translateZ(2.5px); }
 .medalla-cruz svg {
   width: 88%; height: 88%; color: #70401e; border-radius: 50%;

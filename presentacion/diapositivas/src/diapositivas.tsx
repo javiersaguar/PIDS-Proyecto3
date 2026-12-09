@@ -3,11 +3,11 @@
 // Una idea por lámina: titular, una o dos frases, unas pocas cifras y una escena animada. El orden
 // sigue los apartados de la nota del enunciado: movilidad, consumo, estaciones y conclusiones.
 import type { ReactNode } from "react";
-import { motion, useReducedMotion } from "motion/react";
+import { motion } from "motion/react";
 import { Aparece, Contador, useDireccion, useEstatico } from "./animacion";
 import { EstacionColiseo } from "./coliseo";
 import { Cargadores, Criterio84, DiaEstacion, ModelosConsumo, Optimizacion, PanelesRed, Transporte } from "./escenas";
-import { VinetaAcceso, VinetaResumen } from "./vinetas";
+import { VinetaAcceso, VinetaCarga, VinetaResumen } from "./vinetas";
 import { CurvaFlota, Embudo, MapaRed } from "./graficos";
 import { DemoEnVivo } from "./demo";
 import type { Datos } from "./tipos";
@@ -25,7 +25,7 @@ export type Diapositiva = { id: string; titulo: string; capitulo: Capitulo; cont
 // el texto descubierto. La palabra clave («a 128 estaciones») sale en cursiva y en rojo.
 function Titular({ texto, grande }: { texto: string; grande?: boolean }) {
   // Con «reducir movimiento» el titular aparece sin el barrido de color.
-  const estatico = useEstatico() || !!useReducedMotion();
+  const estatico = useEstatico();
   const s = useDireccion();
   const cerrado = s === 1 ? "inset(-10% 100% -10% 0%)" : "inset(-10% 0% -10% 100%)";
   const [desde, lleno, hasta] = s === 1
@@ -121,7 +121,9 @@ function Autor({ foto, nombre }: { foto: string; nombre: string }) {
     <figure className="autor">
       <span className="medalla" aria-hidden="true">
         <span className="medalla-disco" data-giro={estatico ? undefined : direccion}>
-          <span className="medalla-canto" />
+          {!estatico && <span className="medalla-canto">{Array.from({ length: 32 }, (_, i) =>
+            <i key={i} style={{ transform: `rotateZ(${i * 11.25}deg) translateY(-55.5px) rotateX(90deg)` }} />
+          )}</span>}
           <span className="medalla-cara"><img src={foto} alt="" /></span>
           <span className="medalla-cruz">
             <svg viewBox="0 0 80 80" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round">
@@ -407,7 +409,10 @@ export const DIAPOSITIVAS: Diapositiva[] = [
           </Texto>
           <Cifras items={[[c(d, "carga_compartida_k"), `cargadores en vez de ${c(d, "inv_anclajes")}`], [`${c(d, "alt_pot_estacion")} kW`, `instalados en vez de ${c(d, "alt_pot_anclaje")} kW`]]} />
         </div>
-        <Escena><Cargadores antes={v(d, "inv_anclajes")} despues={v(d, "carga_compartida_k")} /></Escena>
+        <Escena className="escena-carga">
+          <Cargadores antes={v(d, "inv_anclajes")} despues={v(d, "carga_compartida_k")} />
+          <VinetaCarga />
+        </Escena>
       </div>
     ),
   },

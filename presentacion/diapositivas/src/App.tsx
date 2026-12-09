@@ -1,7 +1,7 @@
 // Presentación: una lámina a pantalla completa con flechas, espacio, clic o deslizando.
 // Con ?imprimir se dibujan todas seguidas y sin animación (para imprimir desde el navegador).
-import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
-import { AnimatePresence, MotionConfig, motion, useReducedMotion, type Variants } from "motion/react";
+import { useCallback, useEffect, useLayoutEffect, useRef, useState, useSyncExternalStore } from "react";
+import { AnimatePresence, MotionConfig, motion, type Variants } from "motion/react";
 import { Direccion, Estatico, IMPRIMIR, SUAVE, useDireccion, useEstatico, type Sentido } from "./animacion";
 import DATOS from "./datos.json";
 import { CAPITULOS, DIAPOSITIVAS, type Capitulo } from "./diapositivas";
@@ -16,6 +16,12 @@ const d: Datos = { ...DATOS, recarga: { ...recarga, sol: [sol[0], sol[1]] } };
 const N = DIAPOSITIVAS.length;
 // ?fx=0 es el plan B si el proyector va lento: el cambio de lámina vuelve a ser un fundido corto.
 const SIN_EFECTOS = new URLSearchParams(location.search).get("fx") === "0";
+const movimiento = window.matchMedia("(prefers-reduced-motion: reduce)");
+const leerMovimiento = () => movimiento.matches;
+function escucharMovimiento(actualizar: () => void) {
+  movimiento.addEventListener("change", actualizar);
+  return () => movimiento.removeEventListener("change", actualizar);
+}
 // Número de lámina en romanos: la presentación va de Roma.
 const ROMANOS: [number, string][] = [[10, "X"], [9, "IX"], [5, "V"], [4, "IV"], [1, "I"]];
 function romano(n: number): string {
@@ -89,7 +95,7 @@ function Lienzo({ i, escala, desde }: { i: number; escala: number; desde?: numbe
   const sentido = useDireccion();
   const nuevoCapitulo = !estatico && desde !== undefined && DIAPOSITIVAS[desde].capitulo !== diapo.capitulo;
   return (
-    <div className="lienzo" data-sentido={sentido === 1 ? "avance" : "retroceso"} style={{ transform: `translate(-50%, -50%) scale(${escala})` }}>
+    <div className="lienzo" data-sentido={sentido === 1 ? "avance" : "retroceso"} data-animado={estatico ? undefined : true} style={{ transform: `translate(-50%, -50%) scale(${escala})` }}>
       <section className={`lamina${diapo.portada ? " es-portada" : ""}${diapo.oscura ? " oscura" : ""}`} aria-label={diapo.titulo}>
         <motion.div className="progreso" style={{ width: "100%" }} initial={estatico ? false : { scaleX: desde === undefined ? 0 : (desde + 1) / N }} animate={{ scaleX: (i + 1) / N }} transition={{ duration: 0.7, ease: SUAVE }} />
         <div className="numero">{romano(i + 1)}<small>/ {romano(N)}</small></div>
@@ -122,8 +128,6 @@ const CAMBIO: Variants = {
 
 // Franja de luz que cruza la pantalla en el sentido de la navegación: marca el paso de lámina.
 function Barrido({ sentido }: { sentido: Sentido }) {
-  const menos = useReducedMotion();
-  if (menos || SIN_EFECTOS) return null;
   const [desde, hasta] = sentido === 1 ? ["-40vw", "140vw"] : ["140vw", "-40vw"];
   return (
     <motion.div className="barrido" aria-hidden initial={{ x: desde, skewX: -14 * sentido }} animate={{ x: hasta }}
@@ -140,7 +144,7 @@ export function App() {
   const toque = useRef<number | null>(null);
   // Con «reducir movimiento» cada lámina se pinta ya terminada, como en ?imprimir: sin cifras
   // que cuentan ni gráficos que se dibujan. El cambio de lámina queda en un fundido.
-  const menos = !!useReducedMotion();
+  const menos = useSyncExternalStore(escucharMovimiento, leerMovimiento);
 
   const ir = useCallback(
     (n: number) => {
@@ -157,15 +161,19 @@ export function App() {
   useEffect(() => {
     if (IMPRIMIR) return;
     const tecla = (e: KeyboardEvent) => {
+      if (e.altKey || e.ctrlKey || e.metaKey || e.defaultPrevented) return;
+      if (e.target instanceof Element && (e.target.closest("input, textarea, select, [contenteditable=true]") ||
+        (["Enter", " "].includes(e.key) && e.target.closest("button, a")))) return;
       if (["ArrowRight", "ArrowDown", "PageDown", " ", "Enter"].includes(e.key)) ir(i + 1);
       else if (["ArrowLeft", "ArrowUp", "PageUp", "Backspace"].includes(e.key)) ir(i - 1);
       else if (e.key === "Home") ir(0);
       else if (e.key === "End") ir(N - 1);
       else if (e.key === "f") document.documentElement.requestFullscreen?.();
-      else if (e.key === "r") {
+      else if (e.key.toLowerCase() === "r") {
         anterior.current = undefined;
         setVuelta((v) => v + 1);
-      }
+      } else return;
+      e.preventDefault();
     };
     const ruta = () => {
       const j = indiceDeRuta();
@@ -214,12 +222,12 @@ export function App() {
       >
         {/* Sin initial={false}: bloquearía la entrada y los bucles de la primera lámina al cargar.
             custom lleva el sentido nuevo a la lámina que sale, que se renderizó con el anterior. */}
-        <AnimatePresence mode="wait" custom={menos ? 0 : sentido}>
+        <AnimatePresence key={menos ? "quieto" : "animado"} mode="wait" initial={!menos} custom={menos ? 0 : sentido}>
           <motion.div key={`${i}-${vuelta}`} className="capa" custom={menos ? 0 : sentido} variants={CAMBIO} initial="entra" animate="quieta" exit="sale">
             <Lienzo i={i} escala={escala} desde={anterior.current} />
           </motion.div>
         </AnimatePresence>
-        {anterior.current !== undefined && <Barrido key={`b${i}-${vuelta}`} sentido={sentido} />}
+        {!menos && !SIN_EFECTOS && anterior.current !== undefined && <Barrido key={`b${i}-${vuelta}`} sentido={sentido} />}
       </div>
       </Direccion.Provider>
       </Estatico.Provider>

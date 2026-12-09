@@ -7,8 +7,8 @@
 // lados y las cornisas bajan hacia los extremos, como en una foto. El anillo exterior está
 // derruido a la izquierda y deja ver el interior, como el Coliseo real desde la Via dei Fori Imperiali.
 import { useId, type ReactNode } from "react";
-import { motion, useReducedMotion } from "motion/react";
-import { azar, useEstatico } from "./animacion";
+import { motion } from "motion/react";
+import { SUAVE, azar, useDireccion, useEstatico } from "./animacion";
 
 const W = 900, H = 760;
 const T = 11; // segundos que dura el bucle entero (coger y devolver)
@@ -220,7 +220,7 @@ function arco(k: number, abajo: number, arriba: number, r = R, ancho = 0.31) {
 }
 
 function Coliseo({ id, quieto }: { id: string; quieto: boolean }) {
-  const estatico = useEstatico();
+  const sentido = useDireccion();
   const vanos = Array.from({ length: VANOS }, (_, k) => k);
   const pisos = [0, 1, 2].map((p) => ({ abajo: [BASE, ...PISOS][p], arriba: PISOS[p] }));
   // Lado del vano que se ve por dentro: el que mira al centro del dibujo.
@@ -253,6 +253,7 @@ function Coliseo({ id, quieto }: { id: string; quieto: boolean }) {
       {/* Anillo exterior: travertino iluminado desde abajo, tres pisos de arcos y el ático. */}
       <g clipPath={`url(#${id}-silueta)`}>
         <rect x={0} y={250} width={W} height={BASE - 250} fill={`url(#${id}-piedra)`} />
+        <rect x={0} y={250} width={W} height={BASE - 250} fill={`url(#${id}-travertino)`} />
         <rect x={0} y={250} width={W} height={BASE - 250} fill={`url(#${id}-focos)`} />
         {/* Hiladas de sillares. */}
         {Array.from({ length: 30 }, (_, f) => {
@@ -266,7 +267,9 @@ function Coliseo({ id, quieto }: { id: string; quieto: boolean }) {
             return (
               <g key={`${p}-${k}`}>
                 <path d={a.d} fill={luz ? `url(#${id}-vano)` : "#140d09"} />
+                <path d={a.d} fill={`url(#${id}-boveda)`} />
                 <path d={intrados(k, a)} fill="#5c4532" opacity={0.85} />
+                <use href={`#${id}-dovelas`} transform={`translate(${a.xc} ${a.yt + a.w}) scale(${a.w})`} />
               </g>
             );
           }),
@@ -276,8 +279,8 @@ function Coliseo({ id, quieto }: { id: string; quieto: boolean }) {
           const a = arco(k, abajo, arriba);
           return (
             <motion.path key={`l${p}-${k}`} d={a.d} fill="#ffc66e"
-              initial={estatico ? false : { opacity: 0 }} animate={{ opacity: 0.28 + 0.32 * azar(k + p * 7) }}
-              transition={{ delay: 0.4 + (a.xc / W) * 1.2 + p * 0.08, duration: 0.6 }} />
+              initial={quieto ? false : { opacity: 0 }} animate={{ opacity: 0.08 + 0.15 * azar(k + p * 7) }}
+              transition={{ delay: 0.4 + (sentido > 0 ? a.xc / W : 1 - a.xc / W) * 1.2 + p * 0.08, duration: 0.6, ease: SUAVE }} />
           );
         }))}
         {/* Semicolumnas adosadas con capitel, entre vano y vano. */}
@@ -349,6 +352,9 @@ function Farola({ x, id, quieto, retardo }: { x: number; id: string; quieto: boo
   return (
     <g>
       <ellipse cx={x} cy={base} rx={120} ry={20} fill={`url(#${id}-charco)`} />
+      <g transform={`translate(${x} ${base})`} fill="#efb87a">
+        <path d="M-9 5q9-2 17 0l-3 1h-17Zm-6 7 28-1 4 1.5-30 1ZM-17 19l11-1 6 1-13 1Zm16 1 11-2 7 1-13 2ZM-8 26l17-1 3 1-17 1Z" opacity=".34" />
+      </g>
       <motion.circle cx={x} cy={base - 222} r={95} fill={`url(#${id}-farol)`}
         animate={quieto ? undefined : { opacity: [0.85, 1, 0.9, 1, 0.85] }} transition={{ duration: 5, repeat: Infinity, delay: retardo }} />
       <path d={`M${x - 9},${base} H${x + 9} L${x + 5},${base - 26} H${x - 5} Z`} fill="#16110e" />
@@ -363,9 +369,7 @@ function Farola({ x, id, quieto, retardo }: { x: number; id: string; quieto: boo
 }
 
 export function EstacionColiseo({ empieza = "coger" }: { empieza?: "coger" | "devolver" }) {
-  const estatico = useEstatico();
-  const menos = useReducedMotion();
-  const quieto = estatico || !!menos;
+  const quieto = useEstatico();
   const id = `coliseo${useId().replace(/:/g, "")}`;
   const C = empieza === "coger" ? 0 : 0.5; // inicio de la fase de coger
   const D = 0.5 - C; // inicio de la fase de devolver
@@ -409,6 +413,21 @@ export function EstacionColiseo({ empieza = "coger" }: { empieza?: "coger" | "de
         <clipPath id={`${id}-marco`}><rect width={W} height={H} /></clipPath>
         <clipPath id={`${id}-silueta`}><path d={SILUETA} /></clipPath>
         <clipPath id={`${id}-interior`}><path d={INTERIOR} /></clipPath>
+        <pattern id={`${id}-travertino`} width="51" height="23" patternUnits="userSpaceOnUse">
+          <path d="M4 3h7m18 2h12M16 13h8m11 5h4M0 21h7" stroke="#f4d0a6" strokeWidth="1.2" opacity=".21" />
+          <path d="m8 7 7-1m12 9 5-1m7-5h6M5 18h3" stroke="#322421" strokeWidth="1.3" opacity=".36" />
+        </pattern>
+        <linearGradient id={`${id}-boveda`} x1="0" x2=".24" y1="0" y2="1">
+          <stop stopColor="#0d0e17" stopOpacity=".87" />
+          <stop offset=".58" stopColor="#201a24" stopOpacity=".36" />
+          <stop offset="1" stopColor="#7b492b" stopOpacity=".06" />
+        </linearGradient>
+        <g id={`${id}-dovelas`} fill="none">
+          <path d="M-1.1 0a1.1 1.1 0 0 1 2.2 0" stroke="#ecc49a" strokeOpacity=".64" strokeWidth=".15" />
+          <path d="M-1.01 0a1.01 1.01 0 0 1 2.02 0" stroke="#44301f" strokeWidth=".07" />
+          {Array.from({ length: 11 }, (_, i) => <path key={i} d="M0 -1.02v-.17"
+            transform={`rotate(${(i - 5) * 15})`} stroke="#503c2f" strokeWidth=".054" />)}
+        </g>
         <linearGradient id={`${id}-cielo`} x1="0" y1="0" x2="0" y2="1">
           <stop offset="0" stopColor="#0a0d1f" />
           <stop offset="0.55" stopColor="#1c1830" />
@@ -514,6 +533,19 @@ export function EstacionColiseo({ empieza = "coger" }: { empieza?: "coger" | "de
           })}
           <rect x={0} y={BASE} width={W} height={30} fill="#ffb45c" opacity={0.07} />
           <line x1={0} x2={W} y1={BASE} y2={BASE} stroke="#5e4837" strokeWidth={3} />
+          {!quieto && <motion.g aria-hidden="true" initial={{ x: -110 }} animate={{ x: W + 30 }}
+            transition={{ delay: 2.6, duration: 5.2, ease: "linear" }}>
+            <g transform={`translate(0 ${BASE + 9}) scale(.72)`}>
+              <ellipse cx="46" cy="0" rx="47" ry="3" fill="#171414" opacity=".7" />
+              <path d="M0-6v-8l9-5 9-12q5-6 21-6h10q13 1 20 17l16 5 5 6-1 6H2Z" fill="#9f937f" stroke="#392e2a" strokeWidth="1.4" />
+              <path d="m16-20 8-11q2-3 12-3h4v14Zm28-14h7q7 1 14 14H44Z" fill="#343a46" />
+              <path d="M2-11h85M42-18l1 11" fill="none" stroke="#635a50" />
+              <path d="m69-18 12 4" stroke="#efce99" strokeWidth="1.5" />
+              {[17, 69].map(x => <g key={x}><circle cx={x} cy="-5" r="7" fill="#1e1b1b" /><circle cx={x} cy="-5" r="3" fill="#8d8880" /></g>)}
+              <path d="m86-14 40 8-40-3Z" fill="#f3d9a1" opacity=".18" />
+              <path d="m85-14 4 1v3h-5Z" fill="#ffdfaa" /><path d="M2-15h4l-1 5H1Z" fill="#c35a43" />
+            </g>
+          </motion.g>}
           <rect x={0} y={SUELO + 20} width={W} height={H - SUELO - 20} fill="#120e0c" />
           <line x1={0} x2={W} y1={SUELO + 20} y2={SUELO + 20} stroke="#6b5444" strokeWidth={3} />
           <line x1={0} x2={W} y1={SUELO + CARRIL + 26} y2={SUELO + CARRIL + 26} stroke="#4a3a2e" strokeWidth={3} strokeDasharray="26 18" />

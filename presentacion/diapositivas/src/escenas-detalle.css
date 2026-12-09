@@ -11,6 +11,11 @@
   pointer-events: none;
 }
 
+.escena-carga { position: relative; }
+.escena-carga > .vineta-carga {
+  position: absolute; bottom: 3%; left: 28%; width: 44%; height: auto; pointer-events: none;
+}
+
 .cabecera-con-vineta.grande { grid-template-columns: minmax(0, 1fr) 720px; }
 .vineta-acceso { width: 100%; height: auto; overflow: visible; pointer-events: none; }
 .vineta-rotulo { font-family: var(--fuente); font-weight: 600; letter-spacing: .04em; }

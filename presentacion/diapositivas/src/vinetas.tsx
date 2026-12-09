@@ -30,6 +30,31 @@ function Acople() {
   );
 }
 
+// Un mismo punto de carga alimenta los tres anclajes por turnos.
+export function VinetaCarga() {
+  const sentido = useDireccion();
+  if (useEstatico()) return null;
+  return (
+    <motion.svg className="vineta-carga" viewBox="0 0 360 96" aria-hidden="true"
+      initial={{ opacity: 0 }} animate={{ opacity: [0, 1, 1, 0] }}
+      transition={{ delay: 1.6, duration: 4.4, times: [0, .1, .9, 1], ease: SUAVE }}>
+      <rect x="7" y="46" width="31" height="43" rx="5" fill="var(--pizarra)" />
+      <path d="m25 52-9 16h7l-4 12 13-21h-9z" fill="var(--papel)" />
+      {[103, 207, 311].map((x, i) => {
+        const ramal = `M38 81 H${x - 37} V64 H${x - 19}`;
+        const turno = sentido === 1 ? i : 2 - i;
+        return <g key={x}>
+          <path d={ramal} fill="none" stroke="var(--gris)" strokeWidth="2" />
+          <g transform={`translate(${x} 71) scale(.8)`}><PatineteEsquema /></g>
+          <motion.path d={ramal} stroke="var(--naranja)" strokeWidth="3" strokeLinecap="round" fill="none"
+            initial={{ pathLength: 0, opacity: 0 }} animate={{ pathLength: [0, 1, 1], opacity: [0, 1, 0] }}
+            transition={{ delay: 2 + turno * 1.1, duration: 1.05, ease: SUAVE }} />
+        </g>;
+      })}
+    </motion.svg>
+  );
+}
+
 // La propuesta en pequeño: una estación con su marquesina solar, el cargador y los patinetes que
 // van llegando. El sol sale, la energía baja del panel al cargador y la batería se llena.
 function Estacion({ sentido, estatico }: { sentido: 1 | -1; estatico: boolean }) {
