@@ -78,7 +78,9 @@ function Telon({ capitulo, n }: { capitulo: Capitulo; n: number }) {
       aria-hidden
       initial={{ clipPath: entrada }}
       animate={{ clipPath: [entrada, "inset(0 0% 0 0%)", "inset(0 0% 0 0%)", salida] }}
-      transition={{ duration: 2.1, times: [0, 0.17, 0.82, 1], ease: [0.76, 0, 0.24, 1] }}
+      // Una curva por tramo: con una sola, el navegador la estira por los 2,1 s y la cortina entra
+      // y sale a destiempo.
+      transition={{ duration: 2.1, times: [0, 0.17, 0.82, 1], ease: [[0.76, 0, 0.24, 1], "linear", [0.76, 0, 0.24, 1]] }}
     >
       <Monumento n={n} sentido={sentido} />
       <motion.small initial={{ x: -sentido * 34, opacity: 0 }} animate={{ x: 0, opacity: 0.8 }} transition={{ duration: 0.65, ease: SUAVE }}>
@@ -115,14 +117,18 @@ function Lienzo({ i, escala, desde }: { i: number; escala: number; desde?: numbe
 // Cambio de lámina según el sentido: la que sale se va hacia atrás y se encoge; la nueva entra
 // por el lado al que se avanza y se descubre con una cortina. Hacia atrás, todo al revés.
 // s = 0 pide el fundido simple (plan B o «reducir movimiento»).
+// Se anima `transform` como texto y no x/scale: así Motion lo pasa al compositor del navegador y el
+// cambio no se para mientras React monta la lámina nueva, que en las más cargadas tarda 100-200 ms.
 const CAMBIO: Variants = {
   entra: (s: Sentido | 0) => (SIN_EFECTOS || !s ? { opacity: 0 } : {
-    opacity: 0, x: s * 140, scale: 0.97,
+    opacity: 0, transform: `translateX(${s * 140}px) scale(0.97)`,
     clipPath: s === 1 ? "inset(0% 0% 0% 35%)" : "inset(0% 35% 0% 0%)",
   }),
-  quieta: { opacity: 1, x: 0, scale: 1, clipPath: "inset(0% 0% 0% 0%)", transition: { duration: SIN_EFECTOS ? 0.3 : 0.62, ease: SUAVE } },
+  quieta: (s: Sentido | 0) => (SIN_EFECTOS || !s ? { opacity: 1, transition: { duration: 0.3, ease: SUAVE } } : {
+    opacity: 1, transform: "translateX(0px) scale(1)", clipPath: "inset(0% 0% 0% 0%)", transition: { duration: 0.62, ease: SUAVE },
+  }),
   sale: (s: Sentido | 0) => (SIN_EFECTOS || !s ? { opacity: 0, transition: { duration: 0.3 } } : {
-    opacity: 0, x: -s * 110, scale: 0.93, transition: { duration: 0.26, ease: [0.64, 0, 0.78, 0] as const },
+    opacity: 0, transform: `translateX(${-s * 110}px) scale(0.93)`, transition: { duration: 0.26, ease: [0.64, 0, 0.78, 0] as const },
   }),
 };
 
@@ -130,7 +136,9 @@ const CAMBIO: Variants = {
 function Barrido({ sentido }: { sentido: Sentido }) {
   const [desde, hasta] = sentido === 1 ? ["-40vw", "140vw"] : ["140vw", "-40vw"];
   return (
-    <motion.div className="barrido" aria-hidden initial={{ x: desde, skewX: -14 * sentido }} animate={{ x: hasta }}
+    <motion.div className="barrido" aria-hidden
+      initial={{ transform: `translateX(${desde}) skewX(${-14 * sentido}deg)` }}
+      animate={{ transform: `translateX(${hasta}) skewX(${-14 * sentido}deg)` }}
       transition={{ duration: 0.85, ease: [0.65, 0, 0.35, 1] }} />
   );
 }

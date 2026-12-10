@@ -28,7 +28,8 @@ html, body { margin: 0; height: 100%; background: #1a1512; font-family: var(--fu
 #raiz { height: 100%; }
 
 .escenario { position: fixed; inset: 0; overflow: hidden; cursor: pointer; }
-.capa { position: absolute; inset: 0; }
+/* Capa propia desde el principio: el cambio de lámina no espera a que el navegador la cree. */
+.capa { position: absolute; inset: 0; will-change: transform, opacity; }
 .lienzo { width: 1920px; height: 1080px; position: absolute; left: 50%; top: 50%; overflow: hidden; background: var(--papel); transform-origin: center center; }
 .lamina {
   position: absolute; inset: 0; color: var(--tinta);

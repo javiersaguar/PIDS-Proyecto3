@@ -3,7 +3,7 @@
   position: fixed; top: -10vh; left: 0; z-index: 30; width: 22vw; height: 120vh; pointer-events: none;
   background: linear-gradient(90deg, transparent, rgba(194, 69, 45, .0) 8%, rgba(194, 69, 45, .55) 38%,
     rgba(217, 154, 18, .75) 52%, rgba(255, 236, 200, .35) 62%, transparent);
-  mix-blend-mode: screen;
+  mix-blend-mode: screen; will-change: transform;
 }
 @media print { .barrido { display: none; } }
 
