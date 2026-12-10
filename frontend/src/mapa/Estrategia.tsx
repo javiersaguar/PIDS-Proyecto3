@@ -6,7 +6,7 @@ import * as Dialog from "@radix-ui/react-dialog";
 import * as ToggleGroup from "@radix-ui/react-toggle-group";
 import * as Tooltip from "@radix-ui/react-tooltip";
 import { ArrowDown, ArrowUp, Info, X } from "lucide-react";
-import { useState, type PointerEvent, type ReactNode } from "react";
+import { useLayoutEffect, useState, type PointerEvent, type ReactNode } from "react";
 import { num } from "../formato";
 import type { Catalogo, Distancia, Escenario, Objetivo, Politica } from "../estaciones/simulacion";
 
@@ -399,10 +399,14 @@ const PASOS = [
 
 export function Ayuda({ abierta, cambiar }: { abierta: boolean; cambiar: (v: boolean) => void }) {
   const [paso, setPaso] = useState(0);
+  // El contenedor se busca después de montar: mientras cargan los datos hay otro .mapa3d que
+  // desaparece al llegar, y la ayuda que se abre en la primera visita quedaría fuera del documento.
+  const [dentro, setDentro] = useState<HTMLElement | null>(null);
+  useLayoutEffect(() => setDentro(contenedor() ?? null), []);
   const p = PASOS[paso];
   return (
-    <Dialog.Root open={abierta} onOpenChange={(v) => { cambiar(v); if (!v) setPaso(0); }}>
-      <Dialog.Portal container={contenedor()}>
+    <Dialog.Root open={abierta && dentro !== null} onOpenChange={(v) => { cambiar(v); if (!v) setPaso(0); }}>
+      <Dialog.Portal container={dentro ?? undefined}>
         <Dialog.Overlay className="ayuda-fondo" />
         <Dialog.Content className="ayuda">
           <div className="ayuda-paso">{paso + 1} / {PASOS.length}</div>

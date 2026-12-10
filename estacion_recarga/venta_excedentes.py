@@ -168,7 +168,7 @@ def figura(equilibrio, cota_128, captado):
     fig, ax = plt.subplots(figsize=(7.2, 3.4), layout="constrained")
     for serie, color, etiqueta in ((np.sort(cota_128.precio_equilibrio_eur_mwh), "#9ecae1",
                                     "Cota con un panel sin sombra (128 estaciones)"),
-                                   (np.sort(equilibrio), "#2171b5", "Balance horario de T109 (40 con sitio)")):
+                                   (np.sort(equilibrio), "#2171b5", "Balance horario por estación (40 con sitio)")):
         ax.plot(100 * (np.arange(len(serie)) + 1) / len(serie), serie, "o-", ms=3, lw=1.6, color=color, label=etiqueta)
     for precio, texto, x, ha, dy, va in ((PRECIO_MINIMO_EUR_MWH, "mínimo garantizado GSE 2026", 99, "right", -3, "top"),
                                          (captado, "precio con sol, Centro-Sur 2025", 1, "left", -3, "top"),

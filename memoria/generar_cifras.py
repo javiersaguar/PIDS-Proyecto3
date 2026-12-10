@@ -191,6 +191,7 @@ def cifras() -> dict[str, str]:
     c |= {
         "celdas_saldo": num(t14["celdas_incluidas"]), "celdas_emisoras": num(t14["celdas_emisoras"]),
         "celdas_receptoras": num(t14["celdas_receptoras"]),
+        "celdas_equilibradas": num(t14["celdas_equilibradas"]),
         "rebalanceo_res8": num(t14["cota_rebalanceo_res8_media_patinetes_dia"], 1),
         "rebalanceo_res8_max": num(t14["cota_rebalanceo_res8_max_patinetes_dia"]),
         "rebalanceo_res9": num(t14["cota_rebalanceo_res9_media_patinetes_dia"], 1),
@@ -1194,6 +1195,8 @@ def cifras() -> dict[str, str]:
         "carga_colosseo_t50_autonomia": num(fila(c105, demanda="T55", clima="poco_sol").autonomia_horas_pct),
         "fv_red_solar": num(fotovoltaica.con_solar),
         "fv_red_red": num(fotovoltaica.solo_red),
+        # Estaciones en las que la búsqueda automática encuentra sitio para al menos un módulo.
+        "fv_red_con_sitio": num(emplazamientos.modulos_caben.gt(0).sum()),
         "fv_red_sombra": num(emplazamientos.sombra_base_pct.median(), 1),
         "fv_red_pvgis_muestra": num(len(contraste)),
         "fv_red_pvgis_min": num(-contraste.diferencia_pct.max(), 1),
@@ -1297,13 +1300,13 @@ def cifras() -> dict[str, str]:
         "rent_corral_usd": num(par.corral_usd), "rent_corral_anio": f"{par.corral_anio:.0f}",
         "rent_corral_eur": num(par.corral_eur),
         "rent_baterias_pct": num(100 * par.baterias_extra), "rent_bateria_eur": num(par.bateria_eur, 2),
-        "rent_plataforma_k": num(par.plataforma_eur_anio / 1e3, 1), "rent_anio_cambio_app": f"{par.anio_cambio_app:.0f}",
+        "rent_plataforma_eur": num(round(par.plataforma_eur_anio, -2)), "rent_anio_cambio_app": f"{par.anio_cambio_app:.0f}",
         "rent_simulaciones": num(par.simulaciones), "rent_paso_flota": num(par.paso_flota),
         "rent_flota_max": num(par.flota_max), "rent_paso_estaciones": num(par.paso_estaciones),
         "rent_gestion_personas": num(par.gestion_personas), "rent_gestion_mas": num(par.gestion_personas + 1),
         "rent_flota_tope_gestion": num(par.flota_tope_gestion),
         "rent_gestion_pct": num(100 * partidas.at["Gestión y oficina", "eur_version"] / anual_final),
-        "rent_baterias_anual_k": num(partidas.at["Reposición de baterías", "eur_version"] / 1e3, 1),
+        "rent_baterias_anual_eur": num(round(partidas.at["Reposición de baterías", "eur_version"], -2)),
         "rent_anclajes_medios": num(final.anclajes / final.estaciones, 1),
         "rent_subida_minuto_pct": num(100 * (par.minuto_roma_eur / par.minuto_piloto_eur - 1)),
     }
@@ -1350,7 +1353,7 @@ def cifras() -> dict[str, str]:
         "frec_cos_reparto_k": num(cos.at["diario", "furgonetas_y_personal_eur"] / 1e3),
         "frec_cos_ahorro_k": num(adoptada.ahorro_max_eur / 1e3),
         "frec_cos_ingresos_k": num((cos.at["diario", "ingresos_anio_eur"] - adoptada.ingresos_anio_eur) / 1e3),
-        "frec_cos_viajes_k": num((cos.at["diario", "viajes_anio"] - adoptada.viajes_anio) / 1e3, 1),
+        "frec_cos_viajes": num(round(cos.at["diario", "viajes_anio"] - adoptada.viajes_anio, -2)),
         "frec_cos_sem_mejora_k": num(adoptada.saldo_frente_diario_eur / 1e3),
         # Gastos que bajan con los viajes (marketing, pasarela de pago, operarios por viaje y luz).
         "frec_cos_variable_k": num((cos.at["diario", "coste_anual_eur"] - adoptada.coste_anual_eur) / 1e3),
@@ -1428,8 +1431,8 @@ def cifras() -> dict[str, str]:
     c |= {
         "cc_potencia_w": num(cr.at["a", "potencia_cargador_w"]),
         "cc_pico_est_w": num(1000 * cr["pico_estacion_kw_15min"].max()),
-        "cc_llegadas": num(qa.llegadas_a_cargar), "cc_al_momento_pct": num(qa.al_momento_pct),
-        "cc_esperan_pct": num(qa.esperan_pct), "cc_sin_turno_pct": num(qa.sin_turno_pct, 1),
+        "cc_llegadas": num(qa.llegadas_a_cargar), "cc_al_momento_pct": num(qa.al_momento_pct, 1),
+        "cc_esperan_pct": num(qa.esperan_pct, 1), "cc_sin_turno_pct": num(qa.sin_turno_pct, 1),
         "cc_espera_si_media": num(qa.espera_si_esperan_media_min), "cc_espera_si_p95": num(qa.espera_si_esperan_p95_min),
         "cc_espera_max_h": num(qa.espera_max_min / 60, 1), "cc_cola_max": num(qa.cola_max), "cc_espera_tarde_pct": num(qa.espera_16_20_pct),
         "cc_sesion_media": num(qa.sesion_media_min), "cc_ocupacion_media": num(qa.ocupacion_media_pct, 1),
@@ -1744,7 +1747,7 @@ def tablas_rentabilidad() -> dict[str, str]:
 
 VERSIONES_FRECUENCIA = {"diario": "Cada noche, red adoptada", "semanal_red_adoptada": "Semanal, red adoptada",
                         "semanal_rediseno": "Semanal, rediseño"}
-PRECIOS_VENTA = {"sin_venta": "Sin venta (T109 y T117)", "minimo_gse": "Mínimo garantizado del GSE, 2026",
+PRECIOS_VENTA = {"sin_venta": "Sin venta (anexo~\\ref{anx:solar-red})", "minimo_gse": "Mínimo garantizado del GSE, 2026",
                  "captado_2025": "Precio con sol, Centro-Sur 2025", "pun_2025": "PUN medio de 2025"}
 
 
