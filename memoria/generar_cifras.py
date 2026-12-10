@@ -422,6 +422,7 @@ def cifras() -> dict[str, str]:
         "ubic_nocub_ambos": num(poco.loc["faltan los dos extremos", "viajes"]),
         "ubic_nocub_dos": num(no_cub.loc[no_cub["motivo"].str.startswith("necesita"), "viajes"].sum()),
         "ubic_nocub_total": num(no_cub["viajes"].sum()),
+        "ubic_nocub_una": num(poco["viajes"].sum()),
         "ubic_pie_r250": num(decision.loc[radio_menor["network_id"], "pct_a_pie_400"], 1),
         "ubic_pie_r350": num(decision.loc[alternativa["network_id"], "pct_a_pie_400"], 1),
         "ubic_topsis_r350_primera": num(decision.loc[alternativa["network_id"], "pct_veces_primera"], 1),
@@ -910,6 +911,8 @@ def cifras() -> dict[str, str]:
           "consumo_t46_pico_bajo": num(referencia["pico_red_kw"].min(), 2),
           "consumo_t46_pico_alto": num(referencia["pico_red_kw"].max(), 2)}
     c["acogida_rodeo"] = num(cfg["movilidad"]["factor_rodeo"], 3)
+    rodeo_t15 = indicadores("exploracion/T15_resumen.csv")["rodeo_mediana"]
+    c["rodeo_dif_pct"] = num(100 * (rodeo_t15 / cfg["movilidad"]["factor_rodeo"] - 1), 2)
     disenos = leer("movilidad/T90_comparacion.csv").set_index("criterio")
     ref, recomendado = disenos.loc["r300"], disenos.loc["r400"]
     for campo in ("estaciones", "atendidos", "flota", "anclajes"):
@@ -1238,6 +1241,7 @@ def cifras() -> dict[str, str]:
         "paneles_inversion": num(cota.inversion_panel_eur),
         "paneles_vida": num(cota.vida_anios),
         "paneles_coste_anual": num(cota.coste_anual_panel_eur, 2),
+        "pan_om": num(cota.om_eur_anio, 2),
         "paneles_cota_ahorro": num(cota.cota_ahorro_max_eur, 2),
         "paneles_cota_amort": num(cota.cota_amortizacion_anios),
         "paneles_amort": num(cota.mejor_amortizacion_anios),
@@ -1435,6 +1439,67 @@ def cifras() -> dict[str, str]:
     for m in ("a", "b"):
         c |= {f"cc_soc_{m}": num(cr.at[m, "soc_min_pct"], 2), f"cc_pico_{m}": num(cr.at[m, "pico_red_kw_15min"], 2),
               f"cc_rechazos_{m}": num(cr.at[m, "rechazos_bateria"])}
+
+    # Cuentas con unidades para el tribunal: parámetros, cadena de energía, simultaneidad,
+    # modelo B, dimensionado solar y contraste de la cola con M/G/1.
+    def val(k: str) -> float:
+        return float(c[k].replace("\\,", "").replace(",", "."))
+
+    pat = cfg["patinete"]
+    rec = yaml.safe_load((RAIZ.parent / "estacion_recarga/config.yaml").read_text(encoding="utf-8"))
+    eta = rec["demanda"]["eta_cargador"]
+    p_bat = pat["bateria_wh"] / pat["tiempo_recarga_h"]
+    assert abs(p_bat / eta - cr.at["a", "potencia_cargador_w"]) < 1e-9, "Potencia del cargador distinta de la ficha"
+    c |= {
+        "par_bat_wh": num(pat["bateria_wh"]), "par_bat_v": num(pat["bateria_v"]), "par_bat_ah": num(pat["bateria_ah"]),
+        "par_carga_h": num(pat["tiempo_recarga_h"]), "par_p_bat": num(p_bat, 1), "par_eta": num(eta, 2),
+        "par_p_red": num(p_bat / eta, 1), "par_wh_km": num(pat["consumo_wh_km"], 1),
+        "par_reserva_wh": num(pat["bateria_wh"] * val("consumo_reserva") / 100),
+        "par_eta_bajo": num(min(rec["demanda"]["eta_cargador_sensibilidad"]), 2),
+        "par_eta_alto": num(max(rec["demanda"]["eta_cargador_sensibilidad"]), 2),
+        "par_eta_bajo_mas_pct": num(100 * (eta / min(rec["demanda"]["eta_cargador_sensibilidad"]) - 1)),
+        "par_p_red_bajo": num(p_bat / min(rec["demanda"]["eta_cargador_sensibilidad"]), 1),
+        # Umbral de 5 puntos de batería de la comparación de políticas (anexo G), en Wh y km.
+        "pol_umbral_wh": num(0.05 * pat["bateria_wh"], 1),
+        "pol_umbral_km": num(0.05 * pat["bateria_wh"] / pat["consumo_wh_km"], 1),
+        "hb_criterio_eur": num(val("hb_coste_tarifa") * val("hb_criterio") / 100),
+    }
+    kwh_dia_ac = cr.at["a", "kwh_dia_ac"]
+    c |= {
+        "cadena_red_dia": num(kwh_dia_ac, 2), "cadena_feb": num(kwh_dia_ac * 28),
+        "cadena_anual_factor": num(365 / 28, 2), "cadena_anual": num(kwh_dia_ac * 365),
+        "simultaneidad": num(cr.at["a", "pico_red_kw_15min"] / cr.at["a", "potencia_instalada_kw"], 2),
+    }
+    fb = yaml.safe_load((RAIZ.parent / "consumo/config.yaml").read_text(encoding="utf-8"))["modelo_b"]
+    central = fb["escenarios"]["central"]
+    c |= {
+        "mb_masa": num(pat["masa_kg"] + fb["masa_usuario_kg"], 1), "mb_masa_pat": num(pat["masa_kg"], 1),
+        "mb_masa_usuario": num(fb["masa_usuario_kg"]), "mb_g": num(fb["gravedad_m_s2"], 2),
+        "mb_crr": num(central["crr"], 3), "mb_cda": num(central["cda_m2"], 2),
+        "mb_rho": num(fb["densidad_referencia_kg_m3"], 3), "mb_eta_t": num(fb["eta_traccion"], 2),
+        "mb_eta_d": num(fb["eta_descarga"], 2), "mb_aux": num(fb["potencia_auxiliar_w"]),
+    }
+    c["red_sep_max"] = num(val("red_radio") * math.sqrt(3))
+    pv_feb = val("rec_modulo_w") / 1000 * val("rec_feb_ac")
+    dia_col = val("carga_colosseo_kwh") / 28
+    contraste = leer("estacion_recarga/T53_contraste.csv").set_index("serie").loc["pvgis_largo_plazo"]
+    c |= {
+        "dim_pv_feb": num(pv_feb, 1), "dim_pv_veces": num(pv_feb / val("carga_colosseo_kwh")),
+        "dim_dia_kwh": num(dia_col, 2), "dim_dias_bat": num(val("rec_t55_bat_util") / dia_col),
+        "dim_dias_dic": num(val("rec_t58_dic") / dia_col),
+        "rec_pvgis_sd": num(contraste.feb_sd_entre_anos, 1),
+        "rec_pvgis_sd_pct": num(100 * contraste.feb_sd_entre_anos / contraste.feb_kwh_kwp, 1),
+        # El caso de poco sol es la producción de PVWatts por 0,6; se mide frente a la media de PVGIS.
+        "rec_baja_kwh": num(rec["diseno"]["produccion_baja"] * val("rec_feb_ac"), 1),
+        "rec_baja_sd": num((contraste.feb_kwh_kwp - rec["diseno"]["produccion_baja"] * val("rec_feb_ac"))
+                           / contraste.feb_sd_entre_anos, 1),
+    }
+    mg = leer("estacion_recarga/T139_mg1.csv").set_index("alcance")
+    for clave, alcance in (("est", "estacion_mas_cola"), ("red", "red")):
+        f = mg.loc[alcance]
+        c |= {f"mg1_{clave}_lambda": num(f.llegadas_por_hora, 2), f"mg1_{clave}_s": num(f.servicio_medio_min),
+              f"mg1_{clave}_cv": num(f.servicio_cv, 2), f"mg1_{clave}_rho": num(f.ocupacion_rho, 2),
+              f"mg1_{clave}_wq": num(f.espera_mg1_min, 1), f"mg1_{clave}_sim": num(f.espera_simulada_min, 1)}
     return c
 
 
@@ -1635,6 +1700,9 @@ VERSIONES = {"actual": "Diseño elegido", "publicado": "Costes publicados",
              "servicio": "Más servicio sin pérdidas"}
 
 
+PARTIDA_MIN_EUR = 30_000
+
+
 def tablas_rentabilidad() -> dict[str, str]:
     """Versiones del sistema y partidas de la versión rentable (T127). Euros en miles."""
     esc = leer("movilidad/T127_escenarios.csv").set_index("capa")
@@ -1655,9 +1723,14 @@ def tablas_rentabilidad() -> dict[str, str]:
         t = partidas[partidas.tipo.eq(tipo)]
         if tipo == "anual":
             lineas += [r"\midrule", r"\multicolumn{4}{@{}l}{\textbf{Coste anual}} \\"]
-        for r in t.itertuples():
+        # Solo se detallan las partidas que cambian al menos PARTIDA_MIN_EUR; el resto va sumado.
+        cambio = (t.eur_adoptado.fillna(0) - t.eur_version.fillna(0)).abs()
+        for r in t[cambio >= PARTIDA_MIN_EUR].itertuples():
             a, b = ("--" if pd.isna(v) else num(v / 1e3, 1) for v in (r.eur_adoptado, r.eur_version))
             lineas.append(f"{r.partida} & {a} & {b} & {r.fuente} " + r"\\")
+        resto = t[cambio < PARTIDA_MIN_EUR]
+        lineas.append(f"Otras {len(resto)} partidas & {num(resto.eur_adoptado.sum() / 1e3, 1)} & "
+                      f"{num(resto.eur_version.sum() / 1e3, 1)} & Varias " + r"\\")
         lineas.append(r"\textit{Total} & \textit{" + num(t.eur_adoptado.sum() / 1e3, 1) + r"} & \textit{"
                       + num(t.eur_version.sum() / 1e3, 1) + r"} & \\")
     return {"tabla_rentabilidad": "\n".join(versiones) + FIN_TABLA,
@@ -1705,7 +1778,7 @@ def tabla_venta() -> dict[str, str]:
         precio = "--" if clave == "sin_venta" else num(r.eur_mwh, 1 if clave == "minimo_gse" else 2)
         filas.append(" & ".join([
             etiqueta, precio, num(r.estaciones_con_paneles), num(r.modulos), num(r.vendido_kwh / 1e3, 1),
-            num(r.venta_eur), num(r.saldo_eur), num(r.cota_compensan_de_128)]) + r" \\")
+            num(r.venta_eur), num(r.saldo_eur)]) + r" \\")
     return {"tabla_venta": "\n".join(filas) + FIN_TABLA}
 
 
@@ -1755,13 +1828,17 @@ def tablas_politicas_carga() -> dict[str, str]:
         "verano_50": "Año con verano", "verano_50_alta_demanda": "Año con verano, demanda alta",
     }
     assert set(casos) == set(t.index.get_level_values("escenario")), "Faltan casos en la tabla"
-    salida, rechazos = [], []
+    # Una sola tabla por caso: percentil 5 de la batería de salida y, entre paréntesis, los
+    # rechazos por batería cuando los hay.
+    filas = []
     for caso, etiqueta in casos.items():
-        for tabla, columna, decimales in ((salida, "salida_p_baja_pct", 1), (rechazos, "n_sin_bateria", 0)):
-            valores = [num(t.loc[(caso, p)][columna], decimales) for p in POLITICAS_CARGA]
-            tabla.append(" & ".join([etiqueta, *valores]) + r" \\")
-    return {f"tabla_politicas_{n}": "\n".join(filas) + FIN_TABLA
-            for n, filas in (("detalle", detalle), ("salida", salida), ("rechazos", rechazos))}
+        celdas = []
+        for p in POLITICAS_CARGA:
+            f = t.loc[(caso, p)]
+            celdas.append(num(f.salida_p_baja_pct, 1) + (f" ({num(f.n_sin_bateria)})" if f.n_sin_bateria else ""))
+        filas.append(" & ".join([etiqueta, *celdas]) + r" \\")
+    return {"tabla_politicas_detalle": "\n".join(detalle) + FIN_TABLA,
+            "tabla_politicas_casos": "\n".join(filas) + FIN_TABLA}
 
 
 def main() -> None:

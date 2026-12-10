@@ -21,7 +21,7 @@
 \renewcommand{\textfraction}{0.1}\renewcommand{\floatpagefraction}{0.8}
 \setcounter{topnumber}{3}\setcounter{totalnumber}{4}
 \usepackage{graphicx}
-\usepackage{booktabs,tabularx,array,makecell}
+\usepackage{booktabs,tabularx,array,makecell,longtable}
 \usepackage[table]{xcolor}
 \usepackage{tikz}
 \usetikzlibrary{positioning,arrows.meta}
@@ -189,8 +189,8 @@ Estas son las palabras que más se repiten y lo que quieren decir.
   \item[P90 y cuantil 0,9.] El valor que no se supera en 9 de cada 10 casos.
   \item[Correlación de Spearman.] Un número entre $-1$ y 1 que dice si dos listas están
         ordenadas de forma parecida (1), al revés ($-1$) o sin relación (0).
-  \item[kW, kWh y kWp.] El kW mide potencia, el kWh energía y el kWp la potencia máxima de un
-        panel solar.
+  \item[kW, kWh y kWp.] El kW mide potencia y el kWh energía. El kWp es la potencia que da un
+        panel en las condiciones estándar de ensayo, con 1~000~W/m$^2$ de sol y la célula a 25~°C.
 \end{description}
 
 Los resultados también se pueden consultar en la
@@ -252,12 +252,15 @@ cinco límites. Son decisiones de este estudio, elegidas mirando cómo se repart
 \begin{enumerate}
   \item \textbf{Más de 2~horas.} El tiempo de alquiler deja de representar un trayecto; lo
         probable es que no se cerrara. Se pierde algún recorrido largo real.
-  \item \textbf{Más de 25~km/h de media.} El patinete no puede ir tan rápido, así que la
-        distancia o el tiempo están mal.
+  \item \textbf{Más de 25~km/h de media.} Es el límite legal de los patinetes en la calzada en
+        Italia en febrero de 2021 \cite{camera2020monopattini}, y el patinete no pasa de esa
+        velocidad, así que la distancia o el tiempo están mal.
   \item \textbf{Menos de 60~segundos.} Muchos son desbloqueos o intentos fallidos. También hay
         viajes cortos reales.
   \item \textbf{Menos de 100~m recorridos.} Un movimiento tan pequeño se confunde con el error
-        de la posición. También puede haber viajes reales.
+        de la posición. Un GPS de móvil yerra unos 5~m a cielo abierto y bastante más entre
+        edificios \cite{gpsgov}; 100~m deja margen para las calles estrechas del centro. También
+        puede haber viajes reales.
   \item \textbf{Menos de 2~km/h de media.} La duración es muy grande para lo recorrido y no se
         sabe cuánto tiempo se circuló y cuánto estuvo parado.
 \end{enumerate}
@@ -297,13 +300,39 @@ Los datos no lo cuentan todo. Para poder calcular se da por hecho lo siguiente.
   \item La demanda con estaciones es la observada sin ellas, sin modelar cuántos viajes se
         perderían por tener que andar.
   \item El rebalanceo (traslado de patinetes entre estaciones) es nocturno, con un máximo de
-        \cifra{rebalanceo_base} patinetes al día.
+        \cifra{rebalanceo_base} patinetes al día. Es una decisión del estudio. Cubre los
+        \cifra{rebalanceo_res8} patinetes al día que hace falta mover como mínimo
+        (apartado~\ref{sec:exploracion}), redondeados, y se prueba con \cifra{rebalanceo_sensibilidad}.
+        No se ha encontrado una fuente publicada sobre cuántos patinetes lleva una furgoneta.
   \item Para que un viaje se realice hace falta un patinete en el origen y un anclaje libre en
         el destino. Si falta alguno, se busca otra estación dentro del radio de acceso.
-  \item Cada patinete se recarga en la estación donde se devuelve. Con una batería de
-        576~Wh y 7~h de carga completa, cada uno carga a unos 82~W, y no se alquila por debajo
-        de una reserva del \cifra{consumo_reserva}\pc{}.
+  \item Cada patinete se recarga en la estación donde se devuelve y no se alquila por debajo
+        de una reserva de batería.
 \end{itemize}
+La tabla~\ref{tab:parametros} reúne los valores con los que se calcula y de dónde sale cada uno.
+
+\begin{table}[htb]
+  \centering\small
+  \caption[Parámetros de cálculo]{Parámetros del patinete, de la carga y del acceso. Las potencias
+  salen de dividir la energía entre el tiempo.}\label{tab:parametros}
+  \begin{tabularx}{\textwidth}{@{}p{4.4cm}p{5.6cm}Y@{}}
+    \toprule
+    Parámetro & Valor & Origen \\
+    \midrule
+    Batería del patinete & \cifra{par_bat_wh}~Wh (\cifra{par_bat_v}~V y \cifra{par_bat_ah}~Ah) & Enunciado \\
+    Carga completa & \cifra{par_carga_h}~h & Enunciado \\
+    Potencia de carga en la batería & \cifra{par_bat_wh}~Wh / \cifra{par_carga_h}~h = \cifra{par_p_bat}~W & Cálculo \\
+    Rendimiento del cargador & \cifra{par_eta} (\cifra{par_eta_bajo} y \cifra{par_eta_alto} como sensibilidad) & Hipótesis (apartado~\ref{sec:recarga}) \\
+    Potencia tomada de la red & \cifra{par_p_bat}~W / \cifra{par_eta} = \cifra{par_p_red}~W & Cálculo \\
+    Consumo & \cifra{par_wh_km}~Wh/km & Enunciado \\
+    Reserva para alquilar & \cifra{consumo_reserva}\pc{} de la batería (\cifra{par_reserva_wh}~Wh) & Decisión del estudio \\
+    Radio de acceso & \cifra{red_radio}~m en línea recta & \cite{nacto2015,ttc2024} (apartado~\ref{sec:objetivo}) \\
+    Factor de rodeo & \cifra{rodeo} & Mediana de distancia recorrida entre línea recta \\
+    Velocidad a pie & \cifra{velocidad_pie}~m/s & \cite{bohannon2011} \\
+    Rebalanceo nocturno & \cifra{rebalanceo_base} patinetes por noche & Apartado~\ref{sec:exploracion} \\
+    \bottomrule
+  \end{tabularx}
+\end{table}
 
 % ------------------------------------------------------------------------------------------
 \section{Exploración orientada a decisiones}\label{sec:exploracion}
@@ -418,21 +447,13 @@ redes.
 Un modelo de optimización es un cálculo que, entre muchísimas combinaciones de lugares, busca la
 mejor según una regla.
 
-Se plantean tres modelos clásicos, que responden a tres preguntas distintas.
-\begin{itemize}
-  \item \textbf{Cobertura.} ¿Cuántas estaciones hacen falta, como mínimo, para cubrir el
-        \cifra{objetivo_pct}\pc{} de los viajes?
-  \item \textbf{Cobertura máxima} (MCLP). Con un número fijo de estaciones, ¿dónde se ponen
-        para cubrir el mayor número de viajes?
-  \item \textbf{$p$-mediana.} Con un número fijo, ¿dónde se ponen para que se ande lo menos
-        posible?
-\end{itemize}
-El cálculo da dos números, la mejor red que ha encontrado y una cota inferior, es decir, un
-número de estaciones por debajo del cual está demostrado que no se puede. Sobre el catálogo de
-celdas y con \cifra{red_radio}~m, el mínimo está entre \cifra{red_lscp_cota} (cota) y
-\cifra{red_lscp_factible} (mejor red encontrada). Con ese mismo número de estaciones, la
-cobertura máxima cubre \cifra{red_mclp_ganancia} viajes más que elegirlas una a una quedándose
-cada vez con la mejor, y como mucho podrían ganarse \cifra{red_mclp_brecha} más.
+Se plantean tres modelos clásicos. El de \textbf{cobertura} busca cuántas estaciones hacen falta,
+como mínimo, para cubrir el \cifra{objetivo_pct}\pc{} de los viajes; el de \textbf{cobertura
+máxima} (MCLP), dónde poner un número fijo de estaciones para cubrir el mayor número de viajes; y la
+\textbf{$p$-mediana}, dónde ponerlas para que se ande lo menos posible. El programa de optimización
+(HiGHS) da la mejor red que encuentra y una cota inferior, un número de estaciones por debajo del
+cual está demostrado que no se puede. Con \cifra{red_radio}~m, el mínimo está entre
+\cifra{red_lscp_cota} y \cifra{red_lscp_factible} estaciones.
 
 \subsubsection{Selección de la red con separación mínima}\label{sec:solape}
 \textbf{El problema.} Cada estación da servicio a los viajes que empiezan o acaban a menos de
@@ -458,35 +479,24 @@ separarse sin dar más sitios donde elegir, la red se queda con huecos y solo cu
         Salen \cifra{ubic_candidatos_h11} sitios, y así la estación se puede colocar con más
         precisión.
   \item \textbf{Una distancia mínima entre estaciones.} Dos estaciones no pueden estar a menos
-        de \cifra{red_separacion}~m (1,25 veces el radio). Así sus círculos se pisan poco,
-        y como es menos del doble del radio, dos estaciones vecinas pueden seguir tocándose sin
-        dejar huecos entre ellas.
+        de \cifra{red_separacion}~m (1,25 veces el radio). Es la idea con la que se planifica una
+        red de telefonía móvil por celdas. Con las estaciones en una rejilla de hexágonos de radio
+        $R$, el área queda cubierta sin huecos mientras la distancia entre vecinas no pase de
+        $d = R\sqrt{3} =$~\cifra{red_sep_max}~m; cuanto más se acercan por debajo de esa cifra, más
+        área se cubre dos veces. \cifra{red_separacion}~m quedan por debajo, con margen para
+        seguir la forma irregular de la demanda, y es el valor a partir del cual separarlas más ya
+        no mejora la red.
 \end{itemize}
 Con estas dos reglas se busca la red con menos estaciones que cubra el
 \cifra{objetivo_pct}\pc{} de los viajes.
 
-\textbf{Cómo se encuentra la red.} Con \cifra{ubic_candidatos_h11} sitios, las combinaciones
-posibles son tantas que el programa de optimización (HiGHS) no termina. Tras el límite de 40
-minutos, la mejor red que había encontrado tenía \cifra{ubic_k_completo} estaciones. Por eso se
-hace una segunda búsqueda más pequeña, solo entre los \cifra{ubic_candidatos_vecindad} sitios que
-están a menos de \cifra{ubic_vecindad_m}~m de las mejores redes ya encontradas. Esa búsqueda da
-la red final, de \textbf{\cifra{red_estaciones} estaciones}.
-
-\textbf{¿Se podría hacer con menos?} Depende de cuántos sitios se miren.
-\begin{itemize}
-  \item Entre los \cifra{ubic_candidatos_vecindad} sitios de la segunda búsqueda, no. Repetida
-        hasta el final, sin margen de tolerancia, el programa demuestra que no existe ninguna
-        red de \cifra{ubic_k_descartado} estaciones o menos que cumpla las reglas.
-  \item Con los \cifra{ubic_candidatos_h11} sitios, no se sabe del todo. El programa demuestra
-        que hacen falta al menos \cifra{ubic_cota}, pero no consigue encontrar una red de
-        \cifra{ubic_cota} a \cifra{ubic_k_descartado} estaciones ni probar que no exista, ni
-        siquiera dejándolo \cifra{ubic_minimo_h}~h. Quitar una estación de la red y recolocar
-        las demás tampoco encuentra una red menor.
-\end{itemize}
-Por tanto, el mínimo real está entre \cifra{ubic_cota} y \cifra{red_estaciones} estaciones, y se
-adopta la red de \cifra{red_estaciones}. La red de \cifra{metas_recta_ref_k} estaciones del
-anexo~\ref{anx:movilidad-detalle} sale de una lista de sitios posterior y no forma parte de esta
-comparación.
+\textbf{Cómo se encuentra la red.} Con \cifra{ubic_candidatos_h11} sitios el programa no termina,
+así que se hace una segunda búsqueda solo entre los \cifra{ubic_candidatos_vecindad} sitios
+cercanos a las mejores redes ya encontradas. Da la red final, de
+\textbf{\cifra{red_estaciones} estaciones}. Entre esos sitios está demostrado que no hay ninguna
+de \cifra{ubic_k_descartado} o menos, y con todos los sitios hacen falta al menos
+\cifra{ubic_cota}, así que el mínimo real está entre \cifra{ubic_cota} y
+\cifra{red_estaciones}. El anexo~\ref{anx:movilidad-detalle} detalla el proceso.
 
 \textbf{Ajuste fino.} Con la red decidida, cada estación se mueve un poco dentro de su entorno
 para que la gente ande menos, sin perder ningún viaje cubierto. Se mueven \cifra{ubic_movidas}
@@ -505,10 +515,11 @@ puntos con dos estaciones al alcance, del \cifra{ubic_t24_redundantes_pct}\pc{} 
 \cifra{ubic_vecino_mediana}~m o menos.
 
 \textbf{Viajes que quedan fuera.} Antes de llevar las estaciones a sitios accesibles de la calle
-(apartado~\ref{sec:accesible}) quedaban sin cubrir \cifra{ubic_nocub_total} viajes. En
-\cifra{ubic_nocub_destino} falta estación solo en el destino, en \cifra{ubic_nocub_origen} solo
-en el origen y en \cifra{ubic_nocub_ambos} en los dos. Cubrir cualquiera de ellos exigiría una
-estación nueva que atendería menos viajes que la estación menos usada de la red, y otros
+(apartado~\ref{sec:accesible}) quedaban sin cubrir \cifra{ubic_nocub_total} viajes.
+\cifra{ubic_nocub_una} se cubrirían con una sola estación nueva. A \cifra{ubic_nocub_destino} les
+falta solo la del destino, a \cifra{ubic_nocub_origen} solo la del origen y a
+\cifra{ubic_nocub_ambos} las dos, pero tan cerca que una misma estación las daría. Cada una de
+esas estaciones atendería menos viajes que la menos usada de la red. Los otros
 \cifra{ubic_nocub_dos} necesitarían dos estaciones nuevas. No compensa añadirlas. Al llevar las
 estaciones a sitios accesibles la cobertura sube del \cifra{acc_cub_antes}\pc{} al
 \cifra{acc_cub_despues}\pc{}, y en la red final quedan fuera \cifra{asig_sin_cobertura}
@@ -542,38 +553,21 @@ es igual o mejor en las tres a la vez, porque no hay ningún motivo para elegirl
 forman lo que se llama el \emph{frente de Pareto} (figura~\ref{fig:pareto}). Ninguna de ellas
 gana en todo, porque mejorar en una cosa obliga a empeorar en otra.
 
-\textbf{Segundo filtro, una puntuación.} Para elegir entre ellas con una regla clara que
-cualquiera pueda repetir, se usa un método llamado TOPSIS. Se comparan siete redes, las tres
-anteriores y otras cuatro de los pasos previos, en cuatro aspectos.
-\begin{itemize}
-  \item Número de estaciones (cuantas menos, mejor, porque cuestan menos).
-  \item Parte del área que cubren dos estaciones a la vez (cuanto menos, mejor).
-  \item Viajes que se atienden de verdad con los patinetes de la red (cuantos más, mejor).
-  \item Viajes con una estación a menos de 400~m andando por la calle (cuantos más, mejor).
-\end{itemize}
-TOPSIS imagina una red ideal, la que tendría lo mejor de cada aspecto, y una red pésima, con lo
-peor de cada uno. Cada red recibe una nota de 0 a 1 según lo cerca que está de la ideal y lo lejos
-que está de la pésima. La nota depende de cuánta importancia se dé a cada aspecto, así que se
-calcula de dos formas. Primero, con la misma importancia para los cuatro. Después se repite
-10\,000 veces repartiendo la importancia al azar, y se cuenta cuántas veces gana cada red. Así se
-ve si la elección depende de qué aspecto se considere más importante. Si una red ganara casi
-siempre, no dependería.
+\textbf{Segundo filtro, una puntuación.} Para elegir con una regla que cualquiera pueda repetir se
+usa TOPSIS, que da a cada red una nota de 0 a 1 según lo cerca que está de una red ideal, con lo
+mejor de cada aspecto, y lo lejos que está de la peor. Se puntúan siete redes en número de
+estaciones, área cubierta dos veces, viajes atendidos y viajes con estación a menos de 400~m
+andando. Con la misma importancia para los cuatro aspectos, la red elegida queda primera, con
+\cifra{ubic_topsis}. Repartiendo la importancia al azar 10\,000 veces gana el
+\cifra{ubic_topsis_primera}\pc{} de las veces, así que la elección depende de lo que se valore.
 
-\textbf{Resultado.} Con la misma importancia para todo, la red elegida queda primera, con una
-nota de \cifra{ubic_topsis}. En los sorteos solo gana el \cifra{ubic_topsis_primera}\pc{} de las
-veces contra las siete, así que entre redes de distinto radio la elección sí depende de la
-importancia que se dé a cada aspecto. Entre las redes de \cifra{red_radio}~m gana el
-\cifra{ubic_topsis_r300_primera}\pc{} de las veces.
-
-La red de \cifra{red_alternativa_radio}~m gana más sorteos que ella
-(\cifra{ubic_topsis_r350_primera}\pc{}), porque necesita muchas menos estaciones. Aun así se
-descarta, porque obliga a andar demasiado. \cifra{red_alternativa_radio}~m en línea recta son unos
-\cifra{red_alternativa_pie_m}~m por la calle, más de los 400~m que marca la norma del
-apartado~\ref{sec:objetivo}. En las zonas con barreras, como el río o las vías del tren, solo el
-\cifra{ubic_pie_r350}\pc{} de los viajes tiene estación a menos de 400~m andando, frente al
-\cifra{red_pie_sensibilidad_pct}\pc{} de la red elegida. La red de \cifra{red_radio_menor}~m es la que menos
-hace andar, con el \cifra{ubic_pie_r250}\pc{}, pero necesita \cifra{red_radio_menor_k}
-estaciones frente a \cifra{red_estaciones}, lo que la hace mucho más cara. La red de \cifra{red_radio}~m queda en medio y es la que se elige.
+La red de \cifra{red_alternativa_radio}~m gana más sorteos (\cifra{ubic_topsis_r350_primera}\pc{})
+porque necesita menos estaciones, pero se descarta porque obliga a andar demasiado.
+\cifra{red_alternativa_radio}~m en línea recta son unos \cifra{red_alternativa_pie_m}~m por la
+calle, más de los 400~m de la norma del apartado~\ref{sec:objetivo}, y en las zonas con barreras
+solo el \cifra{ubic_pie_r350}\pc{} de los viajes tiene estación a menos de 400~m andando, frente
+al \cifra{red_pie_sensibilidad_pct}\pc{} de la elegida. La de \cifra{red_radio_menor}~m hace andar
+menos, pero necesita \cifra{red_radio_menor_k} estaciones.
 
 \begin{figure}[!htb]
   \centering
@@ -604,16 +598,9 @@ estaban bien. La mitad se mueve menos de \cifra{acc_desplaz_mediana}~m y ninguna
 \cifra{acc_cub_antes} al \cifra{acc_cub_despues}\pc{}. Desde aquí, toda la memoria usa estas
 posiciones.
 
-\textbf{Comprobación con los edificios.} Con los edificios de OpenStreetMap se comprueba que
-ninguna estación quede dentro de uno. Antes del ajuste pasaba con \cifra{calle_dentro_antes}
-estaciones y después con \cifra{calle_dentro}. E098 no queda dentro de un edificio, sino bajo una
-cubierta sin paredes, la de las paradas de autobús de Via Marsala, junto a Termini, que
-OpenStreetMap registra como tejado. E031 y E102 caían dentro de bloques de viviendas, así que se
-llevan a la calle o plaza más cercana con sitio para la marquesina y el paso de peatones, E031 a
-la Piazza di Sant'Eustachio y E102 a Via Marco Minghetti. Las cifras de la memoria se calculan
-con su posición anterior. Con los sitios nuevos se atenderían \cifra{viv_atendidos_menos} viajes
-menos en febrero y se seguiría cumpliendo el objetivo del 95\pc{}. El mapa 3D de la defensa
-muestra cada estación a escala entre los edificios.
+\textbf{Comprobación con los edificios.} Tres estaciones caían bajo un tejado de OpenStreetMap;
+una es la cubierta de unas paradas de autobús y las otras dos se llevan a la calle más cercana,
+con \cifra{viv_atendidos_menos} viajes atendidos menos y el objetivo cumplido.
 
 \subsection{Acceso a pie y variación en el mes}
 Quedan dos comprobaciones. La primera es si la red sigue sirviendo cuando se anda por las calles
@@ -674,7 +661,9 @@ con los patinetes que le bastan en nueve de cada diez días de febrero. Sus ancl
 igual, con plazas libres suficientes para los patinetes que le llegan en nueve de cada diez días.
 
 \textbf{Por qué \cifra{inv_q}.} No se elige a ojo. Antes de simular se fijó el objetivo, atender
-al menos el \cifra{inv_objetivo}\pc{} de los viajes cubiertos, y la regla de quedarse con el
+al menos el \cifra{inv_objetivo}\pc{} de los viajes cubiertos. Es una decisión de diseño, porque no
+se ha encontrado ningún contrato ni norma de Roma que fije un nivel de servicio así. Se fijó
+también la regla de quedarse con el
 $q$ más bajo que lo consiga, porque cada nivel más alto exige más patinetes y más anclajes. Se
 simulan todos los niveles (figura~\ref{fig:inventario}).
 \begin{itemize}
@@ -806,20 +795,11 @@ dimensionado anterior se hizo con la regla por déficit, que es la peor de las d
 de beneficio el servicio queda algo por encima de lo calculado. Sin ningún rebalanceo solo se
 atenderían \cifra{cierre_sin_reb_atendidos} viajes, \cifra{cierre_atendidos} con él.
 
-\textbf{¿Hace falta rebalancear cada noche?} Sí. Se repite febrero rebalanceando cada 2, 3, 4 y 7
-noches (anexo~\ref{anx:frecuencia}). Cada dos noches ya se baja al
-\cifra{frec_2_semanal_pct}\pc{} de los viajes cubiertos. Una vez por semana, con la mejor noche
-(el \cifra{frec_sem_noche}) y hasta siete veces más patinetes esa noche, se atiende el
-\cifra{frec_sem_pct}\pc{}, frente al \cifra{frec_dia_pct}\pc{} de cada noche y el
-\cifra{frec_nunca_pct}\pc{} sin rebalanceo. Son \cifra{frec_sem_perdidos} viajes menos al mes,
-sobre todo porque la estación de salida está vacía. Mover más patinetes esa noche apenas ayuda,
-porque en una semana las estaciones descompensadas se vacían o se llenan y pierden viajes igual.
-Para volver al \cifra{inv_objetivo}\pc{} con un rebalanceo semanal harían falta
-\cifra{frec_red_anclajes} anclajes y \cifra{frec_red_flota} patinetes. Las baterías no son el
-problema, porque ningún viaje se pierde por batería y la estación solar de Via del Colosseo sigue sin necesitar la red. Con la red
-actual, rebalancear una vez por semana mejora el saldo como mucho \cifra{frec_cos_sem_mejora_k}\,000~€
-al año, y el rediseño cuesta \cifra{frec_cos_red_peor_k}\,000~€ al año más aunque los anclajes
-nuevos fueran gratis. \textbf{Se mantiene el rebalanceo diario.}
+\textbf{¿Hace falta rebalancear cada noche?} Sí. Rebalanceando una vez por semana, aunque esa noche
+se muevan hasta siete veces más patinetes, se atiende el \cifra{frec_sem_pct}\pc{} de los viajes
+cubiertos frente al \cifra{frec_dia_pct}\pc{}, y recuperar el objetivo exigiría
+\cifra{frec_red_anclajes} anclajes y \cifra{frec_red_flota} patinetes, que cuestan más de lo que
+se ahorra en furgoneta (anexo~\ref{anx:frecuencia}). \textbf{Se mantiene el rebalanceo diario.}
 
 \textbf{La batería de los patinetes.} También se sigue la batería de cada patinete durante el
 mes. Si el patinete carga mientras está en el anclaje y no se alquila con menos del
@@ -922,6 +902,18 @@ formas, para ver si el resultado depende de cómo se calcule.
         \cite{openmeteo}, y la energía para subir cuestas, y tiene en cuenta las pérdidas del
         motor y la electrónica.
 \end{itemize}
+En el modelo B, la potencia que sale de la batería a velocidad $v$ por una pendiente de ángulo
+$\theta$ es
+\[ P = \frac{\left[k\left(C_{rr}\, m g \cos\theta + \frac{1}{2}\rho\, C_dA\, v^2\right) + m g \sin\theta\right] v}
+          {\eta_t\,\eta_d} + \frac{P_{aux}}{\eta_d}, \]
+y la energía de un viaje de longitud $d$ es $E = P\,d/v$. Los términos son la rodadura, el aire y
+la cuesta. La masa es $m=$~\cifra{mb_masa}~kg (\cifra{mb_masa_pat} del patinete y
+\cifra{mb_masa_usuario} del conductor), $g=$~\cifra{mb_g}~m/s$^2$, $C_{rr}=$~\cifra{mb_crr} y
+$C_dA=$~\cifra{mb_cda}~m$^2$, y la densidad del aire $\rho$ sale de la presión y la temperatura
+de cada hora (\cifra{mb_rho}~kg/m$^3$ a nivel del mar). Motor y transmisión rinden
+$\eta_t=$~\cifra{mb_eta_t}, la descarga de la batería $\eta_d=$~\cifra{mb_eta_d} y la electrónica
+gasta $P_{aux}=$~\cifra{mb_aux}~W. En bajada la potencia de tracción se toma como cero, porque no se
+recupera energía. $k$ es el factor de calibración que se explica a continuación.
 
 \textbf{Cómo se ajusta el modelo B.} Con la velocidad media de cada viaje, el modelo B da solo
 \cifra{consumo_bruto}~Wh/km, porque no ve los arranques, las frenadas ni los rodeos del trayecto
@@ -975,15 +967,25 @@ resultado si cambian sus hipótesis.
 \textbf{Cómo se carga.} Cuando un patinete llega a la estación, se pone a cargar la energía que
 gastó en el viaje, a la potencia de su cargador (576~Wh en 7~h, unos 82~W). Parte de la
 electricidad se pierde en el cargador. Se supone que llega a la batería el 90\pc{} (el
-\emph{rendimiento}) y se prueba también con el 85 y el 95\pc{}. Es una hipótesis optimista,
-porque en los cargadores de coche eléctrico se han medido pérdidas del 12 al 36\pc{}
-\cite{apostolaki2017}.
+\emph{rendimiento}). En cargadores de coche eléctrico se han medido pérdidas del 12 al 36\pc{}
+\cite{apostolaki2017}, así que puede ser optimista. Con un rendimiento de \cifra{par_eta_bajo}, la red
+tendría que dar un \cifra{par_eta_bajo_mas_pct}\pc{} más de energía y cada cargador pediría
+\cifra{par_p_red_bajo}~W en vez de \cifra{par_p_red}, un cambio que cubren los días difíciles del
+anexo~\ref{anx:consumo-recarga}.
+
+\textbf{La cuenta de la energía.} Los viajes atendidos gastan \cifra{consumo_sim_a}~kWh al día en
+las baterías. Dividiendo por el rendimiento, la red tiene que dar \cifra{consumo_sim_a} /
+\cifra{par_eta} = \cifra{cadena_red_dia}~kWh al día, \cifra{cadena_feb}~kWh en los 28 días de
+febrero y, multiplicando por 365/28 = \cifra{cadena_anual_factor}, unos \cifra{cadena_anual}~kWh al
+año. La simulación del año completo da \cifra{carga_ano_kwh}~kWh.
 
 \textbf{Un cargador por estación.} En el escenario central cada estación tiene un solo cargador
 que atiende a los patinetes por orden de llegada, como una cola
 (apartado~\ref{sec:cargador-compartido}). Los \cifra{carga_compartida_k}
 cargadores gastan \cifra{carga_feb_kwh}~kWh en febrero, y en el cuarto de hora de más demanda
-piden entre todos \cifra{carga_feb_pico}~kW. Más de la mitad de esa energía
+piden entre todos \cifra{carga_feb_pico}~kW. El pico se mide en cuartos de hora porque es el
+intervalo con el que se fija el precio del mercado eléctrico italiano desde octubre de 2025
+\cite{gmemgp}, y porque una hora entera promedia y esconde la coincidencia de varias cargas. Más de la mitad de esa energía
 (\cifra{carga_feb_sombra_pct}\pc{}) se gasta de noche o con el sol muy bajo, porque los patinetes
 llegan sobre todo por la tarde.
 
@@ -1000,7 +1002,8 @@ mismo cargador. Una es dar prioridad al patinete con menos batería, interrumpie
 carga. La otra es repartir la potencia entre varios patinetes a la vez. Se prueban en
 \cifra{pol_casos} casos, con más o menos viajes, consumo y potencia. Antes de simular se fijó que
 la cola solo se cambiaría si otra forma no perdía viajes y además mejoraba de verdad la batería de
-los patinetes peor cargados, al menos 5 puntos. Ninguna lo consigue en los casos normales, donde la
+los patinetes peor cargados, al menos 5 puntos, unos \cifra{pol_umbral_wh}~Wh, que dan para
+\cifra{pol_umbral_km}~km más. Ninguna lo consigue en los casos normales, donde la
 mejora no pasa de \cifra{pol_mejora_normal} puntos. Solo se cumple en uno de los casos extremos.
 \textbf{Se mantiene la cola}, que además es la más sencilla de instalar. El
 anexo~\ref{anx:politicas-carga} da el detalle.
@@ -1012,7 +1015,10 @@ nominal del patinete, unos 82~W en la batería, que con el rendimiento del 90\pc
 \cifra{cc_potencia_w}~W tomados de la red. Por eso ninguna estación pide nunca más de
 \cifra{cc_potencia_w}~W, y la potencia instalada en toda la red es de \cifra{alt_pot_estacion}~kW
 en vez de los \cifra{alt_pot_anclaje}~kW de poner un cargador en cada anclaje. Ya hay sistemas
-comerciales que reparten la corriente entre anclajes \cite{sharingoscarga}.
+comerciales que reparten la corriente entre anclajes \cite{sharingoscarga}. Frente a los
+\cifra{carga_feb_pico}~kW del pico de febrero, el factor de simultaneidad es \cifra{carga_feb_pico} /
+\cifra{alt_pot_estacion} = \cifra{simultaneidad}. Como en una línea que alimenta a muchos abonados, los
+cargadores no trabajan todos a la vez, y lo que hay que contratar en conjunto es el pico, no la suma.
 
 \textbf{Cómo se reparte el turno.} La simulación aplica en cada estación cinco reglas.
 \begin{enumerate}
@@ -1058,6 +1064,20 @@ lo que haya cargado. Aun así ningún patinete baja del \cifra{cc_soc_a}\pc{} de
 \cifra{consumo_soc_a}\pc{} si cada anclaje tuviera su cargador, y no se pierde ningún viaje por
 falta de batería. Con el modelo B de consumo el mínimo es del \cifra{cc_soc_b}\pc{}.
 
+\textbf{Contraste con la teoría de colas.} Cada estación se puede ver como una cola M/G/1, con
+llegadas al azar, un solo servidor, el cargador, y un tiempo de servicio cualquiera, lo que dura
+cada carga. En la estación con más cola, de 16 a 20~h llegan $\lambda=$~\cifra{mg1_est_lambda}
+patinetes por hora que necesitan carga, y cada carga dura de media $E[S]=$~\cifra{mg1_est_s}~min,
+con un coeficiente de variación $C_s=$~\cifra{mg1_est_cv}. La ocupación es
+$\rho=\lambda E[S]=$~\cifra{mg1_est_rho}, y la fórmula de Pollaczek-Khinchine da la espera media
+\[ W_q = \frac{\lambda\, E[S^2]}{2(1-\rho)} = \frac{\rho\, E[S]\,(1+C_s^2)}{2(1-\rho)}
+       \approx \mbox{\cifra{mg1_est_wq}~min}, \]
+contando como cero a los que cargan al momento. La simulación da \cifra{mg1_est_sim}~min. En toda la
+red, con $\rho=$~\cifra{mg1_red_rho}, la fórmula da \cifra{mg1_red_wq}~min y la simulación
+\cifra{mg1_red_sim}. La fórmula espera algo más porque supone que todo patinete en cola acaba
+cargando, y en la simulación algunos se alquilan antes de que les toque. Las dos dicen lo mismo. Un
+cargador por estación trabaja lejos de la saturación y la espera media es de unos minutos.
+
 \subsection{Caso de diseño autónomo en Via del Colosseo}
 El enunciado pide dimensionar una estación que funcione con paneles solares y una batería, sin
 depender de la red eléctrica. Se elige la de \cifra{rec_direccion} porque, entre las que están
@@ -1071,6 +1091,15 @@ se calcula con PVWatts \cite{pvwatts_api}, una herramienta pública que usa dato
 años, con sus valores por defecto de pérdidas \cite{dobos2014}. Las cifras se dan por kWp
 (kilovatio pico), la potencia de los paneles a pleno sol. Cada kWp da \cifra{rec_feb_ac}~kWh en
 febrero y \cifra{rec_anual}~kWh en un año. En la marquesina caben hasta \cifra{rec_modulos} paneles.
+
+\textbf{La cuenta, como la de un repetidor aislado.} Un panel de 0,445~kWp da 0,445 ×
+\cifra{rec_feb_ac} = \cifra{dim_pv_feb}~kWh en febrero, \cifra{dim_pv_veces} veces los
+\cifra{carga_colosseo_kwh}~kWh que pide la estación. Energía sobra; lo que falta es tenerla cuando
+llegan los patinetes, por la tarde. La batería se dimensiona como la de un equipo aislado,
+$C = N\,E/(\mathrm{DoD}\cdot\eta)$, con $N$ los días de autonomía, $E$ la energía diaria, DoD la
+profundidad de descarga y $\eta$ el rendimiento. Con $E=$~\cifra{dim_dia_kwh}~kWh al día, los
+\cifra{rec_t55_bat_util}~kWh útiles del diseño dan unos \cifra{dim_dias_bat} días sin sol, y los
+\cifra{rec_t58_dic}~kWh que llega a necesitar en diciembre equivalen a unos \cifra{dim_dias_dic}.
 
 \textbf{Comprobación con otras herramientas.} PVGIS \cite{pvgis}, con otros datos de satélite, da
 \cifra{rec_pvgis_2021}~kWh por kWp en febrero de 2021 y \cifra{rec_pvgis_media} de media entre 2005
@@ -1086,9 +1115,12 @@ y lo que falta sale de esa batería o, si está vacía, de la red. La energía g
 cada hora es
 \[ B' = B + \eta_c E_{in} - E_{out}/\eta_d , \]
 es decir, la que había ($B$), más la que entra ($E_{in}$) menos la que sale ($E_{out}$),
-descontando lo que se pierde al cargar y al descargar ($\eta_c$ y $\eta_d$). Para las tres
-baterías del enunciado (4, 8 y 12~kWh) se supone que se puede usar el 90\pc{} de su capacidad y
-que se recupera el 90\pc{} de lo que se guarda, porque no hay ficha del fabricante.
+descontando lo que se pierde al cargar y al descargar ($\eta_c$ y $\eta_d$). Todas las energías
+van en kWh por hora, y la batería se mueve entre $0 \le B \le 0{,}9\,C$, con $C$ su capacidad
+nominal. Para las tres baterías del enunciado (4, 8 y 12~kWh) se supone que se puede usar el
+90\pc{} de su capacidad y que se recupera el 90\pc{} de lo que se guarda. La batería comercial
+elegida (anexo~\ref{anx:consumo-recarga}) da 4~kWh útiles y un 95\pc{} de ida y vuelta, así que esas
+hipótesis quedan del lado seguro.
 
 Se llama \emph{autonomía} al porcentaje de horas con demanda en las que la estación no toma nada de
 la red. Con un panel y sin batería es solo del \cifra{rec_t54_sinbat_aut}\pc{}. Al mediodía sobran
@@ -1104,7 +1136,10 @@ la red. Con un panel y sin batería es solo del \cifra{rec_t54_sinbat_aut}\pc{}.
 
 \textbf{Cómo se elige.} Se prueban todas las combinaciones, de 0 a \cifra{rec_t55_modulos_max}
 paneles, sin batería o con cada una de las tres. Cada combinación se prueba también con un 40\pc{}
-menos de sol, por si el año sale peor (figura~\ref{fig:t55-frente}). La regla, fijada antes de
+menos de sol, por si el año sale peor (figura~\ref{fig:t55-frente}). Es un caso muy exigente. Con
+él, febrero da \cifra{rec_baja_kwh}~kWh por kWp, y entre 2005 y 2023 los febreros de PVGIS varían en
+torno a su media de \cifra{rec_pvgis_media} con una desviación típica de \cifra{rec_pvgis_sd}~kWh
+por kWp, así que queda a \cifra{rec_baja_sd} desviaciones típicas por debajo. La regla, fijada antes de
 probar, es quedarse con lo más pequeño que funcione incluso con poco sol, primero la batería más
 pequeña y luego el menor número de paneles. Sin batería no se pasa del
 \cifra{rec_t55_sinbat_max}\pc{} de autonomía aunque se llene la marquesina de paneles, porque los
@@ -1143,26 +1178,16 @@ tardaría unos \cifra{paneles_amort} años en recuperar los \cifra{paneles_inver
 que dura \cifra{paneles_vida}. Para que compensara, la luz tendría que costar
 \cifra{fv_red_mejor_tarifa}~€/kWh en vez de \cifra{paneles_tarifa}.
 
-\textbf{¿Y vendiendo lo que sobra?} Los paneles vierten a la red la mayor parte de lo que
-producen. Al precio mínimo que garantiza el GSE, \cifra{venta_minimo}~€/MWh \cite{gse2026pmg},
-siguen sin pagarse en ninguna estación, porque harían falta al menos \cifra{venta_eq_min}~€/MWh.
-Pero si al cabo del año la energía vendida, pagada al precio de cada hora en la zona de Roma, vale
-más que con ese mínimo, el GSE abona la diferencia al año siguiente \cite{gse2026rd}. Con los
-precios oficiales de cada hora de 2025 \cite{gmemgp}, la energía vendida en las horas de sol
-habría cobrado de media \cifra{venta_cap}~€/MWh, un \cifra{venta_cap_menos_pct}\pc{} menos que la
-media del año, \cifra{venta_pun}~€/MWh \cite{gme2026}, porque a mediodía sobra energía solar y el
-precio baja. A ese precio real los paneles se pagan en \cifra{venta_cap_estaciones} de las
-\cifra{venta_sitio} estaciones con sitio, pero entre todas ganan solo \cifra{venta_cap_saldo}~€ al
-año (anexo~\ref{anx:venta}). Es tan poco que no cambia el balance del sistema, así que la decisión
-de abajo se mantiene. Ponerlos para vender queda como alternativa para quien busque el máximo
-beneficio (apartado~\ref{sec:alternativas}).
+\textbf{¿Y vendiendo lo que sobra?} Con el precio de cada hora de 2025 en la zona de Roma
+\cite{gmemgp}, la energía vendida en las horas de sol habría cobrado \cifra{venta_cap}~€/MWh, un
+\cifra{venta_cap_menos_pct}\pc{} menos que la media del año, porque a mediodía sobra energía solar.
+A ese precio los paneles se pagan en \cifra{venta_cap_estaciones} estaciones, pero entre todas
+ganan solo \cifra{venta_cap_saldo}~€ al año, así que queda como alternativa
+(apartado~\ref{sec:alternativas} y anexo~\ref{anx:venta}).
 
-\textbf{¿Y cargando en las horas baratas?} El precio de la luz cambia cada hora. Se ha probado
-que los cargadores solo den potencia en las \cifra{hb_horas} horas más baratas de cada día, con
-los mismos cargadores y una reserva de patinetes listos. Así cae el \cifra{hb_en_ventana}\pc{} de
-la carga en esas horas y no se pierde ningún viaje por batería, pero el ahorro es de
-\cifra{hb_ahorro_eur}~€ al año, el \cifra{hb_ahorro_pct}\pc{} de la luz, por debajo del
-\cifra{hb_criterio}\pc{} fijado antes de simular, y la batería mínima baja al
+\textbf{¿Y cargando en las horas baratas?} Dar potencia solo en las \cifra{hb_horas} horas más
+baratas de cada día ahorra \cifra{hb_ahorro_eur}~€ al año, el \cifra{hb_ahorro_pct}\pc{} de la luz,
+por debajo del \cifra{hb_criterio}\pc{} fijado antes de simular, y baja la batería mínima al
 \cifra{hb_soc_min}\pc{}. Se mantiene la carga al llegar (anexo~\ref{anx:horas-baratas}).
 
 \textbf{Decisión.} Todas las estaciones se conectan a la red eléctrica, salvo la de
@@ -1203,9 +1228,8 @@ se aplican uno detrás de otro. El primero dice a cuántos viajes llega la red p
 segundo, cuántos de esos se sirven de verdad con el material que tiene. Sobre todos los viajes de
 febrero se atiende el \cifra{cierre_pct_total}\pc{}.
 
-En la peor semana se atiende el \cifra{inv_peor_semana_pct}\pc{} de los cubiertos. La flota mínima
-exacta sería de \cifra{fina_min} patinetes, pero cumple por solo \cifra{fina_min_sobra} viajes, así que se mantienen
-\cifra{flota_min} para tener margen. El servicio depende de mover patinetes cada noche entre
+En la peor semana se atiende el \cifra{inv_peor_semana_pct}\pc{} de los cubiertos. La flota es de \cifra{flota_min} patinetes, con margen sobre el mínimo exacto
+(apartado~\ref{sec:flota}). El servicio depende de mover patinetes cada noche entre
 estaciones y de que cada estación tenga un cargador.
 
 Hay un punto débil. Si la distancia se mide andando por la calle y se aceptan 400~m, el
@@ -1308,23 +1332,16 @@ A cambio, atiende el \cifra{rent_corrales_pct}\pc{} de los viajes en lugar del
 alternativa para un operador que tenga que pagarse solo; la red elegida no cambia.}
 
 \textbf{Rebalanceo y venta de energía.} El rebalanceo tiene que ser diario. Una vez por semana se
-pierden \cifra{frec_sem_perdidos} viajes al mes (del \cifra{frec_dia_pct}\pc{} al
-\cifra{frec_sem_pct}\pc{} de los cubiertos), y recuperarlos pide \cifra{frec_red_anclajes_mas}
+pierden \cifra{frec_sem_perdidos} viajes al mes, y recuperarlos pide \cifra{frec_red_anclajes_mas}
 anclajes y \cifra{frec_red_flota_mas} patinetes más, que cuestan más de lo que se ahorra en
-furgonetas (anexo~\ref{anx:frecuencia}). Vender el excedente de los paneles al precio garantizado
-no paga los paneles en ninguna estación. Al precio real de las horas de sol de 2025 sí los paga
-en algunas, como se explica a continuación. En Via del Colosseo la venta daría unos
-\cifra{venta_col_cap_eur}~€ al año a cambio de conectarla a la red, que es justo lo que su
-diseño evita (anexo~\ref{anx:venta}).
-
-\textbf{Paneles para vender energía.} Si el operador quisiera sacar el máximo beneficio de la
-energía, podría poner \cifra{venta_cap_modulos} módulos sin batería en \cifra{venta_cap_estaciones}
-de las estaciones conectadas a la red y vender lo que no gasten. Con el precio de cada hora de 2025
-en la zona de Roma venderían \cifra{venta_cap_mwh}~MWh al año por \cifra{venta_cap_ingreso}~€.
-Sumando lo que dejan de comprar y restando lo que cuestan los paneles, ganarían
-\cifra{venta_cap_saldo}~€ al año entre todas (anexo~\ref{anx:venta}), frente a los
-\cifra{coste_anual_m}~millones al año que cuesta el sistema. \textbf{Es una alternativa para
-maximizar el beneficio, pero apenas lo mueve. La red y la conexión de las estaciones no cambian.}
+furgonetas (anexo~\ref{anx:frecuencia}). En cuanto a la energía, un operador que quisiera sacarle
+el máximo beneficio podría poner \cifra{venta_cap_modulos} módulos sin batería en
+\cifra{venta_cap_estaciones} estaciones conectadas y vender lo que no gasten. Al precio de cada
+hora de 2025 venderían \cifra{venta_cap_mwh}~MWh al año por \cifra{venta_cap_ingreso}~€ y, restando
+lo que cuestan los paneles, ganarían \cifra{venta_cap_saldo}~€ al año, frente a los
+\cifra{coste_anual_m}~millones que cuesta el sistema. En Via del Colosseo la venta daría unos
+\cifra{venta_col_cap_eur}~€ a cambio de conectarla a la red (anexo~\ref{anx:venta}).
+\textbf{Es una alternativa para maximizar el beneficio, pero apenas lo mueve.}
 
 \textbf{Cubrir más viajes.} Si se aceptan 500~m andando, cubrir el 90\pc{} de los viajes en lugar
 del 84\pc{} necesita \cifra{alt_124_dk} estaciones, \cifra{alt_124_da} anclajes y
@@ -1404,8 +1421,7 @@ exigen 400~m andando, hacen falta \cifra{peatonal_400_k} estaciones.
 \textbf{Trabajo futuro.} Comprobar sobre el terreno el acceso y las sombras de
 los emplazamientos, con la autorización urbanística que pida el centro histórico; probar en un prototipo el equipo que conmuta el
 cargador entre anclajes y presupuestarlo; obtener la ficha de la batería y el coste de una
-acometida en Via del Colosseo; validar con las mismas pruebas la red con una estación menos del
-anexo~\ref{anx:movilidad-detalle}, que cumple la meta por muy poco, y repetir la validación con
+acometida en Via del Colosseo; y repetir la validación con
 otros meses para separar la estacionalidad del crecimiento de febrero.
 
 \clearpage
@@ -1467,47 +1483,71 @@ para que el óptimo no quede en el borde.
 
 \section{Limpieza, exploración y robustez}\label{anx:figuras}
 
-\subsection*{Auditoría de viajes excluidos}
+\subsection*{Comprobaciones de robustez}\label{sec:robustez}\label{sec:radios}
+Antes de diseñar la red se revisan las dudas que podrían invalidar los datos o las decisiones de
+la exploración. La tabla~\ref{tab:robustez} dice, para cada una, qué se miró y qué se concluye.
 
-\paragraph{¿Y si alguien llevó el patinete a mano?}
-Si se conocen los extremos, el desplazamiento puede aportar información sobre la cobertura.
-Los datos solo recogen los extremos y el tiempo de reserva. No distinguen si el usuario condujo
-el patinete o lo empujó, ni cuánto tiempo estuvo en movimiento.
-
-\paragraph{Revisión de los viajes de menos de 2~km/h.}
-Se han mirado uno a uno los \cifra{lentos_revisados} que quedan fuera solo por esta regla,
-comparando su principio y su final con el viaje anterior y el siguiente del mismo patinete.
-\begin{itemize}
-  \item \cifra{lentos_grupo_a} acaban a menos de 100~m en línea recta de donde empezaron y no se
-        puede saber si hubo desplazamiento. Siguen fuera.
-  \item \cifra{lentos_grupo_b} se desplazaron y lo confirman el viaje anterior y el siguiente.
-        \textbf{Se añaden a una prueba de cobertura de la red ya diseñada.}
-  \item \cifra{lentos_grupo_c} solo tienen la confirmación de uno de los dos viajes y
-        \cifra{lentos_grupo_d} de ninguno. Pueden ser reales, pero no está comprobado. Siguen
-        fuera.
-\end{itemize}
-Los recuperados duran una mediana de \cifra{lentos_duracion_min}~minutos. La prueba mantiene
-fijas las estaciones obtenidas con \cifra{viajes_elegibles} viajes y evalúa su cobertura sobre
-\cifra{viajes_ubicacion} solicitudes. De los viajes añadidos, \cifra{lentos_cubiertos} tienen
-estación en ambos extremos. La cobertura pasa del \cifra{lentos_cob_antes} al
-\cifra{lentos_cob_despues}\pc{}.
-
-\paragraph{Viajes cortos que podrían ser reales.}
-Una revisión parecida de los excluidos por duración o distancia encuentra
-\cifra{cortos_plausibles} posibles desplazamientos. No se añaden, porque con ellos la cobertura sería
-del \cifra{cortos_cob}\pc{}, prácticamente la misma.
-
-La red cumple el objetivo con las mismas estaciones y no se ha vuelto a optimizar con ninguno
-de estos viajes. Salvo la cobertura indicada arriba, las cifras de la memoria usan los
-\cifra{viajes_elegibles} viajes elegibles.
-
-\subsection*{Cobertura de la red con todos los excluidos}
-Para ver cuánto cambiaría la cobertura si no se hubiera limpiado nada, se mantienen fijas las
-\cifra{red_estaciones} estaciones y se mide la cobertura de los \cifra{excl_excluidos_n} viajes
-excluidos, cada uno en la primera regla que incumple (tabla~\ref{tab:cobertura-excluidos}).
-Además de mirar si el origen y el destino tienen estación a 300~m o menos, se comprueba si la
-estación más cercana es la misma en los dos extremos. En ese caso el patinete no sale del área de
-esa estación y el viaje no pide llevarlo a otra.
+{\small
+\begin{longtable}{@{}>{\raggedright\arraybackslash}p{3.1cm}>{\raggedright\arraybackslash}p{6.7cm}>{\raggedright\arraybackslash}p{7.2cm}@{}}
+  \caption[Comprobaciones de robustez]{Dudas sobre los datos, qué se miró y qué se concluye.}\label{tab:robustez}\\
+  \toprule
+  Duda & Qué se miró & Conclusión \\
+  \midrule
+  \endfirsthead
+  \toprule
+  Duda & Qué se miró & Conclusión \\
+  \midrule
+  \endhead
+  \bottomrule
+  \endfoot
+  ¿Se llevó el patinete a mano? & Los datos solo guardan los extremos y el tiempo de reserva. &
+    No se puede distinguir si se condujo o se empujó. Se trabaja con los extremos. \\
+  ¿Quita la regla de 2~km/h viajes reales? & Uno a uno los \cifra{lentos_revisados} que solo
+    incumplen esa regla, con el viaje anterior y el siguiente del mismo patinete. &
+    \cifra{lentos_grupo_b} se confirman. Añadidos a una prueba con la red fija, la cobertura pasa
+    del \cifra{lentos_cob_antes} al \cifra{lentos_cob_despues}\pc{}. Los demás siguen fuera. \\
+  ¿Y los viajes muy cortos? & Los excluidos por duración o distancia que parecen desplazamientos. &
+    \cifra{cortos_plausibles} posibles; con ellos la cobertura sería del \cifra{cortos_cob}\pc{},
+    la misma. No se añaden. \\
+  ¿Cambiaría la cobertura sin limpiar? & Los \cifra{excl_excluidos_n} excluidos con la red fija
+    (tabla~\ref{tab:cobertura-excluidos}). & Pasaría al \cifra{excl_cob_todos}\pc{}, pero el
+    \cifra{excl_excluidos_misma_pct}\pc{} de los excluidos cubiertos tiene la misma estación en
+    los dos extremos. No añaden desplazamientos, así que se usan solo los elegibles. \\
+  Límites de la limpieza & Histogramas con los umbrales (figura~\ref{fig:umbrales}) y viajes con
+    paradas (figura~\ref{fig:paradas}). & La excepción de paradas recupera
+    \cifra{paradas_lentos} viajes lentos y \cifra{paradas_largos} largos. Una limpieza
+    permisiva cambia las medianas menos de un 3\pc{}. \\
+  ¿Movía el operador los patinetes? & Viajes encadenados de cada patinete y entregas del operador
+    (figura~\ref{fig:operador}). & \cifra{recolocaciones} recolocaciones de más de 200~m, de
+    varios días, para cargar o reparar; compensan el \cifra{operador_compensado_pct}\pc{} del
+    saldo. Con estaciones que recargan, el rebalanceo puede hacerse de noche. \\
+  ¿Qué radios probar? & Viaje mediano de \cifra{dis_mediana_m}~m en \cifra{tt_mediana_min}~min y
+    coste del acceso a pie (figura~\ref{fig:radios} y tabla~\ref{tab:radios}). & Se barren 200,
+    250 y 300~m y 400 como sensibilidad. El \cifra{circulares_pct}\pc{} de los viajes son
+    circulares. \\
+  ¿Hay días raros por el tiempo? & Lluvia y viento frente a viajes (figuras~\ref{fig:lluvia}
+    y~\ref{fig:viento}). & Con lluvia hay el \cifra{cociente_lluvia}\pc{} de los viajes; 10~km/h
+    más de viento quitan un \cifra{viento_finde_pct}\pc{} en fin de semana, con un solo episodio.
+    No se excluye ningún día; el 07/02 y el 13--14/02 se marcan como adversos. \\
+  Viajes encadenados & \cifra{enc_pares} pares en que el patinete vuelve a salir a menos de 50~m
+    y 5~min (figura~\ref{fig:encadenados}). & Siguen la dirección del primero en el
+    \cifra{enc_sigue}\pc{}, como pares cualesquiera (\cifra{enc_ref_sigue}\pc{}). No son trayectos
+    partidos. Unidos, la cobertura quedaría en el \cifra{enc_cob}\pc{}. \\
+  Toque de queda y hora local & Salidas por hora con el toque de queda de 22 a 5~h
+    \cite{dpcm2021} (figura~\ref{fig:noche}). & Las salidas caen un \cifra{caida_22_pct}\pc{} de
+    21 a 22~h. Las horas de los datos son locales. \\
+  ¿Faltaban patinetes? & Tiempo sin patinetes de 8 a 21~h en las 30 celdas con más salidas. &
+    Mediana del \cifra{oferta_vacia_mediana}\pc{}. La demanda observada no parece recortada. \\
+  Puntos de despliegue & Celdas donde el operador entrega los patinetes. & La red deja a menos de
+    su radio el \cifra{entregas_red_pct}\pc{} de las entregas, algo más que los orígenes. \\
+  Consumo de referencia & Modelo físico en llano con parámetros supuestos. &
+    \cifra{fisico_central}~Wh/km, como mucho \cifra{fisico_max}, así que los
+    \cifra{consumo_wh_km}~Wh/km del enunciado son conservadores. \\
+  Estabilidad de los pares origen-destino & Cambio del reparto entre pares de una semana a otra. &
+    Cambia de \cifra{pares_semanas_min} a \cifra{pares_semanas_max} puntos más que por azar, porque
+    la demanda deriva. La red se valida con su cobertura, no con pares sueltos. \\
+\end{longtable}
+}
 
 \begin{table}[htb]
   \centering\small
@@ -1530,55 +1570,6 @@ esa estación y el viaje no pide llevarlo a otra.
   \end{tabular}
 \end{table}
 
-Los excluidos salen más cubiertos que los elegibles (\cifra{excl_excluidos_cub_pct} frente al
-\cifra{excl_elegibles_cub_pct}\pc), pero casi siempre por la misma estación. En los de menos de
-60~s y en los de menos de 100~m, la mitad acaba a menos de \cifra{excl_ttcorto_recta} y
-\cifra{excl_discorta_recta}~m en línea recta de donde empezó, así que en su mayoría el patinete
-se coge y se deja en el mismo sitio. De los \cifra{excl_excluidos_cub} excluidos cubiertos,
-\cifra{excl_excluidos_misma} (\cifra{excl_excluidos_misma_pct}\pc) tienen la misma estación más
-cercana en los dos extremos, y solo \cifra{excl_distintas} unen dos estaciones distintas. Entre
-los elegibles cubiertos, esa proporción es del \cifra{excl_elegibles_misma_pct}\pc.
-
-Si se contaran los \cifra{excl_viajes_todos} viajes del fichero, la cobertura pasaría del
-\cifra{lentos_cob_antes} al \cifra{excl_cob_todos}\pc. La subida vendría casi entera de viajes
-que no sacan el patinete del área de su estación, que inflarían la cifra sin añadir
-desplazamientos entre estaciones. Por eso la red se diseña y se evalúa solo con los elegibles.
-
-\subsection*{Recogida de patinetes en el piloto}
-Interesa saber si la empresa movía los patinetes y para qué, porque eso condiciona cómo se operará.
-Al encadenar los viajes de cada patinete aparecen \cifra{recolocaciones} recolocaciones de más
-de 200~m, con una mediana de \cifra{recolocacion_km}~km. El patinete recolocado ha estado parado una
-mediana de \cifra{parado_recolocado_h}~h, frente a \cifra{parado_sin_salto_h}~h cuando no hay
-salto, y el \cifra{recolocaciones_noche_pct}\pc{} incluye una noche. Son recogidas de varios
-días para cargar o reparar. \textbf{Con estaciones que recargan, esas recogidas desaparecen y
-el rebalanceo puede hacerse de noche.}
-
-\subsection*{Recorridos y radios de acceso}\label{sec:radios}
-El radio de acceso es la distancia máxima que se acepta andar hasta una estación. Si es grande
-hacen falta menos estaciones, pero se camina más.
-El viaje mediano recorre \cifra{dis_mediana_m}~m en \cifra{tt_mediana_min}~min a
-\cifra{vel_mediana}~km/h. Con estaciones, cada viaje
-paga el acceso a pie, y con radios grandes andar a las estaciones tarda más que el propio
-viaje en una parte creciente de los viajes (figura~\ref{fig:radios} y
-tabla~\ref{tab:radios}, en los anexos). \textbf{Se barren radios de 200, 250 y 300~m y se deja
-400~m como sensibilidad.} La tabla~\ref{tab:radios} da además cuántas
-estaciones conviene ensayar con cada radio. El \cifra{circulares_pct}\pc{} de los viajes son
-circulares, así que el simulador admite origen y destino en la misma estación.
-
-\subsection*{Meteorología y días de diseño}
-Se comprueba si hay días raros por el tiempo que convenga apartar para no diseñar con ellos.
-La lluvia explica los días con pocos viajes (figura~\ref{fig:lluvia}). En las horas con lluvia
-hubo el \cifra{cociente_lluvia}\pc{} de los viajes de la misma hora sin lluvia en los días de
-alrededor, y solo el \cifra{cociente_lluvia_finde}\pc{} en fin de semana. Descontada la lluvia,
-10~km/h más de viento se asocian con un \cifra{viento_finde_pct}\pc{} menos de viajes de fin de
-semana, aunque el resultado se apoya en un único episodio ventoso (figura~\ref{fig:viento}).
-\textbf{No se excluye ningún día}. El 07/02 (\cifra{viajes_0702} viajes con
-\cifra{lluvia_0702}~mm de lluvia) y el 13--14/02 (viento fuerte y frío) se marcan como tiempo
-adverso para no tomarlos como días típicos. Las dos últimas semanas fueron secas
-(\cifra{lluvia_semanas_34_mm}~mm, frente a \cifra{lluvia_semanas_12_mm}~mm en las dos primeras)
-y la última tuvo un \cifra{semana4_sobre_media_pct}\pc{} más de viajes diarios que la media del
-mes.
-
 \begin{figure}[!htb]
   \centering
   \begin{minipage}[t]{0.485\linewidth}
@@ -1592,47 +1583,6 @@ mes.
   \caption[Viento y viajes]{Viento y viajes. A la izquierda, los 8 días de fin de semana (huecos, con lluvia); a la derecha, el efecto horario de 10~km/h más de viento descontada la lluvia, con su intervalo al 95\,\%.}\label{fig:viento}
   \end{minipage}
 \end{figure}
-
-\subsection*{Comprobaciones de robustez}\label{sec:robustez}
-Antes de diseñar la red se revisan seis dudas que podrían invalidar los datos. En cada una se
-dice qué se miró y qué se concluye.
-\begin{itemize}
-  \item \textbf{Viajes encadenados.} En \cifra{enc_pares} pares de viajes
-        (\cifra{enc_pct}\pc{} de los elegibles), el mismo patinete vuelve a salir a menos de
-        50~m y como mucho 5~min después. El segundo viaje sigue la dirección del primero en el
-        \cifra{enc_sigue}\pc{} de los casos y vuelve en el \cifra{enc_vuelve}\pc{}. En pares
-        separados de 1 a 6~h los porcentajes son \cifra{enc_ref_sigue}\pc{} y
-        \cifra{enc_ref_vuelve}\pc{}, así que casi ninguno es un trayecto partido. Se mantienen
-        separados; aun uniéndolos, la cobertura de la red quedaría en el \cifra{enc_cob}\pc{}
-        (figura~\ref{fig:encadenados}).
-  \item \textbf{Toque de queda y hora local.} En febrero de 2021 rigió en toda
-        Italia un toque de queda de 22 a 5~h \cite{dpcm2021}. Solo el \cifra{noche_pct}\pc{} de
-        las salidas cae en esas horas, y las salidas bajan un \cifra{caida_22_pct}\pc{} de 21 a
-        22~h, frente al \cifra{caida_21_pct}\pc{} de 20 a 21~h (figura~\ref{fig:noche}). Que la
-        caída coincida con la hora local del toque de queda confirma que las horas de los datos
-        son locales.
-  \item \textbf{Oferta frente a demanda.} En las 30 celdas de resolución~9 con más
-        salidas, la mediana del tiempo de 8 a 21~h sin ningún patinete esperando es del
-        \cifra{oferta_vacia_mediana}\pc{} (máximo \cifra{oferta_vacia_max}\pc{}, cota
-        superior), con \cifra{patinetes_activos_dia} patinetes activos al día. Donde se concentra
-        la demanda, la observada no parece recortada por falta de patinetes.
-  \item \textbf{Puntos de despliegue del operador.} Las 20 celdas con más entregas
-        reciben el \cifra{entregas_top20}\pc{} de ellas, frente al \cifra{recogidas_top20}\pc{}
-        de las recogidas en sus 20 celdas principales. La red elegida deja a menos de su radio
-        el \cifra{entregas_red_pct}\pc{} de las entregas, algo más que los orígenes
-        (\cifra{origenes_red_pct}\pc{}).
-  \item \textbf{Consumo de referencia.} En llano, sin aceleraciones y con parámetros supuestos, el
-        modelo físico del enunciado da \cifra{fisico_central}~Wh/km en el caso central a la
-        velocidad media de cada viaje y \cifra{fisico_crucero}~Wh/km a 20~km/h. Como mucho
-        llega a \cifra{fisico_max}~Wh/km, así que los \cifra{consumo_wh_km}~Wh/km de referencia
-        son conservadores. El modelo con pendientes se desarrolla en el apartado~\ref{sec:consumo}.
-  \item \textbf{Estabilidad de los pares origen-destino.} De una semana a la siguiente, el reparto
-        entre pares cambia entre un \cifra{pares_tvd_min} y un \cifra{pares_tvd_max}\pc{}; solo
-        por azar ya cambiaría entre un \cifra{pares_azar_min} y un \cifra{pares_azar_max}\pc{}.
-        El exceso, de \cifra{pares_semanas_min} a \cifra{pares_semanas_max} puntos, llega a
-        \cifra{pares_lejanas_max} entre la primera y la última semana, porque la demanda deriva poco a
-        poco. La red se valida con su cobertura, no con pares sueltos.
-\end{itemize}
 
 \begin{figure}[!htb]
   \centering
@@ -1648,24 +1598,6 @@ dice qué se miró y qué se concluye.
   \end{minipage}
 \end{figure}
 
-El pico de viajes a 0~km/h de la figura~\ref{fig:umbrales} son desbloqueos sin viaje,
-que ya quitan la duración y la distancia mínimas. La regla de 2~km/h quita viajes en los que la
-duración es muy grande para la distancia recorrida; de estos registros no se sabe cuánto tiempo
-estuvo el patinete en movimiento.
-
-La excepción de viajes con paradas (figura~\ref{fig:paradas}) recupera
-\cifra{paradas_lentos} viajes lentos y \cifra{paradas_largos} largos. Los lentos recorren lo
-mismo que un viaje normal (\cifra{paradas_lentos_dis}~m de mediana frente a
-\cifra{resto_dis}~m) y acaban a \cifra{paradas_lentos_recta}~m en línea recta del origen,
-pero duran \cifra{paradas_lentos_tt}~min en vez de \cifra{resto_tt}, como paseos o recados con
-paradas. Los largos pasan de 2~h por pocos minutos y sin bajar de 2~km/h, con un tope de
-\cifra{paradas_tt_max_h}~h. Los \cifra{paradas_fuera} viajes de al menos
-\cifra{paradas_dis_min_m}~m que son a la vez largos y lentos siguen fuera
-(\cifra{paradas_fuera_tt_h}~h de mediana). Sin trayectorias las paradas no se ven; la
-excepción se apoya en la distancia y en el desplazamiento entre origen y destino. La
-limpieza permisiva (30~s, 50~m, sin velocidad mínima, 30~km/h y 3~h) cambia las medianas
-menos de un 3\pc{} y deja la misma concentración espacial.
-
 \begin{figure}[!htb]
   \centering
   \begin{minipage}[t]{0.485\linewidth}
@@ -1680,9 +1612,6 @@ menos de un 3\pc{} y deja la misma concentración espacial.
   \end{minipage}
 \end{figure}
 
-Las entregas netas del operador por celda siguen al saldo de los viajes
-(figura~\ref{fig:operador}) y compensan el \cifra{operador_compensado_pct}\pc{} del saldo.
-
 \begin{figure}[!htb]
   \centering
   \begin{minipage}[t]{0.485\linewidth}
@@ -1696,18 +1625,6 @@ Las entregas netas del operador por celda siguen al saldo de los viajes
     \caption[Viajes encadenados]{Pausa entre viajes del mismo patinete que vuelve a salir a menos de 50~m. La línea marca 5~min.}\label{fig:encadenados}
   \end{minipage}
 \end{figure}
-
-En el fin de semana, el viento máximo se asocia con los viajes más que la lluvia
-(\cifra{rho_viento_finde} frente a \cifra{rho_lluvia_finde}, con solo 8 días). Viento y lluvia
-apenas van juntos (\cifra{rho_viento_lluvia_finde}), y descontando la lluvia la correlación
-del viento sigue en \cifra{rho_viento_parcial_finde}. Por horas, con lluvia, viento,
-temperatura y tendencia en el mismo modelo, 10~km/h más de viento quitan un
-\cifra{viento_finde_pct}\pc{} de los viajes del fin de semana (intervalo al 95\pc{} de
-\cifra{viento_finde_inf} a \cifra{viento_finde_sup}\pc{}) y un \cifra{viento_lab_pct}\pc{} en
-laborables, sin diferencia clara con cero (figura~\ref{fig:viento}). El 14/02, sin lluvia,
-tuvo \cifra{viajes_1402} viajes. Con lluvia y temperatura en el modelo, la pendiente de los
-viajes en el mes baja de \cifra{pendiente_mes} a \cifra{pendiente_mes_tiempo} viajes al día
-por cada día, así que el tiempo seco de la segunda quincena explica parte del crecimiento, no todo.
 
 \clearpage
 \section{Estudio fotovoltaico de la red de Roma}\label{anx:solar-red}
@@ -1730,7 +1647,8 @@ muestra la distribución espacial de sombras y el coste de las alternativas.
 
 \begin{table}[H]
   \centering\small
-  \caption[Balance eléctrico mensual de la red]{Suministro mensual a \cifra{carga_precio_kwh}~€/kWh sin IVA. El pico es la potencia simultánea media de la hora más exigente del periodo.}\label{tab:solar-red-mensual}
+  \caption[Balance eléctrico mensual de la red]{Suministro mensual a \cifra{carga_precio_kwh}~€/kWh sin IVA. Como este balance es horario, el pico es la potencia media de la hora más exigente, algo menor
+que el de los cuartos de hora del apartado~\ref{sec:recarga}.}\label{tab:solar-red-mensual}
   \begin{tabular}{@{}lrrr@{}}
     \toprule
     Mes & Red (kWh) & Pico horario (kW) & Electricidad (€) \\
@@ -1744,7 +1662,12 @@ La alternativa solar más cercana al equilibrio cuesta \cifra{fv_red_mejor_coste
 en equipo y operación y ahorra \cifra{fv_red_mejor_ahorro}~€ de electricidad, con una
 diferencia de \cifra{fv_red_mejor_brecha}~€ al año. Con un ahorro neto de operación tan pequeño,
 recuperar los \cifra{paneles_inversion}~€ del módulo llevaría unos \cifra{paneles_amort} años, frente a
-\cifra{paneles_vida} de vida útil. Como, revisada a mano en OpenStreetMap, la marquesina cabría en todas las estaciones, se acota también
+\cifra{paneles_vida} de vida útil. El coste anual reparte la inversión a partes iguales en su vida,
+sin interés, y suma el mantenimiento, \cifra{paneles_inversion} / \cifra{paneles_vida} +
+\cifra{pan_om} = \cifra{paneles_coste_anual}~€ al año. Sin interés es el caso más favorable a los
+paneles; con cualquier tipo de interés el coste anual sería mayor. Los años de recuperación son la
+inversión entre lo que queda del ahorro al pagar el mantenimiento, \cifra{paneles_inversion} /
+(\cifra{fv_red_mejor_ahorro} $-$ \cifra{pan_om}) $\approx$ \cifra{paneles_amort}. Como, revisada a mano en OpenStreetMap, la marquesina cabría en todas las estaciones, se acota también
 el caso más favorable en cada una de ellas. Si toda la energía pedida con sol fuera gratis, el
 ahorro máximo serían \cifra{paneles_cota_ahorro}~€ al año en la mejor estación, menos que los
 \cifra{paneles_coste_anual}~€ del panel; no compensa en ninguna (T117). El criterio del estudio
@@ -1863,23 +1786,14 @@ origen-destino (figura~\ref{fig:od}). El
 \cifra{od_top20_pct}\pc{} y las 30 celdas con más extremos reúnen el \cifra{od_top30_pct}\pc{}
 de los viajes.
 
-\subsection*{Municipios y zonas urbanísticas}
-Las mismas matrices se construyen con los límites administrativos de Istat de 2021
-\cite{istatasc}. Solo \cifra{od_adm_sin_zona} viajes tienen algún extremo sin asignar. De los
-\cifra{od_adm_asignados} restantes, el \cifra{od_municipio_intra_pct}\pc{} empieza y acaba en
-el mismo municipio, el \cifra{od_urbanistica_intra_pct}\pc{} en la misma zona urbanística y el
-\cifra{od_h3_intra_muestra_adm_pct}\pc{} en la misma celda H3, así que la escala municipal resume los
-intercambios entre barrios y la rejilla conserva los flujos locales
-(figura~\ref{fig:od-administrativa}).
+\textbf{Otras divisiones.} Con los límites administrativos de Istat de 2021 \cite{istatasc}, el
+\cifra{od_municipio_intra_pct}\pc{} de los viajes empieza y acaba en el mismo municipio y el
+\cifra{od_urbanistica_intra_pct}\pc{} en la misma zona urbanística, así que la escala municipal
+solo resume los intercambios entre barrios y la rejilla conserva los flujos locales. Por franjas,
+de 7 a 10~h hay \cifra{od_manana_lab_dia} viajes por laborable y \cifra{od_manana_fds_dia} por día
+de fin de semana, y el simulador usa los dos perfiles.
 
-\subsection*{Franjas horarias y tipos de día}
-Las \cifra{od_matrices_temporales} matrices combinan tres divisiones,
-cinco franjas de salida en hora local y dos tipos de día. En febrero, de 7 a 10~h
-hay \cifra{od_manana_lab_dia} viajes por laborable y \cifra{od_manana_fds_dia} por
-día de fin de semana (figura~\ref{fig:od-franjas}). El simulador usa ambos perfiles.
-
-\subsection*{Indicadores y líneas de deseo}
-Los diez pares de celdas con más viajes, sumando ambos sentidos, concentran el
+\textbf{Líneas de deseo.} Los diez pares de celdas con más viajes, sumando ambos sentidos, concentran el
 \cifra{od_top10_inter_pct}\pc{} de los \cifra{od_interzonales} viajes entre celdas
 (figura~\ref{fig:lineas-deseo}). El desequilibrio entre ida y vuelta es del
 \cifra{od_asimetria_obs_pct}\pc{} de esos viajes, poco más que el
@@ -1899,20 +1813,6 @@ Los diez pares de celdas con más viajes, sumando ambos sentidos, concentran el
   \end{minipage}
 \end{figure}
 
-\begin{figure}[!htb]
-  \centering
-  \begin{minipage}[t]{0.485\linewidth}
-    \centering\vspace{0pt}
-    \includegraphics[width=\linewidth,height=5.0cm,keepaspectratio]{T22_demanda_franjas}
-  \caption{Viajes diarios por franja y tipo de día en febrero.}\label{fig:od-franjas}
-  \end{minipage}\hfill
-  \begin{minipage}[t]{0.485\linewidth}
-    \centering\vspace{0pt}
-    \graficaajustada{1}{5.0cm}{T21_od_administrativa}
-  \caption[Matrices administrativas]{Matrices de febrero por municipios y por las zonas urbanísticas con más extremos. Cada panel tiene su propia escala.}\label{fig:od-administrativa}
-  \end{minipage}
-\end{figure}
-
 Se pueden consultar los recuentos \href{https://github.com/javiersaguar/PIDS-Proyecto3/blob/main/resultados/tablas/movilidad/T21_od_municipio_mes.csv}{por municipio}, \href{https://github.com/javiersaguar/PIDS-Proyecto3/blob/main/resultados/tablas/movilidad/T21_od_zona_urbanistica_mes.csv}{por zona urbanística} y \href{https://github.com/javiersaguar/PIDS-Proyecto3/blob/main/resultados/tablas/movilidad/T22_segmentos.csv}{por franja y tipo de día}.
 
 \subsection*{Candidatos y redes de partida}
@@ -1927,6 +1827,18 @@ red y radio. Con \cifra{redes_base_k_ref} estaciones a 300~m cubren el
 viajes, y con \cifra{redes_base_k_max_300} estaciones la mejor llega al
 \cifra{redes_base_mejor_max_pct}\pc{} (figura~\ref{fig:redes-base}). Es el listón que debe
 superar la optimización.
+
+\textbf{Búsqueda de la red de \cifra{red_estaciones}.} Con los \cifra{ubic_candidatos_h11} sitios
+de resolución~11 y la separación mínima, HiGHS no termina; tras el límite de 40~minutos la mejor
+red tenía \cifra{ubic_k_completo} estaciones. La segunda búsqueda se limita a los
+\cifra{ubic_candidatos_vecindad} sitios a menos de \cifra{ubic_vecindad_m}~m de las mejores redes
+encontradas y, repetida hasta el final sin margen de tolerancia, demuestra que entre ellos no hay
+ninguna red de \cifra{ubic_k_descartado} estaciones o menos. Con todos los sitios el programa
+demuestra que hacen falta al menos \cifra{ubic_cota}, pero ni en \cifra{ubic_minimo_h}~h encuentra
+una red de \cifra{ubic_cota} a \cifra{ubic_k_descartado} ni prueba que no exista. Quitar una
+estación y recolocar las demás tampoco da una red menor. Sobre el primer catálogo de celdas y con el número
+mínimo de estaciones, el modelo de cobertura máxima cubre \cifra{red_mclp_ganancia} viajes más que elegir las
+estaciones una a una, y como mucho podrían ganarse \cifra{red_mclp_brecha} más.
 
 \begin{figure}[!htb]
   \centering
@@ -1993,12 +1905,6 @@ añadir patinetes, así que todos los tamaños desde \cifra{fina_min} cumplen; c
 atiende de media \cifra{fina_viajes_patinete} viajes más en el mes. Reajustar el reparto entre
 estaciones (apartado~\ref{sec:flota}) solo ahorra un patinete más (\cifra{flota_reajuste}).
 
-El margen de \cifra{fina_min} es mínimo. Por semanas, se queda por debajo del objetivo en
-\cifra{fina_sem_bajo_min} de las cuatro (la peor, la \cifra{flota_peor_semana}.ª, en el
-\cifra{fina_peor_min}\pc{}), frente a \cifra{fina_sem_bajo_ref} con \cifra{fina_hasta}
-patinetes (\cifra{fina_peor_ref}\pc{}). Los \cifra{fina_ahorro} patinetes de diferencia atienden
-\cifra{fina_margen} viajes en febrero.
-
 Para saber cuántos patinetes hacen falta para que también cada semana llegue al objetivo, se
 simula cada semana por separado, de uno en uno, desde \cifra{fina_desde} hasta los
 \cifra{sem_tope} patinetes del máximo de servicio. Con \textbf{\cifra{sem_min} patinetes las
@@ -2008,16 +1914,9 @@ completo, \cifra{sem_min} patinetes atienden el \cifra{sem_mes_pct}\pc{}, \cifra
 viajes más que \cifra{fina_hasta}. Con \cifra{fina_hasta}, a la \cifra{flota_peor_semana}.ª
 semana le faltan \cifra{sem_ref_faltan} viajes para el objetivo (\cifra{sem_ref_peor}\pc{}).
 
-Se mantiene \textbf{\cifra{fina_hasta} como flota de referencia}, con la red, el consumo y la
-recarga calculados para ella. Cumple el criterio fijado antes de simular, el del mes completo, con
-\cifra{fina_ahorro} patinetes de margen sobre el mínimo exacto, y se queda a \cifra{sem_extra} del
-tamaño con el que cumplen todas las semanas. Además es una cifra redonda, como las que se usan al
-autorizar y comprar flotas. Roma autorizó a cada operador entre 2\,500 y 3\,000 vehículos y exigió
-experiencia previa con al menos mil~\cite{roma2022bando}. Las nuevas líneas guía fijan topes por
-zona de 30, 300, 70 y 800 vehículos~\cite{roma2026lineeguida}, y la propia Helbiz anunció una flota
-inicial de 2\,500 vehículos de un proveedor~\cite{helbizwheels2022}. Pasar a \cifra{sem_min}
-patinetes solo tendría sentido si se exigiera el objetivo semana a semana, un criterio más
-estricto que el fijado y medido con un único febrero.
+Por qué se adoptan \cifra{fina_hasta} y no \cifra{fina_min} se explica en el
+apartado~\ref{sec:flota}. Pasar a \cifra{sem_min} solo tendría sentido si se exigiera el objetivo
+semana a semana, un criterio más estricto que el fijado.
 
 \begin{figure}[!htb]
   \centering
@@ -2036,7 +1935,8 @@ criterios menos exigentes, que son radios de 400 y 500~m en línea recta, medido
 la referencia, y un criterio \emph{relativo}, que acepta el viaje si ir andando a la estación, en
 patinete hasta otra y andando al destino mide menos de 2,5 veces el trayecto original. Solo este
 último usa el factor de rodeo, y sus tramos a pie se estiman multiplicando la línea recta por
-\cifra{acogida_rodeo}. Los tres mantienen el objetivo de viajes cubiertos
+\cifra{acogida_rodeo}. Es la mediana medida con una versión anterior de la limpieza; la de los
+viajes elegibles actuales es \cifra{rodeo}, un \cifra{rodeo_dif_pct}\pc{} mayor, una diferencia que no cambia el criterio. Los tres mantienen el objetivo de viajes cubiertos
 (tabla~\ref{tab:acogida}). Las rutas medidas por la red peatonal se tratan en el
 apartado~\ref{sec:red-peatonal}.
 
@@ -2061,28 +1961,6 @@ Variando el número de estaciones, cada estación nueva aporta cada vez menos. A
 \cifra{acogida_x25_60_120} con el criterio relativo; de 160 a 200, solo
 \cifra{acogida_r300_160_200}, \cifra{acogida_r400_160_200}, \cifra{acogida_r500_160_200} y
 \cifra{acogida_x25_160_200}.
-
-\paragraph{Red de \cifra{metas_recta_ref_k} estaciones.}
-Con el catálogo posterior de emplazamientos, el mismo radio de \cifra{red_radio}~m en línea recta
-y la misma separación, la búsqueda encontró una red de \cifra{metas_recta_ref_k} estaciones que
-cumple los criterios por muy poco, ya que cubre el \cifra{metas_recta_ref_pct}\pc{} de los viajes (la
-meta es el 84\pc{}) y el \cifra{metas_recta_ref_extremos}\pc{} de los extremos (la meta es el
-90\pc{}). Dimensionada para atender el 95\pc{} de sus viajes cubiertos, necesita
-\cifra{alt127_flota} patinetes y \cifra{alt127_anclajes} anclajes y atiende
-\cifra{alt127_atendidos} viajes en febrero (\cifra{alt127_servicio}\pc{} de los cubiertos).
-Frente a la red elegida ahorra una estación, \cifra{alt127_anclajes_menos} anclajes y
-\cifra{alt127_patinetes_menos} patinetes, a cambio de \cifra{alt127_atendidos_menos} viajes
-atendidos menos en el mes y unos \cifra{alt127_margen_menos}~€ menos de margen al año; con los
-costes de referencia del apartado~\ref{sec:alternativas}, el ahorro podría compensar esa pérdida.
-
-Aun así se mantiene la red de \cifra{red_estaciones} estaciones. La de
-\cifra{metas_recta_ref_k} queda en el límite de la meta, y llevada a los sitios candidatos de la
-red elegida ya no la alcanza. La elegida cubre el \cifra{red_pct}\pc{} de los viajes y el
-\cifra{red_extremos_pct}\pc{} de los extremos y atiende el \cifra{cierre_pct_cub}\pc{} de los
-cubiertos, y ese margen protege el servicio si la demanda de otros meses se reparte de otra forma,
-algo que con un solo mes de datos no se puede comprobar. Además, la operación, la carga y la
-estación de diseño solo se han probado con la red elegida. Validar la red de
-\cifra{metas_recta_ref_k} con esas mismas pruebas queda como trabajo futuro.
 
 % ------------------------------------------------------------------------------------------
 \subsection*{Operación del rediseño peatonal}
@@ -2224,11 +2102,7 @@ calle estrecha entre edificios de unas cinco plantas. Tiene \cifra{rec_anclajes}
 inicio. Si cada patinete cargara en cuanto llega, la estación pediría \cifra{rec_demanda}~kWh AC
 en febrero con un pico instantáneo de \cifra{rec_pico_w}~W.
 
-La marquesina mínima ocupa \cifra{rec_cubierta_m2}~m$^2$ de planta. Es una cubierta de
-\cifra{rec_cubierta_fondo}~m de fondo sobre los anclajes en fila, con \cifra{rec_cubierta_paso}~m
-por anclaje, es decir, \cifra{rec_cubierta_largo}~m de largo para \cifra{rec_anclajes} anclajes.
-Son medidas de diseño supuestas, sin norma. Su eje forma \cifra{rec_eje}\textdegree{} con el
-norte. Revisada a mano en OpenStreetMap, la marquesina (la cubierta que sostiene los paneles)
+Revisada a mano en OpenStreetMap, la marquesina (la cubierta que sostiene los paneles)
 cabe en la acera junto a la estación; la instalación necesita los permisos del centro histórico.
 El tamaño eléctrico no
 depende de esa superficie, ya que el módulo elegido ocupa \cifra{rec_t55_m2}~m$^2$ y el dimensionado
@@ -2248,14 +2122,6 @@ reserva. Sin batería fija, esperar al sol sube la autonomía de la estación de
 que llega de noche se carga a primera hora, cuando todavía se produce poco. En una red sin
 paneles, esperar al sol junta las cargas y sube el pico de potencia de
 \cifra{rec_t56_pico_inm} a \cifra{rec_t56_pico_res}~kW.
-
-Para planificar la gestión se prevé la demanda horaria con medias por tipo de día y franja,
-entrenadas con el 1 al 21 de febrero y validadas con la última semana. El error se mide con el
-MASE \cite{hyndman2006}, un error relativo en el que menos es mejor. En toda la red, la media por
-tipo de día y hora corregida con el nivel de la última semana alcanza \cifra{rec_t57_mase_red}, frente a \cifra{rec_t57_mase_semana} de repetir
-la semana anterior; en la estación, con pocas llegadas por hora, es mejor prever por franjas
-(\cifra{rec_t57_mase_est}). La última semana pidió más energía y sin esa corrección las medias se
-quedan un \cifra{rec_t57_corto_red}\pc{} cortas.
 
 \subsection*{Año completo, días difíciles y coste}
 Febrero es un solo mes, así que se comprueba el diseño en un año entero, con el sol de un año
@@ -2346,7 +2212,8 @@ o con un 25\pc{} más, y febrero además con el doble de consumo por viaje o la 
 Estos dos últimos son pruebas de estrés, no situaciones observadas. La regla de decisión se fijó
 antes de simular. Se cambia la cola solo si otra política no atiende menos viajes y, además, evita
 todos los rechazos por batería o sube al menos 5 puntos la batería con la que sale el 5\pc{} de
-viajes peor cargado (percentil 5).
+viajes peor cargado (percentil 5). Cinco puntos son \cifra{pol_umbral_wh}~Wh, unos
+\cifra{pol_umbral_km}~km más de viaje; una mejora menor no cambia qué viajes puede hacer el patinete.
 
 \subsection*{Resultados}
 \begin{table}[H]
@@ -2364,25 +2231,14 @@ viajes peor cargado (percentil 5).
 
 \begin{table}[H]
   \centering\footnotesize
-  \caption[Batería de salida por política y caso]{Percentil 5 de la batería de salida (\%) en cada
-  caso.}\label{tab:politicas-salida}
+  \caption[Batería de salida y rechazos por política y caso]{Percentil 5 de la batería de salida
+  (\%) en cada caso y, entre paréntesis, los viajes rechazados por falta de batería cuando los
+  hay.}\label{tab:politicas-casos}
   \begin{tabular}{@{}lrrrrrr@{}}
     \toprule
     Caso & Cola & Sin interr. & Interrumpe & Entre 2 & Entre 4 & Todos \\
     \midrule
-    \input{generado/tabla_politicas_salida}
-  \end{tabular}
-\end{table}
-
-\begin{table}[H]
-  \centering\footnotesize
-  \caption[Rechazos por batería por política y caso]{Viajes rechazados por falta de batería en cada
-  caso.}\label{tab:politicas-rechazos}
-  \begin{tabular}{@{}lrrrrrr@{}}
-    \toprule
-    Caso & Cola & Sin interr. & Interrumpe & Entre 2 & Entre 4 & Todos \\
-    \midrule
-    \input{generado/tabla_politicas_rechazos}
+    \input{generado/tabla_politicas_casos}
   \end{tabular}
 \end{table}
 
@@ -2567,7 +2423,8 @@ de los viajes, ganan \cifra{rent_servicio_saldo_k}\,000~€ al año y devuelven 
   \centering\small
   \caption[Partidas de la versión rentable]{Partidas del diseño elegido y de la versión con corrales
   (\cifra{rent_corrales_k} estaciones y \cifra{rent_corrales_flota} patinetes), en miles de euros.
-  Un guion indica que la partida no existe en esa versión.}\label{tab:rentabilidad-partidas}
+  Un guion indica que la partida no existe en esa versión. Se detallan las que cambian al menos
+  30 mil euros; las demás van sumadas y están en la tabla completa del repositorio.}\label{tab:rentabilidad-partidas}
   \begin{tabular}{@{}lrrl@{}}
     \toprule
     Partida & \makecell{Diseño\\elegido} & \makecell{Versión\\rentable} & Fuente \\
@@ -2741,21 +2598,17 @@ sigue valiendo más que venderla. No se descuenta la tarifa de gestión del GSE.
         con cada uno de los tres precios.
   \item Para cada estación se calcula el precio de venta a partir del cual alguna opción con
         paneles se paga.
-  \item En las \cifra{red_estaciones} estaciones se repite la cota de T117 con un panel sin sombra.
-        La energía que la estación pide con sol se valora a la tarifa y el resto de la producción,
-        al precio de venta.
 \end{itemize}
 
 \begin{table}[!htb]
   \centering\small
   \caption[Venta del excedente fotovoltaico]{Paneles en las \cifra{venta_sitio} estaciones con sitio
   según el precio de venta del excedente. El saldo es el ahorro más la venta menos el coste anual de
-  los paneles, sumado entre las estaciones que los ponen. La última columna es la cota con un panel
-  sin sombra en las \cifra{red_estaciones} estaciones.}\label{tab:venta}
-  \begin{tabular}{@{}lrrrrrrr@{}}
+  los paneles, sumado entre las estaciones que los ponen.}\label{tab:venta}
+  \begin{tabular}{@{}lrrrrrr@{}}
     \toprule
     Precio & €/MWh & \makecell{Estaciones\\con paneles} & Módulos & \makecell{Vendido\\(MWh/año)}
-    & \makecell{Venta\\(€/año)} & \makecell{Saldo\\(€/año)} & \makecell{Cota,\\compensan} \\
+    & \makecell{Venta\\(€/año)} & \makecell{Saldo\\(€/año)} \\
     \midrule
     \input{generado/tabla_venta}
   \end{tabular}
@@ -2781,10 +2634,6 @@ sigue valiendo más que venderla. No se descuenta la tarifa de gestión del GSE.
   \item Al PUN medio de 2025, que es una cota alta, saldrían \cifra{venta_pun_modulos} módulos en
         \cifra{venta_pun_estaciones} estaciones, con \cifra{venta_pun_saldo}~€ al año. Usar la media
         del año en lugar del precio de las horas de sol más que duplica la ganancia.
-  \item La cota sin sombra, que da por gastada en la estación toda la energía que pide con sol,
-        deja \cifra{venta_cota_minimo} estaciones que podrían compensar al precio garantizado y todas
-        al precio con sol y al PUN medio, porque ningún equilibrio pasa de \cifra{venta_cota_eq_max}~€/MWh. En las que
-        tienen sitio, el balance horario con sombras no confirma ninguna al precio garantizado.
   \item Lo que decide es el precio de las horas de sol. Con él la venta da algo de beneficio, pero
         tan poco que no cambia el balance económico del sistema. Por eso queda como alternativa y
         no como diseño. No se cuenta la tarifa de gestión del GSE, que lo reduciría un poco más.
@@ -2810,7 +2659,9 @@ los viajes cubiertos, sin rechazos por batería y sin bajar de la reserva, y ade
 menos un \cifra{hb_criterio}\pc{} el coste anual de la luz, descontando los cargadores que haya
 que añadir. Con la tarifa del apartado~\ref{sec:recarga} y febrero escalado a cada mes, ese
 coste es de \cifra{hb_coste_tarifa}~€ al año, prácticamente los \cifra{carga_ano_coste}~€ de la
-simulación del año entero.
+simulación del año entero, así que el umbral son unos \cifra{hb_criterio_eur}~€ al año. Es una
+decisión del estudio. Se pide un ahorro claro porque esta forma de cargar estrecha el margen de
+batería y obliga a programar los cargadores.
 
 \textbf{Precios.} Se usa el PUN Index GME de cada hora de \cifra{hb_anio}, que es lo que paga un
 consumidor italiano por la energía, y como sensibilidad el de 2021 y el precio de la zona
@@ -2878,7 +2729,9 @@ que hoy; la política puede dejar parte de la carga para la estancia siguiente.
         \cifra{hb_soc_min}\pc{}, justo la reserva, y al acabar el mes quedan hasta \cifra{hb_pend}~kWh
         por cargar, frente a \cifra{hb_pend_actual}~kWh ahora.
   \item Cada estación sigue pidiendo como mucho la potencia de un cargador, pero al cargar todas a
-        la vez la suma de la red sube de \cifra{hb_pico_actual} a \cifra{hb_pico}~kW.
+        la vez la potencia media de la red en la hora de más demanda sube de \cifra{hb_pico_actual}
+        a \cifra{hb_pico}~kW. Se mide por horas, como los precios; en cuartos de hora, el pico del
+        diseño es de \cifra{carga_feb_pico}~kW.
 \end{itemize}
 
 \textbf{Decisión.} Ningún caso llega al \cifra{hb_criterio}\pc{}, ni siquiera el techo calculado con
