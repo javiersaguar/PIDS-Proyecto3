@@ -37,7 +37,9 @@ export function VinetaCarga() {
   return (
     <motion.svg className="vineta-carga" viewBox="0 0 360 96" aria-hidden="true"
       initial={{ opacity: 0 }} animate={{ opacity: [0, 1, 1, 0] }}
-      transition={{ delay: 1.6, duration: 4.4, times: [0, .1, .9, 1], ease: SUAVE }}>
+      // Una curva por tramo: con una sola, el navegador la aplica a toda la animación de opacidad
+      // y la viñeta se apaga antes de que pasen los tres turnos.
+      transition={{ delay: 1.6, duration: 4.4, times: [0, .1, .9, 1], ease: [SUAVE, "linear", SUAVE] }}>
       <rect x="7" y="46" width="31" height="43" rx="5" fill="var(--pizarra)" />
       <path d="m25 52-9 16h7l-4 12 13-21h-9z" fill="var(--papel)" />
       {[103, 207, 311].map((x, i) => {
@@ -48,7 +50,7 @@ export function VinetaCarga() {
           <g transform={`translate(${x} 71) scale(.8)`}><PatineteEsquema /></g>
           <motion.path d={ramal} stroke="var(--naranja)" strokeWidth="3" strokeLinecap="round" fill="none"
             initial={{ pathLength: 0, opacity: 0 }} animate={{ pathLength: [0, 1, 1], opacity: [0, 1, 0] }}
-            transition={{ delay: 2 + turno * 1.1, duration: 1.05, ease: SUAVE }} />
+            transition={{ delay: 2 + turno * 1.1, duration: 1.05, times: [0, .6, 1], ease: [SUAVE, SUAVE] }} />
         </g>;
       })}
     </motion.svg>
