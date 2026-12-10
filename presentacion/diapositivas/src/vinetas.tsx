@@ -1,4 +1,4 @@
-import { motion } from "motion/react";
+import { motion, type Easing } from "motion/react";
 import { SUAVE, azar, useDireccion, useEstatico } from "./animacion";
 import "./escenas-detalle.css";
 
@@ -30,27 +30,38 @@ function Acople() {
   );
 }
 
-// Un mismo punto de carga alimenta los tres anclajes por turnos.
+// Un mismo punto de carga alimenta los tres anclajes por turnos, en bucle mientras la lámina
+// está en pantalla. Sin animación se ve la estación con los tres anclajes y sin turno activo.
+const TURNO = 1.1, RAMAL = 1.05, CICLO = 3 * TURNO;
+// Cada ramal recorre el ciclo entero y solo se enciende en su hueco: con repeatDelay los turnos
+// se desfasan después de la primera vuelta.
+function cicloRamal(turno: number): { pathLength: number[]; opacity: number[]; times: number[]; ease: Easing[] } {
+  const a = (turno * TURNO) / CICLO, r = RAMAL / CICLO;
+  const marcas = [a, a + 0.6 * r, a + r, 1];
+  return a === 0
+    ? { pathLength: [0, 1, 1, 0], opacity: [0, 1, 0, 0], times: marcas, ease: [SUAVE, SUAVE, "linear"] }
+    : { pathLength: [0, 0, 1, 1, 0], opacity: [0, 0, 1, 0, 0], times: [0, ...marcas], ease: ["linear", SUAVE, SUAVE, "linear"] };
+}
 export function VinetaCarga() {
   const sentido = useDireccion();
-  if (useEstatico()) return null;
+  const estatico = useEstatico();
   return (
     <motion.svg className="vineta-carga" viewBox="0 0 360 96" aria-hidden="true"
-      initial={{ opacity: 0 }} animate={{ opacity: [0, 1, 1, 0] }}
-      // Una curva por tramo: con una sola, el navegador la aplica a toda la animación de opacidad
-      // y la viñeta se apaga antes de que pasen los tres turnos.
-      transition={{ delay: 1.6, duration: 4.4, times: [0, .1, .9, 1], ease: [SUAVE, "linear", SUAVE] }}>
+      initial={estatico ? false : { opacity: 0 }} animate={{ opacity: 1 }}
+      transition={{ delay: 1.2, duration: 0.6, ease: SUAVE }}>
       <rect x="7" y="46" width="31" height="43" rx="5" fill="var(--pizarra)" />
       <path d="m25 52-9 16h7l-4 12 13-21h-9z" fill="var(--papel)" />
       {[103, 207, 311].map((x, i) => {
         const ramal = `M38 81 H${x - 37} V64 H${x - 19}`;
         const turno = sentido === 1 ? i : 2 - i;
+        const { pathLength, opacity, times, ease } = cicloRamal(turno);
         return <g key={x}>
           <path d={ramal} fill="none" stroke="var(--gris)" strokeWidth="2" />
           <g transform={`translate(${x} 71) scale(.8)`}><PatineteEsquema /></g>
-          <motion.path d={ramal} stroke="var(--naranja)" strokeWidth="3" strokeLinecap="round" fill="none"
-            initial={{ pathLength: 0, opacity: 0 }} animate={{ pathLength: [0, 1, 1], opacity: [0, 1, 0] }}
-            transition={{ delay: 2 + turno * 1.1, duration: 1.05, times: [0, .6, 1], ease: [SUAVE, SUAVE] }} />
+          {!estatico && <motion.path d={ramal} stroke="var(--naranja)" strokeWidth="3" strokeLinecap="round" fill="none"
+            initial={{ pathLength: 0, opacity: 0 }} animate={{ pathLength, opacity }}
+            // Una curva por tramo: con una sola, el navegador la estira por toda la animación.
+            transition={{ delay: 1.6, duration: CICLO, times, ease, repeat: Infinity }} />}
         </g>;
       })}
     </motion.svg>
