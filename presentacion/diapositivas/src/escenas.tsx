@@ -3,8 +3,8 @@
 // que se alarga, los cargadores que se apagan, el objetivo que cumple la norma, la red que se
 // optimiza, los dos modelos de consumo, el sol de toda la red y el precio de cada hora. En
 // impresión se pintan en su estado final.
-import type { CSSProperties } from "react";
-import { motion } from "motion/react";
+import { useEffect, useState, type CSSProperties } from "react";
+import { AnimatePresence, motion } from "motion/react";
 import { Contador, Onda, SUAVE, azar, useEstatico } from "./animacion";
 import type { Datos } from "./tipos";
 import { num, pc } from "./tipos";
@@ -356,6 +356,9 @@ export function Criterio84({ objetivos, elegido }: { objetivos: Datos["objetivos
 // Cómo se eligió la red: la malla de sitios candidatos, las estaciones que se pisan cuando solo
 // se puede usar el centro de cada celda de resolución 9, las que salen con sitios finos y 375 m
 // entre ellas y, debajo, dónde queda el mínimo de estaciones.
+// Segundos de cada vuelta de la escena de la optimización: unos 5 de entrada y 5 con la imagen final.
+const CICLO_OPT = 10;
+
 export function Optimizacion({ candidatos, centros, centrosSolape, conSep, conSepSolape, cota, separacion }: {
   candidatos: string; centros: number; centrosSolape: string; conSep: number; conSepSolape: string; cota: number; separacion: number;
 }) {
@@ -386,7 +389,16 @@ export function Optimizacion({ candidatos, centros, centrosSolape, conSep, conSe
     const a = azar(i + 200) * 2 * Math.PI, r = Math.sqrt(azar(i + 260));
     return { x: 430 + Math.cos(a) * r * 330, y: 255 + Math.sin(a) * r * 150 };
   });
-  const t1 = 1.4, t2 = 3.4;
+  // Mientras se proyecta la diapositiva la comparación se repite: la malla se queda y, tras unos
+  // segundos con la imagen final, se funden círculos, rótulos y eje y vuelven a entrar.
+  const [vuelta, setVuelta] = useState(0);
+  useEffect(() => {
+    if (estatico) return;
+    const id = setTimeout(() => setVuelta((v) => v + 1), (vuelta === 0 ? CICLO_OPT + 1 : CICLO_OPT) * 1000);
+    return () => clearTimeout(id);
+  }, [vuelta, estatico]);
+  // En las vueltas siguientes la malla ya está dibujada, así que los círculos empiezan antes.
+  const t1 = vuelta === 0 ? 1.4 : 0.4, t2 = t1 + 2;
   const escala = (v: number) => 150 + ((v - 115) / (185 - 115)) * (W - 190);
   const yl = 620;
   return (
@@ -397,6 +409,9 @@ export function Optimizacion({ candidatos, centros, centrosSolape, conSep, conSe
           {f.hex.map((h, k) => <path key={k} d={hexagono(h.x, h.y)} className="hex" />)}
         </motion.g>
       ))}
+      <text x={x0} y={y1 + 52} className="rotulo">Cada hexágono, un sitio donde ya se dejaban patinetes ({candidatos} en total)</text>
+      <AnimatePresence mode="wait">
+      <motion.g key={vuelta} initial={false} animate={{ opacity: 1 }} exit={{ opacity: 0, transition: { duration: 0.5, ease: SUAVE } }}>
       {!estatico && juntas.map((c, i) => (
         <motion.circle key={`j${i}`} cx={c.x} cy={c.y} className="circulo-junto"
           initial={{ r: 0, opacity: 0 }} animate={{ r: [0, R, R, R], opacity: [0, 1, 1, 0] }}
@@ -421,7 +436,6 @@ export function Optimizacion({ candidatos, centros, centrosSolape, conSep, conSe
         initial={estatico ? false : { opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay: t2 + 0.4 }}>
         Sitios finos y {num(separacion)} m de separación: {num(conSep)}, {conSepSolape} % del área repetida
       </motion.text>
-      <text x={x0} y={y1 + 52} className="rotulo">Cada hexágono, un sitio donde ya se dejaban patinetes ({candidatos} en total)</text>
 
       {/* Dónde está el mínimo: la cota inferior y la red encontrada. */}
       <motion.g initial={estatico ? false : { opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay: t2 + 1.4, duration: 0.6 }}>
@@ -438,6 +452,8 @@ export function Optimizacion({ candidatos, centros, centrosSolape, conSep, conSe
         <text x={escala(centros)} y={yl - 24} textAnchor="middle" className="rotulo">centros de celda</text>
         <text x={escala(115) - 16} y={yl + 7} textAnchor="end" className="rotulo">Estaciones</text>
       </motion.g>
+      </motion.g>
+      </AnimatePresence>
     </svg>
   );
 }
