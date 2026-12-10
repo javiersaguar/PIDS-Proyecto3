@@ -1359,7 +1359,7 @@ def cifras() -> dict[str, str]:
     ev = leer("estacion_recarga/T129_estaciones.csv").precio_equilibrio_eur_mwh
     cv = leer("estacion_recarga/T129_cota.csv").precio_equilibrio_eur_mwh
     colv = leer("estacion_recarga/T129_colosseo.csv").set_index("produccion")
-    ps = leer("estacion_recarga/T139_precio_sol.csv").set_index("mes")
+    ps = leer("estacion_recarga/T140_precio_sol.csv").set_index("mes")
     c |= {
         "venta_minimo": num(precios["minimo_gse"], 1), "venta_pun": num(precios["pun_2025"], 2),
         "venta_sitio": num(rv.at["minimo_gse", "estaciones_con_sitio"]),
@@ -1388,6 +1388,7 @@ def cifras() -> dict[str, str]:
         "venta_cap_saldo": num(rv.at["captado_2025", "saldo_eur"]),
         "venta_col_cap_eur": num(colv.at["referencia", "ingreso_captado_2025_eur"]),
         "venta_zona_media": num(ps.at[0, "zona_media_eur_mwh"], 2),
+        "venta_cap_menos_zona_pct": num(100 * (1 - ps.at[0, "zona_captado_eur_mwh"] / ps.at[0, "zona_media_eur_mwh"])),
         "venta_cap_mayo": num(ps.at[5, "zona_captado_eur_mwh"]),
         "venta_media_mayo": num(ps.at[5, "zona_media_eur_mwh"]),
     }

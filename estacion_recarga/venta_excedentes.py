@@ -1,17 +1,18 @@
 """T129. ¿Compensan los paneles si se vende a la red la energía que sobra?
 
 T109 y T117 valoran la fotovoltaica de las estaciones conectadas solo por la electricidad que
-dejan de comprar; la que vierten a la red no cuenta. Aquí se le da precio con las dos
+dejan de comprar; la que vierten a la red no cuenta. Aquí se le da precio con tres
 referencias publicadas del mercado italiano:
 
 - Precio mínimo garantizado del GSE para 2026 en el Ritiro Dedicato (fotovoltaica hasta
   1 MW y hasta 1 500 000 kWh al año). Es lo mínimo que se cobra.
-- Media de 2025 del PUN Index GME. Si los precios zonales horarios valen más que el mínimo, el
-  GSE paga esos precios. La fotovoltaica vende en las horas de sol, que suelen ser las más
-  baratas, así que la media del año es una cota superior.
-- Precio captado en 2025 (T139). Es el precio horario de la zona Centro-Sur del mercado del día
+- Media de 2025 del PUN Index GME. Si al cabo del año la energía pagada a los precios zonales
+  horarios vale más que con el mínimo, el GSE abona la diferencia al año siguiente. La
+  fotovoltaica vende en las horas de sol, que suelen ser las más baratas, así que la media del
+  año es una cota superior.
+- Precio captado en 2025 (T140). Es el precio horario de la zona Centro-Sur del mercado del día
   antes (MGP), la de Roma, ponderado con la producción de cada hora de un panel sin sombra en la
-  estación de Via del Colosseo. Es lo que pagaría de verdad el GSE, porque supera el mínimo. Las
+  estación de Via del Colosseo. Es lo que pagaría de verdad el GSE, porque en el año supera el mínimo. Las
   estaciones conectadas venden casi toda su producción (el 94 % en la cota), así que el perfil del
   panel sirve como perfil del vertido.
 
@@ -55,13 +56,25 @@ def precios_horarios():
 def precio_captado(precios):
     """Precio de cada mes y del año ponderado con la producción horaria de un panel sin sombra.
 
-    El año típico de PVWatts se cruza con 2025 por mes, día y hora de Roma (los dos sin 29 de
-    febrero). La serie del GME ya va en reloj civil, sin la hora que falta ni la repetida.
+    El año típico de PVWatts (etiquetado con 2021) se lleva a 2025 por mes, día y hora solar
+    (UTC+1) y se pasa al reloj civil de 2025, el de la serie del GME. Los cambios de hora caen en
+    días distintos en 2021 y 2025 (28 de marzo y 31 de octubre frente a 30 de marzo y 26 de
+    octubre); cruzar por la hora civil de cada año desplazaría una hora el sol de esos siete días.
+    Ninguno de los dos años tiene 29 de febrero.
     """
-    pv = solar.pvwatts(1.0)[0].ac.clip(lower=0) / 1000
+    try:
+        pv = solar.pvwatts(1.0)[0].ac
+    except FileNotFoundError:
+        # Sin la consulta archivada, la misma serie de 1 kWp que publica T52.
+        pv = solar.pvwatts_publicado()[0].ac
+    pv = pv.clip(lower=0) / 1000
+    fija = pv.index.tz_convert("Etc/GMT-1").tz_localize(None)
+    civil_2025 = (fija + pd.DateOffset(years=2025 - fija.year[0])).tz_localize("Etc/GMT-1").tz_convert(
+        "Europe/Rome").tz_localize(None)
+    pv = pd.Series(pv.to_numpy(), index=civil_2025)
     clave = lambda t: t.month * 10000 + t.day * 100 + t.hour
     produccion = pv.groupby(clave(pv.index)).sum()
-    # Los cambios de hora caen en días distintos en 2021 y 2025, pero de noche; solo cuentan las horas con sol.
+    # La hora repetida de octubre es de noche: solo cuentan las horas con sol.
     produccion = produccion[produccion > 0]
     cruce = precios.groupby(clave(precios.index)).mean().reindex(produccion.index)
     if cruce.isna().any().any():
@@ -223,7 +236,7 @@ def main():
         dict(precio="tarifa_compra", eur_mwh=1000 * tarifa, fuente="Tarifa de compra de T105 (Eurostat)"),
     ])
     for nombre, tabla in dict(T129_precios=precios, T129_resumen=resumen, T129_cota=cota_128,
-                              T129_colosseo=sol, T139_precio_sol=meses, T139_precio_hora=horas).items():
+                              T129_colosseo=sol, T140_precio_sol=meses, T140_precio_hora=horas).items():
         tabla.to_csv(TABLAS / f"{nombre}.csv", index=False, lineterminator="\n", float_format="%.8f")
     estaciones_t.reset_index().to_csv(TABLAS / "T129_estaciones.csv", index=False, lineterminator="\n",
                                       float_format="%.8f")

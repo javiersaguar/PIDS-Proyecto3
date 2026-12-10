@@ -1146,7 +1146,8 @@ que dura \cifra{paneles_vida}. Para que compensara, la luz tendría que costar
 \textbf{¿Y vendiendo lo que sobra?} Los paneles vierten a la red la mayor parte de lo que
 producen. Al precio mínimo que garantiza el GSE, \cifra{venta_minimo}~€/MWh \cite{gse2026pmg},
 siguen sin pagarse en ninguna estación, porque harían falta al menos \cifra{venta_eq_min}~€/MWh.
-Pero el GSE paga el precio de cada hora en la zona de Roma si vale más que ese mínimo. Con los
+Pero si al cabo del año la energía vendida, pagada al precio de cada hora en la zona de Roma, vale
+más que con ese mínimo, el GSE abona la diferencia al año siguiente \cite{gse2026rd}. Con los
 precios oficiales de cada hora de 2025 \cite{gmemgp}, la energía vendida en las horas de sol
 habría cobrado de media \cifra{venta_cap}~€/MWh, un \cifra{venta_cap_menos_pct}\pc{} menos que la
 media del año, \cifra{venta_pun}~€/MWh \cite{gme2026}, porque a mediodía sobra energía solar y el
@@ -1311,8 +1312,8 @@ pierden \cifra{frec_sem_perdidos} viajes al mes (del \cifra{frec_dia_pct}\pc{} a
 \cifra{frec_sem_pct}\pc{} de los cubiertos), y recuperarlos pide \cifra{frec_red_anclajes_mas}
 anclajes y \cifra{frec_red_flota_mas} patinetes más, que cuestan más de lo que se ahorra en
 furgonetas (anexo~\ref{anx:frecuencia}). Vender el excedente de los paneles al precio garantizado
-no hace rentable ninguna estación. Al precio real de las horas de sol de 2025 sí lo hace en
-algunas, como se explica a continuación. En Via del Colosseo la venta daría unos
+no paga los paneles en ninguna estación. Al precio real de las horas de sol de 2025 sí los paga
+en algunas, como se explica a continuación. En Via del Colosseo la venta daría unos
 \cifra{venta_col_cap_eur}~€ al año a cambio de conectarla a la red, que es justo lo que su
 diseño evita (anexo~\ref{anx:venta}).
 
@@ -2711,14 +2712,15 @@ excedente de los paneles, porque los patinetes no devuelven energía a la red.
 
 \textbf{Precios.} En Italia, una instalación renovable de hasta 1~MW puede vender su energía al
 GSE con el \emph{Ritiro Dedicato}. En 2026 el GSE garantiza a la fotovoltaica un mínimo de
-\cifra{venta_minimo}~€/MWh hasta 1\,500\,000~kWh al año, y si los precios zonales de cada hora
-valen más, paga esos \cite{gse2026pmg}. La media de 2025 del PUN Index GME, el precio de
+\cifra{venta_minimo}~€/MWh hasta 1\,500\,000~kWh al año \cite{gse2026pmg}. Si al cabo del año la
+energía, pagada a los precios zonales de cada hora, vale más, el GSE abona la diferencia al año
+siguiente \cite{gse2026rd}, así que la comparación se hace con el año entero y no hora a hora. La media de 2025 del PUN Index GME, el precio de
 referencia de toda Italia, fue de \cifra{venta_pun}~€/MWh \cite{gme2026}. Pero los paneles solo
 venden en las horas de sol, y a mediodía hay tanta energía solar en el mercado que el precio baja.
 Por eso se calcula también el precio que habrían cobrado de verdad en 2025. Se toma el precio de
 cada hora de la zona Centro-Sur, la de Roma, publicado por el GME \cite{gmemgp}, y se hace la
 media dando a cada hora el peso de lo que produce en ella un panel sin sombra en Roma. Sale
-\cifra{venta_cap}~€/MWh, un \cifra{venta_cap_menos_pct}\pc{} menos que la media del año de esa zona
+\cifra{venta_cap}~€/MWh, un \cifra{venta_cap_menos_zona_pct}\pc{} menos que la media del año de esa zona
 (\cifra{venta_zona_media}~€/MWh). En mayo, por ejemplo, el mes costó de media
 \cifra{venta_media_mayo}~€/MWh y las horas de sol solo \cifra{venta_cap_mayo}. Como este precio vale
 más que el mínimo garantizado, es el que pagaría el GSE. El perfil del panel sirve como perfil de lo
