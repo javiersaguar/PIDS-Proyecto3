@@ -1348,6 +1348,8 @@ def cifras() -> dict[str, str]:
         "frec_cos_ingresos_k": num((cos.at["diario", "ingresos_anio_eur"] - adoptada.ingresos_anio_eur) / 1e3),
         "frec_cos_viajes_k": num((cos.at["diario", "viajes_anio"] - adoptada.viajes_anio) / 1e3, 1),
         "frec_cos_sem_mejora_k": num(adoptada.saldo_frente_diario_eur / 1e3),
+        # Gastos que bajan con los viajes (marketing, pasarela de pago, operarios por viaje y luz).
+        "frec_cos_variable_k": num((cos.at["diario", "coste_anual_eur"] - adoptada.coste_anual_eur) / 1e3),
         "frec_cos_red_peor_k": num(-rediseno.saldo_frente_diario_eur / 1e3),
         "frec_cos_red_anual_k": num((rediseno.coste_anual_eur - cos.at["diario", "coste_anual_eur"]) / 1e3),
         "frec_cos_red_inv_k": num((rediseno.inversion_eur - cos.at["diario", "inversion_eur"]) / 1e3),
