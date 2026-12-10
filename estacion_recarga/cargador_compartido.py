@@ -13,6 +13,8 @@ Se simula febrero con los dos modelos de consumo y se publica:
 - `T139_cola.csv`: cuántas llegadas empiezan a cargar al momento, cuántas esperan y cuánto, cuántas
   se alquilan antes de que les toque, cola máxima, ocupación del cargador y cargas cortadas por un
   alquiler.
+- `T139_mg1.csv`: contraste de la espera simulada con la de una cola M/G/1 (fórmula de
+  Pollaczek-Khinchine) en la franja de 16 a 20 h, en la estación con más cola y en toda la red.
 - Figura `T139_cola_estacion`: un día de la estación con más cola, patinete a patinete.
 - `frontend/public/datos/fase3/t139_cargador_compartido.json`: las dos tablas para la web.
 
@@ -96,6 +98,44 @@ def cola(r, capacidad, n_estaciones, dias):
     }, e
 
 
+def contraste_mg1(est, r, nombre, desde=16, hasta=20):
+    """Espera media de la teoría de colas frente a la simulada, en la franja de más llegadas.
+
+    Cada estación es una cola M/G/1, con llegadas de Poisson de tasa λ (patinetes que necesitan
+    carga por minuto), un servidor (el cargador) y tiempo de servicio S cualquiera (lo que dura
+    cada carga, cortada o no por un alquiler). Pollaczek-Khinchine da la espera media en cola,
+    Wq = λ·E[S²] / (2·(1 − ρ)), con ρ = λ·E[S]. La simulada es la media de todas las llegadas de
+    la franja, contando como cero las que empiezan a cargar al momento.
+    """
+    nec = est.loc[est.necesita]
+    nec = nec.loc[pd.to_datetime(nec.llega, unit="s").dt.hour.between(desde, hasta - 1)]
+    ses = r.sesiones.loc[r.sesiones.unidad >= 0]
+    ses = ses.loc[pd.to_datetime(ses.inicio, unit="s").dt.hour.between(desde, hasta - 1)]
+    minutos = DIAS_SIM * (hasta - desde) * 60
+    filas = []
+    for alcance, n, s in (("estacion_mas_cola", nec.loc[nec.estacion == nombre], ses.loc[ses.estacion == nombre]),
+                          ("red", nec, ses)):
+        grupos = [(g, s.loc[s.estacion == k]) for k, g in n.groupby("estacion")] if alcance == "red" else [(n, s)]
+        wq, peso = [], []
+        for g, sg in grupos:
+            if len(sg) == 0:
+                continue
+            dur = (sg.fin - sg.inicio) / 60
+            lam, es, es2 = len(g) / minutos, dur.mean(), (dur ** 2).mean()
+            rho = lam * es
+            wq.append(lam * es2 / (2 * (1 - rho)))
+            peso.append(len(g))
+        dur = (s.fin - s.inicio) / 60
+        filas.append({
+            "alcance": alcance, "franja": f"{desde}-{hasta} h", "llegadas": len(n),
+            "llegadas_por_hora": len(n) / (minutos / 60) / (1 if alcance != "red" else n.estacion.nunique()),
+            "servicio_medio_min": dur.mean(), "servicio_cv": dur.std() / dur.mean(),
+            "ocupacion_rho": len(n) / minutos * dur.mean() / (1 if alcance != "red" else n.estacion.nunique()),
+            "espera_mg1_min": np.average(wq, weights=peso), "espera_simulada_min": n.espera_s.mean() / 60,
+        })
+    return pd.DataFrame(filas)
+
+
 def resumen(e, r, inicio, eta):
     pat = e["pat"]
     potencia = pat["bateria_wh"] / pat["tiempo_recarga_h"]
@@ -171,6 +211,9 @@ def publicar():
     nombre = est.groupby("estacion").espera_s.sum().idxmax()
     dia = est.loc[est.estacion == nombre].groupby("dia").espera_s.sum().idxmax()
     figura(est, r, dia, nombre)
+    mg1 = contraste_mg1(est, r, nombre)
+    mg1.to_csv(TABLAS / "T139_mg1.csv", index=False)
+    print(mg1.round(3).to_string(index=False))
     col["figura_estacion"], col["figura_dia"] = e["red"].ids[nombre], dia.date().isoformat()
     res.to_csv(TABLAS / "T139_resumen.csv", index=False)
     col.to_csv(TABLAS / "T139_cola.csv", index=False)
