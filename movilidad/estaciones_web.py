@@ -17,7 +17,7 @@ el rebalanceo nocturno y la batería de cada patinete (modelo de consumo A), y s
   Helbiz, origen, destino, distancia, duración y energía), comunes a todos los escenarios.
 
 Los tiempos son la hora local de Roma contada como si fuera UTC (igual que en T45).
-Uso: `python movilidad/estaciones_web.py` (todos) o `python movilidad/estaciones_web.py r300-recta`.
+Uso: `python movilidad/estaciones_web.py` (todos) o `python movilidad/estaciones_web.py r300-recta-compartido`.
 """
 
 import json
@@ -61,10 +61,13 @@ REDES = {
     "r400-acoger": ("r400", "acoger"), "r500-acoger": ("r500", "acoger"), "x25-acoger": ("x25", "acoger"),
 }
 # Políticas de carga (T96): nombre, política del simulador y parámetros. «compartido» es el caso
-# de diseño de T105-T106 y T113: un cargador por estación, por orden de llegada.
+# de diseño de T105-T106 y T113: un cargador por estación, por orden de llegada. Como en T102, si
+# una red pierde viajes con él frente a un cargador en cada anclaje, se añade un cargador en las
+# estaciones de salida de los viajes perdidos hasta recuperarlos (en la red de 128 estaciones no
+# hace falta ninguno).
 POLITICAS = {
     "anclaje": ("Cargador en cada anclaje", "anclaje", {}),
-    "compartido": ("Un cargador compartido por estación", "compartidos", {"por_estacion": 1}),
+    "compartido": ("Cargador compartido por estación", "compartidos", {"por_estacion": 1, "ajustar": True}),
     "c2": ("Un cargador cada 2 anclajes", "compartidos", {"fraccion": 0.5}),
     "c4": ("Un cargador cada 4 anclajes", "compartidos", {"fraccion": 0.25}),
     "umbral": ("Carga solo por debajo del 80 %", "umbral", {"umbral_pct": 80.0}),
@@ -72,14 +75,17 @@ POLITICAS = {
 }
 FLOTAS = (350, 300)
 # Escenario con el que se abren el mapa y la tabla de escenarios: la red de 128 estaciones con el
-# cargador compartido del diseño final. Sus cifras se contrastan con T105 al exportar.
+# cargador compartido del diseño final. Sus cifras se contrastan con T105 al exportar. Los
+# identificadores llevan la política salvo la de un cargador por anclaje (`r300-recta`).
 POR_DEFECTO = "r300-recta-compartido"
 
 
 def escenarios():
-    lista = [(red, dist, "anclaje", None) for red in REDES for dist in ("recta", "pie")]
-    lista += [("r300", "recta", p, None) for p in POLITICAS if p != "anclaje"]
-    lista += [("r300", "recta", "anclaje", f) for f in FLOTAS]
+    # Todas las redes y flotas se simulan con la carga del diseño; las demás políticas, incluida
+    # la de un cargador en cada anclaje, se comparan sobre la referencia de 300 m en recta.
+    lista = [(red, dist, "compartido", None) for red in REDES for dist in ("recta", "pie")]
+    lista += [("r300", "recta", p, None) for p in POLITICAS if p != "compartido"]
+    lista += [("r300", "recta", "compartido", f) for f in FLOTAS]
     return lista
 
 
@@ -275,11 +281,30 @@ def simular_escenario(red_nombre, dist, politica, flota, viajes, wh, ventanas):
         cargadores = np.full_like(anclajes, extra["por_estacion"])
     elif tipo == "compartidos":
         cargadores = np.maximum(1, np.ceil(anclajes * extra["fraccion"] - 1e-9)).astype(int)
-    carga = Carga(wh, pat["bateria_wh"], pat["tiempo_recarga_h"], conf["diseno"]["reserva_bateria_pct"],
-                  registrar_traza=True, registrar_sesiones=True, politica=tipo,
-                  umbral_pct=extra.get("umbral_pct", 80.0), ventanas=ventanas if tipo == "sol" else (),
-                  cargadores=tuple(cargadores) if tipo == "compartidos" else None)
-    res = simular(dem, red, stock, anclajes, mov["rebalanceo_base_patinetes_dia"], carga=carga)
+
+    def correr(politica_sim, equipo):
+        carga = Carga(wh, pat["bateria_wh"], pat["tiempo_recarga_h"], conf["diseno"]["reserva_bateria_pct"],
+                      registrar_traza=True, registrar_sesiones=True, politica=politica_sim,
+                      umbral_pct=extra.get("umbral_pct", 80.0), ventanas=ventanas if politica_sim == "sol" else (),
+                      cargadores=tuple(equipo) if politica_sim == "compartidos" else None)
+        return simular(dem, red, stock, anclajes, mov["rebalanceo_base_patinetes_dia"], carga=carga)
+
+    res = correr(tipo, cargadores)
+    if extra.get("ajustar"):
+        # Regla de T102: mismos viajes y no más rechazos por batería que con un cargador por anclaje.
+        base = correr("anclaje", anclajes)
+        salida = dem.mas_cercana()[0]
+        while (res.resumen["n_atendido"] < base.resumen["n_atendido"]
+               or res.resumen["n_sin_bateria"] > base.resumen["n_sin_bateria"]):
+            perdidos = (base.viajes.resultado.eq("atendido") & res.viajes.resultado.ne("atendido")).to_numpy()
+            perdidos = perdidos | res.viajes.resultado.eq("sin_bateria").to_numpy()
+            subir = np.zeros(len(anclajes), bool)
+            subir[salida[perdidos & (salida >= 0)]] = True
+            subir &= cargadores < anclajes
+            if not subir.any():
+                break
+            cargadores = cargadores + subir
+            res = correr(tipo, cargadores)
     return est, fichas, red, dem, pie, stock, anclajes, cargadores, res
 
 

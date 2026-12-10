@@ -1,8 +1,8 @@
 """T73. Cierre de una estación en la punta de tarde para el capítulo «Cierre» del mapa (`#/mapa/cierre`).
 
 Se toma el cierre crítico de T38 que más viajes del mes cuesta a la red habitual y se simula con la
-misma demanda, flota, anclajes y política de carga que el resto del mapa (cargador en cada anclaje,
-batería de cada patinete, 100 traslados por noche) en cuatro casos: la red habitual y la red
+misma demanda, flota, anclajes y política de carga que el resto del mapa (un cargador compartido
+por estación, batería de cada patinete, 100 traslados por noche) en cuatro casos: la red habitual y la red
 redundante de T38 (mismo número de estaciones, patinetes y anclajes), cada una sin cierre y con la
 estación cerrada en la misma franja. Se escriben, con el formato de `estaciones_web.py` y solo para
 el día del cierre:
@@ -30,7 +30,7 @@ from inventario import Red, simular
 from redes import guardar
 from ubicacion import viajes_mes
 
-RED_CATALOGO = {"habitual": "r300-recta"}
+RED_CATALOGO = {"habitual": "r300-recta-compartido"}
 REDES = ("habitual", "redundante")
 CASOS = ("normal", "cierre")
 
@@ -81,7 +81,8 @@ def simular_caso(est, viajes, wh, cierre=None):
     dem = demanda(viajes, red, criterio, mov["factor_rodeo"])
     stock, anclajes = est.stock_inicial.to_numpy(int), est.anclajes.to_numpy(int)
     carga = Carga(wh, pat["bateria_wh"], pat["tiempo_recarga_h"], conf["diseno"]["reserva_bateria_pct"],
-                  registrar_traza=True, registrar_sesiones=True, politica="anclaje")
+                  registrar_traza=True, registrar_sesiones=True, politica="compartidos",
+                  cargadores=tuple(np.ones(len(est), int)))
     res = simular(dem, red, stock, anclajes, mov["rebalanceo_base_patinetes_dia"], carga=carga, cierre=cierre)
     return red, dem, stock, anclajes, res
 
@@ -101,9 +102,9 @@ def exportar_caso(eid, nombre_red, caso, est, fichas, red, dem, stock, anclajes,
     (destino / "dias").mkdir(parents=True)
     with tempfile.TemporaryDirectory() as tmp:
         fechas = ew.exportar_dias(Path(tmp), res.traza_carga, viajes, dem.t_o, dem.t_d, res.unidad_viaje,
-                                  o, d, m_o, m_d, resultado, "anclaje")
+                                  o, d, m_o, m_d, resultado, "compartidos")
         shutil.copy(Path(tmp) / f"{fecha}.json", destino / "dias" / f"{fecha}.json")
-    cargadores = anclajes.copy()
+    cargadores = np.ones_like(anclajes)
     papel = ew.papel_recarga("r300") if nombre_red == "habitual" else {}
     medidas, por_est = ew.metricas(res, est, anclajes, cargadores, ventanas, wh_por_s, eta, papel, len(fechas), m_o, m_d, ok)
     estaciones = [{
@@ -114,13 +115,13 @@ def exportar_caso(eid, nombre_red, caso, est, fichas, red, dem, stock, anclajes,
     } for i, (s, f) in enumerate(zip(est.itertuples(), fichas.to_dict("records")))]
     etiqueta = {"habitual": "Red habitual", "redundante": "Red redundante (T38)"}[nombre_red]
     info = {"id": eid, "red": nombre_red, "criterio": "r300", "etiqueta_criterio": f"{etiqueta}, 300 m",
-            "objetivo": "referencia", "distancia": "recta", "carga": "anclaje",
-            "etiqueta_carga": ew.POLITICAS["anclaje"][0], "variante_flota": None}
+            "objetivo": "referencia", "distancia": "recta", "carga": "compartido",
+            "etiqueta_carga": ew.POLITICAS["compartido"][0], "variante_flota": None}
     ew.escribir(destino / "red.json", {
         "escenario": info, "red": nombre_red, "modelo_consumo": ew.MODELO, "flota": int(stock.sum()),
         "anclajes": int(anclajes.sum()), "bateria_wh": float(pat["bateria_wh"]),
         "horas_recarga": float(pat["tiempo_recarga_h"]), "reserva_pct": float(cargar_criterios()["diseno"]["reserva_bateria_pct"]),
-        "politica": "anclaje", "dias": [f for f in fechas if f["fecha"] == fecha], "estaciones": estaciones,
+        "politica": "compartidos", "dias": [f for f in fechas if f["fecha"] == fecha], "estaciones": estaciones,
         "medidas": medidas, "fuentes": {"direcciones": "OpenStreetMap (© OpenStreetMap contributors, ODbL)",
                                         "fotos": "Wikimedia Commons (autor y licencia en cada foto)",
                                         "paradas": "GTFS de Roma Mobilità"},

@@ -198,7 +198,7 @@ function Demanda({ datos, periodo }: { datos: Datos; periodo: Periodo }) {
       </select></label></div>
     <Bloque titulo="Perfil medio de reposición por estación" queMuestra="Potencia media por cuarto de hora en la estación seleccionada."
       porQue="Dos modelos con kWh similares pueden cambiar la hora y ubicación de los picos."
-      comoLeer="Potencia en batería. Se reponen los Wh a partir de la devolución y se promedian días naturales."
+      comoLeer="Potencia en batería, como si cada patinete cargara en cuanto llega. Se reponen los Wh a partir de la devolución y se promedian días naturales. El diseño comparte un cargador por estación y reparte estas cargas en el tiempo (fase 3, T105–T106)."
       conclusiones={["La red necesita " + num(a.kwh_dia, 2) + " kWh/día con A y " + num(b.kwh_dia, 2) + " con B.",
         "La estación con mayor energía pasa de " + a.estacion_energia_max + " con A a " + b.estacion_energia_max +
         " con B. Comparten " + r.comunes_top + " de las " + datos.n_top + " primeras.",
@@ -210,7 +210,7 @@ function Demanda({ datos, periodo }: { datos: Datos; periodo: Periodo }) {
       }))} capa={{ xaxis: { title: { text: "Hora local de Roma" }, range: [0, 24] }, yaxis: { title: { text: "W en batería" }, rangemode: "tozero" } }} />
         : <Cargando error={error} />}
     </Bloque>
-    <TablaDesplegable titulo="Picos, estaciones críticas y conciliación" cabeceras={["Modelo", "Pico red (W)", "Mayor pico individual (W)", "Estación del pico", "Sin devolución", "Diferencia (Wh)"]}
+    <TablaDesplegable titulo="Picos si cada patinete carga al llegar, estaciones críticas y conciliación" cabeceras={["Modelo", "Pico red (W)", "Mayor pico individual (W)", "Estación del pico", "Sin devolución", "Diferencia (Wh)"]}
       filas={t.map((x) => {
         const c = datos.conciliacion.find((s) => s.periodo === periodo && s.modelo === x.modelo)!;
         return [x.modelo.toUpperCase(), num(x.pico_red_w, 1), num(x.pico_estacion_w, 1), x.estacion_pico_max, num(c.sin_destino_en_red), num(c.diferencia_wh)];
@@ -223,15 +223,22 @@ function Demanda({ datos, periodo }: { datos: Datos; periodo: Periodo }) {
   </>;
 }
 
+type Compartido = { resumen: { modelo: "a" | "b"; soc_min_pct: number; rechazos_bateria: number; pico_red_kw_15min: number }[] };
+
 function Baterias({ datos, periodo }: { datos: Datos; periodo: Periodo }) {
   const t = datos.soc.filter((r) => r.periodo === periodo);
   const minimos = modelos.map((m) => t.find((r) => r.modelo === m)!.min_soc_pct);
+  // El diseño final comparte un cargador por estación (T105, T139): algunos patinetes esperan su turno.
+  const { datos: compartido } = useDatos<Compartido>("fase3/t139_cargador_compartido");
+  const diseno = compartido && modelos.map((m) => compartido.resumen.find((r) => r.modelo === m)!);
   return <Bloque titulo="Mínimo diario de batería por patinete" queMuestra="Mediana y P05 del mínimo diario de las unidades simuladas."
     porQue="El mínimo permite medir el margen respecto a la reserva de despacho."
-    comoLeer="El estado de cada unidad se arrastra de un día al siguiente durante todo febrero. El P05 muestra la cola con menor carga."
-    conclusiones={["Mínimo de " + pc(minimos[0], 2) + " con A y " + pc(minimos[1], 2) + " con B.",
-      "Rechazos por batería A/B " + t.map((r) => r.rechazos_bateria).join(" / ") + ". Reserva de " + pc(t[0].reserva_pct, 0) + "."]}
-    fuente="T45_soc_diario.csv y control independiente de T35">
+    comoLeer="El estado de cada unidad se arrastra de un día al siguiente durante todo febrero. El P05 muestra la cola con menor carga. La gráfica supone un cargador en cada anclaje: cada patinete carga en cuanto llega."
+    conclusiones={["Con un cargador en cada anclaje, mínimo de " + pc(minimos[0], 2) + " con A y " + pc(minimos[1], 2) + " con B.",
+      ...(diseno ? ["Con el cargador compartido del diseño (T139), mínimo de " + pc(diseno[0].soc_min_pct, 2) + " con A y " +
+        pc(diseno[1].soc_min_pct, 2) + " con B, y " + diseno.map((r) => r.rechazos_bateria).join(" / ") + " rechazos por batería."] : []),
+      "Rechazos por batería A/B " + t.map((r) => r.rechazos_bateria).join(" / ") + " con un cargador por anclaje. Reserva de " + pc(t[0].reserva_pct, 0) + "."]}
+    fuente="T45_soc_diario.csv, control independiente de T35 y T139_resumen.csv">
     <Grafica descripcion="Mínimos de estado de carga por día" alto={325} trazas={modelos.flatMap((m) => {
       const x = datos.diario.filter((d) => d.periodo === periodo && d.modelo === m);
       return (["mediana", "p05"] as const).map((q) => ({ type: "scatter" as const, mode: "lines+markers" as const,

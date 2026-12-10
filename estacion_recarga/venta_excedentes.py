@@ -9,7 +9,7 @@ referencias publicadas del mercado italiano:
 - Media de 2025 del PUN Index GME. Si los precios zonales horarios valen más que el mínimo, el
   GSE paga esos precios. La fotovoltaica vende en las horas de sol, que suelen ser las más
   baratas, así que la media del año es una cota superior.
-- Precio captado en 2025 (T139). Es el precio horario de la zona Centro-Sur del mercado del día
+- Precio captado en 2025 (T140). Es el precio horario de la zona Centro-Sur del mercado del día
   antes (MGP), la de Roma, ponderado con la producción de cada hora de un panel sin sombra en la
   estación de Via del Colosseo. Es lo que pagaría de verdad el GSE, porque supera el mínimo. Las
   estaciones conectadas venden casi toda su producción (el 94 % en la cota), así que el perfil del
@@ -223,7 +223,7 @@ def main():
         dict(precio="tarifa_compra", eur_mwh=1000 * tarifa, fuente="Tarifa de compra de T105 (Eurostat)"),
     ])
     for nombre, tabla in dict(T129_precios=precios, T129_resumen=resumen, T129_cota=cota_128,
-                              T129_colosseo=sol, T139_precio_sol=meses, T139_precio_hora=horas).items():
+                              T129_colosseo=sol, T140_precio_sol=meses, T140_precio_hora=horas).items():
         tabla.to_csv(TABLAS / f"{nombre}.csv", index=False, lineterminator="\n", float_format="%.8f")
     estaciones_t.reset_index().to_csv(TABLAS / "T129_estaciones.csv", index=False, lineterminator="\n",
                                       float_format="%.8f")

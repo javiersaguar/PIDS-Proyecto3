@@ -849,9 +849,12 @@ de medir el servicio para no elegir la red a la medida del resultado.
 \textbf{Energía que hay que reponer.} Los viajes atendidos gastan \cifra{cierre_kwh_dia}~kWh al
 día, que hay que devolver a las baterías de los patinetes en toda la red. La red eléctrica tiene
 que dar algo más, por lo que se pierde en los cargadores (apartado~\ref{sec:recarga}). En el
-cuarto de hora de más demanda, reponer esa energía pide \cifra{cierre_kw_red}~kW sumando todas
-las estaciones, y \cifra{cierre_kw_est}~kW en la que más pide. Las diez estaciones con más demanda
-suman el \cifra{cierre_top10}\pc{} de la energía.
+cuarto de hora de más demanda, si cada patinete cargara en cuanto llega, reponer esa energía
+pediría \cifra{cierre_kw_red}~kW sumando todas las estaciones, y \cifra{cierre_kw_est}~kW en la
+que más pide. Con el cargador compartido del diseño, que carga un patinete cada vez, la red pide
+como mucho \cifra{carga_feb_pico}~kW y ninguna estación más de \cifra{cc_potencia_w}~W
+(apartado~\ref{sec:cargador-compartido}). Las diez estaciones con más demanda suman el
+\cifra{cierre_top10}\pc{} de la energía.
 
 \begin{figure}[!htb]
   \centering
@@ -940,15 +943,17 @@ La que se toma de la red eléctrica es algo mayor, porque el cargador pierde una
 
 \begin{table}[!htb]
   \centering\small
-  \caption[Modelos de consumo A y B]{Comparación de los modelos A y B en febrero con la red elegida. El pico es la potencia media del cuarto de hora de más demanda.}\label{tab:consumo-ab}
+  \caption[Modelos de consumo A y B]{Comparación de los modelos A y B en febrero con la red elegida. El pico es la potencia media del cuarto de hora de más demanda. Si todos cargan al llegar, se mide en la batería; con el cargador compartido del diseño, desde la red.}\label{tab:consumo-ab}
   \begin{tabularx}{0.75\textwidth}{@{}Yrr@{}}
     \toprule
     Indicador (febrero) & Modelo A & Modelo B \\
     \midrule
     Energía observada (kWh) & \cifra{consumo_obs_a} & \cifra{consumo_obs_b} \\
     Reposición en destinos (kWh/día) & \cifra{consumo_sim_a} & \cifra{consumo_sim_b} \\
-    Pico de toda la red (kW) & \cifra{consumo_pico_a} & \cifra{consumo_pico_b} \\
-    Estado de carga mínimo (\%) & \cifra{consumo_soc_a} & \cifra{consumo_soc_b} \\
+    Pico si todos cargan al llegar (kW) & \cifra{consumo_pico_a} & \cifra{consumo_pico_b} \\
+    Batería mínima si todos cargan al llegar (\%) & \cifra{consumo_soc_a} & \cifra{consumo_soc_b} \\
+    Pico con el cargador compartido (kW) & \cifra{cc_pico_a} & \cifra{cc_pico_b} \\
+    Batería mínima con el cargador compartido (\%) & \cifra{cc_soc_a} & \cifra{cc_soc_b} \\
     \bottomrule
   \end{tabularx}
 \end{table}
@@ -958,8 +963,9 @@ menos energía casi igual (correlación de \cifra{consumo_spearman}, donde 1 ser
 aunque la que más pide no es la misma, por las cuestas. Con B el pico de toda la red es menor,
 pero en \cifra{consumo_picos_b} estaciones sube. \textbf{La estación de recarga se dimensiona con
 el modelo A}, porque es la referencia del enunciado y da el pico de red más alto, así que es el
-caso más exigente. Con cualquiera de los dos, ningún patinete baja del
-\cifra{consumo_soc_a}\pc{} de batería y no se pierde ningún viaje por falta de carga. El
+caso más exigente. Con el cargador compartido del diseño, ningún patinete baja del
+\cifra{cc_soc_a}\pc{} de batería con A ni del \cifra{cc_soc_b}\pc{} con B, y no se pierde
+ningún viaje por falta de carga. El
 anexo~\ref{anx:consumo-recarga} recoge el detalle de los dos modelos y cuánto cambia el
 resultado si cambian sus hipótesis.
 
@@ -974,7 +980,8 @@ porque en los cargadores de coche eléctrico se han medido pérdidas del 12 al 3
 \cite{apostolaki2017}.
 
 \textbf{Un cargador por estación.} En el escenario central cada estación tiene un solo cargador
-que atiende a los patinetes por orden de llegada, como una cola. Los \cifra{carga_compartida_k}
+que atiende a los patinetes por orden de llegada, como una cola
+(apartado~\ref{sec:cargador-compartido}). Los \cifra{carga_compartida_k}
 cargadores gastan \cifra{carga_feb_kwh}~kWh en febrero, y en el cuarto de hora de más demanda
 piden entre todos \cifra{carga_feb_pico}~kW. Más de la mitad de esa energía
 (\cifra{carga_feb_sombra_pct}\pc{}) se gasta de noche o con el sol muy bajo, porque los patinetes
@@ -997,6 +1004,59 @@ los patinetes peor cargados, al menos 5 puntos. Ninguna lo consigue en los casos
 mejora no pasa de \cifra{pol_mejora_normal} puntos. Solo se cumple en uno de los casos extremos.
 \textbf{Se mantiene la cola}, que además es la más sencilla de instalar. El
 anexo~\ref{anx:politicas-carga} da el detalle.
+
+\subsection{Cómo funciona el cargador compartido}\label{sec:cargador-compartido}
+\textbf{Un cargador para todos los anclajes.} Cada estación tiene un solo cargador, que puede
+conectarse a cualquiera de sus anclajes pero carga un solo patinete cada vez. Da la potencia
+nominal del patinete, unos 82~W en la batería, que con el rendimiento del 90\pc{} son
+\cifra{cc_potencia_w}~W tomados de la red. Por eso ninguna estación pide nunca más de
+\cifra{cc_potencia_w}~W, y la potencia instalada en toda la red es de \cifra{alt_pot_estacion}~kW
+en vez de los \cifra{alt_pot_anclaje}~kW de poner un cargador en cada anclaje. Ya hay sistemas
+comerciales que reparten la corriente entre anclajes \cite{sharingoscarga}.
+
+\textbf{Cómo se reparte el turno.} La simulación aplica en cada estación cinco reglas.
+\begin{enumerate}
+  \item Al anclarse, un patinete que no está lleno empieza a cargar si el cargador está libre. Si
+        está ocupado, se pone a la cola, por orden de llegada.
+  \item El patinete que carga sigue hasta llenarse. Entonces el cargador pasa al primero de la
+        cola.
+  \item Si se alquila el patinete que está cargando, su carga se corta y el turno pasa al
+        siguiente. Si se alquila uno que espera, sale de la cola con la batería que tenía.
+  \item En cada alquiler se da el patinete con menos batería entre los que llegan al destino sin
+        bajar de la reserva del \cifra{consumo_reserva}\pc{}, para guardar los más cargados para
+        los viajes largos. La simulación sabe lo que gastará cada viaje, y en la calle habría que
+        estimarlo, por ejemplo con el destino que marque el usuario.
+  \item En el rebalanceo nocturno se trasladan primero los patinetes más cargados de cada estación.
+\end{enumerate}
+
+\textbf{Cuánto se espera.} En febrero llegan \cifra{cc_llegadas} patinetes que necesitan carga.
+El \cifra{cc_al_momento_pct}\pc{} empieza a cargar nada más anclarse, el
+\cifra{cc_esperan_pct}\pc{} espera su turno y el \cifra{cc_sin_turno_pct}\pc{} se alquila antes de
+que le toque, sin que se pierda ningún viaje porque lleva batería de sobra. Los que esperan lo
+hacen de media \cifra{cc_espera_si_media}~min, y 19 de cada 20, menos de
+\cifra{cc_espera_si_p95}~min. Contando todas las llegadas, 19 de cada 20 empiezan a cargar en
+menos de \cifra{carga_ano_espera_p95}~min. La espera más larga del mes es de
+\cifra{cc_espera_max_h}~h y la cola más larga, de \cifra{cc_cola_max} patinetes. El
+\cifra{cc_espera_tarde_pct}\pc{} del tiempo de espera lo acumulan los patinetes que llegan de 16
+a 20~h, cuando más viajes acaban. La figura~\ref{fig:cola-estacion} muestra un día de la estación
+con más cola.
+
+\begin{figure}[!htb]
+  \centering
+  \graficaajustada{.92}{6.2cm}{T139_cola_estacion}
+  \caption[Un día del cargador compartido]{Estancias en la estación con más cola de febrero, de
+  las 6~h del día~\cifra{cc_fig_dia} a las 6~h del día siguiente. Cada fila es un patinete
+  anclado. El cargador carga uno cada vez, y los que llegan mientras está ocupado esperan su
+  turno.}\label{fig:cola-estacion}
+\end{figure}
+
+\textbf{Por qué basta un cargador.} Cada viaje gasta poco, así que una carga dura de media
+\cifra{cc_sesion_media}~min. El cargador está ocupado el \cifra{cc_ocupacion_media}\pc{} del
+tiempo de media y el \cifra{cc_ocupacion_max}\pc{} en la estación que más lo usa. El
+\cifra{cc_cortadas_pct}\pc{} de las cargas se corta porque se alquila el patinete, que sale con
+lo que haya cargado. Aun así ningún patinete baja del \cifra{cc_soc_a}\pc{} de batería, frente al
+\cifra{consumo_soc_a}\pc{} si cada anclaje tuviera su cargador, y no se pierde ningún viaje por
+falta de batería. Con el modelo B de consumo el mínimo es del \cifra{cc_soc_b}\pc{}.
 
 \subsection{Caso de diseño autónomo en Via del Colosseo}
 El enunciado pide dimensionar una estación que funcione con paneles solares y una batería, sin
@@ -1158,7 +1218,12 @@ estación que más energía pide, por las cuestas, pero ordena las estaciones ca
 (correlación de \cifra{consumo_spearman}). La estación de recarga se dimensiona con el del
 enunciado, que es el más exigente.
 
-\textbf{Estación de recarga.} En Via del Colosseo basta \cifra{rec_t55_modulos} panel de 445~W y
+\textbf{Estación de recarga.} Cada estación tiene un cargador compartido por sus anclajes, que
+carga los patinetes de uno en uno por orden de llegada. Con él se atienden los mismos viajes que
+con un cargador en cada anclaje, ningún patinete baja del \cifra{cc_soc_a}\pc{} de batería y la
+red gasta \cifra{carga_ano_kwh}~kWh y \cifra{carga_ano_coste}~€ de luz al año. Cargar solo en
+las horas más baratas ahorraría el \cifra{hb_ahorro_pct}\pc{}, por debajo del
+\cifra{hb_criterio}\pc{} fijado, así que se carga al llegar. En Via del Colosseo basta \cifra{rec_t55_modulos} panel de 445~W y
 la batería de \cifra{rec_t55_bat}~kWh para no tomar nada de la red eléctrica, todos los meses del
 año, incluso con un 40\pc{} menos de sol o con más demanda. Lo que decide el diseño es la batería,
 porque los patinetes llegan por la tarde, cuando ya no hay sol. Sin batería, la estación no pasa
@@ -1181,7 +1246,7 @@ red, todo medido con los viajes de febrero.
 
 \begin{table}[H]
   \centering\small
-  \caption[Alternativas medidas según el criterio]{Alternativas medidas con los viajes de febrero y hasta 100 patinetes movidos por noche. Las de flota y carga mantienen la red de \cifra{red_estaciones} estaciones. Las de cobertura son redes nuevas, dimensionadas para atender el 95\pc{} de sus viajes cubiertos. El servicio es el porcentaje de los viajes cubiertos por cada red que se atienden.}
+  \caption[Alternativas medidas según el criterio]{Alternativas medidas con los viajes de febrero y hasta 100 patinetes movidos por noche. Las de flota y carga mantienen la red de \cifra{red_estaciones} estaciones. Las de cobertura son redes nuevas, dimensionadas para atender el 95\pc{} de sus viajes cubiertos. El servicio es el porcentaje de los viajes cubiertos por cada red que se atienden. Las filas con tantos cargadores como anclajes se simularon con un cargador en cada anclaje; donde se ha probado, el cargador compartido atiende los mismos viajes.}
   \label{tab:alternativas}
   \begin{tabular}{@{}llrrrrrr@{}}
     \toprule
@@ -1394,6 +1459,7 @@ para que el óptimo no quede en el borde.
     Frecuencia del rebalanceo & \nb{movilidad/rebalanceo_frecuencia.py} \\
     Venta del excedente fotovoltaico & \nb{estacion_recarga/venta_excedentes.py} \\
     Carga en las horas baratas & \nb{estacion_recarga/horas_baratas.py} y \nb{movilidad/bateria.py} \\
+    Cómo funciona el cargador compartido & \nb{estacion_recarga/cargador_compartido.py} \\
     \bottomrule
   \end{tabularx}
 \end{table}
@@ -2111,9 +2177,12 @@ referencia, ya que un $\pm$20\pc{} lleva el pico de la red de \cifra{consumo_t46
 \subsection*{Estado de carga de cada patinete}
 Falta comprobar que ningún patinete se quede sin batería para el siguiente viaje.
 Cada batería se sigue durante todo febrero. Parte cargada, repone mientras está anclada y no se
-alquila por debajo de la reserva del \cifra{consumo_reserva}\pc{}. La carga mínima alcanzada es
-del \cifra{consumo_soc_a}\pc{} con A y del \cifra{consumo_soc_b}\pc{} con B, con
-\cifra{consumo_rechazos_bateria} viajes rechazados por batería.
+alquila por debajo de la reserva del \cifra{consumo_reserva}\pc{}. Si cada patinete carga en
+cuanto llega, la carga mínima alcanzada es del \cifra{consumo_soc_a}\pc{} con A y del
+\cifra{consumo_soc_b}\pc{} con B, con \cifra{consumo_rechazos_bateria} viajes rechazados por
+batería. Con el cargador compartido del diseño, que hace esperar a algunos patinetes, baja al
+\cifra{cc_soc_a}\pc{} con A y al \cifra{cc_soc_b}\pc{} con B, también sin rechazos
+(apartado~\ref{sec:cargador-compartido}).
 
 Se publican la \href{https://github.com/javiersaguar/PIDS-Proyecto3/blob/main/resultados/tablas/consumo/T46_tornado.csv}{sensibilidad del modelo físico} y las \href{https://github.com/javiersaguar/PIDS-Proyecto3/blob/main/resultados/tablas/consumo/T45_traza.csv.gz}{trazas individuales de carga}.
 
@@ -2151,8 +2220,8 @@ salida del metro Colosseo, que pierde el \cifra{rec_sombra}\pc{} de la radiació
 despejado de febrero \cite{meinel1976} (\cifra{rec_sombra_alta}\pc{} con 4~m por planta). Las
 otras dos pierden al menos el \cifra{rec_t51_otras_sombra}\pc{}, y la de más energía está en una
 calle estrecha entre edificios de unas cinco plantas. Tiene \cifra{rec_anclajes} anclajes y \cifra{rec_patinete_inicio} patinetes al
-inicio. El perfil original de febrero pide \cifra{rec_demanda}~kWh AC y alcanza un pico
-instantáneo de \cifra{rec_pico_w}~W.
+inicio. Si cada patinete cargara en cuanto llega, la estación pediría \cifra{rec_demanda}~kWh AC
+en febrero con un pico instantáneo de \cifra{rec_pico_w}~W.
 
 La marquesina mínima ocupa \cifra{rec_cubierta_m2}~m$^2$ de planta. Es una cubierta de
 \cifra{rec_cubierta_fondo}~m de fondo sobre los anclajes en fila, con \cifra{rec_cubierta_paso}~m
@@ -2168,7 +2237,8 @@ de febrero queda en \cifra{carga_colosseo_kwh}~kWh AC y el pico horario en \cifr
 \subsection*{Gestión de la carga y previsión}
 Un patinete se puede cargar nada más llegar o se puede esperar a que haya sol. Se prueban las
 dos formas, también manteniendo siempre dos patinetes listos por estación, sobre la misma
-simulación de viajes. Por falta de batería se pierden \cifra{rec_t56_rech_inm} viajes cargando al
+simulación de viajes y con un cargador en cada anclaje, el supuesto de partida antes de compartir
+el cargador. Por falta de batería se pierden \cifra{rec_t56_rech_inm} viajes cargando al
 llegar, \cifra{rec_t56_rech_sol} esperando al sol y \cifra{rec_t56_rech_res} con la reserva, todo
 dentro del límite que se había fijado antes. Al acabar febrero quedan
 \cifra{rec_t56_pend_inm}~kWh por cargar en el primer caso y \cifra{rec_t56_pend_res} con la
@@ -2211,8 +2281,8 @@ permite hasta \cifra{rec_t55_bat_kw}~kW. Para comprobar que hay una batería rea
 comparan tres modelos de litio-ferrofosfato de entre 4 y 5~kWh con ficha técnica publicada
 (tabla~\ref{tab:baterias}). Lo que se les pide sale del diseño. Deben guardar al menos los
 \cifra{rec_t58_dic}~kWh útiles de diciembre, y en potencia nunca tienen que cargar más de lo que
-da el panel (\cifra{rec_modulo_w}~W de pico) ni dar más que el pico instantáneo de la estación
-(\cifra{rec_pico_w}~W). Como van en la calle, bajo la marquesina, tienen que poder instalarse al
+da el panel (\cifra{rec_modulo_w}~W de pico) ni dar más de lo que toma el cargador compartido
+de la estación (\cifra{cc_potencia_w}~W). Como van en la calle, bajo la marquesina, tienen que poder instalarse al
 aire libre.
 
 \begin{table}[htb]
@@ -2242,7 +2312,7 @@ vuelta, por encima del 90\pc{} supuesto. Admite instalación exterior (IP55), fu
 \textminus{}10 y 50~°C, trabaja a 51,2~V, la tensión habitual de los inversores para baterías pequeñas,
 y tiene 10 años de garantía. Ocupa 65 por 30~cm de suelo y pesa 64~kg, así que cabe bajo la
 marquesina. Su potencia continua, unos 3,3~kW, es menor que los \cifra{rec_t55_bat_kw}~kW del
-balance, pero la estación nunca pide más de \cifra{rec_pico_w}~W. Como tiene más energía útil y
+balance, pero el cargador de la estación nunca pide más de \cifra{cc_potencia_w}~W. Como tiene más energía útil y
 mejor rendimiento que la batería supuesta, con ella la estación tampoco necesita la red. El
 coste del apartado anterior sigue calculado con los precios de referencia del ATB, no con el
 precio de este modelo.
@@ -2733,8 +2803,9 @@ forma de cargar, en la que los cargadores solo dan potencia en las horas más ba
 \textbf{Criterio, fijado antes de simular.} Se adopta si cada mes atiende al menos el 95\pc{} de
 los viajes cubiertos, sin rechazos por batería y sin bajar de la reserva, y además rebaja al
 menos un \cifra{hb_criterio}\pc{} el coste anual de la luz, descontando los cargadores que haya
-que añadir. Ese coste es de \cifra{hb_coste_tarifa}~€ al año con la tarifa del
-apartado~\ref{sec:recarga}.
+que añadir. Con la tarifa del apartado~\ref{sec:recarga} y febrero escalado a cada mes, ese
+coste es de \cifra{hb_coste_tarifa}~€ al año, prácticamente los \cifra{carga_ano_coste}~€ de la
+simulación del año entero.
 
 \textbf{Precios.} Se usa el PUN Index GME de cada hora de \cifra{hb_anio}, que es lo que paga un
 consumidor italiano por la energía, y como sensibilidad el de 2021 y el precio de la zona

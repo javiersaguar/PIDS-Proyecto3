@@ -29,7 +29,7 @@ const DISTANCIAS = [
 // Carga del diseño final (T105-T106, T113): un cargador por estación, por orden de llegada.
 export const CARGA_DISENO: Politica = "compartido";
 const CARGAS: { id: Politica; corto: string; largo: string }[] = [
-  { id: "compartido", corto: "1 por estación", largo: "Un cargador compartido por estación, por orden de llegada (diseño)" },
+  { id: "compartido", corto: "1 por estación", largo: "Un cargador compartido por estación, por orden de llegada (diseño); en las redes con pocas estaciones grandes, uno más donde se perderían viajes" },
   { id: "anclaje", corto: "1 por anclaje", largo: "Un cargador en cada anclaje: carga en cuanto llega" },
   { id: "c2", corto: "1 de cada 2", largo: "Un cargador cada 2 anclajes, compartido por orden de llegada" },
   { id: "c4", corto: "1 de cada 4", largo: "Un cargador cada 4 anclajes, compartido por orden de llegada" },
@@ -62,8 +62,8 @@ function ajustar(catalogo: Catalogo, base: Eleccion, cambio: Partial<Eleccion>):
   const intentos: Eleccion[] = [
     ...conDiseno,
     { ...base, ...cambio },
-    { ...base, carga: "anclaje", flota: null, ...cambio },
-    { ...base, carga: "anclaje", flota: null, distancia: "recta", ...cambio },
+    { ...base, carga: CARGA_DISENO, flota: null, ...cambio },
+    { ...base, carga: CARGA_DISENO, flota: null, distancia: "recta", ...cambio },
   ];
   return intentos.find((e) => ids.has(idDe(e))) ?? null;
 }
@@ -71,7 +71,7 @@ function ajustar(catalogo: Catalogo, base: Eleccion, cambio: Partial<Eleccion>):
 export const etiquetaCriterio = (c: string) => CRITERIOS.find((x) => x.id === c)?.corto ?? c;
 
 const NOMBRE_CARGA: Record<Politica, string> = {
-  compartido: "1 cargador por estación", anclaje: "cargador en cada anclaje", c2: "1 cargador de 2", c4: "1 cargador de 4",
+  compartido: "cargador compartido", anclaje: "cargador en cada anclaje", c2: "1 cargador de 2", c4: "1 cargador de 4",
   umbral: "carga < 80 %", sol: "carga con sol",
 };
 
@@ -130,8 +130,8 @@ export function PanelEstrategia({ catalogo, actual, elegir, compacto = false }: 
   };
   const posible = (cambio: Partial<Eleccion>) => ajustar(catalogo, e, cambio) !== null;
   const variantes = e.criterio === "r300" && e.distancia === "recta";
-  // Las flotas de 350 y 300 se simularon con un cargador en cada anclaje; la del diseño, con su carga.
-  const flotaElegida = (f: number | null): Partial<Eleccion> => (f ? { flota: f, carga: "anclaje" } : { flota: null, carga: CARGA_DISENO });
+  // Todas las flotas se simulan con la carga del diseño.
+  const flotaElegida = (f: number | null): Partial<Eleccion> => ({ flota: f, carga: CARGA_DISENO });
   return (
     <div className={`estrategia${compacto ? " compacto" : ""}`}>
       <Grupo titulo="Criterio de acogida" valor={e.criterio} elegir={(criterio) => ir({ criterio })}
@@ -148,7 +148,7 @@ export function PanelEstrategia({ catalogo, actual, elegir, compacto = false }: 
         <>
           <Grupo titulo="Carga de los patinetes" valor={e.carga} elegir={(carga) => ir({ carga, flota: null })} columnas={3}
             desactivado={variantes ? undefined : "Las estrategias de carga y de flota se comparan sobre la referencia de 300 m en recta."}
-            ayuda="Un cargador compartido por estación (diseño), uno en cada anclaje, uno cada 2 o 4 anclajes, enchufar solo por debajo del 80 % o cargar solo con el sol a más de 10°. Las otras redes se simulan con un cargador en cada anclaje."
+            ayuda="Un cargador compartido por estación (diseño), uno en cada anclaje, uno cada 2 o 4 anclajes, enchufar solo por debajo del 80 % o cargar solo con el sol a más de 10°. Las otras redes y flotas se simulan con el cargador compartido del diseño, con uno más en las estaciones donde uno solo perdería viajes."
             opciones={CARGAS.map((c) => ({ ...c, posible: posible({ carga: c.id, flota: null }) }))} />
           <Grupo titulo="Patinetes" valor={String(e.flota ?? "base")} elegir={(f) => ir(flotaElegida(f === "base" ? null : Number(f)))}
             desactivado={variantes ? undefined : " "}
@@ -235,7 +235,7 @@ export function TablaEscenarios({ catalogo, actual, elegir }: { catalogo: Catalo
   const grupos: { titulo: string; filtro: (x: Escenario) => boolean; nombre: (x: Escenario) => string; columnas: Columna[] }[] = [
     {
       titulo: "Ahorrar: el mismo 84 % de viajes con menos estaciones",
-      filtro: (x) => x.objetivo !== "acoger" && !x.variante_flota && (deReferencia(x) ? x.id === ref.id : x.carga === "anclaje"), nombre: distancia,
+      filtro: (x) => x.objetivo !== "acoger" && !x.variante_flota && x.carga === CARGA_DISENO, nombre: distancia,
       columnas: [atendidos, { titulo: "Estac.", valor: (x) => num(x.estaciones) }, { titulo: "Patin.", valor: (x) => num(x.flota) },
         { titulo: "Anclajes", valor: (x) => num(x.anclajes) }],
     },
@@ -292,7 +292,7 @@ export function CurvasT91({ catalogo, actual }: { catalogo: Catalogo; actual: Es
   const X = (v: number) => m.i + ((v - x0) / (x1 - x0)) * (W - m.i - m.d);
   const Y = (v: number) => H - m.b - (v / y1) * (H - m.a - m.b);
   const marcas = Array.from({ length: y1 / 5000 + 1 }, (_, k) => k * 5000);
-  const enRecta = actual.distancia === "recta" && (actual.carga === "anclaje" || actual.carga === CARGA_DISENO) && !actual.variante_flota;
+  const enRecta = actual.distancia === "recta" && actual.carga === CARGA_DISENO && !actual.variante_flota;
   const mover = (ev: PointerEvent<SVGRectElement>) => {
     const r = ev.currentTarget.getBoundingClientRect();
     const v = x0 + ((ev.clientX - r.left) / r.width) * (x1 - x0);

@@ -384,8 +384,8 @@ export const DIAPOSITIVAS: Diapositiva[] = [
           <ModelosConsumo whKm={c(d, "consumo_wh_km")}
             filas={[
               { nombre: "Reposición al día (kWh)", a: c(d, "consumo_sim_a"), b: c(d, "consumo_sim_b") },
-              { nombre: "Pico de reposición (kW)", a: c(d, "consumo_pico_a"), b: c(d, "consumo_pico_b") },
-              { nombre: "Batería mínima (%)", a: c(d, "consumo_soc_a"), b: c(d, "consumo_soc_b") },
+              { nombre: "Pico de la red (kW)", a: c(d, "cc_pico_a"), b: c(d, "cc_pico_b") },
+              { nombre: "Batería mínima (%)", a: c(d, "cc_soc_a"), b: c(d, "cc_soc_b") },
             ]}
             motivo="Es la referencia del enunciado y la que más exige a la red." />
         </Escena>

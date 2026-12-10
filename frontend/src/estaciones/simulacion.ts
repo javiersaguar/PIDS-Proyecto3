@@ -205,7 +205,7 @@ async function json<T>(ruta: string): Promise<T> {
   return r.json() as Promise<T>;
 }
 
-export const ESCENARIO_BASE = "r300-recta";
+export const ESCENARIO_BASE = "r300-recta-compartido";
 
 function memo<T>(cache: Map<string, Promise<T>>, clave: string, crear: () => Promise<T>): Promise<T> {
   if (!cache.has(clave)) {
