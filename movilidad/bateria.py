@@ -28,6 +28,14 @@ Variantes de la cola compartida (T111), con los mismos puntos de carga y la mism
   El resto espera por orden de llegada. En `sesiones` cada tramo vale una potencia nominal
   tomada por la estación (unidad -1), para que las curvas de potencia sigan cuadrando.
 
+Carga en las horas baratas (T137):
+
+- `compartidos_ventanas`: la cola de `compartidos`, pero los cargadores solo dan potencia dentro
+  de `ventanas` (por ejemplo, las horas más baratas de cada día, que se conocen la víspera). Si
+  al llegar o salir un patinete la estación se queda con menos de `listos_min` unidades listas
+  (carga ≥ `listo_pct`), las que están en un cargador siguen cargando fuera de las ventanas
+  hasta llenarse o salir. Con todas las horas en las ventanas es igual que `compartidos`.
+
 Con `registrar_sesiones` se guardan los tramos en que cada unidad carga (para la curva de
 potencia) y, salvo en `anclaje`, la traza lleva los eventos `carga` y `corte` (empieza o deja
 de cargar sin moverse), para que la web reconstruya la batería de cada patinete.
@@ -38,9 +46,10 @@ from dataclasses import dataclass
 
 import numpy as np
 
-COLAS = ("compartidos", "prioridad", "prioridad_interrumpe", "reparto")  # Cargadores limitados.
+COLAS = ("compartidos", "prioridad", "prioridad_interrumpe", "reparto", "compartidos_ventanas")  # Cargadores limitados.
 POLITICAS = ("anclaje", "umbral", "sol", "sol_reserva") + COLAS
 SOLARES = ("sol", "sol_reserva")
+CON_VENTANAS = SOLARES + ("compartidos_ventanas",)
 
 
 @dataclass(frozen=True)
@@ -73,7 +82,7 @@ class FlotaElectrica:
             raise ValueError("Parámetros de batería o consumos por viaje inválidos.")
         if carga.politica not in POLITICAS:
             raise ValueError(f"Política de carga desconocida: {carga.politica}")
-        if carga.politica in SOLARES and not len(carga.ventanas):
+        if carga.politica in CON_VENTANAS and not len(carga.ventanas):
             raise ValueError(f"La política «{carga.politica}» necesita las ventanas de sol.")
         if carga.listos_min < 0 or not 0 <= carga.listo_pct <= 100 or not carga.espera_max_s > 0:
             raise ValueError("Reserva de patinetes listos inválida.")
@@ -103,6 +112,8 @@ class FlotaElectrica:
         self.listos_min, self.listo = carga.listos_min, self.capacidad * carga.listo_pct / 100
         self.espera_max = carga.espera_max_s
         self.forzada = np.full(n, np.inf)
+        # `compartidos_ventanas`: unidades que cargan también fuera de las ventanas.
+        self.continua = np.zeros(n, dtype=bool)
         # `compartidos`: unidades cargando (y desde cuándo) y en cola, por estación.
         self.cargadores = None if carga.cargadores is None else np.asarray(carga.cargadores, int)
         self.activos = [dict() for _ in stock]
@@ -125,8 +136,30 @@ class FlotaElectrica:
             self.traza.append((unidad, t, estacion, evento, energia))
 
     def sesion(self, unidad, estacion, a, b):
-        if self.sesiones is not None and b > a:
+        if self.sesiones is None or b <= a:
+            return
+        if self.politica != "compartidos_ventanas" or self.continua[unidad]:
             self.sesiones.append((unidad, estacion, a, b))
+            return
+        # Solo cuentan los tramos dentro de las ventanas, que es cuando el cargador da potencia.
+        k = np.searchsorted(self.v_fin, a, side="right")
+        while k < len(self.v_ini) and self.v_ini[k] < b:
+            x, y = max(a, self.v_ini[k]), min(b, self.v_fin[k])
+            if y > x:
+                self.sesiones.append((unidad, estacion, x, y))
+            k += 1
+
+    def carga_entre(self, unidad, a, b):
+        """Segundos con potencia entre a y b de una unidad que ocupa un cargador."""
+        if self.politica != "compartidos_ventanas" or self.continua[unidad]:
+            return b - a
+        return self.sol_hasta(b) - self.sol_hasta(a)
+
+    def fin_carga(self, unidad, a, segundos):
+        """Instante en que una unidad que ocupa un cargador desde a acumula `segundos` de carga."""
+        if self.politica != "compartidos_ventanas" or self.continua[unidad]:
+            return a + segundos
+        return self.instante_sol(self.sol_hasta(a), segundos)
 
     # --- Ventanas de sol -------------------------------------------------------------------
     def sol_hasta(self, t):
@@ -156,11 +189,13 @@ class FlotaElectrica:
             return
         activos, cola = self.activos[estacion], self.cola[estacion]
         while activos:
-            u, inicio = min(activos.items(), key=lambda x: (x[1] + (self.capacidad - self.energia[x[0]]) / self.wh_por_s, x[0]))
-            fin = inicio + (self.capacidad - self.energia[u]) / self.wh_por_s
+            u, inicio = min(activos.items(), key=lambda x: (
+                self.fin_carga(x[0], x[1], (self.capacidad - self.energia[x[0]]) / self.wh_por_s), x[0]))
+            fin = self.fin_carga(u, inicio, (self.capacidad - self.energia[u]) / self.wh_por_s)
             if fin > t:
                 return
             self.sesion(u, estacion, inicio, fin)
+            self.continua[u] = False
             self.recargada += self.capacidad - self.energia[u]
             self.energia[u] = self.capacidad
             self.desde[u] = int(np.ceil(fin))
@@ -251,7 +286,7 @@ class FlotaElectrica:
         if self.politica == "reparto":
             return self.energia[unidad]
         inicio = self.activos[s].get(unidad)
-        return e if inicio is None else min(self.capacidad, self.energia[unidad] + (t - inicio) * self.wh_por_s)
+        return e if inicio is None else min(self.capacidad, self.energia[unidad] + self.carga_entre(unidad, inicio, t) * self.wh_por_s)
 
     def cerrar_estancia(self, unidad, estacion, t):
         """Tramos de carga de la estancia que acaba en t (salvo `compartidos`, que los apunta al vuelo)."""
@@ -298,6 +333,25 @@ class FlotaElectrica:
             if n + 1e-9 < self.listo and self.inicio_forzado(u) > t:
                 self.forzada[u] = t
                 faltan -= 1
+
+    def revisar_cola(self, estacion, t):
+        """`compartidos_ventanas`: con menos de `listos_min` unidades listas, los cargadores no esperan a la ventana."""
+        if self.politica != "compartidos_ventanas" or self.listos_min == 0 or self.wh_por_s == 0:
+            return
+        listas = sum(self.nivel(u, t) + 1e-9 >= self.listo for u in self.unidades[estacion])
+        if listas >= self.listos_min:
+            return
+        for u, inicio in list(self.activos[estacion].items()):
+            if self.continua[u]:
+                continue
+            nivel = self.nivel(u, t)
+            if u not in self.activos[estacion]:
+                continue
+            self.sesion(u, estacion, inicio, t)
+            self.recargada += nivel - self.energia[u]
+            self.energia[u] = nivel
+            self.activos[estacion][u] = t
+            self.continua[u] = True
 
     def cerrar_estancia_reserva(self, unidad, estacion, t, e, a, falta):
         """Tramos de carga de `sol_reserva`: ventanas de sol hasta el forzado y continuo después."""
@@ -355,6 +409,7 @@ class FlotaElectrica:
             inicio = self.activos[estacion].pop(unidad, None)
             if inicio is not None:
                 self.sesion(unidad, estacion, inicio, t)
+                self.continua[unidad] = False
                 if self.cola[estacion]:
                     self.empezar(self.siguiente(estacion), estacion, t)
             elif unidad in self.cola[estacion]:
@@ -362,6 +417,7 @@ class FlotaElectrica:
         self.recargada += nivel - self.energia[unidad]
         self.energia[unidad] = nivel
         self.unidades[estacion].remove(unidad)
+        self.revisar_cola(estacion, t)
         if self.politica == "sol_reserva":
             self.forzada[unidad] = np.inf
             self.revisar(estacion, t)
@@ -401,6 +457,7 @@ class FlotaElectrica:
                 self.empezar(unidad, estacion, t)
             elif self.politica != "prioridad_interrumpe" or not self.interrumpir(unidad, estacion, t):
                 self.cola[estacion].append(unidad)
+            self.revisar_cola(estacion, t)
 
     def mover(self, origen, destino, t):
         self.actualizar(origen, t)

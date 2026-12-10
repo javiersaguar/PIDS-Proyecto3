@@ -1091,6 +1091,14 @@ Al precio medio del mercado de 2025, \cifra{venta_pun}~€/MWh \cite{gme2026}, s
 \cifra{venta_pun_saldo}~€ al año entre todas, y esa media es una cota alta, porque en las horas
 de sol el precio suele ser más bajo (anexo~\ref{anx:venta}).
 
+\textbf{¿Y cargando en las horas baratas?} El precio de la luz cambia cada hora. Se ha probado
+que los cargadores solo den potencia en las \cifra{hb_horas} horas más baratas de cada día, con
+los mismos cargadores y una reserva de patinetes listos. Así cae el \cifra{hb_en_ventana}\pc{} de
+la carga en esas horas y no se pierde ningún viaje por batería, pero el ahorro es de
+\cifra{hb_ahorro_eur}~€ al año, el \cifra{hb_ahorro_pct}\pc{} de la luz, por debajo del
+\cifra{hb_criterio}\pc{} fijado antes de simular, y la batería mínima baja al
+\cifra{hb_soc_min}\pc{}. Se mantiene la carga al llegar (anexo~\ref{anx:horas-baratas}).
+
 \textbf{Decisión.} Todas las estaciones se conectan a la red eléctrica, salvo la de
 Via del Colosseo, que lleva el panel y la batería porque lo pide el enunciado. El
 anexo~\ref{anx:solar-red} recoge el mapa de sombras, la comparación con PVGIS y el precio de la
@@ -1369,6 +1377,7 @@ para que el óptimo no quede en el borde.
     Versión cerca de la rentabilidad & \nb{movilidad/rentabilidad.py} \\
     Frecuencia del rebalanceo & \nb{movilidad/rebalanceo_frecuencia.py} \\
     Venta del excedente fotovoltaico & \nb{estacion_recarga/venta_excedentes.py} \\
+    Carga en las horas baratas & \nb{estacion_recarga/horas_baratas.py} y \nb{movilidad/bateria.py} \\
     \bottomrule
   \end{tabularx}
 \end{table}
@@ -2684,5 +2693,94 @@ precio garantizado y \cifra{venta_col_pun_eur}~€ al PUN medio; con poco sol vi
 conectarla a la red, que es justo lo que su diseño evita. Son ingresos del orden del coste anual de
 un solo panel (\cifra{paneles_coste_anual}~€), así que solo merecería la pena si la acometida ya
 existiera.
+
+\clearpage
+\section{Carga en las horas más baratas}\label{anx:horas-baratas}
+El diseño carga cada patinete en cuanto llega, con un cargador compartido por estación
+(apartado~\ref{sec:recarga}). La luz no cuesta lo mismo a todas horas, así que se estudia otra
+forma de cargar, en la que los cargadores solo dan potencia en las horas más baratas de cada día.
+
+\textbf{Criterio, fijado antes de simular.} Se adopta si cada mes atiende al menos el 95\pc{} de
+los viajes cubiertos, sin rechazos por batería y sin bajar de la reserva, y además rebaja al
+menos un \cifra{hb_criterio}\pc{} el coste anual de la luz, descontando los cargadores que haya
+que añadir. Ese coste es de \cifra{hb_coste_tarifa}~€ al año con la tarifa del
+apartado~\ref{sec:recarga}.
+
+\textbf{Precios.} Se usa el PUN Index GME de cada hora de \cifra{hb_anio}, que es lo que paga un
+consumidor italiano por la energía, y como sensibilidad el de 2021 y el precio de la zona
+Centro-Sur, la de Roma \cite{gmemgp}. Los precios del mercado diario se publican la víspera, así
+que las horas baratas de cada día se conocen de antemano. Solo cambia con la hora la parte de
+energía; peajes, cargas e impuestos son iguales a cualquier hora y no cuentan en la comparación.
+Cada mes de \cifra{hb_anio} se aplica a los 28 días de febrero simulados, empezando en lunes para
+conservar el día de la semana, y se escala a los días del mes.
+
+\textbf{Política.} Es la cola por orden de llegada, pero el cargador solo da potencia dentro de
+las horas baratas. Si una estación se queda con menos de dos patinetes con al menos la mitad de
+batería, el que ocupa el cargador sigue cargando fuera de ellas, como la reserva del
+anexo~\ref{anx:consumo-recarga}. Con todas las horas dentro, el simulador da exactamente lo mismo
+que la cola actual.
+
+\textbf{Techo del ahorro.} Antes de simular la política se calcula lo máximo que se podría
+ahorrar. Con los mismos cargadores y conociendo de antemano cuándo llega y sale cada patinete,
+una optimización lineal reparte la energía de cada estancia en sus horas más baratas, y el ahorro
+sería de \cifra{hb_cota_est_eur}~€ al año, el \cifra{hb_cota_est_pct}\pc{}. Sin mirar si el patinete
+está anclado sube a \cifra{hb_cota_carg_eur}~€ (\cifra{hb_cota_carg_pct}\pc{}), y comprando toda la
+energía de cada día en su hora más barata, con cargadores sin límite, a \cifra{hb_cota_dia_eur}~€
+(\cifra{hb_cota_dia_pct}\pc{}). La primera cota supone que cada patinete sale con la misma batería
+que hoy; la política puede dejar parte de la carga para la estancia siguiente.
+
+\begin{table}[!htb]
+  \centering\footnotesize
+  \caption[Carga en las horas más baratas]{Carga en las horas más baratas de cada día con el PUN
+  de \cifra{hb_anio}. Atendidos, rechazos por batería y batería mínima son los del peor mes. El
+  precio es el medio de la energía cargada y el ahorro, el de la luz al año frente a cargar al
+  llegar. Salvo que se indique otra, la reserva es de dos patinetes listos.}\label{tab:horas-baratas}
+  \begin{tabular}{@{}rlrrrrrrrr@{}}
+    \toprule
+    Horas & Cargadores & Total & \makecell{Atendidos\\(\%)} & Rechazos & \makecell{Batería\\mín. (\%)}
+    & \makecell{En horas\\baratas (\%)} & €/MWh & \makecell{Ahorro\\(€/año)} & \makecell{Ahorro\\(\%)} \\
+    \midrule
+    \input{generado/tabla_horas_baratas}
+  \end{tabular}
+\end{table}
+
+\begin{figure}[!htb]
+  \centering
+  \graficaajustada{.95}{5cm}{T137_horas_baratas}
+  \caption[Precio y carga por hora del día]{Precio medio del PUN por hora del día en
+  \cifra{hb_anio} y carga media de toda la red al llegar y en las \cifra{hb_horas} horas más
+  baratas.}\label{fig:horas-baratas}
+\end{figure}
+
+\textbf{Resultados.}
+\begin{itemize}
+  \item Las horas más baratas son las de mediodía, cuando produce la fotovoltaica, y las de
+        madrugada. La carga, que ahora se concentra por la tarde, cuando la luz es más cara, pasa
+        a esas horas (figura~\ref{fig:horas-baratas}).
+  \item Con \cifra{hb_horas} horas y un cargador por estación, el \cifra{hb_en_ventana}\pc{} de la
+        carga cae en las horas baratas y la energía sale a \cifra{hb_precio}~€/MWh en lugar de
+        \cifra{hb_precio_actual}. Se ahorran \cifra{hb_ahorro_eur}~€ al año, el
+        \cifra{hb_ahorro_pct}\pc{} de la luz, sin ningún cargador más y sin rechazos por batería.
+  \item Menos horas ahorran algo más, pero aparecen rechazos por batería. Un segundo cargador por
+        estación cambia poco el ahorro, porque lo que limita es cuándo están anclados los patinetes.
+        El mayor ahorro que respeta el servicio es del \cifra{hb_mejor_pct}\pc{}, con una reserva de
+        un solo patinete listo (tabla~\ref{tab:horas-baratas}).
+  \item Con los precios de 2021 el ahorro es del \cifra{hb_anio_pct}\pc{}, con \cifra{hb_anio_rech}
+        rechazo por batería en el peor mes, y con los de la zona Centro-Sur, del
+        \cifra{hb_zona_pct}\pc{}.
+  \item El margen de batería se estrecha. La batería mínima baja del \cifra{hb_soc_actual}\pc{} al
+        \cifra{hb_soc_min}\pc{}, justo la reserva, y al acabar el mes quedan hasta \cifra{hb_pend}~kWh
+        por cargar, frente a \cifra{hb_pend_actual}~kWh ahora.
+  \item Cada estación sigue pidiendo como mucho la potencia de un cargador, pero al cargar todas a
+        la vez la suma de la red sube de \cifra{hb_pico_actual} a \cifra{hb_pico}~kW.
+\end{itemize}
+
+\textbf{Decisión.} Ningún caso llega al \cifra{hb_criterio}\pc{}, ni siquiera el techo calculado con
+los mismos cargadores. Solo lo alcanza la cota más holgada, que no es realizable porque pide
+cargadores sin límite y todos los patinetes anclados en la hora más barata del día. Se mantiene la
+carga al llegar. Cargar en las horas baratas es una
+mejora que no pide equipo nuevo, solo un programa horario en los cargadores, y podría aplicarse
+si el operador acepta un margen de batería menor. Los resultados completos están en la
+\href{https://github.com/javiersaguar/PIDS-Proyecto3/blob/main/resultados/tablas/estacion_recarga/T137_casos.csv}{tabla de casos}.
 
 \end{document}

@@ -204,3 +204,16 @@ solar_red_anual:
   # Usar FV si el ahorro de electricidad cubre el coste incremental anualizado.
   criterio: ahorro_eur_anio_gte_coste_anualizado
   incluir_excedente_como_ingreso: false
+
+horas_baratas:  # T135–T137. Criterio y parámetros fijados antes de simular.
+  ahorro_min_pct: 10  # Sobre el coste anual de la luz con la tarifa de T105, descontando los cargadores de más.
+  anio_precios: 2025  # PUN Index GME horario, el mismo año que T129.
+  anio_sensibilidad: 2021  # Año de los datos de movilidad.
+  zona: PUN  # Lo que paga un consumidor italiano en la parte de energía.
+  zona_sensibilidad: CSUD  # Zona de mercado de Roma.
+  horas: [4, 6, 8, 12]  # Horas más baratas de cada día en las que dan potencia los cargadores.
+  horas_central: 8
+  cargadores_por_estacion: [1, 2]
+  listos_min: 2  # Igual que la reserva de T56.
+  listos_min_sensibilidad: [0, 1, 3]
+  listo_pct: 50

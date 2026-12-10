@@ -344,3 +344,34 @@ enunciado. Se instala fotovoltaica si el ahorro de electricidad cubre el coste
 incremental anualizado de T59. Los excedentes se valoran a cero. La salida incluye
 la mejor opción con placas aunque quede por debajo del umbral, los escenarios de carga
 eléctrica de T105, resultados mensuales, mapa de sombras y comparación coste–autonomía.
+
+## T135–T137 · Carga en las horas más baratas
+
+El [módulo de horas baratas](horas_baratas.py) prueba la política `compartidos_ventanas` de
+`movilidad/bateria.py`: la cola de T105, pero los cargadores solo dan potencia en las k horas
+más baratas de cada día. Si la estación se queda con menos de `listos_min` patinetes listos, el
+que ocupa el cargador sigue cargando fuera de ellas. El criterio de adopción y los parámetros se
+fijaron antes de simular en el bloque `horas_baratas` de la [configuración](config.yaml): mismo
+servicio cada mes y al menos un 10 % menos de coste anual de la luz.
+
+Los precios son el PUN Index GME horario de 2025, con 2021 y la zona Centro-Sur como
+sensibilidad, de los ficheros anuales del Mercato del Giorno Prima
+(`python estacion_recarga/horas_baratas.py descargar`). Fonte: Gestore dei Mercati Energetici
+S.p.A. Sus condiciones solo permiten un uso no comercial y no se redistribuyen; en
+`datos/externos/gme/` se versionan las fichas con la URL y la huella. Solo la parte de energía
+cambia con la hora, así que el ahorro se mide con ella. Cada mes se aplica a los 28 días de
+febrero simulados, empezando en lunes.
+
+| Caso (PUN 2025) | Cargadores | En horas baratas | €/MWh | Ahorro al año | Rechazos (peor mes) | Batería mínima |
+|---|---:|---:|---:|---:|---:|---:|
+| Al llegar (diseño) | 128 | — | 121,3 | — | 0 | 35,2 % |
+| 8 h baratas, 1 por estación | 128 | 87,9 % | 100,2 | 156 € (5,3 %) | 0 | 20,0 % |
+| 6 h baratas, 1 por estación | 128 | 85,1 % | 96,6 | 182 € (6,2 %) | 1 | 20,0 % |
+| 8 h baratas, reserva de 1 | 128 | 99,3 % | 95,9 | 187 € (6,4 %) | 0 | 20,0 % |
+
+El techo con los mismos cargadores y las estancias de la simulación base (T136, optimización
+lineal por estación) es de 161 € al año, un 5,5 %. Ningún caso llega al 10 %, así que se mantiene
+la carga al llegar. Salidas: `T136_cota.csv`, `T137_casos.csv`, `T137_mensual.csv`,
+`T137_perfil_hora.csv`, `T137_resumen.csv` y la figura `T137_horas_baratas`. Las
+[pruebas](test_horas_baratas.py) comprueban las ventanas y el calendario, y las de
+[políticas de carga](test_politicas_carga.py), la nueva cola con ventanas y reserva.

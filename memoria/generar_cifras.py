@@ -1379,6 +1379,27 @@ def cifras() -> dict[str, str]:
         "venta_col_pun_eur": num(colv.at["referencia", "ingreso_pun_2025_eur"]),
         "venta_col_baja_min_eur": num(colv.at["baja", "ingreso_minimo_gse_eur"]),
     }
+
+    # Carga en las horas más baratas (T135–T137).
+    hb = indicadores("estacion_recarga/T137_resumen.csv")
+    hc = leer("estacion_recarga/T137_casos.csv").set_index("caso")
+    k = int(hb["horas_central"])
+    c |= {
+        "hb_criterio": num(hb["criterio_ahorro_min_pct"]), "hb_anio": num(hb["anio_precios"]).replace("\\,", ""),
+        "hb_coste_tarifa": num(hb["coste_tarifa_eur_anio"]), "hb_precio_actual": num(hb["precio_actual"]),
+        "hb_cota_est_eur": num(hb["cota_estancias_eur"]), "hb_cota_est_pct": num(hb["cota_estancias_pct"], 1),
+        "hb_cota_carg_eur": num(hb["cota_cargador_eur"]), "hb_cota_carg_pct": num(hb["cota_cargador_pct"], 1),
+        "hb_cota_dia_eur": num(hb["cota_dia_eur"]), "hb_cota_dia_pct": num(hb["cota_dia_pct"], 1),
+        "hb_horas": num(k), "hb_en_ventana": num(hb["central_en_ventana_pct"]),
+        "hb_precio": num(hb["central_precio"]), "hb_ahorro_eur": num(hb["central_ahorro_eur"]),
+        "hb_ahorro_pct": num(hb["central_ahorro_pct"], 1), "hb_soc_min": num(hb["central_soc_min_pct"]),
+        "hb_soc_actual": num(hb["actual_soc_min_pct"]), "hb_pend": num(hb["central_pendiente_max_kwh"]),
+        "hb_pend_actual": num(hb["actual_pendiente_max_kwh"], 1), "hb_pico": num(hb["central_pico_kw"], 1),
+        "hb_pico_actual": num(hb["actual_pico_kw"], 1), "hb_mejor_pct": num(hb["mejor_ahorro_pct"], 1),
+        "hb_anio_pct": num(hc.at[f"{k}h_1c_anio", "ahorro_pct"], 1),
+        "hb_zona_pct": num(hc.at[f"{k}h_1c_zona", "ahorro_pct"], 1),
+        "hb_anio_rech": num(hc.at[f"{k}h_1c_anio", "rechazos_max"]),
+    }
     return c
 
 
@@ -1646,6 +1667,26 @@ def tabla_venta() -> dict[str, str]:
     return {"tabla_venta": "\n".join(filas) + FIN_TABLA}
 
 
+def tabla_horas_baratas() -> dict[str, str]:
+    """Casos de la carga en las horas más baratas con los precios centrales (T137)."""
+    t = leer("estacion_recarga/T137_casos.csv").query("precios == 'central'")
+    filas = []
+    for r in t.itertuples():
+        if r.caso == "actual":
+            nombre, horas = "Al llegar (diseño actual)", "--"
+        else:
+            partes = r.caso.split("_")
+            horas = partes[0].removesuffix("h")
+            nombre = f"{partes[1].removesuffix('c')} por estación"
+            if len(partes) > 2:
+                nombre += f", reserva de {partes[2].removeprefix('listos')}"
+        filas.append(" & ".join([
+            horas, nombre, num(r.cargadores), num(r.atendidos_min_pct, 2), num(r.rechazos_max), num(r.soc_min_pct, 1),
+            "--" if r.caso == "actual" else num(r.en_ventana_pct), num(r.precio_pagado),
+            "--" if r.caso == "actual" else num(r.ahorro_eur_anio), "--" if r.caso == "actual" else num(r.ahorro_pct, 1)]) + r" \\")
+    return {"tabla_horas_baratas": "\n".join(filas) + FIN_TABLA}
+
+
 POLITICAS_CARGA = {
     "compartidos": "Cola por orden de llegada", "prioridad": "Prioridad sin interrumpir",
     "prioridad_interrumpe": "Prioridad que interrumpe", "reparto_2": "Reparto entre 2",
@@ -1696,7 +1737,7 @@ def main() -> None:
     (SALIDA / "tabla_stock_dia.tex").write_text(cabecera + tabla_stock_dia(), encoding="utf-8", newline="\n")
     (SALIDA / "tabla_alternativas.tex").write_text(cabecera + tabla_alternativas(), encoding="utf-8", newline="\n")
     for nombre, contenido in (tablas_anexo_solar() | tablas_politicas_carga() | tablas_coste_sistema()
-                             | tablas_rentabilidad() | tablas_frecuencia() | tabla_venta()).items():
+                             | tablas_rentabilidad() | tablas_frecuencia() | tabla_venta() | tabla_horas_baratas()).items():
         (SALIDA / f"{nombre}.tex").write_text(cabecera + contenido, encoding="utf-8", newline="\n")
     print(f"Cifras y tablas escritas en {SALIDA}")
 

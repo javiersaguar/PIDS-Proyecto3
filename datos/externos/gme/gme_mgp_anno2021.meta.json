@@ -1,0 +1,9 @@
+{
+ "fuente": "Gestore dei Mercati Energetici, MGP, dati storici annuali (prezzi orari)",
+ "url": "https://www.mercatoelettrico.org/it-it/Home/Esiti/Elettricita/MGP/Statistiche/DatiStorici/moduleId/10874/controller/GmeDatiStoriciItem/action/DownloadFile?fileName=Anno2021.zip",
+ "fichero": "gme_mgp_anno2021.zip",
+ "licencia": "Condizioni generali di utilizzo del sito www.mercatoelettrico.org: uso informativo y no comercial, citando «Fonte: Gestore dei Mercati Energetici S.p.A.». No se redistribuye el fichero.",
+ "fecha_descarga_utc": "2026-12-10T17:33:10+00:00",
+ "sha256": "8331fd8deff42eb965ecd2f651774a6c8be146f5c7e46ecf45b601254451b83f",
+ "uso": "T135–T137 (estacion_recarga/horas_baratas.py)"
+}
