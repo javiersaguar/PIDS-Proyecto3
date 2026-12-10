@@ -49,6 +49,7 @@ El reparto y la revisión cruzada de cada bloque están en [PLAN.md, sección 10
 | Web con el diseño final de la carga | T132 | Javier |
 | Presentación más animada en los dos sentidos | T133–T134 | Javier |
 | Carga en las horas baratas de la red | T135–T138 | Javier |
+| Venta del excedente con los precios horarios del GME | T139 | Alejandro |
 
 ## Fase 0. Datos: puesta en marcha, limpieza y exploración (hasta el 23/11)
 
@@ -267,3 +268,4 @@ estrategias de carga y flotas menores, y la interfaz del mapa se rehace. Detalle
 | T136 | Calcular el ahorro máximo de cargar en las horas baratas conociendo de antemano llegadas y salidas, por estación y con el cargador compartido | E | Javier | hecha | [Cota](../resultados/tablas/estacion_recarga/T136_cota.csv) · 5,5 % con los mismos cargadores |
 | T137 | Simular un cargador compartido que solo carga en las horas baratas del día con reserva de patinetes listos, en los escenarios de T105 | E | Javier | hecha | [Política](../movilidad/bateria.py) `compartidos_ventanas` · [Casos](../resultados/tablas/estacion_recarga/T137_casos.csv) |
 | T138 | Decidir con el criterio de T135 y, si se cumple, llevar la carga en horas baratas al modelo principal; si no, documentarla como alternativa | E | Javier | hecha | No cumple: 5,3 % de ahorro con 8 h, se mantiene la carga al llegar · [Script](../estacion_recarga/horas_baratas.py) · [Memoria](../memoria/G05-P3.pdf), anexo «Carga en las horas más baratas» |
+| T139 | Valorar la venta del excedente fotovoltaico con el precio oficial de cada hora de 2025 en la zona de Roma, en vez de la media del año, y repetir T129 | E | Alejandro | hecha | [Memoria](../memoria/G05-P3.pdf), apartados 6.3 y 7.2 y anexo K · [Código](../estacion_recarga/venta_excedentes.py) · [Precio por mes](../resultados/tablas/estacion_recarga/T139_precio_sol.csv) · [Precio por hora](../resultados/tablas/estacion_recarga/T139_precio_hora.csv) · [Resumen](../resultados/tablas/estacion_recarga/T129_resumen.csv) · [Fuente](../datos/externos/gme/gme_mgp_anno2025.meta.json) · Con los precios horarios del GME de la zona Centro-Sur, ponderados con la producción de un panel en Roma, la energía vendida con sol cobra 97,58 €/MWh, un 16 % menos que el PUN medio (115,94). A ese precio se pagan 58 módulos sin batería en 26 de las 40 estaciones con sitio, que ganan 556 € al año entre todas (1 255 € con la media). La venta queda como alternativa para maximizar el beneficio y la red no cambia; Via del Colosseo ingresaría 50 € al año si se conectara |

@@ -1359,6 +1359,7 @@ def cifras() -> dict[str, str]:
     ev = leer("estacion_recarga/T129_estaciones.csv").precio_equilibrio_eur_mwh
     cv = leer("estacion_recarga/T129_cota.csv").precio_equilibrio_eur_mwh
     colv = leer("estacion_recarga/T129_colosseo.csv").set_index("produccion")
+    ps = leer("estacion_recarga/T139_precio_sol.csv").set_index("mes")
     c |= {
         "venta_minimo": num(precios["minimo_gse"], 1), "venta_pun": num(precios["pun_2025"], 2),
         "venta_sitio": num(rv.at["minimo_gse", "estaciones_con_sitio"]),
@@ -1378,6 +1379,17 @@ def cifras() -> dict[str, str]:
         "venta_col_min_eur": num(colv.at["referencia", "ingreso_minimo_gse_eur"]),
         "venta_col_pun_eur": num(colv.at["referencia", "ingreso_pun_2025_eur"]),
         "venta_col_baja_min_eur": num(colv.at["baja", "ingreso_minimo_gse_eur"]),
+        "venta_cap": num(precios["captado_2025"], 2),
+        "venta_cap_menos_pct": num(100 * (1 - precios["captado_2025"] / precios["pun_2025"])),
+        "venta_cap_estaciones": num(rv.at["captado_2025", "estaciones_con_paneles"]),
+        "venta_cap_modulos": num(rv.at["captado_2025", "modulos"]),
+        "venta_cap_mwh": num(rv.at["captado_2025", "vendido_kwh"] / 1e3, 1),
+        "venta_cap_ingreso": num(rv.at["captado_2025", "venta_eur"]),
+        "venta_cap_saldo": num(rv.at["captado_2025", "saldo_eur"]),
+        "venta_col_cap_eur": num(colv.at["referencia", "ingreso_captado_2025_eur"]),
+        "venta_zona_media": num(ps.at[0, "zona_media_eur_mwh"], 2),
+        "venta_cap_mayo": num(ps.at[5, "zona_captado_eur_mwh"]),
+        "venta_media_mayo": num(ps.at[5, "zona_media_eur_mwh"]),
     }
 
     # Carga en las horas más baratas (T135–T137).
@@ -1625,7 +1637,7 @@ def tablas_rentabilidad() -> dict[str, str]:
 VERSIONES_FRECUENCIA = {"diario": "Cada noche, red adoptada", "semanal_red_adoptada": "Semanal, red adoptada",
                         "semanal_rediseno": "Semanal, rediseño"}
 PRECIOS_VENTA = {"sin_venta": "Sin venta (T109 y T117)", "minimo_gse": "Mínimo garantizado del GSE, 2026",
-                 "pun_2025": "PUN medio de 2025"}
+                 "captado_2025": "Precio con sol, Centro-Sur 2025", "pun_2025": "PUN medio de 2025"}
 
 
 def tablas_frecuencia() -> dict[str, str]:
@@ -1660,7 +1672,7 @@ def tabla_venta() -> dict[str, str]:
     filas = []
     for clave, etiqueta in PRECIOS_VENTA.items():
         r = rv.loc[clave]
-        precio = "--" if clave == "sin_venta" else num(r.eur_mwh, 2 if clave == "pun_2025" else 1)
+        precio = "--" if clave == "sin_venta" else num(r.eur_mwh, 1 if clave == "minimo_gse" else 2)
         filas.append(" & ".join([
             etiqueta, precio, num(r.estaciones_con_paneles), num(r.modulos), num(r.vendido_kwh / 1e3, 1),
             num(r.venta_eur), num(r.saldo_eur), num(r.cota_compensan_de_128)]) + r" \\")

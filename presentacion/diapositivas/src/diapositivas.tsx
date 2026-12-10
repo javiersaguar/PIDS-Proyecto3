@@ -516,6 +516,12 @@ export const DIAPOSITIVAS: Diapositiva[] = [
               cambian la red y la flota.
             </p>
           </Aparece>
+          <Aparece retardo={1.5}>
+            <p className="nota">
+              Para sacar más beneficio, {c(d, "venta_cap_modulos")} módulos en {c(d, "venta_cap_estaciones")} estaciones conectadas venderían lo que sobra
+              al precio real de las horas de sol ({c(d, "venta_cap")}&nbsp;€/MWh en 2025) y ganarían {c(d, "venta_cap_saldo")}&nbsp;€ al año entre todas.
+            </p>
+          </Aparece>
         </div>
       );
     },
