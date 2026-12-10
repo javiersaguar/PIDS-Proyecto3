@@ -1146,10 +1146,15 @@ que dura \cifra{paneles_vida}. Para que compensara, la luz tendría que costar
 \textbf{¿Y vendiendo lo que sobra?} Los paneles vierten a la red la mayor parte de lo que
 producen. Al precio mínimo que garantiza el GSE, \cifra{venta_minimo}~€/MWh \cite{gse2026pmg},
 siguen sin pagarse en ninguna estación, porque harían falta al menos \cifra{venta_eq_min}~€/MWh.
-Al precio medio del mercado de 2025, \cifra{venta_pun}~€/MWh \cite{gme2026}, se pagarían en
-\cifra{venta_pun_estaciones} de las \cifra{venta_sitio} estaciones con sitio, pero ganarían
-\cifra{venta_pun_saldo}~€ al año entre todas, y esa media es una cota alta, porque en las horas
-de sol el precio suele ser más bajo (anexo~\ref{anx:venta}).
+Pero el GSE paga el precio de cada hora en la zona de Roma si vale más que ese mínimo. Con los
+precios oficiales de cada hora de 2025 \cite{gmemgp}, la energía vendida en las horas de sol
+habría cobrado de media \cifra{venta_cap}~€/MWh, un \cifra{venta_cap_menos_pct}\pc{} menos que la
+media del año, \cifra{venta_pun}~€/MWh \cite{gme2026}, porque a mediodía sobra energía solar y el
+precio baja. A ese precio real los paneles se pagan en \cifra{venta_cap_estaciones} de las
+\cifra{venta_sitio} estaciones con sitio, pero entre todas ganan solo \cifra{venta_cap_saldo}~€ al
+año (anexo~\ref{anx:venta}). Es tan poco que no cambia el balance del sistema, así que la decisión
+de abajo se mantiene. Ponerlos para vender queda como alternativa para quien busque el máximo
+beneficio (apartado~\ref{sec:alternativas}).
 
 \textbf{¿Y cargando en las horas baratas?} El precio de la luz cambia cada hora. Se ha probado
 que los cargadores solo den potencia en las \cifra{hb_horas} horas más baratas de cada día, con
@@ -1306,8 +1311,19 @@ pierden \cifra{frec_sem_perdidos} viajes al mes (del \cifra{frec_dia_pct}\pc{} a
 \cifra{frec_sem_pct}\pc{} de los cubiertos), y recuperarlos pide \cifra{frec_red_anclajes_mas}
 anclajes y \cifra{frec_red_flota_mas} patinetes más, que cuestan más de lo que se ahorra en
 furgonetas (anexo~\ref{anx:frecuencia}). Vender el excedente de los paneles al precio garantizado
-no hace rentable ninguna estación, y en Via del Colosseo daría unos \cifra{venta_col_min_eur}~€ al
-año a cambio de conectarla a la red (anexo~\ref{anx:venta}).
+no hace rentable ninguna estación. Al precio real de las horas de sol de 2025 sí lo hace en
+algunas, como se explica a continuación. En Via del Colosseo la venta daría unos
+\cifra{venta_col_cap_eur}~€ al año a cambio de conectarla a la red, que es justo lo que su
+diseño evita (anexo~\ref{anx:venta}).
+
+\textbf{Paneles para vender energía.} Si el operador quisiera sacar el máximo beneficio de la
+energía, podría poner \cifra{venta_cap_modulos} módulos sin batería en \cifra{venta_cap_estaciones}
+de las estaciones conectadas a la red y vender lo que no gasten. Con el precio de cada hora de 2025
+en la zona de Roma venderían \cifra{venta_cap_mwh}~MWh al año por \cifra{venta_cap_ingreso}~€.
+Sumando lo que dejan de comprar y restando lo que cuestan los paneles, ganarían
+\cifra{venta_cap_saldo}~€ al año entre todas (anexo~\ref{anx:venta}), frente a los
+\cifra{coste_anual_m}~millones al año que cuesta el sistema. \textbf{Es una alternativa para
+maximizar el beneficio, pero apenas lo mueve. La red y la conexión de las estaciones no cambian.}
 
 \textbf{Cubrir más viajes.} Si se aceptan 500~m andando, cubrir el 90\pc{} de los viajes en lugar
 del 84\pc{} necesita \cifra{alt_124_dk} estaciones, \cifra{alt_124_da} anclajes y
@@ -2696,9 +2712,18 @@ excedente de los paneles, porque los patinetes no devuelven energía a la red.
 \textbf{Precios.} En Italia, una instalación renovable de hasta 1~MW puede vender su energía al
 GSE con el \emph{Ritiro Dedicato}. En 2026 el GSE garantiza a la fotovoltaica un mínimo de
 \cifra{venta_minimo}~€/MWh hasta 1\,500\,000~kWh al año, y si los precios zonales de cada hora
-valen más, paga esos \cite{gse2026pmg}. Como referencia alta se toma la media de 2025 del PUN
-Index GME, \cifra{venta_pun}~€/MWh \cite{gme2026}. Es una cota, porque los paneles venden en las
-horas de sol, cuando el precio a menudo es más bajo. Los dos quedan muy por debajo de los
+valen más, paga esos \cite{gse2026pmg}. La media de 2025 del PUN Index GME, el precio de
+referencia de toda Italia, fue de \cifra{venta_pun}~€/MWh \cite{gme2026}. Pero los paneles solo
+venden en las horas de sol, y a mediodía hay tanta energía solar en el mercado que el precio baja.
+Por eso se calcula también el precio que habrían cobrado de verdad en 2025. Se toma el precio de
+cada hora de la zona Centro-Sur, la de Roma, publicado por el GME \cite{gmemgp}, y se hace la
+media dando a cada hora el peso de lo que produce en ella un panel sin sombra en Roma. Sale
+\cifra{venta_cap}~€/MWh, un \cifra{venta_cap_menos_pct}\pc{} menos que la media del año de esa zona
+(\cifra{venta_zona_media}~€/MWh). En mayo, por ejemplo, el mes costó de media
+\cifra{venta_media_mayo}~€/MWh y las horas de sol solo \cifra{venta_cap_mayo}. Como este precio vale
+más que el mínimo garantizado, es el que pagaría el GSE. El perfil del panel sirve como perfil de lo
+que se vende porque las estaciones conectadas venden casi todo lo que producen. Los tres precios
+quedan muy por debajo de los
 \cifra{paneles_tarifa}~€/kWh a los que se compra la luz, así que gastar la energía en la estación
 sigue valiendo más que venderla. No se descuenta la tarifa de gestión del GSE.
 
@@ -2707,7 +2732,8 @@ sigue valiendo más que venderla. No se descuenta la tarifa de gestión del GSE.
   \item En las \cifra{venta_sitio} estaciones donde caben paneles según el estudio automático se
         repite la elección del anexo~\ref{anx:solar-red}, con el balance horario y la sombra de cada
         una, sumando al ahorro lo que se cobra por el vertido. Se elige la opción con mayor saldo,
-        que puede ser no poner paneles. Sin venta se reproduce la elección original.
+        que puede ser no poner paneles. Sin venta se reproduce la elección original. Se repite
+        con cada uno de los tres precios.
   \item Para cada estación se calcula el precio de venta a partir del cual alguna opción con
         paneles se paga.
   \item En las \cifra{red_estaciones} estaciones se repite la cota de T117 con un panel sin sombra.
@@ -2734,7 +2760,7 @@ sigue valiendo más que venderla. No se descuenta la tarifa de gestión del GSE.
   \centering
   \graficaajustada{.8}{5cm}{T129_venta_excedentes}
   \caption[Precio de venta de equilibrio]{Precio de venta del excedente a partir del cual se paga
-  alguna opción con paneles en cada estación, ordenado. Las líneas discontinuas son los dos precios
+  alguna opción con paneles en cada estación, ordenado. Las líneas discontinuas son los tres precios
   de referencia.}\label{fig:venta}
 \end{figure}
 
@@ -2743,22 +2769,26 @@ sigue valiendo más que venderla. No se descuenta la tarifa de gestión del GSE.
   \item Al precio garantizado no se pagan paneles en ninguna estación. El precio de equilibrio va
         de \cifra{venta_eq_min} a \cifra{venta_eq_max}~€/MWh, con una mediana de
         \cifra{venta_eq_mediana} (figura~\ref{fig:venta}).
-  \item Al PUN medio de 2025 se pagarían \cifra{venta_pun_modulos} módulos en
-        \cifra{venta_pun_estaciones} estaciones, todos sin batería. Venderían
-        \cifra{venta_pun_mwh}~MWh al año por \cifra{venta_pun_ingreso}~€ y ganarían
-        \cifra{venta_pun_saldo}~€ al año entre todas, muy poco frente al coste del sistema.
+  \item Al precio real de las horas de sol se pagarían \cifra{venta_cap_modulos} módulos en
+        \cifra{venta_cap_estaciones} estaciones, todos sin batería. Venderían
+        \cifra{venta_cap_mwh}~MWh al año por \cifra{venta_cap_ingreso}~€ y ganarían
+        \cifra{venta_cap_saldo}~€ al año entre todas, muy poco frente al coste del sistema.
+  \item Al PUN medio de 2025, que es una cota alta, saldrían \cifra{venta_pun_modulos} módulos en
+        \cifra{venta_pun_estaciones} estaciones, con \cifra{venta_pun_saldo}~€ al año. Usar la media
+        del año en lugar del precio de las horas de sol más que duplica la ganancia.
   \item La cota sin sombra, que da por gastada en la estación toda la energía que pide con sol,
         deja \cifra{venta_cota_minimo} estaciones que podrían compensar al precio garantizado y todas
-        al PUN medio, porque ningún equilibrio pasa de \cifra{venta_cota_eq_max}~€/MWh. En las que
+        al precio con sol y al PUN medio, porque ningún equilibrio pasa de \cifra{venta_cota_eq_max}~€/MWh. En las que
         tienen sitio, el balance horario con sombras no confirma ninguna al precio garantizado.
-  \item Lo que decide es el precio medio de las horas de sol, entre los dos de referencia. Sin la
-        serie horaria del mercado de la zona de Roma no se puede cerrar, pero aun en el mejor caso
-        la venta no cambia el balance económico del sistema.
+  \item Lo que decide es el precio de las horas de sol. Con él la venta da algo de beneficio, pero
+        tan poco que no cambia el balance económico del sistema. Por eso queda como alternativa y
+        no como diseño. No se cuenta la tarifa de gestión del GSE, que lo reduciría un poco más.
 \end{itemize}
 
 \textbf{Via del Colosseo.} La estación solar vierte en un año unos \cifra{venta_col_kwh}~kWh, el
 \cifra{venta_col_pct}\pc{} de lo que produce. Venderlos daría \cifra{venta_col_min_eur}~€ al año al
-precio garantizado y \cifra{venta_col_pun_eur}~€ al PUN medio; con poco sol vierte
+precio garantizado, \cifra{venta_col_cap_eur}~€ al precio real de las horas de sol y
+\cifra{venta_col_pun_eur}~€ al PUN medio; con poco sol vierte
 \cifra{venta_col_baja_kwh}~kWh y daría \cifra{venta_col_baja_min_eur}~€. Para venderlos habría que
 conectarla a la red, que es justo lo que su diseño evita. Son ingresos del orden del coste anual de
 un solo panel (\cifra{paneles_coste_anual}~€), así que solo merecería la pena si la acometida ya
