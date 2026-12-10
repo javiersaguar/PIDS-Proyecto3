@@ -1482,17 +1482,22 @@ def cifras() -> dict[str, str]:
     c["red_sep_max"] = num(val("red_radio") * math.sqrt(3))
     pv_feb = val("rec_modulo_w") / 1000 * val("rec_feb_ac")
     dia_col = val("carga_colosseo_kwh") / 28
+    # Días de autonomía de la fórmula de los equipos aislados, N = C·DoD·η/E. La energía útil ya
+    # lleva la profundidad de descarga; η es el rendimiento de descarga del balance, √(ida y vuelta).
+    eta_desc = math.sqrt(rec["balance"]["rendimiento_ida_vuelta"])
     contraste = leer("estacion_recarga/T53_contraste.csv").set_index("serie").loc["pvgis_largo_plazo"]
+    sd_pct = 100 * contraste.feb_sd_entre_anos / contraste.feb_kwh_kwp
     c |= {
         "dim_pv_feb": num(pv_feb, 1), "dim_pv_veces": num(pv_feb / val("carga_colosseo_kwh")),
-        "dim_dia_kwh": num(dia_col, 2), "dim_dias_bat": num(val("rec_t55_bat_util") / dia_col),
-        "dim_dias_dic": num(val("rec_t58_dic") / dia_col),
+        "dim_dia_kwh": num(dia_col, 2), "dim_eta_desc": num(eta_desc, 2),
+        "dim_dias_bat": num(val("rec_t55_bat_util") * eta_desc / dia_col),
+        "dim_dias_dic": num(val("rec_t58_dic") * eta_desc / dia_col),
         "rec_pvgis_sd": num(contraste.feb_sd_entre_anos, 1),
-        "rec_pvgis_sd_pct": num(100 * contraste.feb_sd_entre_anos / contraste.feb_kwh_kwp, 1),
-        # El caso de poco sol es la producción de PVWatts por 0,6; se mide frente a la media de PVGIS.
+        "rec_pvgis_sd_pct": num(sd_pct, 1),
+        # El caso de poco sol quita un 40 % a la producción de PVWatts. Se compara con la variación
+        # relativa de un año a otro de PVGIS para no mezclar el nivel medio de las dos fuentes.
         "rec_baja_kwh": num(rec["diseno"]["produccion_baja"] * val("rec_feb_ac"), 1),
-        "rec_baja_sd": num((contraste.feb_kwh_kwp - rec["diseno"]["produccion_baja"] * val("rec_feb_ac"))
-                           / contraste.feb_sd_entre_anos, 1),
+        "rec_baja_sd": num(100 * (1 - rec["diseno"]["produccion_baja"]) / sd_pct, 1),
     }
     mg = leer("estacion_recarga/T139_mg1.csv").set_index("alcance")
     for clave, alcance in (("est", "estacion_mas_cola"), ("red", "red")):

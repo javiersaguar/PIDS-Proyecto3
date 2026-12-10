@@ -300,9 +300,10 @@ Los datos no lo cuentan todo. Para poder calcular se da por hecho lo siguiente.
   \item La demanda con estaciones es la observada sin ellas, sin modelar cuántos viajes se
         perderían por tener que andar.
   \item El rebalanceo (traslado de patinetes entre estaciones) es nocturno, con un máximo de
-        \cifra{rebalanceo_base} patinetes al día. Es una decisión del estudio. Cubre los
-        \cifra{rebalanceo_res8} patinetes al día que hace falta mover como mínimo
-        (apartado~\ref{sec:exploracion}), redondeados, y se prueba con \cifra{rebalanceo_sensibilidad}.
+        \cifra{rebalanceo_base} patinetes al día. Es una decisión del estudio. Sale de redondear los
+        \cifra{rebalanceo_res8} patinetes al día que habría que mover de media para devolver cada
+        zona a su estado inicial (apartado~\ref{sec:exploracion}), y se prueba con
+        \cifra{rebalanceo_sensibilidad}.
         No se ha encontrado una fuente publicada sobre cuántos patinetes lleva una furgoneta.
   \item Para que un viaje se realice hace falta un patinete en el origen y un anclaje libre en
         el destino. Si falta alguno, se busca otra estación dentro del radio de acceso.
@@ -329,7 +330,7 @@ La tabla~\ref{tab:parametros} reúne los valores con los que se calcula y de dó
     Radio de acceso & \cifra{red_radio}~m en línea recta & \cite{nacto2015,ttc2024} (apartado~\ref{sec:objetivo}) \\
     Factor de rodeo & \cifra{rodeo} & Mediana de distancia recorrida entre línea recta \\
     Velocidad a pie & \cifra{velocidad_pie}~m/s & \cite{bohannon2011} \\
-    Rebalanceo nocturno & \cifra{rebalanceo_base} patinetes por noche & Apartado~\ref{sec:exploracion} \\
+    Rebalanceo nocturno & \cifra{rebalanceo_base} patinetes por noche & Decisión del estudio (apartado~\ref{sec:exploracion}) \\
     \bottomrule
   \end{tabularx}
 \end{table}
@@ -452,7 +453,8 @@ como mínimo, para cubrir el \cifra{objetivo_pct}\pc{} de los viajes; el de \tex
 máxima} (MCLP), dónde poner un número fijo de estaciones para cubrir el mayor número de viajes; y la
 \textbf{$p$-mediana}, dónde ponerlas para que se ande lo menos posible. El programa de optimización
 (HiGHS) da la mejor red que encuentra y una cota inferior, un número de estaciones por debajo del
-cual está demostrado que no se puede. Con \cifra{red_radio}~m, el mínimo está entre
+cual está demostrado que no se puede. Con las estaciones en los centros de los hexágonos de
+resolución~9 y \cifra{red_radio}~m, el mínimo está entre
 \cifra{red_lscp_cota} y \cifra{red_lscp_factible} estaciones.
 
 \subsubsection{Selección de la red con separación mínima}\label{sec:solape}
@@ -598,9 +600,10 @@ estaban bien. La mitad se mueve menos de \cifra{acc_desplaz_mediana}~m y ninguna
 \cifra{acc_cub_antes} al \cifra{acc_cub_despues}\pc{}. Desde aquí, toda la memoria usa estas
 posiciones.
 
-\textbf{Comprobación con los edificios.} Tres estaciones caían bajo un tejado de OpenStreetMap;
-una es la cubierta de unas paradas de autobús y las otras dos se llevan a la calle más cercana,
-con \cifra{viv_atendidos_menos} viajes atendidos menos y el objetivo cumplido.
+\textbf{Comprobación con los edificios.} Tras el ajuste, \cifra{calle_dentro} estaciones seguían bajo un
+tejado de OpenStreetMap. Una está bajo la cubierta de unas paradas de autobús y las otras dos se
+llevan a la calle más cercana. Las cifras de la memoria se calculan con su posición anterior; con la
+nueva se atenderían \cifra{viv_atendidos_menos} viajes menos y se seguiría cumpliendo el objetivo.
 
 \subsection{Acceso a pie y variación en el mes}
 Quedan dos comprobaciones. La primera es si la red sigue sirviendo cuando se anda por las calles
@@ -970,8 +973,8 @@ electricidad se pierde en el cargador. Se supone que llega a la batería el 90\p
 \emph{rendimiento}). En cargadores de coche eléctrico se han medido pérdidas del 12 al 36\pc{}
 \cite{apostolaki2017}, así que puede ser optimista. Con un rendimiento de \cifra{par_eta_bajo}, la red
 tendría que dar un \cifra{par_eta_bajo_mas_pct}\pc{} más de energía y cada cargador pediría
-\cifra{par_p_red_bajo}~W en vez de \cifra{par_p_red}, un cambio que cubren los días difíciles del
-anexo~\ref{anx:consumo-recarga}.
+\cifra{par_p_red_bajo}~W en vez de \cifra{par_p_red}. Es menos que el 25\pc{} más de demanda con
+el que se prueba la estación autónoma (anexo~\ref{anx:consumo-recarga}).
 
 \textbf{La cuenta de la energía.} Los viajes atendidos gastan \cifra{consumo_sim_a}~kWh al día en
 las baterías. Dividiendo por el rendimiento, la red tiene que dar \cifra{consumo_sim_a} /
@@ -1018,7 +1021,7 @@ en vez de los \cifra{alt_pot_anclaje}~kW de poner un cargador en cada anclaje. Y
 comerciales que reparten la corriente entre anclajes \cite{sharingoscarga}. Frente a los
 \cifra{carga_feb_pico}~kW del pico de febrero, el factor de simultaneidad es \cifra{carga_feb_pico} /
 \cifra{alt_pot_estacion} = \cifra{simultaneidad}. Como en una línea que alimenta a muchos abonados, los
-cargadores no trabajan todos a la vez, y lo que hay que contratar en conjunto es el pico, no la suma.
+cargadores no trabajan todos a la vez, y lo que la red eléctrica ve en conjunto es el pico, no la suma.
 
 \textbf{Cómo se reparte el turno.} La simulación aplica en cada estación cinco reglas.
 \begin{enumerate}
@@ -1074,8 +1077,8 @@ $\rho=\lambda E[S]=$~\cifra{mg1_est_rho}, y la fórmula de Pollaczek-Khinchine d
        \approx \mbox{\cifra{mg1_est_wq}~min}, \]
 contando como cero a los que cargan al momento. La simulación da \cifra{mg1_est_sim}~min. En toda la
 red, con $\rho=$~\cifra{mg1_red_rho}, la fórmula da \cifra{mg1_red_wq}~min y la simulación
-\cifra{mg1_red_sim}. La fórmula espera algo más porque supone que todo patinete en cola acaba
-cargando, y en la simulación algunos se alquilan antes de que les toque. Las dos dicen lo mismo. Un
+\cifra{mg1_red_sim}. Una razón de que la fórmula espere algo más es que supone que todo patinete
+en cola acaba cargando, y en la simulación algunos se alquilan antes de que les toque. Las dos dicen lo mismo. Un
 cargador por estación trabaja lejos de la saturación y la espera media es de unos minutos.
 
 \subsection{Caso de diseño autónomo en Via del Colosseo}
@@ -1097,9 +1100,11 @@ febrero y \cifra{rec_anual}~kWh en un año. En la marquesina caben hasta \cifra{
 \cifra{carga_colosseo_kwh}~kWh que pide la estación. Energía sobra; lo que falta es tenerla cuando
 llegan los patinetes, por la tarde. La batería se dimensiona como la de un equipo aislado,
 $C = N\,E/(\mathrm{DoD}\cdot\eta)$, con $N$ los días de autonomía, $E$ la energía diaria, DoD la
-profundidad de descarga y $\eta$ el rendimiento. Con $E=$~\cifra{dim_dia_kwh}~kWh al día, los
-\cifra{rec_t55_bat_util}~kWh útiles del diseño dan unos \cifra{dim_dias_bat} días sin sol, y los
-\cifra{rec_t58_dic}~kWh que llega a necesitar en diciembre equivalen a unos \cifra{dim_dias_dic}.
+profundidad de descarga y $\eta$ el rendimiento de descarga. Con $E=$~\cifra{dim_dia_kwh}~kWh al
+día y $\eta=$~\cifra{dim_eta_desc}, el del balance horario de más abajo, los
+\cifra{rec_t55_bat_util}~kWh útiles del diseño, que ya descuentan la DoD, dan unos
+\cifra{dim_dias_bat} días sin sol, y los \cifra{rec_t58_dic}~kWh útiles que llega a usar en
+diciembre equivalen a unos \cifra{dim_dias_dic}.
 
 \textbf{Comprobación con otras herramientas.} PVGIS \cite{pvgis}, con otros datos de satélite, da
 \cifra{rec_pvgis_2021}~kWh por kWp en febrero de 2021 y \cifra{rec_pvgis_media} de media entre 2005
@@ -1115,10 +1120,11 @@ y lo que falta sale de esa batería o, si está vacía, de la red. La energía g
 cada hora es
 \[ B' = B + \eta_c E_{in} - E_{out}/\eta_d , \]
 es decir, la que había ($B$), más la que entra ($E_{in}$) menos la que sale ($E_{out}$),
-descontando lo que se pierde al cargar y al descargar ($\eta_c$ y $\eta_d$). Todas las energías
-van en kWh por hora, y la batería se mueve entre $0 \le B \le 0{,}9\,C$, con $C$ su capacidad
+descontando lo que se pierde al cargar y al descargar ($\eta_c$ y $\eta_d$). Las energías son
+las de cada hora, en kWh, y la batería se mueve entre $0 \le B \le 0{,}9\,C$, con $C$ su capacidad
 nominal. Para las tres baterías del enunciado (4, 8 y 12~kWh) se supone que se puede usar el
-90\pc{} de su capacidad y que se recupera el 90\pc{} de lo que se guarda. La batería comercial
+90\pc{} de su capacidad y que se recupera el 90\pc{} de lo que se guarda, repartido por igual entre
+la carga y la descarga ($\eta_c=\eta_d=\sqrt{0{,}9}$). La batería comercial
 elegida (anexo~\ref{anx:consumo-recarga}) da 4~kWh útiles y un 95\pc{} de ida y vuelta, así que esas
 hipótesis quedan del lado seguro.
 
@@ -1136,10 +1142,10 @@ la red. Con un panel y sin batería es solo del \cifra{rec_t54_sinbat_aut}\pc{}.
 
 \textbf{Cómo se elige.} Se prueban todas las combinaciones, de 0 a \cifra{rec_t55_modulos_max}
 paneles, sin batería o con cada una de las tres. Cada combinación se prueba también con un 40\pc{}
-menos de sol, por si el año sale peor (figura~\ref{fig:t55-frente}). Es un caso muy exigente. Con
-él, febrero da \cifra{rec_baja_kwh}~kWh por kWp, y entre 2005 y 2023 los febreros de PVGIS varían en
-torno a su media de \cifra{rec_pvgis_media} con una desviación típica de \cifra{rec_pvgis_sd}~kWh
-por kWp, así que queda a \cifra{rec_baja_sd} desviaciones típicas por debajo. La regla, fijada antes de
+menos de sol, por si el año sale peor (figura~\ref{fig:t55-frente}). Es un caso muy exigente.
+Entre 2005 y 2023 la producción de febrero según PVGIS cambia de un año a otro con una desviación
+típica del \cifra{rec_pvgis_sd_pct}\pc{} de su media, así que perder un 40\pc{} son unas
+\cifra{rec_baja_sd} desviaciones típicas. La regla, fijada antes de
 probar, es quedarse con lo más pequeño que funcione incluso con poco sol, primero la batería más
 pequeña y luego el menor número de paneles. Sin batería no se pasa del
 \cifra{rec_t55_sinbat_max}\pc{} de autonomía aunque se llene la marquesina de paneles, porque los
@@ -1402,8 +1408,9 @@ exigen 400~m andando, hacen falta \cifra{peatonal_400_k} estaciones.
   \item El consumo usa la velocidad media y el desnivel entre extremos; arranques, frenadas y
         subidas intermedias quedan en la escala de calibración.
   \item El rendimiento del cargador (0,90) es optimista frente a las pérdidas medidas en
-        cargadores de vehículo eléctrico \cite{apostolaki2017}; con 0,85 la demanda sube un
-        6\pc{}, dentro del margen que prueban los días difíciles.
+        cargadores de vehículo eléctrico \cite{apostolaki2017}; con \cifra{par_eta_bajo} la demanda
+        sube un \cifra{par_eta_bajo_mas_pct}\pc{}, menos que el 25\pc{} más de demanda con el que
+        se prueba la estación autónoma.
   \item No hay ficha técnica de las baterías del enunciado, así que su capacidad útil y su rendimiento
         son hipótesis con sensibilidad.
   \item La cola compartida presupone que los anclajes pueden conmutar el cargador sin
@@ -1519,14 +1526,15 @@ la exploración. La tabla~\ref{tab:robustez} dice, para cada una, qué se miró 
     permisiva cambia las medianas menos de un 3\pc{}. \\
   ¿Movía el operador los patinetes? & Viajes encadenados de cada patinete y entregas del operador
     (figura~\ref{fig:operador}). & \cifra{recolocaciones} recolocaciones de más de 200~m, de
-    varios días, para cargar o reparar; compensan el \cifra{operador_compensado_pct}\pc{} del
-    saldo. Con estaciones que recargan, el rebalanceo puede hacerse de noche. \\
+    varios días, para cargar o reparar. Las entregas del operador compensan el
+    \cifra{operador_compensado_pct}\pc{} del saldo. Con estaciones que recargan, el rebalanceo puede hacerse de noche. \\
   ¿Qué radios probar? & Viaje mediano de \cifra{dis_mediana_m}~m en \cifra{tt_mediana_min}~min y
     coste del acceso a pie (figura~\ref{fig:radios} y tabla~\ref{tab:radios}). & Se barren 200,
     250 y 300~m y 400 como sensibilidad. El \cifra{circulares_pct}\pc{} de los viajes son
     circulares. \\
   ¿Hay días raros por el tiempo? & Lluvia y viento frente a viajes (figuras~\ref{fig:lluvia}
-    y~\ref{fig:viento}). & Con lluvia hay el \cifra{cociente_lluvia}\pc{} de los viajes; 10~km/h
+    y~\ref{fig:viento}). & En las horas con lluvia hay el \cifra{cociente_lluvia}\pc{} de los viajes de esas horas sin
+    lluvia; 10~km/h
     más de viento quitan un \cifra{viento_finde_pct}\pc{} en fin de semana, con un solo episodio.
     No se excluye ningún día; el 07/02 y el 13--14/02 se marcan como adversos. \\
   Viajes encadenados & \cifra{enc_pares} pares en que el patinete vuelve a salir a menos de 50~m
