@@ -6,7 +6,7 @@ import type { ReactNode } from "react";
 import { motion } from "motion/react";
 import { Aparece, Contador, useDireccion, useEstatico } from "./animacion";
 import { EstacionColiseo } from "./coliseo";
-import { Cargadores, Criterio84, DiaEstacion, ModelosConsumo, Optimizacion, PanelesRed, Transporte } from "./escenas";
+import { Cargadores, Criterio84, DiaEstacion, ModelosConsumo, Optimizacion, PanelesRed, PrecioHora, Transporte } from "./escenas";
 import { VinetaAcceso, VinetaCarga, VinetaResumen } from "./vinetas";
 import { CurvaFlota, Embudo, MapaRed } from "./graficos";
 import { DemoEnVivo } from "./demo";
@@ -321,10 +321,14 @@ export const DIAPOSITIVAS: Diapositiva[] = [
         <div>
           <Titular texto={`*${num(d.inventario.flota)} patinetes* y ${num(d.inventario.anclajes)} anclajes.`} />
           <Texto>
-            Simulamos el mes viaje a viaje. Moviendo de noche hasta {num(d.flota.rebalanceo)} patinetes, casi todos los viajes
-            cubiertos encuentran patinete al salir y hueco al llegar.
+            Simulamos el mes viaje a viaje. Moviendo cada noche hasta {num(d.flota.rebalanceo)} patinetes, casi todos los viajes
+            cubiertos encuentran patinete al salir y hueco al llegar. Hacerlo una vez por semana pierde {c(d, "frec_sem_perdidos")} viajes al mes.
           </Texto>
-          <Cifras items={[[pc(d.inventario.pct), "de los viajes con estación cerca, servidos"], [pc(d.cierre.sin_reb_pct), "si no se mueven patinetes de noche"]]} />
+          <Cifras items={[
+            [pc(d.inventario.pct), "de los viajes con estación cerca, servidos"],
+            [`${c(d, "frec_sem_pct")} %`, "si se mueven una vez por semana"],
+            [pc(d.cierre.sin_reb_pct), "si no se mueven nunca"],
+          ]} />
         </div>
         <Escena><CurvaFlota f={d.flota} /></Escena>
       </div>
@@ -404,8 +408,9 @@ export const DIAPOSITIVAS: Diapositiva[] = [
         <div>
           <Titular texto="*Un* cargador por estación." />
           <Texto>
-            Un cargador por estación, por orden de llegada, sirve lo mismo que uno por anclaje: el {c(d, "carga_ano_servicio")}&nbsp;% de
-            los viajes cubiertos en el año simulado.
+            Cada estación tiene un cargador que pasa de un anclaje a otro y carga los patinetes de uno en uno, por orden de llegada.
+            El {c(d, "cc_esperan_pct")}&nbsp;% espera su turno, {c(d, "cc_espera_si_media")}&nbsp;min de media, y ninguno baja
+            del {c(d, "cc_soc_a")}&nbsp;% de batería: se sirven los mismos viajes que con un cargador en cada anclaje.
           </Texto>
           <Cifras items={[[c(d, "carga_compartida_k"), `cargadores en vez de ${c(d, "inv_anclajes")}`], [`${c(d, "alt_pot_estacion")} kW`, `instalados en vez de ${c(d, "alt_pot_anclaje")} kW`]]} />
         </div>
@@ -426,14 +431,14 @@ export const DIAPOSITIVAS: Diapositiva[] = [
         <div>
           <Titular texto="Paneles en una, *no en todas.*" />
           <Texto>
-            Sol hora a hora en las {c(d, "fv_red_red")} estaciones, con la sombra de los edificios: en ninguna el panel se paga con la luz
-            que ahorra, así que van a la red. La autónoma, en {d.emplazamiento.direccion}, es la candidata con menos sombra: con un panel
-            y una batería no necesita la red en todo el año, ni con un 40&nbsp;% menos de sol.
+            Con la sombra de los edificios de cada estación, ningún panel se paga con la luz que ahorra, así que van a la red.
+            La autónoma, en {d.emplazamiento.direccion}, es la candidata con menos sombra: con un panel y una batería no necesita la
+            red en todo el año, ni con un 40&nbsp;% menos de sol. Solo compensa donde llevar la red sea caro.
           </Texto>
           <Cifras items={[
-            [`${c(d, "paneles_amort")} años`, `para recuperar un panel en la mejor estación; dura ${c(d, "paneles_vida")}`],
             [`${num(v(d, "rec_t55_kwp") * 1000)} W`, "un panel solar en la autónoma"],
             [`${c(d, "rec_t55_bat")} kWh`, "de batería"],
+            [`${c(d, "rec_t59_anual")} €`, `al año, frente a ${c(d, "rec_t59_red")} € de luz de la red`],
           ]} />
         </div>
         <Escena>
@@ -442,6 +447,34 @@ export const DIAPOSITIVAS: Diapositiva[] = [
             <DiaEstacion dia={d.dia} compacta />
           </div>
         </Escena>
+      </div>
+    ),
+  },
+
+  {
+    id: "precio-hora",
+    pregunta: "¿Y vender el sol o cargar cuando la luz es barata?",
+    titulo: "El precio de cada hora",
+    capitulo: "Estaciones",
+    contenido: (d) => (
+      <div className="dos-columnas">
+        <div>
+          <Titular texto="La hora cambia el precio, *no la decisión.*" />
+          <Texto>
+            A mediodía sobra sol y la luz se abarata. El excedente de los paneles se cobra a {c(d, "venta_cap")}&nbsp;€/MWh y no a
+            los {c(d, "venta_pun")} de media, y al mínimo que garantiza el GSE, {c(d, "venta_minimo")}&nbsp;€/MWh, no se paga ningún
+            panel. Cargar en las horas baratas apenas ahorra.
+          </Texto>
+          <Cifras items={[
+            [`${c(d, "venta_cap_saldo")} €`, `al año vendiendo lo que sobra en ${c(d, "venta_cap_estaciones")} estaciones`],
+            [`${c(d, "hb_ahorro_pct")} %`, `menos de luz cargando en las 8 horas más baratas; pedíamos un ${c(d, "hb_criterio")} %`],
+            [`${c(d, "coste_anual_m")} M€`, "al año cuesta el sistema"],
+          ]} />
+          <Aparece retardo={1.3}>
+            <p className="referencias">Precios horarios de 2025 del GME. Fonte: Gestore dei Mercati Energetici S.p.A.</p>
+          </Aparece>
+        </div>
+        <Escena><PrecioHora p={d.precioHora} media={v(d, "venta_pun")} captado={v(d, "venta_cap")} /></Escena>
       </div>
     ),
   },
@@ -467,7 +500,7 @@ export const DIAPOSITIVAS: Diapositiva[] = [
           {
             rotulo: "Estaciones", cifra: `${c(d, "alt_pot_estacion")} kW`,
             texto: <>Un cargador en cada estación: {c(d, "carga_ano_kwh")}&nbsp;kWh y {c(d, "carga_ano_coste")}&nbsp;€ de luz al año. {d.emplazamiento.direccion}, sin red todo
-              el año: {c(d, "rec_t59_inversion")}&nbsp;€ y {c(d, "rec_t59_co2")}&nbsp;kg de CO₂ evitados al año.</>,
+              el año, cuesta {c(d, "rec_t59_anual")}&nbsp;€ al año frente a {c(d, "rec_t59_red")}&nbsp;€ de luz.</>,
           },
         ]} />
         <Aparece retardo={1.2}>
@@ -518,8 +551,9 @@ export const DIAPOSITIVAS: Diapositiva[] = [
           </Aparece>
           <Aparece retardo={1.5}>
             <p className="nota">
-              Para sacar más beneficio, {c(d, "venta_cap_modulos")} módulos en {c(d, "venta_cap_estaciones")} estaciones conectadas venderían lo que sobra
-              al precio real de las horas de sol ({c(d, "venta_cap")}&nbsp;€/MWh en 2025) y ganarían {c(d, "venta_cap_saldo")}&nbsp;€ al año entre todas.
+              Rebalancear una vez por semana mejoraría el saldo como mucho {num(v(d, "frec_cos_sem_mejora_k") * 1000)}&nbsp;€ al año, pero sirve
+              el {c(d, "frec_sem_pct")}&nbsp;% de los viajes con estación cerca; rediseñar la red para volver al {c(d, "inv_objetivo")}&nbsp;% perdería
+              {" "}{num(v(d, "frec_cos_red_peor_k") * 1000)}&nbsp;€ más al año.
             </p>
           </Aparece>
         </div>

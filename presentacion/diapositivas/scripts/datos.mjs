@@ -170,6 +170,21 @@ const mediaHora = (k) => Array.from({ length: 24 }, (_, h) => {
 const dia = { solar: mediaHora("solar"), demanda: mediaHora("demanda"), bateria: mediaHora("b_fin"),
   util: json("fase3/t54_balance.json").bateria.util_kwh };
 
+// Precio de cada hora en 2025 (T140 y T137): el PUN medio por hora del día, lo que produce un panel
+// sin sombra a esa hora y la carga de toda la red al llegar y en las 8 horas más baratas.
+const t140h = csv(join(TABLAS, "estacion_recarga", "T140_precio_hora.csv"));
+const t137h = csv(join(TABLAS, "estacion_recarga", "T137_perfil_hora.csv"));
+if (t140h.length !== 24 || t137h.length !== 24) throw new Error("T140 y T137 deben tener las 24 horas");
+if (t137h.some((f, h) => Math.abs(f.precio_eur_mwh - t140h[h].pun_eur_mwh) > 0.01)) throw new Error("T137 y T140 usan precios distintos");
+const precioHora = {
+  pun: t140h.map((f) => f.pun_eur_mwh),
+  sol: t140h.map((f) => f.produccion_kwh_kwp),
+  carga_llegar: t137h.map((f) => f.actual),
+  carga_baratas: t137h.map((f) => f["8h_1c"]),
+};
+// La media de la carga de un día tiene que ser la de febrero de la memoria (578 kWh en 28 días).
+if (Math.abs(precioHora.carga_llegar.reduce((a, b) => a + b, 0) * 28 - cifra("carga_feb_kwh")) > 2) throw new Error("Carga diaria de T137 distinta de la de febrero");
+
 // Decisiones de ubicación: separación mínima, acercamiento al transporte público y tiempo a pie.
 const decision = csv(join(TABLAS, "movilidad", "T28_ubicacion_decision.csv"));
 const acc = csv(join(TABLAS, "movilidad", "T28_ubicacion_accesible.csv"));
@@ -234,6 +249,7 @@ const datos = {
   decisiones,
   candidatas,
   dia,
+  precioHora,
   cargadores,
   acogida: json("fase1/t92_comparacion.json"),
   peatonal: {

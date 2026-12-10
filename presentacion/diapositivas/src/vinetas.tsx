@@ -68,8 +68,9 @@ export function VinetaCarga() {
   );
 }
 
-// La propuesta en pequeño: una estación con su marquesina solar, el cargador y los patinetes que
-// van llegando. El sol sale, la energía baja del panel al cargador y la batería se llena.
+// La propuesta en pequeño: una estación conectada a la red eléctrica, con su cargador y los
+// patinetes que van llegando. La torre aparece, la energía llega por el cable y la batería se llena.
+// Es la red, no el sol, porque solo la estación de Via del Colosseo lleva panel.
 function Estacion({ sentido, estatico }: { sentido: 1 | -1; estatico: boolean }) {
   const huecos = [152, 208, 264];
   const orden = sentido > 0 ? huecos : [...huecos].reverse();
@@ -78,25 +79,20 @@ function Estacion({ sentido, estatico }: { sentido: 1 | -1; estatico: boolean })
       <path d="M15 92 H327" stroke="var(--linea)" strokeWidth="3" />
       <motion.g initial={estatico ? false : { y: 34, opacity: 0 }} animate={{ y: 0, opacity: 1 }}
         transition={{ delay: 0.3, duration: 1.1, ease: SUAVE }}>
-        <circle cx="40" cy="30" r="10" fill="var(--sol)" />
-        {Array.from({ length: 8 }, (_, k) => {
-          const a = (k * Math.PI) / 4;
-          return <path key={k} d={`M${40 + 14 * Math.cos(a)} ${30 + 14 * Math.sin(a)} L${40 + 19 * Math.cos(a)} ${30 + 19 * Math.sin(a)}`}
-            stroke="var(--sol)" strokeWidth="2.4" strokeLinecap="round" />;
-        })}
+        {/* Torre de la red eléctrica. */}
+        <path d="M30 92 L40 22 L50 92 M33 70 L47 70 M35 52 L45 52 M31 34 H49 M33 70 L45 52 M47 70 L35 52 M44 92 L33 70 M36 92 L47 70"
+          stroke="var(--pizarra)" strokeWidth="2" strokeLinejoin="round" fill="none" />
       </motion.g>
-      {/* Marquesina con el panel solar encima. */}
+      {/* Marquesina sobre los anclajes. */}
       <path d="M84 24 V92 M296 24 V92" stroke="var(--pizarra)" strokeWidth="3.4" />
       <path d="M74 25 L306 19" stroke="var(--tinta)" strokeWidth="4" strokeLinecap="round" />
-      <path d="M80 18 L300 12 L298 6 L82 12 Z" fill="var(--niebla)" stroke="var(--pizarra)" strokeWidth="1.4" />
-      {Array.from({ length: 10 }, (_, k) => <path key={k} d={`M${102 + k * 20} ${17.4 - k * 0.55} L${103 + k * 20} ${11.4 - k * 0.55}`} stroke="var(--pizarra)" strokeWidth="1" />)}
       {/* Cargador con la batería que se llena. */}
       <rect x="100" y="48" width="26" height="44" rx="4" fill="var(--papel)" stroke="var(--tinta)" strokeWidth="2.6" />
       <rect x="107" y="56" width="12" height="22" rx="2" fill="none" stroke="var(--pizarra)" strokeWidth="1.6" />
       <rect x="110" y="53" width="6" height="3" rx="1" fill="var(--pizarra)" />
       <motion.rect x="109" y="58" width="8" height="18" rx="1" fill="var(--naranja)" style={{ originY: 1, transformBox: "fill-box" }}
         initial={estatico ? false : { scaleY: 0.1 }} animate={{ scaleY: 1 }} transition={{ delay: 1, duration: 1.6, ease: SUAVE }} />
-      <motion.path d="M113 20 V48" stroke="var(--sol)" strokeWidth="2.4" strokeDasharray="3 5" fill="none"
+      <motion.path d="M49 34 Q76 40 100 62" stroke="var(--naranja)" strokeWidth="2.4" strokeDasharray="3 5" fill="none"
         initial={estatico ? false : { pathLength: 0 }} animate={{ pathLength: 1 }} transition={{ delay: 0.8, duration: 0.6, ease: SUAVE }} />
       {/* Los patinetes llegan de uno en uno, desde el lado hacia el que se avanza. */}
       {orden.map((x, i) => (

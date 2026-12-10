@@ -1,8 +1,8 @@
 // Escenas en SVG con la animación del tema de cada diapositiva: los patinetes que se anclan, el
 // radio de acceso que se traza, la sombra que avanza, el sol que carga la batería, el camino a pie
 // que se alarga, los cargadores que se apagan, el objetivo que cumple la norma, la red que se
-// optimiza, los dos modelos de consumo y el sol de toda la red. En impresión se pintan en su
-// estado final.
+// optimiza, los dos modelos de consumo, el sol de toda la red y el precio de cada hora. En
+// impresión se pintan en su estado final.
 import type { CSSProperties } from "react";
 import { motion } from "motion/react";
 import { Contador, Onda, SUAVE, azar, useEstatico } from "./animacion";
@@ -575,5 +575,73 @@ export function PanelesRed({ estaciones, elegida, nombre }: { estaciones: Datos[
         <span style={{ "--c": "rgba(217, 154, 18, .25)" } as CSSProperties}>más sombra de los edificios</span>
       </div>
     </div>
+  );
+}
+
+// El precio de cada hora en 2025. Arriba se dibuja el precio medio de la luz y debajo crece lo que
+// produce un panel: el sol cae en el valle del mediodía, así que el excedente se cobra por debajo de
+// la media del año. Abajo, la carga de toda la red baja de la tarde, cuando la luz es cara, a las
+// horas baratas; el contorno gris es la carga al llegar, la del diseño.
+export function PrecioHora({ p, media, captado }: { p: Datos["precioHora"]; media: number; captado: number }) {
+  const estatico = useEstatico();
+  const W = 900, H = 660, izq = 40, der = 20;
+  const x = (h: number) => izq + ((h + 0.5) / 24) * (W - izq - der);
+  // Panel de precios, de 80 a 155 €/MWh.
+  const pTop = 84, pAlto = 236, pBase = pTop + pAlto, pMin = 80, pMax = 155;
+  const yP = (v: number) => pTop + ((pMax - v) / (pMax - pMin)) * pAlto;
+  const precio = p.pun.map((v, h) => `${h ? "L" : "M"}${x(h).toFixed(1)},${yP(v).toFixed(1)}`).join("");
+  const solMax = Math.max(...p.sol);
+  const ySol = (v: number) => pBase - (v / solMax) * pAlto * 0.78;
+  const sol = p.sol.map((v, h) => `${h ? "L" : "M"}${x(h).toFixed(1)},${ySol(v).toFixed(1)}`).join("");
+  // Panel de carga, en kWh de red por hora para toda la red.
+  const cTop = 430, cAlto = 170, cBase = cTop + cAlto;
+  const cMax = Math.max(...p.carga_llegar, ...p.carga_baratas);
+  const alto = (v: number) => (v / cMax) * cAlto;
+  // Cada rótulo va donde la curva no lo cruza: la media, sobre el valle del mediodía; lo que cobra
+  // el sol, bajo su línea en la madrugada, cuando el precio está por encima.
+  const refs = [
+    { v: media, texto: `media del año · ${num(media)}`, clase: "linea-media", x0: x(9.9), dy: -12, retardo: 2.2 },
+    { v: captado, texto: `lo que cobra el sol · ${num(captado, 2)}`, clase: "linea-captado", x0: izq + 6, dy: 30, retardo: 2.6 },
+  ];
+  return (
+    <svg className="escena" viewBox={`0 0 ${W} ${H}`} role="img"
+      aria-label={`Precio medio de la luz por hora en 2025, producción de un panel y carga de la red al llegar y en las horas más baratas. El sol se cobra a ${num(captado, 2)} €/MWh frente a ${num(media)} de media.`}>
+      <text x={izq} y={34} className="rotulo"><tspan className="marca-precio">●</tspan> Precio de la luz, 2025 (€/MWh)</text>
+      <text x={izq + 420} y={34} className="rotulo"><tspan className="marca-sol">●</tspan> Lo que produce un panel</text>
+      <motion.path d={`${sol}L${x(23)},${pBase}L${x(0)},${pBase}Z`} className="area-sol"
+        style={{ originY: 1, transformBox: "fill-box" }}
+        initial={estatico ? false : { scaleY: 0, opacity: 0 }} animate={{ scaleY: 1, opacity: 1 }}
+        transition={{ delay: 1.5, duration: 1, ease: SUAVE }} />
+      <line x1={izq} x2={W - der} y1={pBase} y2={pBase} className="eje-linea" />
+      {refs.map((r) => (
+        <motion.g key={r.clase} initial={estatico ? false : { opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay: r.retardo, duration: 0.5 }}>
+          <motion.line x1={izq} x2={W - der} y1={yP(r.v)} y2={yP(r.v)} className={r.clase}
+            initial={estatico ? false : { pathLength: 0 }} animate={{ pathLength: 1 }} transition={{ delay: r.retardo, duration: 0.8, ease: SUAVE }} />
+          <text x={r.x0} y={yP(r.v) + r.dy} className="rotulo-fuerte con-halo">{r.texto}</text>
+        </motion.g>
+      ))}
+      <motion.path d={precio} className="linea-precio" initial={estatico ? false : { pathLength: 0 }} animate={{ pathLength: 1 }}
+        transition={{ delay: 0.3, duration: 1.6, ease: "easeInOut" }} />
+
+      <text x={izq} y={cTop - 40} className="rotulo"><tspan className="marca-llegar">●</tspan> Carga de la red al llegar</text>
+      <text x={izq + 420} y={cTop - 40} className="rotulo"><tspan className="marca-baratas">●</tspan> En las 8 horas más baratas</text>
+      {p.carga_llegar.map((v, h) => (
+        <motion.rect key={`l${h}`} x={x(h) - 12} width={24} rx={4} y={cBase - alto(v)} height={Math.max(alto(v), 0.5)} className="barra-llegar"
+          initial={estatico ? false : { opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay: 3 + h * 0.03, duration: 0.4 }} />
+      ))}
+      {p.carga_baratas.map((v, h) => {
+        const desde = p.carga_llegar[h];
+        return (
+          <motion.rect key={`b${h}`} x={x(h) - 8} width={16} rx={3} className="barra-baratas"
+            initial={estatico ? false : { y: cBase - alto(desde), height: alto(desde) }}
+            animate={{ y: cBase - alto(v), height: alto(v) }}
+            transition={{ delay: 3.7 + h * 0.04, duration: 1, ease: SUAVE }} />
+        );
+      })}
+      <line x1={izq} x2={W - der} y1={cBase} y2={cBase} className="eje-linea" />
+      {[0, 6, 12, 18, 23].map((h) => (
+        <text key={h} x={x(h)} y={H - 16} textAnchor="middle" className="rotulo">{h} h</text>
+      ))}
+    </svg>
   );
 }

@@ -362,3 +362,14 @@ html, body { margin: 0; height: 100%; background: #1a1512; font-family: var(--fu
 .imprimir .lienzo { position: relative; left: 0; top: 0; transform: none !important; break-after: page; page-break-after: always; }
 .imprimir .telon { display: none; }
 @media print { body { -webkit-print-color-adjust: exact; print-color-adjust: exact; } }
+
+/* Precio de cada hora: la luz en tinta, la media del año en gris y lo que cobra el sol en ámbar;
+   la carga al llegar queda como contorno y la de las horas baratas, en verde. */
+.linea-precio { fill: none; stroke: var(--tinta); stroke-width: 4; stroke-linejoin: round; }
+.linea-media { stroke: var(--tenue); stroke-width: 2.5; stroke-dasharray: 10 8; }
+.linea-captado { stroke: var(--sol); stroke-width: 3; stroke-dasharray: 10 8; }
+.marca-precio { fill: var(--tinta); }
+.barra-llegar { fill: var(--fantasma); stroke: var(--gris); stroke-width: 2; }
+.marca-llegar { fill: var(--gris); }
+.barra-baratas { fill: var(--naranja); }
+.marca-baratas { fill: var(--naranja); }
