@@ -110,6 +110,7 @@ export function Fase3() {
       objetivo={actual.objetivo} valor="Ordena las candidatas por demanda. T51 elige el emplazamiento, y T54 usa el perfil horario del cargador compartido (T106).">
       {!datos || !base ? <Cargando error={error} /> : <>
         <Red datos={datos} periodo={periodo} r={base} carga={carga} />
+        <Turno />
         <Estaciones datos={datos} periodo={periodo} />
         <Cola datos={datos} periodo={periodo} />
         <p className="fuente"><a href={BASE + "estacion_recarga/T50_demanda_estaciones.ipynb"}>Notebook ejecutado y resultados</a></p>
@@ -212,6 +213,47 @@ function Estaciones({ datos, periodo }: { datos: Datos; periodo: Periodo }) {
         num(c.kwh_dia_p95, 2), num(c.pico_w, 0), pc(c.fuera_sol_pct, 0), c.puesto_energia + " · " + c.puesto_pico + " · " + c.puesto_fuera_sol,
         c.puesto_energia_mes_b])} />
   </>;
+}
+
+type ColaCompartida = {
+  modelo: "a" | "b"; llegadas_a_cargar: number; al_momento_pct: number; esperan_pct: number; sin_turno_pct: number;
+  espera_p95_min: number; espera_si_esperan_media_min: number; espera_si_esperan_p95_min: number; espera_max_min: number;
+  espera_16_20_pct: number; cola_max: number; sesion_media_min: number; cortadas_por_alquiler_pct: number;
+  ocupacion_media_pct: number; ocupacion_max_pct: number;
+};
+type ResumenCompartido = { modelo: "a" | "b"; soc_min_pct: number; rechazos_bateria: number; potencia_cargador_w: number };
+
+// Cómo trabaja el cargador compartido del diseño (T139): turno por orden de llegada en cada estación.
+function Turno() {
+  const { datos, error } = useDatos<{ resumen: ResumenCompartido[]; cola: ColaCompartida[] }>("fase3/t139_cargador_compartido");
+  if (!datos) return <Cargando error={error} />;
+  const c = datos.cola.find((x) => x.modelo === "a")!;
+  const r = datos.resumen.find((x) => x.modelo === "a")!;
+  const llegadas = [
+    { nombre: "Empiezan al llegar", valor: c.al_momento_pct, color: COLOR.red },
+    { nombre: "Esperan su turno", valor: c.esperan_pct, color: COLOR.cola },
+    { nombre: "Se alquilan antes de su turno", valor: c.sin_turno_pct, color: "#8a8f98" },
+  ];
+  return <Bloque titulo="Cómo funciona el cargador compartido"
+    queMuestra={"Qué pasa con las " + num(c.llegadas_a_cargar) + " llegadas de febrero que necesitan carga, con un solo cargador por estación."}
+    porQue="Un cargador carga un patinete cada vez. Hay que comprobar que la cola no deja patinetes sin batería para el siguiente viaje."
+    comoLeer={"Al anclarse, el patinete carga si el cargador está libre y, si no, espera por orden de llegada. Carga hasta llenarse o hasta que se alquila, y entonces el turno pasa al siguiente. " +
+      "Se alquila el patinete con menos batería que llega al destino con la reserva. Modelo A; cada estación pide como mucho " + num(r.potencia_cargador_w, 0) + " W."}
+    conclusiones={[
+      "Los que esperan lo hacen " + num(c.espera_si_esperan_media_min, 0) + " min de media (P95 de " + num(c.espera_si_esperan_p95_min, 0) + " min); contando todas las llegadas, el P95 es de " +
+        num(c.espera_p95_min, 0) + " min. La cola más larga es de " + c.cola_max + " patinetes y la espera más larga, de " + num(c.espera_max_min / 60, 1) + " h.",
+      "El " + pc(c.espera_16_20_pct, 0) + " del tiempo de espera es de patinetes que llegan de 16 a 20 h.",
+      "Una carga dura " + num(c.sesion_media_min, 0) + " min de media y el cargador está ocupado el " + pc(c.ocupacion_media_pct, 1) + " del tiempo (" + pc(c.ocupacion_max_pct, 0) +
+        " en la estación que más lo usa). El " + pc(c.cortadas_por_alquiler_pct, 0) + " de las cargas se corta por un alquiler.",
+      "Batería mínima del " + pc(r.soc_min_pct, 1) + " y " + r.rechazos_bateria + " viajes perdidos por batería.",
+    ]}
+    fuente="T139_cola.csv y T139_resumen.csv">
+    <Grafica descripcion="Reparto de las llegadas que necesitan carga" alto={220} trazas={llegadas.map((x) => ({
+      type: "bar", orientation: "h", name: x.nombre, x: [x.valor], y: ["Llegadas"], marker: { color: x.color },
+      text: [pc(x.valor, 1)], textposition: "inside", hovertemplate: x.nombre + ": %{x:.1f} %<extra></extra>",
+    }))} capa={{ barmode: "stack", xaxis: { title: { text: "% de las llegadas que necesitan carga" }, range: [0, 100] },
+      yaxis: { showticklabels: false }, legend: { orientation: "h", x: 0, y: 1.25, traceorder: "normal" } }} />
+  </Bloque>;
 }
 
 function Cola({ datos, periodo }: { datos: Datos; periodo: Periodo }) {

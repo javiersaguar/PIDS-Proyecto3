@@ -49,6 +49,7 @@ El reparto y la revisión cruzada de cada bloque están en [PLAN.md, sección 10
 | Web con el diseño final de la carga | T132 | Javier |
 | Presentación más animada en los dos sentidos | T133–T134 | Javier |
 | Carga en las horas baratas de la red | T135–T138 | Javier |
+| Cómo funciona el cargador compartido y cifras del diseño en memoria, web y presentación | T139 | Javier |
 
 ## Fase 0. Datos: puesta en marcha, limpieza y exploración (hasta el 23/11)
 
@@ -267,3 +268,4 @@ estrategias de carga y flotas menores, y la interfaz del mapa se rehace. Detalle
 | T136 | Calcular el ahorro máximo de cargar en las horas baratas conociendo de antemano llegadas y salidas, por estación y con el cargador compartido | E | Javier | hecha | [Cota](../resultados/tablas/estacion_recarga/T136_cota.csv) · 5,5 % con los mismos cargadores |
 | T137 | Simular un cargador compartido que solo carga en las horas baratas del día con reserva de patinetes listos, en los escenarios de T105 | E | Javier | hecha | [Política](../movilidad/bateria.py) `compartidos_ventanas` · [Casos](../resultados/tablas/estacion_recarga/T137_casos.csv) |
 | T138 | Decidir con el criterio de T135 y, si se cumple, llevar la carga en horas baratas al modelo principal; si no, documentarla como alternativa | E | Javier | hecha | No cumple: 5,3 % de ahorro con 8 h, se mantiene la carga al llegar · [Script](../estacion_recarga/horas_baratas.py) · [Memoria](../memoria/G05-P3.pdf), anexo «Carga en las horas más baratas» |
+| T139 | Explicar cómo reparte el turno el cargador compartido y revisar que la memoria, la web y la presentación den las cifras del diseño y no las de un cargador por anclaje | E | Javier | hecha | [Script](../estacion_recarga/cargador_compartido.py) · [Cola](../resultados/tablas/estacion_recarga/T139_cola.csv) · [Memoria](../memoria/G05-P3.pdf), «Cómo funciona el cargador compartido» · Con el diseño, el 80,6 % de las llegadas que necesitan carga empieza al momento, el 15,2 % espera (24,7 min de media) y el 4,2 % se alquila antes de su turno; el 53 % del tiempo de espera es de 16 a 20 h. Batería mínima 35,25 % (A) y 35,75 % (B), pico de 3,35 y 3,30 kW. La tabla de consumo de la memoria, la fase 2 y la fase 3 de la web, las conclusiones de T61 y la diapositiva de consumo dan ya las cifras del diseño; T50 y T56 quedan rotuladas como pruebas con un cargador por anclaje. Las redes y flotas alternativas del mapa se simulan con el cargador compartido y, como en T102, con uno más en las estaciones donde uno solo perdería viajes (redes de 16 y 59 estaciones) |

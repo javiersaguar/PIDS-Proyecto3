@@ -42,6 +42,10 @@ export function T56({ tarea }: { tarea: Tarea }) {
     <Seccion id={tarea.id} tarea={tarea.id.toUpperCase()} titulo={tarea.titulo} responsable="Alejandro Cuevas" objetivo={tarea.objetivo}
       valor="Dice si mover la recarga a las horas de sol ahorra red o batería sin perder servicio.">
       {!listo ? <Cargando error={error} /> : <>
+        <p className="cifras-caso">
+          Esta prueba se hizo con un cargador en cada anclaje, el supuesto de partida. El diseño final comparte un cargador por
+          estación (T105–T106), que carga los patinetes de uno en uno y reparte las cargas en el tiempo.
+        </p>
         <Bloque titulo="Cuándo se carga en la estación" queMuestra="Energía AC que piden los cargadores de la estación elegida en cada hora del día medio de febrero, con las tres políticas, frente a la producción de un módulo."
           porQue="Si la carga cae dentro de la producción, la estación no necesita guardar energía para la tarde."
           comoLeer={"Sol con reserva: carga con el sol, pero si quedan menos de " + datos.hipotesis.listos_min + " patinetes al " + datos.hipotesis.listo_pct +

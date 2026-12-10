@@ -1106,7 +1106,7 @@ def cifras() -> dict[str, str]:
 
     # Alternativas según el criterio: flota y carga (T96), cargadores (T102) y margen (T101).
     esc = leer("movilidad/T95_escenarios.csv").set_index("id")
-    ref95, f300, sol = esc.loc["r300-recta"], esc.loc["r300-recta-f300"], esc.loc["r300-recta-sol"]
+    ref95, f300, sol = esc.loc["r300-recta-compartido"], esc.loc["r300-recta-compartido-f300"], esc.loc["r300-recta-sol"]
     assert int(ref95.flota) == flota_min and int(f300.flota) == 300, "Flotas de T96 inesperadas"
     eco = leer("movilidad/T101_beneficio.csv").set_index("opcion")
     ref101 = eco.loc["recta_r300_referencia:archivado"]
@@ -1400,6 +1400,26 @@ def cifras() -> dict[str, str]:
         "hb_zona_pct": num(hc.at[f"{k}h_1c_zona", "ahorro_pct"], 1),
         "hb_anio_rech": num(hc.at[f"{k}h_1c_anio", "rechazos_max"]),
     }
+
+    # Cómo trabaja el cargador compartido del diseño, con los modelos A y B (T139).
+    cr = leer("estacion_recarga/T139_resumen.csv").set_index("modelo")
+    cq = leer("estacion_recarga/T139_cola.csv").set_index("modelo")
+    qa = cq.loc["a"]
+    assert num(cr.at["a", "soc_min_pct"], 1) == c["carga_ano_soc"], "T139 y T105 no parten del mismo caso"
+    c |= {
+        "cc_potencia_w": num(cr.at["a", "potencia_cargador_w"]),
+        "cc_pico_est_w": num(1000 * cr["pico_estacion_kw_15min"].max()),
+        "cc_llegadas": num(qa.llegadas_a_cargar), "cc_al_momento_pct": num(qa.al_momento_pct),
+        "cc_esperan_pct": num(qa.esperan_pct), "cc_sin_turno_pct": num(qa.sin_turno_pct, 1),
+        "cc_espera_si_media": num(qa.espera_si_esperan_media_min), "cc_espera_si_p95": num(qa.espera_si_esperan_p95_min),
+        "cc_espera_max_h": num(qa.espera_max_min / 60, 1), "cc_cola_max": num(qa.cola_max), "cc_espera_tarde_pct": num(qa.espera_16_20_pct),
+        "cc_sesion_media": num(qa.sesion_media_min), "cc_ocupacion_media": num(qa.ocupacion_media_pct, 1),
+        "cc_ocupacion_max": num(qa.ocupacion_max_pct), "cc_cortadas_pct": num(qa.cortadas_por_alquiler_pct),
+        "cc_fig_dia": str(pd.Timestamp(qa.figura_dia).day),
+    }
+    for m in ("a", "b"):
+        c |= {f"cc_soc_{m}": num(cr.at[m, "soc_min_pct"], 2), f"cc_pico_{m}": num(cr.at[m, "pico_red_kw_15min"], 2),
+              f"cc_rechazos_{m}": num(cr.at[m, "rechazos_bateria"])}
     return c
 
 
@@ -1511,12 +1531,19 @@ def tabla_alternativas() -> str:
         return (etiqueta, f.estaciones, f.flota, f.anclajes, f.cargadores, f.atendidos,
                 100 * f.atendidos / f.cubiertas)
 
-    def de_t101(etiqueta, clave):
+    # Redes con el cargador compartido ya simulado (T102): mismos viajes con menos cargadores.
+    t102 = leer("movilidad/T102_comparacion.csv").query("periodo == 'febrero' and politica == 'ajustada'").set_index("escenario")
+
+    def de_t101(etiqueta, clave, compartido=False):
         f = eco.loc[clave]
-        return (etiqueta, f.estaciones, f.flota, f.anclajes, f.cargadores, f.n_atendido,
+        cargadores, red = f.cargadores, clave.split(":")[0]
+        if compartido and red in t102.index:
+            assert int(t102.at[red, "n_atendido"]) == int(f.n_atendido), red
+            cargadores = t102.at[red, "cargadores"]
+        return (etiqueta, f.estaciones, f.flota, f.anclajes, cargadores, f.n_atendido,
                 f.pct_atendidos_cubiertos)
 
-    ref = esc.loc["r300-recta"]
+    ref = esc.loc["r300-recta-compartido"]
 
     def carga(etiqueta, politica):
         f = t105.loc[politica]
@@ -1526,13 +1553,13 @@ def tabla_alternativas() -> str:
     grupos = [
         ("Flota", [carga("Elegida, cargador compartido", "compartidos"),
                    de_t101("Mínima, reparto reajustado", "recta_r300_referencia:fijo"),
-                   de_t95("350, reparto de la elegida", "r300-recta-f350"),
-                   de_t95("300, reparto de la elegida", "r300-recta-f300")]),
+                   de_t95("350, reparto de la elegida", "r300-recta-compartido-f350"),
+                   de_t95("300, reparto de la elegida", "r300-recta-compartido-f300")]),
         ("Carga", [de_t95("Un cargador cada 4 anclajes", "r300-recta-c4"),
                    carga("Un cargador por anclaje", "anclaje")]),
-        ("Cobertura", [de_t101("84 \\% a 500 m a pie", "pie_r500_84:fijo"),
-                       de_t101("90 \\% a 500 m a pie", "pie_r500_90:fijo"),
-                       de_t101("95 \\% a 500 m a pie", "pie_r500_95:fijo")]),
+        ("Cobertura", [de_t101("84 \\% a 500 m a pie", "pie_r500_84:fijo", True),
+                       de_t101("90 \\% a 500 m a pie", "pie_r500_90:fijo", True),
+                       de_t101("95 \\% a 500 m a pie", "pie_r500_95:fijo", True)]),
     ]
     filas = []
     for i, (grupo, lista) in enumerate(grupos):

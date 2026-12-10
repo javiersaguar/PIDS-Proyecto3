@@ -375,3 +375,26 @@ la carga al llegar. Salidas: `T136_cota.csv`, `T137_casos.csv`, `T137_mensual.cs
 `T137_perfil_hora.csv`, `T137_resumen.csv` y la figura `T137_horas_baratas`. Las
 [pruebas](test_horas_baratas.py) comprueban las ventanas y el calendario, y las de
 [políticas de carga](test_politicas_carga.py), la nueva cola con ventanas y reserva.
+
+## T139 · Cómo funciona el cargador compartido
+
+El [script](cargador_compartido.py) repite el febrero del diseño (un cargador de 91 W por
+estación, por orden de llegada) con los modelos de consumo A y B y sigue cada llegada: si empieza
+a cargar al momento, cuánto espera su turno y si se alquila antes. El patinete que carga sigue
+hasta llenarse o hasta que se alquila; entonces el turno pasa al siguiente de la cola. Se alquila
+el patinete con menos batería que llega al destino con la reserva. Con A reproduce T105 y lo
+comprueba.
+
+| Modelo A, febrero | Valor |
+|---|---:|
+| Llegadas que necesitan carga | 18 861 |
+| Empiezan al llegar · esperan · se alquilan antes de su turno | 80,6 % · 15,2 % · 4,2 % |
+| Espera de los que esperan, media y P95 | 24,7 y 77,3 min |
+| Tiempo de espera de llegadas de 16 a 20 h | 52,7 % |
+| Cola más larga | 7 patinetes |
+| Ocupación del cargador, media y máxima | 7,4 % y 18,7 % |
+| Batería mínima A · B | 35,25 % · 35,75 % |
+| Pico de la red A · B | 3,35 · 3,30 kW |
+
+Salidas: `T139_resumen.csv`, `T139_cola.csv`, la figura `T139_cola_estacion` (un día de la
+estación con más cola) y `frontend/public/datos/fase3/t139_cargador_compartido.json`.
