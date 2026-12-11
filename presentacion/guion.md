@@ -1,7 +1,8 @@
 # Guion de la presentación
 
 Para [presentacion.html](presentacion.html) (15 láminas). Flechas o espacio para avanzar,
-«f» para pantalla completa. Unos 8 minutos de láminas, 1 minuto y medio de demo y el cierre:
+«f» para pantalla completa, «g» para ver el guion de la lámina en pantalla y «d» para
+saltar a cualquier lámina desde sus miniaturas. Unos 8 minutos de láminas, 1 minuto y medio de demo y el cierre:
 9 minutos y 40 segundos, con 20 segundos de margen sobre los 10 del turno.
 
 Al empezar a hablar, pulsa **C** o haz clic en el reloj de la esquina inferior derecha.

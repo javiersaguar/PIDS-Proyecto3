@@ -9,6 +9,7 @@ import { CAPITULOS, DIAPOSITIVAS, type Capitulo } from "./diapositivas";
 import type { Datos } from "./tipos";
 import "./navegacion.css";
 import { Monumento, nombreMonumento } from "./telon";
+import { ESCALA_MINIATURA, MenuLaminas, PanelGuion } from "./paneles";
 
 // Las cifras van dentro de la compilación (las reúne scripts/datos.mjs), así el HTML se abre sin servidor.
 const { sol, ...recarga } = DATOS.recarga;
@@ -129,6 +130,9 @@ export function App() {
   const [sentido, setSentido] = useState<Sentido>(1);
   const [vuelta, setVuelta] = useState(0);
   const [inicio, setInicio] = useState<number>();
+  // Ayudas del presentador: G abre el guion de la lámina y D el menú de láminas en miniatura.
+  const [panel, setPanel] = useState<"guion" | "menu" | null>(null);
+  const [elegida, setElegida] = useState(i);
   const anterior = useRef<number | undefined>(undefined);
   const escala = useEscala();
   const toque = useRef<number | null>(null);
@@ -158,7 +162,24 @@ export function App() {
       if (e.altKey || e.ctrlKey || e.metaKey || e.defaultPrevented) return;
       if (e.target instanceof Element && (e.target.closest("input, textarea, select, [contenteditable=true]") ||
         (["Enter", " "].includes(e.key) && e.target.closest("button, a")))) return;
-      if (["ArrowRight", "ArrowDown", "PageDown", " ", "Enter"].includes(e.key)) ir(i + 1);
+      const letra = e.key.toLowerCase();
+      if (panel === "menu") {
+        // Con el menú abierto las flechas eligen lámina y no la pasan.
+        if (["ArrowRight", "ArrowDown"].includes(e.key)) setElegida((j) => Math.min(j + 1, N - 1));
+        else if (["ArrowLeft", "ArrowUp"].includes(e.key)) setElegida((j) => Math.max(j - 1, 0));
+        else if (e.key === "Home") setElegida(0);
+        else if (e.key === "End") setElegida(N - 1);
+        else if (e.key === "Enter" || e.key === " ") { ir(elegida); setPanel(null); }
+        else if (letra === "d" || e.key === "Escape") setPanel(null);
+        else if (letra === "g") setPanel("guion");
+        else return;
+        e.preventDefault();
+        return;
+      }
+      if (letra === "d") { setElegida(i); setPanel("menu"); }
+      else if (letra === "g") setPanel((v) => (v === "guion" ? null : "guion"));
+      else if (e.key === "Escape" && panel) setPanel(null);
+      else if (["ArrowRight", "ArrowDown", "PageDown", " ", "Enter"].includes(e.key)) ir(i + 1);
       else if (["ArrowLeft", "ArrowUp", "PageUp", "Backspace"].includes(e.key)) ir(i - 1);
       else if (e.key === "Home") ir(0);
       else if (e.key === "End") ir(N - 1);
@@ -187,7 +208,7 @@ export function App() {
       removeEventListener("keydown", tecla);
       removeEventListener("hashchange", ruta);
     };
-  }, [i, ir, comenzar]);
+  }, [i, ir, comenzar, panel, elegida]);
 
   useEffect(() => {
     document.documentElement.classList.toggle("imprimir", IMPRIMIR);
@@ -227,6 +248,12 @@ export function App() {
           </motion.div>
         </AnimatePresence>
         {!menos && !SIN_EFECTOS && anterior.current !== undefined && <Barrido key={`b${i}-${vuelta}`} sentido={sentido} />}
+        <PanelGuion abierto={panel === "guion"} id={DIAPOSITIVAS[i].id} numero={romano(i + 1)} titulo={DIAPOSITIVAS[i].titulo}
+          cerrar={() => setPanel(null)} />
+        <MenuLaminas abierto={panel === "menu"} actual={i} elegida={elegida}
+          titulos={DIAPOSITIVAS.map((x) => x.titulo)} numeros={DIAPOSITIVAS.map((_, j) => romano(j + 1))}
+          pintar={(j) => <Estatico.Provider value><Lienzo i={j} escala={ESCALA_MINIATURA} /></Estatico.Provider>}
+          ir={(j) => { ir(j); setPanel(null); }} cerrar={() => setPanel(null)} />
         <Cronometro inicio={inicio} limite={FIN_PREVISTO[i]} escala={escala} oscuro={!!DIAPOSITIVAS[i].oscura} comenzar={comenzar} />
       </div>
       </Direccion.Provider>

@@ -453,6 +453,21 @@ if (!duraciones.length || new Set(duraciones.map(([id]) => id)).size !== duracio
 }
 datos.segundosPorLamina = Object.fromEntries(duraciones);
 
+// Lo que hay que decir en cada lámina (tecla G): el texto de su apartado del guion, hasta el
+// siguiente encabezado. Así el guion se escribe una sola vez, en guion.md.
+const lineas = guion.replace(/\r\n/g, "\n").split("\n");
+datos.guion = {};
+lineas.forEach((linea, n) => {
+  const cabecera = linea.match(/^#### [IVX]+\. (.+) \((.+), [1-9]\d* s\) <!-- ([a-z0-9-]+) -->$/);
+  if (!cabecera) return;
+  let fin = n + 1;
+  while (fin < lineas.length && !/^#{1,4} /.test(lineas[fin])) fin++;
+  // Párrafos separados por líneas en blanco; los enlaces quedan como texto.
+  const parrafos = lineas.slice(n + 1, fin).join("\n").split(/\n\s*\n/)
+    .map((p) => p.replace(/\s*\n\s*/g, " ").replace(/\[([^\]]+)\]\([^)]*\)/g, "$1").trim()).filter(Boolean);
+  datos.guion[cabecera[3]] = { quien: cabecera[2], parrafos };
+});
+
 const salida = join(dirname(fileURLToPath(import.meta.url)), "..", "src", "datos.json");
 mkdirSync(dirname(salida), { recursive: true });
 writeFileSync(salida, JSON.stringify(datos));
