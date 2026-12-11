@@ -1,4 +1,4 @@
-// Reúne en src/datos.json las cifras de las diapositivas (van dentro del HTML). Lee solo lo
+// Reúne en src/datos.json las cifras de las diapositivas (van dentro del HTML). Para las cifras, lee lo
 // que generan los notebooks (resultados/tablas y frontend/public/datos) y las cifras que
 // memoria/generar_cifras.py saca de esas tablas (memoria/generado/cifras.tex), así que se
 // regenera con ellos y cada cifra sale con el mismo redondeo que en la memoria.
@@ -439,6 +439,19 @@ function fondoRoma() {
   };
 }
 datos.fondo = fondoRoma();
+
+// El reloj toma la duración de cada lámina del guion, enlazada por su identificador.
+const guion = readFileSync(join(RAIZ, "presentacion", "guion.md"), "utf8");
+const encabezados = [...guion.matchAll(/^#### [IVX]+\. .+$/gm)].map(([linea]) => linea);
+const duraciones = encabezados.map((linea) => {
+  const entrada = linea.match(/, ([1-9]\d*) s\) <!-- ([a-z0-9-]+) -->$/);
+  if (!entrada) throw new Error(`Falta la duración o el identificador de lámina en el guion: ${linea}`);
+  return [entrada[2], Number(entrada[1])];
+});
+if (!duraciones.length || new Set(duraciones.map(([id]) => id)).size !== duraciones.length) {
+  throw new Error("El guion necesita un identificador distinto por cada lámina");
+}
+datos.segundosPorLamina = Object.fromEntries(duraciones);
 
 const salida = join(dirname(fileURLToPath(import.meta.url)), "..", "src", "datos.json");
 mkdirSync(dirname(salida), { recursive: true });

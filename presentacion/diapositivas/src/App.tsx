@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useLayoutEffect, useRef, useState, useSyncExternalStore } from "react";
 import { AnimatePresence, MotionConfig, motion, type Variants } from "motion/react";
 import { Direccion, Estatico, IMPRIMIR, SUAVE, useDireccion, useEstatico, type Sentido } from "./animacion";
+import { Cronometro } from "./cronometro";
 import DATOS from "./datos.json";
 import { CAPITULOS, DIAPOSITIVAS, type Capitulo } from "./diapositivas";
 import type { Datos } from "./tipos";
@@ -14,6 +15,8 @@ const { sol, ...recarga } = DATOS.recarga;
 const d: Datos = { ...DATOS, recarga: { ...recarga, sol: [sol[0], sol[1]] } };
 
 const N = DIAPOSITIVAS.length;
+let total = 0;
+const FIN_PREVISTO = DIAPOSITIVAS.map(({ id }) => (total += DATOS.segundosPorLamina[id]));
 // ?fx=0 es el plan B si el proyector va lento: el cambio de lámina vuelve a ser un fundido corto.
 const SIN_EFECTOS = new URLSearchParams(location.search).get("fx") === "0";
 const movimiento = window.matchMedia("(prefers-reduced-motion: reduce)");
@@ -41,27 +44,6 @@ function useEscala() {
     return () => removeEventListener("resize", ajustar);
   }, []);
   return escala;
-}
-
-// Barra de capítulos: el activo se marca y su pista se llena según la lámina dentro del capítulo.
-function BarraCapitulos({ i }: { i: number }) {
-  const actual = DIAPOSITIVAS[i].capitulo;
-  return (
-    <nav className="capitulos" aria-label="Capítulos">
-      {CAPITULOS.map((c) => {
-        const laminas = DIAPOSITIVAS.map((x, j) => [x, j] as const).filter(([x]) => x.capitulo === c);
-        const k = laminas.findIndex(([, j]) => j === i);
-        const hecho = laminas.length && laminas[laminas.length - 1][1] < i;
-        const llenado = hecho ? 1 : k >= 0 ? (k + 1) / laminas.length : 0;
-        return (
-          <div key={c} className={`capitulo${c === actual ? " activo" : ""}`}>
-            <span>{c}</span>
-            <div className="pista"><i style={{ transform: `scaleX(${llenado})` }} /></div>
-          </div>
-        );
-      })}
-    </nav>
-  );
 }
 
 // Telón de capítulo: barre en el sentido de la navegación y enseña un monumento de Roma con un
@@ -107,7 +89,6 @@ function Lienzo({ i, escala, desde }: { i: number; escala: number; desde?: numbe
           </motion.p>
         )}
         <div className="contenido">{diapo.contenido(d)}</div>
-        <BarraCapitulos i={i} />
       </section>
       {nuevoCapitulo && <Telon capitulo={diapo.capitulo} n={CAPITULOS.indexOf(diapo.capitulo) + 1} />}
     </div>
@@ -147,12 +128,17 @@ export function App() {
   const [i, setI] = useState(indiceDeRuta());
   const [sentido, setSentido] = useState<Sentido>(1);
   const [vuelta, setVuelta] = useState(0);
+  const [inicio, setInicio] = useState<number>();
   const anterior = useRef<number | undefined>(undefined);
   const escala = useEscala();
   const toque = useRef<number | null>(null);
   // Con «reducir movimiento» cada lámina se pinta ya terminada, como en ?imprimir: sin cifras
   // que cuentan ni gráficos que se dibujan. El cambio de lámina queda en un fundido.
   const menos = useSyncExternalStore(escucharMovimiento, leerMovimiento);
+  const comenzar = useCallback(() => {
+    const ahora = performance.now();
+    setInicio((inicioActual) => inicioActual ?? ahora);
+  }, []);
 
   const ir = useCallback(
     (n: number) => {
@@ -177,6 +163,11 @@ export function App() {
       else if (e.key === "Home") ir(0);
       else if (e.key === "End") ir(N - 1);
       else if (e.key === "f") document.documentElement.requestFullscreen?.();
+      else if (e.key.toLowerCase() === "c") {
+        if (e.repeat) return;
+        if (e.shiftKey) setInicio(undefined);
+        else comenzar();
+      }
       else if (e.key.toLowerCase() === "r") {
         anterior.current = undefined;
         setVuelta((v) => v + 1);
@@ -196,7 +187,7 @@ export function App() {
       removeEventListener("keydown", tecla);
       removeEventListener("hashchange", ruta);
     };
-  }, [i, ir]);
+  }, [i, ir, comenzar]);
 
   useEffect(() => {
     document.documentElement.classList.toggle("imprimir", IMPRIMIR);
@@ -236,6 +227,7 @@ export function App() {
           </motion.div>
         </AnimatePresence>
         {!menos && !SIN_EFECTOS && anterior.current !== undefined && <Barrido key={`b${i}-${vuelta}`} sentido={sentido} />}
+        <Cronometro inicio={inicio} limite={FIN_PREVISTO[i]} escala={escala} oscuro={!!DIAPOSITIVAS[i].oscura} comenzar={comenzar} />
       </div>
       </Direccion.Provider>
       </Estatico.Provider>

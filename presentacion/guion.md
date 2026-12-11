@@ -1,16 +1,20 @@
 # Guion de la presentación
 
-Para [presentacion.html](presentacion.html) (14 láminas). Flechas o espacio para avanzar,
+Para [presentacion.html](presentacion.html) (15 láminas). Flechas o espacio para avanzar,
 «f» para pantalla completa. Unos 8 minutos de láminas, 1 minuto y medio de demo y el cierre:
 9 minutos y 40 segundos, con 20 segundos de margen sobre los 10 del turno.
 
+Al empezar a hablar, pulsa **C** o haz clic en el reloj de la esquina inferior derecha.
+Muestra el tiempo total y se pone rojo al superar el tiempo previsto para acabar esa lámina.
+Si terminas una lámina antes, ganas tiempo para las siguientes. **Mayús+C** lo deja a cero.
+
 | Quién | Láminas | Tiempo |
 |---|---|---|
-| Javier | I a V, XI y XII | 4 min 50 s |
-| Alejandro | VI a X y la demo (XIII) | 4 min 40 s |
-| Los dos | XIV, cierre | 10 s |
+| Javier | I a V, XII y XIII | 4 min 50 s |
+| Alejandro | VI a XI y la demo (XIV) | 4 min 40 s |
+| Los dos | XV, cierre | 10 s |
 
-Las láminas siguen los criterios de evaluación: la barra inferior marca el capítulo
+Las láminas siguen los criterios de evaluación. Un telón abre cada capítulo
 (Introducción, Movilidad, Consumo, Estaciones, Conclusiones y Demo y cierre). En cada capítulo
 va primero cómo lo hemos hecho y después las cifras, que es donde más puntos se pueden ganar:
 contar el método con calma y pasar rápido por las cifras. Las láminas llevan poco texto; lo
@@ -67,12 +71,12 @@ para las preguntas.
 
 ### Introducción
 
-#### I. Portada (Javier, 15 s)
+#### I. Portada (Javier, 15 s) <!-- portada -->
 
 **Decir:** Un sistema de patinetes con estaciones: que encuentres uno cerca, que puedas dejarlo
 al llegar y que se cargue en la propia estación; en una de ellas, solo con el sol.
 
-#### II. Los datos (Javier, 30 s)
+#### II. Los datos (Javier, 30 s) <!-- datos -->
 
 **Decir:** Los viajes de Helbiz en Roma en febrero de 2021, un mes de invierno con toque de
 queda. De 25 186 registros quitamos los que no eran un viaje de verdad y diseñamos con 23 370.
@@ -81,7 +85,7 @@ queda. De 25 186 registros quitamos los que no eran un viaje de verdad y diseña
 un minuto, menos de 100 m…). Hay 229 cortos plausibles entre los excluidos; recuperarlos deja
 la cobertura en el 84,38 %.
 
-#### III. Criterios de partida (Javier, 45 s)
+#### III. Criterios de partida (Javier, 45 s) <!-- criterios -->
 
 **Decir:** Antes de calcular fijamos las reglas. Una estación sirve a quien la tiene a 400 m
 andando, como pide el transporte público de Toronto; por los rodeos de las calles, son 300 m en
@@ -95,7 +99,7 @@ más en llegar andando a las estaciones que en el propio viaje.
 
 ### Movilidad
 
-#### IV. Matrices origen-destino (Javier, 30 s)
+#### IV. Matrices origen-destino (Javier, 30 s) <!-- od -->
 
 **Decir:** Contamos los viajes entre celdas por franja horaria y tipo de día: 30 matrices.
 Ningún par domina y la ida y la vuelta casi se equilibran: hay que cubrir mucha ciudad, no unos
@@ -104,7 +108,7 @@ pocos ejes.
 **Si preguntan:** hay 2 457 pares con viajes; los 20 más frecuentes no llegan al 15 %. El
 desequilibrio es del 20,4 %, frente al 17,8 % que daría el azar.
 
-#### V. Optimización de las estaciones (Javier, 70 s)
+#### V. Optimización de las estaciones (Javier, 70 s) <!-- optimizacion -->
 
 **Decir:** Partimos de 8 550 sitios reales donde ya se dejaban patinetes. Buscamos el menor
 número de estaciones que cubre el 84 % de los viajes sin que dos queden a menos de 375 m, con
@@ -121,7 +125,7 @@ gana el 95,3 % de 10 000 sorteos de pesos. Las estaciones que no quedan junto a 
 la acera o la zona peatonal más cercana. ¿Más ingresos junto al metro? No lo hemos estimado; el
 criterio es de acceso.
 
-#### VI. Flota y anclajes (Alejandro, 40 s)
+#### VI. Flota y anclajes (Alejandro, 40 s) <!-- flota -->
 
 **Decir:** 400 patinetes y 978 anclajes. Simulamos el mes viaje a viaje: si cada noche se
 llevan hasta 100 patinetes de las estaciones llenas a las vacías, el 95,6 % de los viajes con
@@ -131,14 +135,14 @@ estación cerca encuentra patinete y hueco. Sin moverlos, el 83,2 %.
 80,7 %. ¿Hace falta mover patinetes cada noche? Sí: una vez por semana se baja al 86,8 % (ver
 preguntas_defensa.md, «Flota y operación»).
 
-#### VII. Movilidad en cifras (Alejandro, 10 s)
+#### VII. Movilidad en cifras (Alejandro, 10 s) <!-- movilidad-cifras -->
 
 **Decir:** En resumen: 128 estaciones, 978 anclajes y 400 patinetes, que sirven 18 861 viajes
 en febrero.
 
 ### Consumo
 
-#### VIII. Cómo calculamos el consumo (Alejandro, 50 s)
+#### VIII. Cómo calculamos el consumo (Alejandro, 50 s) <!-- consumo-metodo -->
 
 **Decir:** Los datos no dicen cuánta batería gasta un viaje, así que lo calculamos de dos formas.
 A, la del enunciado: 13,5 Wh por kilómetro, igual en todos los viajes. B, física: rodadura,
@@ -153,7 +157,7 @@ grados. Ningún viaje se pierde por falta de batería.
 
 ### Estaciones
 
-#### IX. La energía de toda la red (Alejandro, 35 s)
+#### IX. La energía de toda la red (Alejandro, 35 s) <!-- energia-red -->
 
 **Decir:** Cada estación tiene un solo cargador que carga los patinetes por orden de llegada.
 En el año simulado sirve el 95,61 % de los viajes cubiertos, igual que uno por anclaje: de 978 a
@@ -163,7 +167,7 @@ En el año simulado sirve el 95,61 % de los viajes cubiertos, igual que uno por 
 25 %, el servicio cae al 88,58 % incluso con un cargador por anclaje. El reparto entre anclajes
 requiere validación física. El cargador compartido ahorra entre 25 500 y 51 000 € en equipos.
 
-#### X. La estación solar (Alejandro, 55 s)
+#### X. La estación solar (Alejandro, 40 s) <!-- estacion-solar -->
 
 **Decir:** Simulamos hora a hora el sol de las 128 estaciones con la sombra de los edificios.
 En ninguna se paga un panel con la luz que ahorra: en la mejor tardaría unos 193 años en
@@ -179,9 +183,14 @@ paga ninguno (ver preguntas_defensa.md, «Estación de recarga»). De los 4 kWh 
 3,6; diciembre es el mes que más pide. La estación tiene 13 anclajes, 5 649 € de inversión y
 evita 25,9 kg de CO₂ al año.
 
+#### XI. El precio de cada hora (Alejandro, 15 s) <!-- precio-hora -->
+
+**Decir:** Al mediodía sobra sol y se vende a un precio más bajo. Al mínimo garantizado, ningún
+panel se amortiza. Concentrar la carga en las horas baratas ahorra un 5,3 % de luz.
+
 ### Conclusiones
 
-#### XI. Cifras finales (Javier, 50 s)
+#### XII. Cifras finales (Javier, 50 s) <!-- cifras-finales -->
 
 **Decir:** Lo que proponemos. Movilidad: 128 estaciones, 400 patinetes y 978 anclajes que sirven
 el 95,6 % de los viajes con estación cerca. Consumo: 18,6 kWh al día. Estaciones: un cargador
@@ -195,7 +204,7 @@ Abt y Krauss (2025), precios de Alemania; las estaciones, de 40 000 a 50 000 dó
 según el ITDP. No incluye el mantenimiento de las estaciones ni el canon por ocupar la acera.
 Cada kg de CO₂ que evita la estación solar cuesta 16,5 €.
 
-#### XII. Alternativas (Javier, 50 s)
+#### XIII. Alternativas (Javier, 50 s) <!-- alternativas -->
 
 **Decir:** Con otro criterio u otro objetivo sale otra red. Si la distancia se mide por las
 calles, el 84 % de los viajes pide 155 estaciones a 400 m andando o 102 a 500 m; a 300 m
@@ -213,22 +222,22 @@ que queda abierto está en «Limitaciones y trabajo futuro».
 
 ### Demo y cierre
 
-#### XIII. Demo (Alejandro, 90 s)
+#### XIV. Demo (Alejandro, 90 s) <!-- demo -->
 
 Seguir [guion_demo.md](guion_demo.md): cinco vistas en 90 segundos (demanda, red, jornada, energía y
 calle). La caja grande de la lámina carga el mapa de la web; ahí irá también el vídeo grabado de
 la demo, que es el plan B si el mapa no carga.
 
-#### XIV. Cierre (los dos, 10 s)
+#### XV. Cierre (los dos, 10 s) <!-- cierre -->
 
 **Decir:** Grazie. Con los códigos QR se abren la web y el código. ¿Preguntas?
 
 ## Antes de la defensa
 
-- [ ] Abrir `presentacion.html` en el portátil que se va a usar y pasar las 14 láminas.
-- [ ] Ensayar con cronómetro (T66, 14–16/12); si se pasa de 10 minutos, acortar VII y XI, no
+- [ ] Abrir `presentacion.html` en el portátil que se va a usar y pasar las 15 láminas.
+- [ ] Ensayar con cronómetro (T66, 14–16/12); si se pasa de 10 minutos, acortar VII y XII, no
       las de método.
 - [ ] Ensayar la demo de 90 segundos, grabar el vídeo de respaldo (T75) y ponerlo en la caja de
-      la lámina XIII.
+      la lámina XIV.
 - [ ] Probar los dos QR del cierre con un móvil.
 - [ ] Confirmar con los profesores si la presentación vale en HTML o la quieren en PDF.

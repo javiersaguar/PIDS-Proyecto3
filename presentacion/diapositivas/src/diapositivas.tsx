@@ -3,6 +3,7 @@
 // Una idea por lámina: titular, una o dos frases, unas pocas cifras y una escena animada. El orden
 // sigue los apartados de la nota del enunciado: movilidad, consumo, estaciones y conclusiones.
 import type { ReactNode } from "react";
+import type DATOS from "./datos.json";
 import { motion } from "motion/react";
 import { Aparece, Contador, useDireccion, useEstatico } from "./animacion";
 import { EstacionColiseo } from "./coliseo";
@@ -19,7 +20,7 @@ import qrWeb from "./imagenes/qr-web.svg";
 
 export const CAPITULOS = ["Introducción", "Movilidad", "Consumo", "Estaciones", "Conclusiones", "Demo y cierre"] as const;
 export type Capitulo = (typeof CAPITULOS)[number];
-export type Diapositiva = { id: string; titulo: string; capitulo: Capitulo; contenido: (d: Datos) => ReactNode; portada?: boolean; pregunta?: string; oscura?: boolean };
+export type Diapositiva = { id: keyof typeof DATOS.segundosPorLamina; titulo: string; capitulo: Capitulo; contenido: (d: Datos) => ReactNode; portada?: boolean; pregunta?: string; oscura?: boolean };
 
 // Titular: un bloque de color barre la línea en el sentido de la navegación y, al retirarse, deja
 // el texto descubierto. La palabra clave («a 128 estaciones») sale en cursiva y en rojo.

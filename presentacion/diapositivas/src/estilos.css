@@ -45,14 +45,19 @@ html, body { margin: 0; height: 100%; background: #1a1512; font-family: var(--fu
 .numero { position: absolute; right: 96px; top: 40px; font-family: var(--titulos); font-size: 34px; color: var(--tinta); font-variant-numeric: lining-nums; letter-spacing: .04em; }
 .numero small { font-size: 20px; color: var(--tenue); margin-left: 8px; }
 
-.capitulos { position: absolute; left: 96px; right: 96px; bottom: 46px; display: grid; grid-template-columns: repeat(6, 1fr); gap: 14px; }
-.capitulo { display: flex; flex-direction: column; gap: 12px; }
-.capitulo span { font-size: 17px; color: var(--tenue); letter-spacing: .12em; text-transform: uppercase; }
-.capitulo.activo span { color: var(--azul); font-weight: 600; }
-.capitulo span b { font-weight: 400; letter-spacing: .06em; opacity: .75; }
-.capitulo .pista { position: relative; height: 3px; background: var(--linea); overflow: hidden; border-radius: 2px; }
-.capitulo .pista i { position: absolute; inset: 0; background: var(--gris); transform-origin: left; transition: transform .6s cubic-bezier(.65, 0, .35, 1); }
-.capitulo.activo .pista i { background: var(--azul); }
+.lienzo.capa-cronometro { background: transparent; pointer-events: none; }
+.cronometro {
+  position: absolute; right: 96px; bottom: 35px; min-width: 64px; padding: 6px 0;
+  color: #75665a; background: none; border: 0;
+  font: 500 18px/1.2 var(--fuente); font-variant-numeric: tabular-nums; text-align: right;
+  pointer-events: auto; cursor: default;
+}
+.capa-cronometro[data-oscuro] .cronometro { color: #a6998b; }
+.cronometro[data-tarde] { color: #ad352a; text-decoration: underline; text-underline-offset: .2em; }
+.capa-cronometro[data-oscuro] .cronometro[data-tarde] { color: #ff705d; }
+button.cronometro { cursor: pointer; }
+button.cronometro:focus-visible { outline: 1px solid currentColor; outline-offset: 4px; }
+@media print { .capa-cronometro { display: none; } }
 
 /* Pregunta que abre cada lámina: una línea ocre y la pregunta en versalitas. */
 .pregunta { position: absolute; left: 96px; top: 112px; margin: 0; display: flex; align-items: center; gap: 18px; font-size: 22px; font-weight: 600; color: var(--azul); letter-spacing: .14em; text-transform: uppercase; }
