@@ -16,7 +16,8 @@ vídeo al empezar y, con G, el guion de la lámina los enseña con el tramo en p
 
 Durante el vídeo, espacio o un clic lo pausan, ← vuelve 5 s atrás y → o Esc lo terminan. R lo
 repite. Al volver a la lámina desde el cierre no arranca solo; se pone con R o con el botón del
-marco. M abre en la lámina el mapa 3D en vivo (preparación de abajo), por si preguntan por otra
+marco. Pulsar un capítulo de la lista lo abre en pantalla grande desde su minuto, sin cuenta
+atrás, por si preguntan por una parte concreta. M abre en la lámina el mapa 3D en vivo (preparación de abajo), por si preguntan por otra
 estación o por otro radio, y M otra vez vuelve al vídeo. Si falta el fichero del vídeo, la lámina
 carga directamente el mapa en vivo.
 

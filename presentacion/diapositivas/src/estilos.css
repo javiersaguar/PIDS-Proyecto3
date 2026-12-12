@@ -234,10 +234,26 @@ button.cronometro:focus-visible { outline: 1px solid currentColor; outline-offse
 .demo-cuerpo { min-height: 0; display: grid; grid-template-columns: minmax(0, 1fr) 1136px; gap: 56px; align-items: center; }
 .demo-programa-titulo { margin: 0 0 18px; font-size: 20px; letter-spacing: .08em; text-transform: uppercase; color: var(--tenue); }
 .demo-programa ol { list-style: none; margin: 0; padding: 0; }
-.demo-programa li { display: grid; grid-template-columns: 44px 1fr auto; align-items: center; gap: 18px; padding: 13px 0; border-bottom: 1px solid var(--linea); }
-.demo-programa-n { width: 40px; height: 40px; border-radius: 50%; display: grid; place-items: center; border: 1.5px solid var(--azul); color: var(--azul); font: 600 19px/1 var(--fuente); }
+.demo-programa li { border-bottom: 1px solid var(--linea); }
+/* Cada capítulo abre el vídeo en su minuto. La fila sobresale 14 px por los lados para que el
+   resalte respire sin mover el texto de su sitio. */
+.demo-programa-ir { box-sizing: border-box; width: calc(100% + 28px); margin: 0 -14px; padding: 13px 14px;
+  display: grid; grid-template-columns: 44px 1fr auto; align-items: center; gap: 18px;
+  font: inherit; text-align: left; color: inherit; background: transparent; border: 0; border-radius: 12px;
+  transition: background-color 160ms ease, transform 160ms cubic-bezier(.23, 1, .32, 1); }
+button.demo-programa-ir { cursor: pointer; }
+button.demo-programa-ir:hover { background: rgba(255, 240, 220, .07); }
+button.demo-programa-ir:active { transform: scale(.985); }
+button.demo-programa-ir:focus-visible { outline: 2px solid var(--azul); outline-offset: 2px; }
+.demo-programa-n { width: 40px; height: 40px; border-radius: 50%; display: grid; place-items: center; border: 1.5px solid var(--azul); color: var(--azul); font: 600 19px/1 var(--fuente);
+  transition: background-color 160ms ease, color 160ms ease; }
+button.demo-programa-ir:hover .demo-programa-n, button.demo-programa-ir:focus-visible .demo-programa-n { background: var(--azul); color: var(--papel); }
 .demo-programa b { font: 500 34px/1.1 var(--titulos); color: var(--tinta); }
-.demo-programa time { font-size: 20px; color: var(--tenue); font-variant-numeric: tabular-nums; }
+.demo-programa time { display: flex; align-items: center; gap: 8px; font-size: 20px; color: var(--tenue); font-variant-numeric: tabular-nums; transition: color 160ms ease; }
+.demo-programa time svg { width: 16px; height: 16px; fill: currentColor; opacity: 0; transform: translateX(6px);
+  transition: opacity 160ms ease, transform 200ms cubic-bezier(.23, 1, .32, 1); }
+button.demo-programa-ir:hover time, button.demo-programa-ir:focus-visible time { color: var(--azul); }
+button.demo-programa-ir:hover time svg, button.demo-programa-ir:focus-visible time svg { opacity: 1; transform: none; }
 .demo-pantalla { position: relative; width: 1136px; aspect-ratio: 16 / 9; overflow: hidden; border-radius: 14px; background: #000; cursor: default;
   box-shadow: 0 30px 80px -30px rgba(0, 0, 0, .8), 0 0 0 1px var(--linea); }
 /* Mientras crece y se ve, por encima del velo que apaga la lámina y por debajo de las bandas. */

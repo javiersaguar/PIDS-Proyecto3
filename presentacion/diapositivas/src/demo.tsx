@@ -122,15 +122,16 @@ function Cine({ quieto }: { quieto: boolean }) {
     setLleno({ x: 960 - (x + ancho / 2), y: 540 - (y + alto / 2), scale: 1920 / ancho });
   };
 
-  const acciones = useRef({ abrir: () => {}, terminar: () => {}, alternar: () => {} });
+  const acciones = useRef({ abrir: (_desde?: number) => {}, terminar: () => {}, alternar: () => {} });
   acciones.current = {
-    abrir() {
+    // Desde un capítulo el marco crece ya con su fotograma y no hay cuenta atrás: es de la película entera.
+    abrir(desde = 0) {
       if (faseActual.current !== "reposo") return;
       cancelar();
       medir();
       const v = elVideo();
       v.pause();
-      v.currentTime = 0;
+      v.currentTime = desde;
       setPausa(false);
       setFase("abriendo");
       const empezar = () => {
@@ -138,6 +139,7 @@ function Cine({ quieto }: { quieto: boolean }) {
         v.play().catch(() => acciones.current.terminar());
       };
       if (fundido) return programar(350, empezar);
+      if (desde > 0) return programar(1150, empezar);
       programar(1150, () => setFase("cuenta"));
       programar(1150 + 1500, empezar);
     },
@@ -274,11 +276,31 @@ function Cine({ quieto }: { quieto: boolean }) {
         <ol>
           {TRAMOS.map((t, k) => {
             const [n, nombre] = partes(t.capitulo);
-            return (
-              <motion.li key={k} {...entrada(0.6 + 0.07 * k)} animate={{ opacity: 1, x: 0 }}>
+            const fila = (
+              <>
                 <span className="demo-programa-n">{n}</span>
                 <b>{nombre}</b>
-                <time>{mmss(t.desde)}</time>
+                <time>
+                  <svg viewBox="0 0 24 24" aria-hidden><path d="M8.5 5.5v13l10-6.5z" /></svg>
+                  {mmss(t.desde)}
+                </time>
+              </>
+            );
+            return (
+              <motion.li key={k} {...entrada(0.6 + 0.07 * k)} animate={{ opacity: 1, x: 0 }}>
+                {/* En las miniaturas la lámina ya es un botón: ahí la fila es solo texto. */}
+                {quieto ? <span className="demo-programa-ir">{fila}</span> : (
+                  <button type="button" className="demo-programa-ir" aria-label={`Ver la demo desde ${nombre}, ${mmss(t.desde)}`}
+                    onClick={(e: MouseEvent<HTMLButtonElement>) => {
+                      // Que no cuente como clic para cambiar de lámina y, si fue con el ratón, que Intro
+                      // y Espacio vuelvan a ser del presentador al acabar.
+                      e.stopPropagation();
+                      if (e.detail) e.currentTarget.blur();
+                      acciones.current.abrir(t.desde);
+                    }}>
+                    {fila}
+                  </button>
+                )}
               </motion.li>
             );
           })}
