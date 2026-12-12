@@ -3,6 +3,7 @@
 import { useEffect, useRef, type ReactNode } from "react";
 import { AnimatePresence, motion } from "motion/react";
 import { SUAVE } from "./animacion";
+import { TramosDemo } from "./demo";
 import DATOS from "./datos.json";
 
 type Parte = { quien: string; parrafos: string[] };
@@ -35,6 +36,7 @@ export function PanelGuion({ abierto, id, numero, titulo, cerrar }: {
             <>
               <p className="panel-quien">{parte.quien}</p>
               {parte.parrafos.map((p, k) => <p key={k}>{conNegritas(p)}</p>)}
+              {id === "demo" && <TramosDemo />}
             </>
           ) : (
             <p>Esta lámina no tiene guion en guion.md.</p>

@@ -225,9 +225,9 @@ que queda abierto está en «Limitaciones y trabajo futuro».
 
 #### XIV. Demo (Alejandro, 90 s) <!-- demo -->
 
-Seguir [guion_demo.md](guion_demo.md): cinco vistas en 90 segundos (demanda, red, jornada, energía y
-calle). La caja grande de la lámina carga el mapa de la web; ahí irá también el vídeo grabado de
-la demo, que es el plan B si el mapa no carga.
+El vídeo de la demo (1:18) arranca solo a pantalla completa y vuelve a la lámina al acabar. Se
+narra en directo con los tramos de abajo, de [guion_demo.md](guion_demo.md); el que está en pantalla
+sale resaltado. Si preguntan por otra estación o por otro radio, M abre el mapa 3D en vivo.
 
 #### XV. Cierre (los dos, 10 s) <!-- cierre -->
 
@@ -238,7 +238,7 @@ la demo, que es el plan B si el mapa no carga.
 - [ ] Abrir `presentacion.html` en el portátil que se va a usar y pasar las 15 láminas.
 - [ ] Ensayar con cronómetro (T66, 14–16/12); si se pasa de 10 minutos, acortar VII y XII, no
       las de método.
-- [ ] Ensayar la demo de 90 segundos, grabar el vídeo de respaldo (T75) y ponerlo en la caja de
-      la lámina XIV.
+- [ ] Ensayar la narración del vídeo de la demo (lámina XIV) y, por si preguntan, el mapa en vivo
+      con M.
 - [ ] Probar los dos QR del cierre con un móvil.
 - [ ] Confirmar con los profesores si la presentación vale en HTML o la quieren en PDF.

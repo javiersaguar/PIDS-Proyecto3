@@ -9,6 +9,13 @@ export const IMPRIMIR = new URLSearchParams(location.search).has("imprimir");
 export type Sentido = 1 | -1;
 export const Direccion = createContext<Sentido>(1);
 export const useDireccion = () => useContext(Direccion);
+// ?fx=0 es el plan B si el proyector va lento: el cambio de lámina vuelve a ser un fundido corto.
+export const SIN_EFECTOS = new URLSearchParams(location.search).get("fx") === "0";
+// Lámina pintada en el menú de miniaturas: quieta y sin reproducir nada.
+export const Miniatura = createContext(false);
+// Lámina que se ha vuelto a poner con R (o al cargar la página), no a la que se ha llegado
+// avanzando o retrocediendo.
+export const Repite = createContext(false);
 
 // Curva de salida rápida y frenada larga: el movimiento llega con fuerza y se posa suave.
 export const SUAVE = [0.22, 1, 0.36, 1] as const;

@@ -54,6 +54,13 @@
 .panel-guion p { margin: 0 0 12px; }
 .panel-guion strong { color: #e7a792; }
 .panel-guion footer { margin-top: 8px; color: #75665a; font-size: 13px; }
+/* Lámina de la demo: lo que se dice en cada tramo del vídeo, con el que está en pantalla marcado. */
+.panel-tramos { list-style: none; margin: 4px 0 10px; padding: 0; display: grid; gap: 8px; }
+.panel-tramos li { padding: 10px 12px; border: 1px solid rgba(255, 240, 220, .08); border-radius: 8px; transition: background-color .3s, border-color .3s; }
+.panel-tramos li span { display: block; margin-bottom: 4px; color: #d99a12; font-size: 13px; letter-spacing: .06em; text-transform: uppercase; }
+.panel-tramos li p { margin: 0; font-size: 16px; }
+.panel-tramos li[data-actual] { background: rgba(217, 154, 18, .14); border-color: rgba(217, 154, 18, .6); }
+.panel-guion .panel-teclas { color: #9b8b7a; font-size: 13px; }
 
 /* Menú de láminas (tecla D): todas en miniatura, la actual marcada y la elegida con el foco. */
 .menu-laminas {

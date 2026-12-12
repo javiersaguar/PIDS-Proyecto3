@@ -2,7 +2,7 @@
 // Con ?imprimir se dibujan todas seguidas y sin animación (para imprimir desde el navegador).
 import { useCallback, useEffect, useLayoutEffect, useRef, useState, useSyncExternalStore } from "react";
 import { AnimatePresence, MotionConfig, motion, type Variants } from "motion/react";
-import { Direccion, Estatico, IMPRIMIR, SUAVE, useDireccion, useEstatico, type Sentido } from "./animacion";
+import { Direccion, Estatico, IMPRIMIR, Miniatura, Repite, SIN_EFECTOS, SUAVE, useDireccion, useEstatico, type Sentido } from "./animacion";
 import { Cronometro } from "./cronometro";
 import DATOS from "./datos.json";
 import { CAPITULOS, DIAPOSITIVAS, type Capitulo } from "./diapositivas";
@@ -18,8 +18,6 @@ const d: Datos = { ...DATOS, recarga: { ...recarga, sol: [sol[0], sol[1]] } };
 const N = DIAPOSITIVAS.length;
 let total = 0;
 const FIN_PREVISTO = DIAPOSITIVAS.map(({ id }) => (total += DATOS.segundosPorLamina[id]));
-// ?fx=0 es el plan B si el proyector va lento: el cambio de lámina vuelve a ser un fundido corto.
-const SIN_EFECTOS = new URLSearchParams(location.search).get("fx") === "0";
 const movimiento = window.matchMedia("(prefers-reduced-motion: reduce)");
 const leerMovimiento = () => movimiento.matches;
 function escucharMovimiento(actualizar: () => void) {
@@ -92,7 +90,7 @@ function Lienzo({ i, escala, desde }: { i: number; escala: number; desde?: numbe
             {diapo.pregunta}
           </motion.p>
         )}
-        <div className="contenido">{diapo.contenido(d)}</div>
+        <div className="contenido"><Repite.Provider value={desde === undefined}>{diapo.contenido(d)}</Repite.Provider></div>
       </section>
       {nuevoCapitulo && <Telon capitulo={diapo.capitulo} n={CAPITULOS.indexOf(diapo.capitulo) + 1} />}
     </div>
@@ -217,6 +215,13 @@ export function App() {
     document.documentElement.classList.toggle("imprimir", IMPRIMIR);
   }, []);
 
+  // Lo que pesa (el vídeo de la demo) empieza a cargarse una lámina antes de hacer falta.
+  useEffect(() => {
+    if (IMPRIMIR) return;
+    DIAPOSITIVAS[i].precarga?.();
+    DIAPOSITIVAS[i + 1]?.precarga?.();
+  }, [i]);
+
   if (IMPRIMIR)
     return (
       <Estatico.Provider value>
@@ -255,7 +260,7 @@ export function App() {
           cerrar={() => setPanel(null)} />
         <MenuLaminas abierto={panel === "menu"} actual={i} elegida={elegida}
           titulos={DIAPOSITIVAS.map((x) => x.titulo)} numeros={DIAPOSITIVAS.map((_, j) => romano(j + 1))}
-          pintar={(j) => <Estatico.Provider value><Lienzo i={j} escala={ESCALA_MINIATURA} /></Estatico.Provider>}
+          pintar={(j) => <Miniatura.Provider value><Estatico.Provider value><Lienzo i={j} escala={ESCALA_MINIATURA} /></Estatico.Provider></Miniatura.Provider>}
           ir={(j) => { ir(j); setPanel(null); }} cerrar={() => setPanel(null)} />
         <Cronometro inicio={inicio} limite={FIN_PREVISTO[i]} escala={escala} oscuro={!!DIAPOSITIVAS[i].oscura} comenzar={comenzar} />
       </div>

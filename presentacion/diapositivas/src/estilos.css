@@ -205,8 +205,8 @@ button.cronometro:focus-visible { outline: 1px solid currentColor; outline-offse
 
 .mapa-fondo { position: absolute; right: -60px; top: -40px; bottom: -40px; width: 1000px; opacity: .55; pointer-events: none; }
 
-/* Demo en vivo: el mapa 3D de la web en un marco; «Ampliar» lo lleva a toda la lámina. */
-/* Demo: el titular arriba y el marco, grande, debajo. */
+/* Demo: el titular arriba y, debajo, el vídeo o (tecla M) el mapa 3D de la web en un marco;
+   «Ampliar» lleva el mapa a toda la lámina. */
 .demo-columnas { height: 100%; display: grid; grid-template-rows: auto minmax(0, 1fr); gap: 32px; }
 .demo-caja { position: relative; height: 100%; display: flex; flex-direction: column; gap: 14px; cursor: default; }
 .demo-marco { flex: 1; width: 100%; border: 0; border-radius: 14px; background: #0d0a08; box-shadow: 0 30px 80px -30px rgba(0, 0, 0, .8), 0 0 0 1px var(--linea); }
@@ -228,6 +228,60 @@ button.cronometro:focus-visible { outline: 1px solid currentColor; outline-offse
 .demo-barra button { font: inherit; font-weight: 600; color: var(--tinta); background: rgba(255, 240, 220, .08); border: 1px solid var(--linea); border-radius: 999px; padding: 10px 22px; cursor: pointer; }
 .demo-barra button:hover { border-color: var(--azul); color: var(--azul); }
 .demo-caja.ampliada { position: fixed; inset: 24px; z-index: 30; height: auto; }
+
+/* Vídeo de la demo: a la izquierda los capítulos del recorrido y a la derecha el marco en 16:9,
+   para que al crecer llene el lienzo sin recortar nada. */
+.demo-cuerpo { min-height: 0; display: grid; grid-template-columns: minmax(0, 1fr) 1136px; gap: 56px; align-items: center; }
+.demo-programa-titulo { margin: 0 0 18px; font-size: 20px; letter-spacing: .08em; text-transform: uppercase; color: var(--tenue); }
+.demo-programa ol { list-style: none; margin: 0; padding: 0; }
+.demo-programa li { display: grid; grid-template-columns: 44px 1fr auto; align-items: center; gap: 18px; padding: 13px 0; border-bottom: 1px solid var(--linea); }
+.demo-programa-n { width: 40px; height: 40px; border-radius: 50%; display: grid; place-items: center; border: 1.5px solid var(--azul); color: var(--azul); font: 600 19px/1 var(--fuente); }
+.demo-programa b { font: 500 34px/1.1 var(--titulos); color: var(--tinta); }
+.demo-programa time { font-size: 20px; color: var(--tenue); font-variant-numeric: tabular-nums; }
+.demo-pantalla { position: relative; width: 1136px; aspect-ratio: 16 / 9; overflow: hidden; border-radius: 14px; background: #000; cursor: default;
+  box-shadow: 0 30px 80px -30px rgba(0, 0, 0, .8), 0 0 0 1px var(--linea); }
+/* Mientras crece y se ve, por encima del velo que apaga la lámina y por debajo de las bandas. */
+.demo-pantalla[data-activa] { z-index: 3; }
+.demo-hueco, .demo-negro { position: absolute; inset: 0; }
+.demo-video { display: block; width: 100%; height: 100%; object-fit: cover; }
+.demo-hueco > video { position: absolute; inset: 0; }
+.demo-negro { background: #000; pointer-events: none; }
+.demo-play { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 18px;
+  border: 0; background: linear-gradient(rgba(10, 7, 5, .05) 35%, rgba(10, 7, 5, .6)); color: #fff; cursor: pointer;
+  font: 600 24px/1 var(--fuente); letter-spacing: .04em; text-shadow: 0 2px 12px rgba(0, 0, 0, .6); }
+.demo-play-boton { width: 116px; height: 116px; border-radius: 50%; display: grid; place-items: center; background: rgba(255, 244, 228, .94);
+  box-shadow: 0 14px 40px rgba(0, 0, 0, .45); transition: transform 160ms cubic-bezier(.23, 1, .32, 1); }
+.demo-play-boton svg { width: 54px; height: 54px; margin-left: 6px; fill: #b13e28; }
+.demo-play:hover .demo-play-boton { transform: scale(1.04); }
+.demo-play:active .demo-play-boton { transform: scale(.97); }
+
+/* Sala de cine: el velo apaga la lámina y las bandas negras dejan la pantalla en formato
+   panorámico (2,39:1) mientras el marco crece, la cuenta atrás y el fundido final. */
+.cine-velo { position: absolute; inset: 0; z-index: 2; background: #050403; opacity: 0; pointer-events: none; }
+.cine-banda { position: absolute; left: 0; right: 0; height: 139px; z-index: 5; background: #000; pointer-events: none; }
+.cine-banda.arriba { top: 0; transform: translateY(-101%); }
+.cine-banda.abajo { bottom: 0; transform: translateY(101%); }
+.cine-cuenta { position: absolute; inset: 0; z-index: 4; pointer-events: none;
+  background: var(--grano), radial-gradient(circle at 50% 50%, #3b2f26, #120d0a 78%); }
+.cine-cuenta svg { display: block; width: 100%; height: 100%; animation: parpadeo .24s linear infinite; }
+@keyframes parpadeo { 50% { opacity: .86; } }
+.cuenta-sector { fill: none; stroke: rgba(255, 240, 220, .13); }
+.cuenta-cruz { stroke: rgba(255, 240, 220, .38); stroke-width: 3; }
+.cuenta-aro { fill: none; stroke: rgba(255, 240, 220, .72); stroke-width: 5; }
+.cuenta-numero { font: 500 440px/1 var(--titulos); fill: #f7efe2; text-anchor: middle; font-variant-numeric: lining-nums; }
+.cine-mandos { position: absolute; inset: 0; z-index: 6; pointer-events: none; }
+/* El rótulo va arriba, centrado sobre el mapa: a la izquierda está el panel de la web y abajo, su reloj. */
+.cine-rotulo { position: absolute; top: 58px; left: 1230px; transform: translateX(-50%); display: flex; flex-direction: column; gap: 6px;
+  padding: 16px 30px 18px; border-left: 5px solid #ff7a54; border-radius: 6px; background: rgba(22, 16, 12, .9); color: #f7efe2;
+  box-shadow: 0 16px 40px rgba(0, 0, 0, .35); white-space: nowrap; }
+.cine-rotulo small { font-size: 16px; letter-spacing: .1em; text-transform: uppercase; color: #ffc04a; }
+.cine-rotulo b { font: 500 44px/1 var(--titulos); }
+.cine-pausa { position: absolute; left: 50%; top: 50%; margin: -44px 0 0 -110px; width: 220px; height: 88px; display: flex; align-items: center;
+  justify-content: center; gap: 14px; border-radius: 999px; background: rgba(22, 16, 12, .88); color: #f7efe2; font: 600 26px/1 var(--fuente); }
+.cine-pausa svg { width: 30px; height: 30px; fill: currentColor; }
+.cine-progreso { position: absolute; left: 0; right: 0; bottom: 0; height: 6px; background: rgba(255, 240, 220, .16); }
+.cine-progreso-relleno { position: absolute; inset: 0; transform-origin: left; transform: scaleX(0); background: linear-gradient(90deg, #ff7a54, #ffc04a); }
+.cine-progreso span { position: absolute; bottom: 0; width: 2px; height: 16px; margin-left: -1px; background: rgba(255, 240, 220, .75); }
 
 /* Telón que cruza la pantalla al empezar capítulo, con su nombre. */
 .telon { position: absolute; inset: 0; z-index: 20; display: flex; align-items: center; justify-content: center; flex-direction: column; gap: 10px; background: var(--azul); color: #fff8ee; pointer-events: none; }

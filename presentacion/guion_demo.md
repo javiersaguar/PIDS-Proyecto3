@@ -6,7 +6,33 @@ pide cada estación y cómo queda una en la calle. Las cifras son las de la red 
 (128 estaciones, radio de 300 m en línea recta, 400 patinetes y 978 anclajes), con la demanda real
 de Helbiz en febrero de 2021.
 
-## Preparación (sin conexión)
+## Vídeo en la lámina XIV
+
+La lámina XIV pone el vídeo grabado de la demo ([diapositivas/public/demo.mp4](diapositivas/public/demo.mp4),
+1:18, sin sonido). Al entrar se apagan las luces, el marco crece hasta llenar la pantalla, hay una
+cuenta atrás de película y el vídeo se reproduce solo; al terminar, la animación inversa devuelve
+la lámina. La narración va en directo con los tramos de abajo: cada capítulo se rotula sobre el
+vídeo al empezar y, con G, el guion de la lámina los enseña con el tramo en pantalla resaltado.
+
+Durante el vídeo, espacio o un clic lo pausan, ← vuelve 5 s atrás y → o Esc lo terminan. R lo
+repite. Al volver a la lámina desde el cierre no arranca solo; se pone con R o con el botón del
+marco. M abre en la lámina el mapa 3D en vivo (preparación de abajo), por si preguntan por otra
+estación o por otro radio, y M otra vez vuelve al vídeo. Si falta el fichero del vídeo, la lámina
+carga directamente el mapa en vivo.
+
+Si se cambia el vídeo, hay que poner en «Desde» el segundo en que empieza cada capítulo. La
+presentación lee esta tabla al compilar.
+
+| Desde | Capítulo | Qué se dice |
+|---|---|---|
+| 0:00 | 1 · Demanda | «Cada hexágono es una celda; su altura, los orígenes y destinos al día. Son 23 370 viajes en febrero, concentrados en el centro.» |
+| 0:04 | 2 · Red | «Esta es la red: 128 estaciones. El contorno de cada columna son sus anclajes y el relleno, los patinetes al empezar el mes. Cubren el 84,4 % de los viajes.» |
+| 0:20 | 3 · Jornada | «Jueves 11 de febrero, a su hora. Si hay patinete con batería en la salida y anclaje libre en la llegada, el viaje se hace; si no, se marca. Ese día atendemos 662 de 828 solicitudes; la mayoría de las perdidas no tienen estación cerca, no es falta de patinetes.» |
+| 0:51 | 4 · Energía | «Altura: energía que cargan los patinetes en cada estación, 18,6 kWh al día en toda la red; con las pérdidas del cargador se piden 20,6 a la red, con un cargador por estación y 11,7 kW instalados.» |
+| 1:02 | 5 · Cierre | «Si cerramos de 16 a 20 h la estación de la que más viajes dependen en la punta de tarde, de 454 solicitudes en la franja se pierden 19 y solo una se desvía; con la red redundante se pierden 17 en el mes en vez de 18.» |
+| 1:14 | 6 · Calle | «Y así se vería en la calle E092, en Piazza Vescovio, a 3 m de la parada de autobús: la marquesina se alinea con la fachada más cercana.» |
+
+## Preparación del mapa en vivo (sin conexión)
 
 1. Compilar y servir la web en local. La demo usa la compilación: en modo desarrollo
    (`npm run dev`) React va más lento y la reproducción de la jornada se entrecorta.
@@ -16,7 +42,7 @@ de Helbiz en febrero de 2021.
    npm --prefix frontend run preview -- --host 127.0.0.1
    ```
 
-2. Abrir `presentacion.html` y avanzar hasta la lámina XIV: el mapa aparece dentro, cargado
+2. Abrir `presentacion.html`, avanzar hasta la lámina XIV y pulsar M: el mapa aparece dentro, cargado
    desde ese servidor («Mapa local · sin conexión» debajo). Pulsar en el mapa para manejarlo
    (← → capítulos, espacio reloj), «Ampliar» para llevarlo a toda la lámina y «Volver a las
    láminas» (o Esc) para seguir con las flechas. Si el servidor no está arrancado, la lámina
@@ -27,13 +53,12 @@ de Helbiz en febrero de 2021.
 3. Comprobar antes de salir: el escenario es «300 m · en recta» (botón de escenario en el
    capítulo Red), la carga es «1 por estación» (la del diseño), el día es el jueves 11 de febrero
    y la velocidad del reloj, ×1.
-4. Dejar abierto también `#/estaciones` en otra pestaña (alternativa sin WebGL) y el vídeo de
-   respaldo en el escritorio.
+4. Dejar abierto también `#/estaciones` en otra pestaña (alternativa sin WebGL).
 
 Teclas: ← → capítulo, espacio reproduce o pausa el reloj, H oculta el panel, T cambia el tema,
 P modo presentación, ? ayuda. Con el foco en el mapa, las flechas lo mueven; Tab vuelve al panel.
 
-## Guion (1:30)
+## Guion del mapa en vivo (1:30)
 
 Cinco vistas; la de cierre de una estación se salta y se enseña solo si preguntan.
 
@@ -72,7 +97,7 @@ Piazza di Sant'Eustachio y E102 a Via Marco Minghetti. La estación de Via del C
 - **Sin proyector en 16:9**: el panel se coloca debajo del mapa por debajo de 820 px de ancho; con
   H se oculta.
 
-## Vídeo de respaldo
+## Cómo se grabó el vídeo
 
 Grabación de 1920 × 1080 a 30 fps con la herramienta de captura de Windows (Win + Alt + R) o
 cualquier grabador de pantalla, sin audio, tema claro, panel visible y modo pantalla completa.
@@ -87,8 +112,17 @@ Cada plano se graba por separado y se monta en el orden del guion; la narración
 | 5 | 0:15 | `#/mapa/calle` | Llegada a la estación de Via del Colosseo; giro lento con el botón derecho. |
 
 Antes de grabar: abrir con `?sin-ayuda&tema=claro`, borrar la selección (Esc) y esperar a que
-cargue cada capítulo. El vídeo terminado se guarda fuera del repositorio (pesa demasiado) y se
-lleva en una memoria USB junto a `presentacion.html`.
+cargue cada capítulo.
+
+El vídeo que se usa se grabó a 1920 × 1080 y 60 fps y se recomprimió en H.264 para que pese unos
+40 MB. Se guarda una sola vez, en `diapositivas/public/demo.mp4`; la compilación lo copia junto a
+la presentación publicada en la web y `presentacion.html` lo busca a su lado o en esa carpeta. Para
+llevarlo en una memoria USB, copiar `presentacion.html` y `demo.mp4` a la misma carpeta. Para
+recomprimir un vídeo nuevo:
+
+```powershell
+ffmpeg -i grabacion.mp4 -an -c:v libx264 -preset slow -crf 23 -profile:v high -level:v 4.2 -pix_fmt yuv420p -g 120 -movflags +faststart presentacion/diapositivas/public/demo.mp4
+```
 
 ## Ensayos
 

@@ -468,6 +468,24 @@ lineas.forEach((linea, n) => {
   datos.guion[cabecera[3]] = { quien: cabecera[2], parrafos };
 });
 
+// Vídeo de la lámina XIV: los capítulos y lo que se dice en cada uno salen de la tabla de
+// guion_demo.md, y la duración, de la cabecera del propio vídeo (caja «mvhd» del MP4).
+const guionDemo = readFileSync(join(RAIZ, "presentacion", "guion_demo.md"), "utf8").replace(/\r\n/g, "\n");
+const seccionVideo = guionDemo.split(/^## /m).find((s) => s.startsWith("Vídeo en la lámina XIV"));
+if (!seccionVideo) throw new Error("Falta el apartado «Vídeo en la lámina XIV» en guion_demo.md");
+const tramos = [...seccionVideo.matchAll(/^\| (\d+):(\d\d) \| (.+?) \| (.+?) \|$/gm)].map(
+  ([, min, seg, capitulo, dice]) => ({ desde: Number(min) * 60 + Number(seg), capitulo, dice }));
+if (!tramos.length || tramos.some((t, k) => k && t.desde <= tramos[k - 1].desde)) {
+  throw new Error("La tabla de tramos del vídeo en guion_demo.md está vacía o desordenada");
+}
+const mp4 = readFileSync(join(RAIZ, "presentacion", "diapositivas", "public", "demo.mp4"));
+const mvhd = mp4.indexOf("mvhd");
+if (mvhd < 0) throw new Error("demo.mp4 no tiene cabecera mvhd");
+const v1 = mp4[mvhd + 4] === 1;
+const escalaTiempo = mp4.readUInt32BE(mvhd + (v1 ? 24 : 16));
+const unidades = v1 ? Number(mp4.readBigUInt64BE(mvhd + 28)) : mp4.readUInt32BE(mvhd + 20);
+datos.demo = { duracion: Math.round((unidades / escalaTiempo) * 10) / 10, tramos };
+
 const salida = join(dirname(fileURLToPath(import.meta.url)), "..", "src", "datos.json");
 mkdirSync(dirname(salida), { recursive: true });
 writeFileSync(salida, JSON.stringify(datos));

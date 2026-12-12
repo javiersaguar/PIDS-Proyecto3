@@ -10,7 +10,7 @@ import { EstacionColiseo } from "./coliseo";
 import { Cargadores, Criterio84, DiaEstacion, ModelosConsumo, Optimizacion, PanelesRed, PrecioHora, Transporte } from "./escenas";
 import { VinetaAcceso, VinetaCarga, VinetaResumen } from "./vinetas";
 import { CurvaFlota, Embudo, MapaRed } from "./graficos";
-import { DemoEnVivo } from "./demo";
+import { DemoCine, precargarDemo } from "./demo";
 import type { Datos } from "./tipos";
 import { cifra as c, num, pc, valor as v } from "./tipos";
 import fotoAlejandro from "./imagenes/alejandro.jpg";
@@ -20,7 +20,9 @@ import qrWeb from "./imagenes/qr-web.svg";
 
 export const CAPITULOS = ["Introducción", "Movilidad", "Consumo", "Estaciones", "Conclusiones", "Demo y cierre"] as const;
 export type Capitulo = (typeof CAPITULOS)[number];
-export type Diapositiva = { id: keyof typeof DATOS.segundosPorLamina; titulo: string; capitulo: Capitulo; contenido: (d: Datos) => ReactNode; portada?: boolean; pregunta?: string; oscura?: boolean };
+export type Diapositiva = { id: keyof typeof DATOS.segundosPorLamina; titulo: string; capitulo: Capitulo; contenido: (d: Datos) => ReactNode; portada?: boolean; pregunta?: string; oscura?: boolean;
+  // Se llama al llegar a la lámina anterior, para que lo que pesa esté listo al entrar.
+  precarga?: () => void };
 
 // Titular: un bloque de color barre la línea en el sentido de la navegación y, al retirarse, deja
 // el texto descubierto. La palabra clave («a 128 estaciones») sale en cursiva y en rojo.
@@ -568,10 +570,11 @@ export const DIAPOSITIVAS: Diapositiva[] = [
     oscura: true,
     titulo: "Demo",
     capitulo: "Demo y cierre",
+    precarga: precargarDemo,
     contenido: (d) => (
       <div className="demo-columnas">
         <Titular texto="Vamos a verlo *funcionar.*" />
-        <DemoEnVivo reserva={<MapaRed estaciones={d.estaciones} lineas={d.lineas} modo="fondo" />} />
+        <DemoCine reserva={<MapaRed estaciones={d.estaciones} lineas={d.lineas} modo="fondo" />} />
       </div>
     ),
   },
