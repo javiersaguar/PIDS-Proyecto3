@@ -53,6 +53,7 @@ El reparto y la revisión cruzada de cada bloque están en [PLAN.md, sección 10
 | Venta del excedente con los precios horarios del GME | T140 | Alejandro |
 | Revisión de la memoria para el tribunal (docs/plan_revision_memoria.md) | T141 | Alejandro |
 | Revisión final de la memoria, la web y la presentación antes de la entrega | T142 | Javier |
+| Diseño de la presentación sin tocar el contenido: contraste, demo sin conexión, telón y viñeta | T143 | Javier |
 
 ## Fase 0. Datos: puesta en marcha, limpieza y exploración (hasta el 23/11)
 
