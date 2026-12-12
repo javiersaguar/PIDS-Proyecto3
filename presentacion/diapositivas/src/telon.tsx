@@ -404,6 +404,22 @@ function Patinete({ id, giro, duracion, retardo }: { id: string; giro: number; d
 }
 
 // Monumento del capítulo n con su patinete. Dura lo que el telón está cerrado (≈2,1 s).
+// El monumento se dibuja primero a línea, como un boceto, y después se llena de color. Los dos
+// barridos van en el sentido de la navegación, cada uno con su recorte, mientras llega el patinete.
+const BOCETO = { retardo: 0.2, duracion: 0.6 }, COLOR = { retardo: 0.75, duracion: 0.6 };
+const BARRIDO = [0.65, 0, 0.35, 1] as const;
+
+function Barrido({ id, sentido, retardo, duracion }: { id: string; sentido: Sentido; retardo: number; duracion: number }) {
+  // El recorte cubre todo el ancho del dibujo y crece desde el lado por el que se avanza.
+  const [x0, x1] = sentido === 1 ? [0, 0] : [1200, 0];
+  return (
+    <clipPath id={id}>
+      <motion.rect y={-40} height={600} initial={{ x: x0, width: 0 }} animate={{ x: x1, width: 1200 }}
+        transition={{ delay: retardo, duration: duracion, ease: BARRIDO }} />
+    </clipPath>
+  );
+}
+
 export function Monumento({ n, sentido }: { n: number; sentido: Sentido }) {
   const id = `telon${useId().replace(/:/g, "")}`;
   const { Dibujo } = MONUMENTOS[(n - 1) % MONUMENTOS.length];
@@ -418,14 +434,16 @@ export function Monumento({ n, sentido }: { n: number; sentido: Sentido }) {
           <stop offset="0" stopColor="#fff6d6" stopOpacity={0.55} />
           <stop offset="1" stopColor="#fff6d6" stopOpacity={0} />
         </linearGradient>
+        <Barrido id={`${id}-boceto`} sentido={sentido} {...BOCETO} />
+        <Barrido id={`${id}-color`} sentido={sentido} {...COLOR} />
       </defs>
       <path d={`M0,${SUELO + 1} H1200`} stroke={C.luz} strokeWidth={3} opacity={0.55} />
       {Array.from({ length: 40 }, (_, j) => <rect key={j} x={j * 30 + 6} y={SUELO + 10} width={16} height={3} rx={1.5} fill={C.luz} opacity={0.18} />)}
       <motion.g initial={{ x: -sentido * 46 }} animate={{ x: sentido * 14 }} transition={{ duration: 2.1, ease: SUAVE }}>
         <ellipse cx={600} cy={SUELO + 4} rx={400} ry={10} fill={C.oscuro} opacity={0.2} />
-        <motion.g initial={{ y: 46, opacity: 0 }} animate={{ y: 0, opacity: 1 }} transition={{ delay: 0.12, duration: 0.6, ease: SUAVE }}>
-          <Dibujo id={id} />
-        </motion.g>
+        {/* Copia a línea: sus propios identificadores, para no repetir los degradados del color. */}
+        <g className="telon-boceto" clipPath={`url(#${id}-boceto)`}><Dibujo id={`${id}l`} /></g>
+        <g clipPath={`url(#${id}-color)`}><Dibujo id={id} /></g>
       </motion.g>
       <motion.g initial={{ x: desde }} animate={{ x: hasta }} transition={{ duration: duracion, delay: retardo, ease: [0.16, 1, 0.3, 1] }}>
         <g transform={`translate(0 ${SUELO}) scale(${0.9 * sentido} 0.9)`}>

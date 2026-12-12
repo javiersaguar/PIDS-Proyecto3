@@ -50,7 +50,10 @@ function useEscala() {
 // Telón de capítulo: barre en el sentido de la navegación y enseña un monumento de Roma con un
 // patinete que llega rodando y se aparca a su lado.
 function Telon({ capitulo, n }: { capitulo: Capitulo; n: number }) {
-  const sentido = useDireccion();
+  // El sentido se fija al aparecer. Si se leyera en cada render, al volver atrás la lámina que se
+  // está yendo recibiría el sentido nuevo y su telón se volvería a abrir mientras se desvanece.
+  const actual = useDireccion();
+  const [sentido] = useState(actual);
   const izquierda = "inset(0 100% 0 0)";
   const derecha = "inset(0 0 0 100%)";
   const entrada = sentido === 1 ? izquierda : derecha;

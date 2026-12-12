@@ -7,12 +7,16 @@
   --niebla: #ece4d6;
   --tinta: #1f1a16;
   --pizarra: #5b5048;
-  --tenue: #988a7c;
+  /* Rótulos y notas: el gris más claro que llega a 4,5:1 sobre el papel y la niebla, para leerse
+     en el proyector. Las líneas de guía conservan el tono anterior, que no es texto. */
+  --tenue: #6f6257;
+  --guia: #988a7c;
   --linea: rgba(91, 80, 72, 0.22);
   --rejilla: #e4dacb;
-  --azul: #c2452d;
+  /* Rojo pompeyano algo más hondo para que la letra pequeña en rojo también llegue a 4,5:1. */
+  --azul: #b13e28;
   --azul-claro: #e7a792;
-  --cian: #c2452d;
+  --cian: #b13e28;
   --sol: #d99a12;
   --naranja: #2e6e68;
   --gris: #cbbfb0;
@@ -207,6 +211,18 @@ button.cronometro:focus-visible { outline: 1px solid currentColor; outline-offse
 .demo-caja { position: relative; height: 100%; display: flex; flex-direction: column; gap: 14px; cursor: default; }
 .demo-marco { flex: 1; width: 100%; border: 0; border-radius: 14px; background: #0d0a08; box-shadow: 0 30px 80px -30px rgba(0, 0, 0, .8), 0 0 0 1px var(--linea); }
 .demo-marco.vacio { display: flex; align-items: center; justify-content: center; color: var(--tenue); font-size: 24px; }
+/* Sin mapa que cargar, el rótulo a la izquierda y el plano de la red a la derecha, con los patinetes
+   en marcha. Sin el halo de las estaciones: con 128 a la vez cuesta fotogramas. */
+.demo-marco.con-reserva { position: relative; overflow: hidden; justify-content: flex-start; padding-left: 7%;
+  background: radial-gradient(ellipse at 75% 100%, #2c2019, #0d0a08 70%); }
+.con-reserva > span { position: relative; z-index: 1; max-width: 40%; font: 500 52px/1.15 var(--titulos); color: var(--tinta); }
+.reserva-mapa { position: absolute; inset: 28px 5% 28px 50%; }
+/* El modo «fondo» viene preparado para la portada (desplazado y a media opacidad): aquí es lo
+   que se ve, así que ocupa la caja entera y sin velo. */
+.reserva-mapa .mapa-fondo { position: static; width: 100%; height: 100%; opacity: 1; }
+.reserva-mapa .mapa .estacion { filter: none; }
+/* Las líneas de deseo, en el rojo claro: con el rojo del fondo de la portada apenas se ven sobre el negro. */
+.reserva-mapa .mapa path { stroke: var(--azul-claro); }
 .demo-barra { display: flex; align-items: center; gap: 14px; font-size: 18px; color: var(--tenue); }
 .demo-barra span { flex: 1; letter-spacing: .08em; }
 .demo-barra button { font: inherit; font-weight: 600; color: var(--tinta); background: rgba(255, 240, 220, .08); border: 1px solid var(--linea); border-radius: 999px; padding: 10px 22px; cursor: pointer; }
@@ -249,7 +265,7 @@ button.cronometro:focus-visible { outline: 1px solid currentColor; outline-offse
 /* Escenas propias. */
 .senal { font-family: var(--fuente); font-weight: 800; font-size: 22px; fill: #fff; letter-spacing: .06em; }
 .senal.grande { font-size: 44px; }
-.estacion-fantasma { fill: none; stroke: var(--tenue); stroke-width: 3; stroke-dasharray: 6 6; }
+.estacion-fantasma { fill: none; stroke: var(--guia); stroke-width: 3; stroke-dasharray: 6 6; }
 .rastro { stroke: var(--sol); stroke-width: 4; stroke-dasharray: 2 10; stroke-linecap: round; }
 .persona { fill: var(--tinta); }
 .anclaje { fill: var(--niebla); stroke: var(--tinta); stroke-width: 2; }
@@ -274,7 +290,7 @@ button.cronometro:focus-visible { outline: 1px solid currentColor; outline-offse
 .barra-red { fill: var(--azul); }
 .calle { stroke: var(--rejilla); stroke-width: 12; stroke-linecap: round; }
 .manzana { fill: var(--niebla); }
-.camino-recta { stroke: var(--tenue); stroke-width: 3; stroke-dasharray: 8 8; }
+.camino-recta { stroke: var(--guia); stroke-width: 3; stroke-dasharray: 8 8; }
 .camino-pie { fill: none; stroke: var(--azul); stroke-width: 6; stroke-linejoin: round; stroke-linecap: round; }
 .extremo { fill: var(--papel); stroke: var(--tinta); stroke-width: 3; }
 
@@ -288,9 +304,9 @@ button.cronometro:focus-visible { outline: 1px solid currentColor; outline-offse
 
 /* Optimización: malla de candidatos y estaciones con su zona. */
 .hex { fill: var(--niebla); stroke: var(--rejilla); stroke-width: 1; }
-.circulo-junto { fill: rgba(91, 80, 72, .12); stroke: var(--tenue); stroke-width: 2; stroke-dasharray: 5 5; }
+.circulo-junto { fill: rgba(91, 80, 72, .12); stroke: var(--guia); stroke-width: 2; stroke-dasharray: 5 5; }
 .circulo-separado { fill: rgba(194, 69, 45, .1); stroke: var(--azul); stroke-width: 2.5; }
-.eje-numeros { stroke: var(--tenue); stroke-width: 2; }
+.eje-numeros { stroke: var(--guia); stroke-width: 2; }
 .franja-minimo { fill: rgba(194, 69, 45, .18); stroke: var(--azul); stroke-width: 2; }
 
 /* Consumo: cuesta, fuerzas y los dos modelos. */
@@ -349,7 +365,7 @@ button.cronometro:focus-visible { outline: 1px solid currentColor; outline-offse
 
 /* Roma de noche: portada, demo y cierre. */
 .lamina.oscura {
-  --papel: #1d1612; --niebla: #2a211b; --tinta: #f7efe2; --pizarra: #cdbfae; --tenue: #9b8b7a;
+  --papel: #1d1612; --niebla: #2a211b; --tinta: #f7efe2; --pizarra: #cdbfae; --tenue: #9b8b7a; --guia: #9b8b7a;
   --linea: rgba(255, 240, 220, .16); --rejilla: rgba(255, 240, 220, .1); --azul: #ff7a54; --azul-claro: #ffb39b;
   --cian: #ff7a54; --sol: #ffc04a; --naranja: #6fc7bd; --gris: #5d5047; --fondo: #1d1612; --fantasma: rgba(255, 240, 220, .05);
   background:
@@ -371,7 +387,7 @@ button.cronometro:focus-visible { outline: 1px solid currentColor; outline-offse
 /* Precio de cada hora: la luz en tinta, la media del año en gris y lo que cobra el sol en ámbar;
    la carga al llegar queda como contorno y la de las horas baratas, en verde. */
 .linea-precio { fill: none; stroke: var(--tinta); stroke-width: 4; stroke-linejoin: round; }
-.linea-media { stroke: var(--tenue); stroke-width: 2.5; stroke-dasharray: 10 8; }
+.linea-media { stroke: var(--guia); stroke-width: 2.5; stroke-dasharray: 10 8; }
 .linea-captado { stroke: var(--sol); stroke-width: 3; stroke-dasharray: 10 8; }
 .marca-precio { fill: var(--tinta); }
 .barra-llegar { fill: var(--fantasma); stroke: var(--gris); stroke-width: 2; }

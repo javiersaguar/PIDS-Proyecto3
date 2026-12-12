@@ -1,13 +1,14 @@
 .cabecera-con-vineta {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) 310px;
+  /* La viñeta a 414 × 130 deja ver los detalles de la estación (marquesina, luces y anclajes). */
+  grid-template-columns: minmax(0, 1fr) 414px;
   align-items: center;
   gap: 48px;
 }
 
 .vineta-resumen {
   width: 100%;
-  height: 98px;
+  height: 130px;
   pointer-events: none;
 }
 

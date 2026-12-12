@@ -3,7 +3,7 @@
 // que va más fluida y no necesita conexión; si no responde, la web publicada.
 // Dentro del marco, el teclado y el ratón controlan el mapa (← → capítulos, espacio reloj);
 // «Volver a las láminas» devuelve el teclado a la presentación.
-import { useEffect, useState, type MouseEvent } from "react";
+import { useEffect, useState, type MouseEvent, type ReactNode } from "react";
 import { useEstatico } from "./animacion";
 import SondaLocal from "./sonda-local.ts?worker&inline";
 
@@ -55,7 +55,9 @@ const sinPasar = (f?: () => void) => (e: MouseEvent) => {
   f?.();
 };
 
-export function DemoEnVivo() {
+// `reserva` es lo que se ve si no hay mapa que cargar (sin red, al imprimir y en las miniaturas):
+// el plano de la red, en vez de una caja vacía.
+export function DemoEnVivo({ reserva }: { reserva?: ReactNode }) {
   const estatico = useEstatico();
   const origen = useOrigen(!estatico);
   const [ampliada, setAmpliada] = useState(false);
@@ -67,7 +69,13 @@ export function DemoEnVivo() {
     return () => removeEventListener("keydown", salir);
   }, [ampliada]);
 
-  if (estatico || origen === null) return <div className="demo-marco vacio">Mapa 3D en vivo (#/mapa)</div>;
+  if (estatico || origen === null)
+    return (
+      <div className="demo-marco vacio con-reserva">
+        <span>Mapa 3D en vivo (#/mapa)</span>
+        {reserva && <div className="reserva-mapa" aria-hidden>{reserva}</div>}
+      </div>
+    );
 
   const volver = () => {
     setAmpliada(false);

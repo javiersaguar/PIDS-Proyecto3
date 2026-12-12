@@ -568,10 +568,10 @@ export const DIAPOSITIVAS: Diapositiva[] = [
     oscura: true,
     titulo: "Demo",
     capitulo: "Demo y cierre",
-    contenido: () => (
+    contenido: (d) => (
       <div className="demo-columnas">
         <Titular texto="Vamos a verlo *funcionar.*" />
-        <DemoEnVivo />
+        <DemoEnVivo reserva={<MapaRed estaciones={d.estaciones} lineas={d.lineas} modo="fondo" />} />
       </div>
     ),
   },

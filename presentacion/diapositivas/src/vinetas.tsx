@@ -6,10 +6,17 @@ import "./escenas-detalle.css";
 export function PatineteEsquema() {
   return (
     <g fill="none" strokeLinecap="round" strokeLinejoin="round">
+      <path d="M-25 0 H26 L34 3 H-32 Z" fill="var(--tinta)" opacity=".34" />
       <g fill="var(--papel)" stroke="var(--tinta)" strokeWidth="3.6">
         <circle cx="-24" cy="-7" r="7" />
         <circle cx="23" cy="-7" r="7" />
       </g>
+      {[-24, 23].map((x) => (
+        <g key={x} transform={`translate(${x} -7)`}>
+          <path stroke="var(--pizarra)" strokeWidth="1.2" d="M-4 0 H4 M0 -4 V4 M-3 -3 L3 3" />
+          <circle r="2" fill="var(--azul)" />
+        </g>
+      ))}
       <path d="M-25 -8 L-21 -12 L9 -12 Q13 -12 15 -17 L19 -24 L23 -7" stroke="var(--tinta)" strokeWidth="3.4" />
       <path d="M-20 -13 H9 M18 -21 L10 -61" stroke="var(--azul)" strokeWidth="4.3" />
       <path d="M5 -62 H17 M-31 -13 Q-25 -20 -18 -14" stroke="var(--tinta)" strokeWidth="3" />
@@ -76,6 +83,19 @@ function Estacion({ sentido, estatico }: { sentido: 1 | -1; estatico: boolean })
   const orden = sentido > 0 ? huecos : [...huecos].reverse();
   return (
     <>
+      {/* Al atardecer, con la ciudad y los pinos detrás: es la lámina de conclusiones. */}
+      <circle cx="257" cy="47" r="44" fill="#ec8146" opacity=".58" />
+      <path d="M0 85 Q80 48 144 64 T344 47 V88 H0" fill="#b05639" opacity=".14" />
+      <path d="M5 92 V72 H58 V63 H92 V74 H128 V62 H152 V72 H210 V66 H233 V74 H318 V58 H337 V92" fill="var(--azul)" opacity=".14" />
+      <path d="M84 92 h212 l-47 10 H36 Z" fill="var(--tinta)" opacity=".24" />
+      <g fill="var(--naranja)">
+        {[68, 313, 328].map((x, i) => (
+          <g key={x} transform={`translate(${x} 91) scale(${1 - 0.15 * i})`}>
+            <path d="M-1 0 L-2 -26 Q-21 -26 -16 -34 Q-12 -43 1 -41 Q22 -42 17 -28 Q13 -25 4 -26 L1 0 Z" />
+            <path d="M-14 -34 Q-7 -43 6 -39" stroke="#f6c580" strokeWidth="2" fill="none" />
+          </g>
+        ))}
+      </g>
       <path d="M15 92 H327" stroke="var(--linea)" strokeWidth="3" />
       <motion.g initial={estatico ? false : { y: 34, opacity: 0 }} animate={{ y: 0, opacity: 1 }}
         transition={{ delay: 0.3, duration: 1.1, ease: SUAVE }}>
@@ -86,6 +106,16 @@ function Estacion({ sentido, estatico }: { sentido: 1 | -1; estatico: boolean })
       {/* Marquesina sobre los anclajes. */}
       <path d="M84 24 V92 M296 24 V92" stroke="var(--pizarra)" strokeWidth="3.4" />
       <path d="M74 25 L306 19" stroke="var(--tinta)" strokeWidth="4" strokeLinecap="round" />
+      <path d="M72 22 L306 16 L289 8 L90 13 Z" fill="#884431" />
+      <path d="M84 24 L103 41 M295 22 L278 38" stroke="var(--tinta)" strokeWidth="2" />
+      {[145, 210, 275].map((x) => (
+        <g key={x}>
+          <path d={`M${x - 10} 24 h21 l23 67 h-61 Z`} fill="#fff3bd" opacity=".45" />
+          <path d={`M${x - 6} 24 h14`} stroke="#fff4cc" strokeWidth="3" />
+          <rect x={x + 10} y={71} width="6" height="21" rx="1" fill="var(--tinta)" />
+          <circle cx={x + 13} cy="74" r="1.7" fill="#a2ffe4" />
+        </g>
+      ))}
       {/* Cargador con la batería que se llena. */}
       <rect x="100" y="48" width="26" height="44" rx="4" fill="var(--papel)" stroke="var(--tinta)" strokeWidth="2.6" />
       <rect x="107" y="56" width="12" height="22" rx="2" fill="none" stroke="var(--pizarra)" strokeWidth="1.6" />
