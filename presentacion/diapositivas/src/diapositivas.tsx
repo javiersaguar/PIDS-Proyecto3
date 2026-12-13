@@ -10,7 +10,7 @@ import { EstacionColiseo } from "./coliseo";
 import { Cargadores, Criterio84, DiaEstacion, ModelosConsumo, Optimizacion, PanelesRed, PrecioHora, Transporte } from "./escenas";
 import { VinetaAcceso, VinetaCarga, VinetaResumen } from "./vinetas";
 import { CurvaFlota, Embudo, MapaRed } from "./graficos";
-import { DemoCine, precargarDemo } from "./demo";
+import { DemoCine, precargarDemo, prepararDemo } from "./demo";
 import type { Datos } from "./tipos";
 import { cifra as c, num, pc, valor as v } from "./tipos";
 import fotoAlejandro from "./imagenes/alejandro.jpg";
@@ -429,6 +429,7 @@ export const DIAPOSITIVAS: Diapositiva[] = [
     pregunta: "¿Paneles en las estaciones?",
     titulo: "La estación solar",
     capitulo: "Estaciones",
+    precarga: prepararDemo,
     contenido: (d) => (
       <div className="dos-columnas">
         <div>

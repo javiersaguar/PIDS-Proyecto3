@@ -1,0 +1,61 @@
+/* El telón y la cámara se mueven en planos distintos. El vídeo conserva
+   sus dimensiones nativas y solo se transforma durante el viaje de cámara. */
+.sala {
+  --curva-camara:cubic-bezier(.58,0,.24,1);
+  position:absolute; inset:0; z-index:3; overflow:hidden; background:#0b0709;
+  opacity:1; transition:opacity .32s ease; pointer-events:none;
+}
+.sala:is([data-fase="reposo"],[data-fase="cerrando"]) { opacity:0; }
+.sala[data-fase="reposo"] { visibility:hidden; }
+.palco { position:absolute; inset:0; transform:scale(.582); transition:transform 1.22s var(--curva-camara); }
+.sala[data-abierta] .palco { transform:none; transition-delay:.52s; }
+.proyector { position:absolute; inset:0; background:#000; }
+.proyector video { position:absolute; inset:0; object-fit:contain; }
+.embocadura {
+  position:absolute; inset:-47% -48%;
+  background:radial-gradient(ellipse at center,#a27954 0%,#4a201c 35%,#190b11 53%,#09060a 77%);
+}
+.embocadura::before {
+  content:""; position:absolute; inset:23.7% 24.3%;
+  border:6px solid #c38b48; outline:3px solid #d2a361; outline-offset:14px;
+  box-shadow:inset 0 0 90px #070506,0 12px 110px #000;
+}
+.marquesina { position:absolute; top:19%; left:23%; right:23%; display:flex; justify-content:space-between; }
+.marquesina i { width:13px; height:13px; background:#fff0bd; border-radius:50%; box-shadow:0 0 22px 6px #ffa542; }
+.tablas { position:absolute; top:77%; bottom:0; left:0;right:0;
+  background:repeating-linear-gradient(90deg,transparent 0 110px,#12080a55 111px 114px),
+    radial-gradient(ellipse at top,#ab6242,#2a1210 55%,#090609 80%); transform:perspective(460px) rotateX(42deg); transform-origin:top; }
+.candilejas { position:absolute; inset:79% 15% auto; height:21px; background:radial-gradient(circle,#fff6c1 0 5px,#da8e42 6px,transparent 9px) center/122px 24px; }
+.butacas { position:absolute; bottom:-32px; width:100%; transition:transform .82s var(--curva-camara) .22s; }
+.sala[data-abierta] .butacas { transform:translateY(112%) scale(1.13); transition-delay:.63s; }
+.cortinaje { position:absolute; inset:0 auto 0 0; width:50.4%; transform-origin:left; transition:transform 1.16s var(--curva-camara) .35s; }
+.cortinaje.derecha { left:auto; right:0; transform:scaleX(-1); transform-origin:center; }
+.sala[data-abierta] .cortinaje { transform:translateX(-104%); transition-delay:0s; }
+.sala[data-abierta] .derecha { transform:translateX(104%) scaleX(-1); }
+.terciopelo { position:absolute; inset:0; display:flex; background:#4d0b18; box-shadow:24px 0 65px #0e0408aa; }
+.terciopelo i { flex:1; background:linear-gradient(90deg,#2c0410,#610919 18%,#981328 39%,#b52833 58%,#770d1c 76%,#2c0410); }
+.terciopelo i:nth-child(3n) { flex:1.35; }
+.terciopelo i:nth-child(4n) { flex:.78; }
+.terciopelo::before { content:"";position:absolute;inset:0;background:radial-gradient(ellipse at 82% 36%,transparent 20%,#12020c99 90%),linear-gradient(#1b040b 0%,transparent 30%,transparent 76%,#19031188); }
+.terciopelo::after { content:"";position:absolute;inset:0 0 0 auto;width:10px;background:linear-gradient(90deg,#6e411e,#fcd189,#9b5522); }
+.galon { position:absolute; left:0;right:0;bottom:48px;height:7px; border-block:2px solid #d29d60; }
+.bambalina { position:absolute; left:0;top:0;width:100%;transition:transform .95s var(--curva-camara) .48s; }
+.sala[data-abierta] .bambalina { transform:translateY(-110%); transition-delay:0s; }
+.sala:is([data-sencilla],[data-fase="viendo"]) :is(.embocadura,.cortinaje,.bambalina,.butacas) { visibility:hidden; }
+.sala[data-sencilla] .palco { transform:none; transition:none; }
+.sala[data-fase="viendo"] .palco { transform:none; }
+.sala[data-fase="viendo"] .proyector img { visibility:hidden; }
+.cine-cuenta { background:radial-gradient(circle at center,#170710eb 0 31%,#1d020a78 32%,#17040944 80%); }
+.cine-cuenta svg { animation:none; }
+.cine-progreso { z-index:10; bottom:0; height:46px; pointer-events:auto; touch-action:none; cursor:pointer; background:none; }
+.cine-progreso::before,.cine-progreso-relleno { content:"";position:absolute;inset:auto 0 0;height:7px; }
+.cine-progreso::before { background:#21151ad4; }
+.cine-progreso input { position:absolute;inset:0;opacity:0;width:100%;height:100%;margin:0;cursor:pointer;touch-action:none;appearance:none; }
+.cine-progreso input::-webkit-slider-thumb { appearance:none;width:1px;height:46px; }
+.cine-progreso i { position:absolute;bottom:0;left:var(--punto);width:18px;height:18px;background:#ffe4a3;border:2px solid #78361f;border-radius:50%;transform:translate(-50%,25%);pointer-events:none; }
+.cine-progreso output { display:none;position:absolute;left:clamp(160px,var(--marca),calc(100% - 160px));bottom:42px;transform:translateX(-50%);white-space:nowrap;background:#130b0bef;color:#fff4db;font:600 23px/1.3 var(--fuente);padding:10px 20px; border-radius:7px;pointer-events:none; }
+.cine-progreso:is(:hover,:focus-within,[data-arrastre]) output { display:block; }
+.cine-progreso:is(:hover,:focus-within,[data-arrastre]) :is(i,span) { bottom:7px; }
+.cine-progreso:is(:hover,:focus-within,[data-arrastre])::before,.cine-progreso:is(:hover,:focus-within,[data-arrastre]) .cine-progreso-relleno { height:14px; }
+.cine-progreso:focus-within { outline:2px solid #ffdc8a; outline-offset:-2px; }
+@media (pointer:coarse) { .cine-progreso { height:clamp(48px,12vh,135px); } }

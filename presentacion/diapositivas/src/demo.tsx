@@ -1,8 +1,7 @@
-// Lámina XIV. El vídeo grabado de la demo: al entrar se apagan las luces, el marco crece hasta
-// llenar la pantalla, hay una cuenta atrás de película y se reproduce solo; al acabar, fundido a
-// negro y la misma animación al revés. Con M, el mapa 3D en vivo de la web (frontend/, ruta
-// #/mapa) en un marco, para las preguntas.
-// Los capítulos del vídeo y lo que se dice en cada uno salen de guion_demo.md (scripts/datos.mjs).
+// La proyección de la XIV usa un único vídeo a tamaño de lienzo. La cuenta
+// precede a la apertura del telón y la retirada deja el último fotograma a la vista.
+import { Sala } from "./teatro";
+import { Barra } from "./barra";
 import { useContext, useEffect, useLayoutEffect, useRef, useState, useSyncExternalStore, type MouseEvent, type ReactNode } from "react";
 import { createPortal } from "react-dom";
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
@@ -13,9 +12,6 @@ import SondaLocal from "./sonda-local.ts?worker&inline";
 
 export const TRAMOS = DATOS.demo.tramos;
 const DURACION = DATOS.demo.duracion;
-// Curva de entrada y salida: el marco arranca y frena despacio mientras cambia de tamaño.
-const VIAJE = [0.65, 0, 0.35, 1] as const;
-
 export const mmss = (s: number) => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, "0")}`;
 // «3 · Jornada» → ["3", "Jornada"]
 const partes = (capitulo: string) => capitulo.split(" · ");
@@ -35,11 +31,28 @@ function suscribir(avisar: () => void) {
 export const useTiempoDemo = () => useSyncExternalStore(suscribir, () => estado.tiempo);
 const useSinVideo = () => useSyncExternalStore(suscribir, () => estado.sinVideo);
 
-// Un único <video> para toda la presentación. Se crea al llegar a la lámina anterior, para que
-// vaya cargando, y la lámina XIV lo adopta al montarse (también al repetirla con R).
+// Si hay tiempo antes de la demo, guardamos el MP4 entero en la página.
+// Así el navegador puede buscar cualquier capítulo incluso si se corta la red.
+let copia: string | undefined;
+let descarga: AbortController | undefined;
+export function prepararDemo() {
+  if (video || descarga || !/^https?:$/.test(location.protocol)) return;
+  descarga = new AbortController();
+  void fetch("demo.mp4", { signal: descarga.signal }).then(async respuesta => {
+    if (respuesta.status !== 200 || !respuesta.headers.get("content-type")?.startsWith("video/mp4")) return;
+    const archivo = await respuesta.blob();
+    if (!video && archivo.size) copia = URL.createObjectURL(archivo);
+  }).catch(() => {
+    // Si se salta directamente a la demo, se usa la carga nativa por tramos.
+  });
+}
+
+// Un único vídeo, también al repetir la lámina con R. La copia local dura
+// lo mismo que la presentación y se libera al cerrar la página.
 let video: HTMLVideoElement | undefined;
 function elVideo() {
   if (video) return video;
+  descarga?.abort();
   const v = document.createElement("video");
   v.className = "demo-video";
   v.muted = v.defaultMuted = true;
@@ -49,6 +62,8 @@ function elVideo() {
   // publicada, o en una memoria USB con los dos ficheros) y presentacion/presentacion.html lo
   // encuentra en las fuentes. El navegador prueba las rutas en orden.
   const rutas = ["demo.mp4", "diapositivas/public/demo.mp4"];
+  if (location.protocol === "file:" && location.pathname.endsWith("/presentacion/presentacion.html")) rutas.reverse();
+  if (copia) rutas.unshift(copia);
   rutas.forEach((ruta, k) => {
     const fuente = document.createElement("source");
     fuente.src = ruta;
@@ -90,14 +105,14 @@ function Cine({ quieto }: { quieto: boolean }) {
   const estatico = useEstatico();
   const sentido = useDireccion();
   const repite = useContext(Repite);
-  // Plan B y «reducir movimiento»: fundido a negro en vez de bandas, crecimiento y cuenta atrás.
+  // El modo ligero y la preferencia del sistema conservan solo el fundido.
   const fundido = SIN_EFECTOS || !!useReducedMotion();
   const marco = useRef<HTMLDivElement>(null);
   const hueco = useRef<HTMLDivElement>(null);
   const [lamina, setLamina] = useState<HTMLElement | null>(null);
   const [fase, setFaseEstado] = useState<Fase>("reposo");
   const faseActual = useRef<Fase>("reposo");
-  const [lleno, setLleno] = useState({ x: 0, y: 0, scale: 1 });
+  const auto = useRef<number | undefined>(undefined);
   const [pausa, setPausa] = useState(false);
   const [visto, setVisto] = useState(false);
   const relojes = useRef<number[]>([]);
@@ -112,48 +127,38 @@ function Cine({ quieto }: { quieto: boolean }) {
     relojes.current = [];
   };
 
-  // Cuánto hay que mover y ampliar el marco para que ocupe el lienzo entero (1920 × 1080).
-  const medir = () => {
-    if (!lamina || !marco.current) return;
-    const l = lamina.getBoundingClientRect();
-    const m = marco.current.getBoundingClientRect();
-    const k = l.width / 1920;
-    const [x, y, ancho, alto] = [(m.left - l.left) / k, (m.top - l.top) / k, m.width / k, m.height / k];
-    setLleno({ x: 960 - (x + ancho / 2), y: 540 - (y + alto / 2), scale: 1920 / ancho });
-  };
-
   const acciones = useRef({ abrir: (_desde?: number) => {}, terminar: () => {}, alternar: () => {} });
   acciones.current = {
-    // Desde un capítulo el marco crece ya con su fotograma y no hay cuenta atrás: es de la película entera.
     abrir(desde = 0) {
       if (faseActual.current !== "reposo") return;
+      clearTimeout(auto.current);
       cancelar();
-      medir();
       const v = elVideo();
       v.pause();
       v.currentTime = desde;
       setPausa(false);
-      setFase("abriendo");
-      const empezar = () => {
-        setFase("viendo");
-        v.play().catch(() => acciones.current.terminar());
+      const entrar = () => {
+        setFase("abriendo");
+        programar(fundido ? 310 : 1780, () => {
+          setFase("viendo");
+          v.play().catch(() => { if (v.paused) setPausa(true); });
+        });
       };
-      if (fundido) return programar(350, empezar);
-      if (desde > 0) return programar(1150, empezar);
-      programar(1150, () => setFase("cuenta"));
-      programar(1150 + 1500, empezar);
+      if (fundido || desde > 0) return entrar();
+      setFase("cuenta");
+      programar(1550, entrar);
     },
     terminar() {
       if (!APAGADA.includes(faseActual.current) || faseActual.current === "fundiendo") return;
       cancelar();
+      const v = elVideo();
+      v.pause();
+      const viaje = !fundido && faseActual.current !== "cuenta";
       setFase("fundiendo");
-      programar(fundido ? 300 : 500, () => {
-        // Con la pantalla en negro se rebobina: al encoger, el marco vuelve a enseñar la portada.
-        const v = elVideo();
-        v.pause();
-        v.currentTime = 0;
+      programar(viaje ? 1570 : 0, () => {
         setFase("cerrando");
-        programar(fundido ? 350 : 1450, () => {
+        programar(340, () => {
+          v.currentTime = 0;
           setFase("reposo");
           setVisto(true);
         });
@@ -167,33 +172,38 @@ function Cine({ quieto }: { quieto: boolean }) {
     },
   };
 
-  // La lámina adopta el vídeo y lo suelta al irse.
   useLayoutEffect(() => {
-    if (quieto || !hueco.current || !marco.current) return;
+    if (!quieto && marco.current) setLamina(marco.current.closest<HTMLElement>(".lamina"));
+  }, [quieto]);
+
+  useLayoutEffect(() => {
+    if (!lamina || !hueco.current || quieto) return;
     const v = elVideo();
     hueco.current.append(v);
-    setLamina(marco.current.closest<HTMLElement>(".lamina"));
-    let fin: number | undefined;
-    const alAcabar = () => (fin = window.setTimeout(() => acciones.current.terminar(), 400));
+    const alAcabar = () => acciones.current.terminar();
+    const estadoPausa = () => setPausa(v.paused && !v.ended);
     v.addEventListener("ended", alAcabar);
+    v.addEventListener("pause", estadoPausa);
+    v.addEventListener("playing", estadoPausa);
     return () => {
       cancelar();
-      clearTimeout(fin);
       v.removeEventListener("ended", alAcabar);
+      v.removeEventListener("pause", estadoPausa);
+      v.removeEventListener("playing", estadoPausa);
       v.pause();
       v.currentTime = 0;
       v.remove();
       cambiar({ tiempo: -1 });
     };
-  }, [quieto]);
+  }, [quieto, lamina]);
 
   // Arranca solo al llegar avanzando o con R; al volver desde el cierre se queda quieta.
   // Antes deja leer el titular y, si se abre capítulo, espera a que se retire el telón.
   useEffect(() => {
     if (quieto || !lamina || (sentido !== 1 && !repite)) return;
     const telon = lamina.parentElement?.querySelector(".telon");
-    const espera = window.setTimeout(() => acciones.current.abrir(), telon ? 3500 : 1900);
-    return () => clearTimeout(espera);
+    auto.current = window.setTimeout(() => acciones.current.abrir(), telon ? 3500 : 1900);
+    return () => clearTimeout(auto.current);
     // Solo al montarse la lámina.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [lamina]);
@@ -213,39 +223,55 @@ function Cine({ quieto }: { quieto: boolean }) {
     };
   }, [fase]);
 
-  // Vigilante: en algunos equipos el navegador deja la imagen congelada aunque el vídeo siga «en
-  // marcha». Si en 1,5 s no se pinta ningún fotograma nuevo o el tiempo no avanza, se salta un
-  // instante adelante, lo que obliga a decodificar de nuevo, y se vuelve a pedir que se reproduzca.
+  // Separar espera de datos, pausa deliberada y atasco del decodificador.
+  // Se comprueban tanto el reloj como los fotogramas que llegan al compositor.
   useEffect(() => {
     if (fase !== "viendo") return;
     const v = elVideo();
-    const conFotogramas = "requestVideoFrameCallback" in v;
-    let ultimoFotograma = performance.now();
-    let ultimoAvance = performance.now();
-    let ultimoT = v.currentTime;
-    let aviso = 0;
-    const fotograma = () => {
-      ultimoFotograma = performance.now();
-      aviso = v.requestVideoFrameCallback(fotograma);
+    let avance = performance.now(), imagen = avance, posicion = v.currentTime;
+    let id = 0, intentos = 0;
+    const nuevo = () => {
+      imagen = performance.now();
+      id = v.requestVideoFrameCallback(nuevo);
     };
-    if (conFotogramas) aviso = v.requestVideoFrameCallback(fotograma);
+    const medir = typeof v.requestVideoFrameCallback === "function";
+    if (medir) id = v.requestVideoFrameCallback(nuevo);
+    const hayDatos = () => {
+      if (v.readyState < 3 || v.seeking) imagen = avance = performance.now();
+    };
+    v.addEventListener("progress", hayDatos);
     const vigilar = window.setInterval(() => {
       const ahora = performance.now();
-      if (v.paused || v.ended || v.seeking || v.currentTime !== ultimoT) {
-        ultimoT = v.currentTime;
-        ultimoAvance = ahora;
-        if (v.paused || v.seeking) ultimoFotograma = ahora;
+      if (v.paused || v.ended || document.hidden) {
+        imagen = avance = ahora;
+        intentos = 0;
+        return;
       }
-      const congelado = ahora - ultimoAvance > 1500 || (conFotogramas && ahora - ultimoFotograma > 1500);
-      if (!congelado || v.paused || v.ended) return;
-      console.warn(`El vídeo de la demo se había quedado parado en ${v.currentTime.toFixed(1)} s: se relanza.`);
-      ultimoFotograma = ultimoAvance = ahora;
-      v.currentTime = Math.min(v.currentTime + 0.05, (v.duration || DURACION) - 0.1);
-      v.play().catch(() => {});
-    }, 500);
+      if (Math.abs(v.currentTime - posicion) > .01) {
+        if (!medir || ahora - imagen < 550) intentos = 0;
+        posicion = v.currentTime;
+        avance = ahora;
+      }
+      // Durante una búsqueda o una descarga lenta esperamos mientras sigan
+      // llegando datos. Evitamos encadenar nuevas peticiones al servidor.
+      const limite = v.seeking || v.readyState < 3 ? 8000 : 1250;
+      if (ahora - avance < limite && (!medir || ahora - imagen < limite)) return;
+      // Una búsqueda precisa vuelve a pedir la misma imagen sin omitir segundos.
+      // Solo si se repite el atasco se recarga la fuente en el mismo instante.
+      imagen = avance = ahora;
+      const t = v.currentTime;
+      if (++intentos === 2) v.load();
+      if (intentos > 2) {
+        v.pause();
+        return;
+      }
+      v.currentTime = t;
+      void v.play().catch(() => { if (v.paused) setPausa(true); });
+    }, 350);
     return () => {
       clearInterval(vigilar);
-      if (conFotogramas) v.cancelVideoFrameCallback(aviso);
+      v.removeEventListener("progress", hayDatos);
+      if (medir) v.cancelVideoFrameCallback(id);
     };
   }, [fase]);
 
@@ -256,7 +282,10 @@ function Cine({ quieto }: { quieto: boolean }) {
     const enPanel = (e: Event) => e.target instanceof Element && !!e.target.closest(".panel-guion, .menu-laminas");
     const tecla = (e: KeyboardEvent) => {
       if (e.altKey || e.ctrlKey || e.metaKey || ["g", "d", "c", "f", "r"].includes(e.key.toLowerCase())) return;
-      if (e.key === "Escape" && document.querySelector(".panel-guion, .menu-laminas")) return;
+      if (document.querySelector(".menu-laminas") || (e.key === "Escape" && document.querySelector(".panel-guion"))) return;
+      if (e.target instanceof HTMLInputElement && e.target.type === "range" &&
+        ["ArrowLeft", "ArrowRight", "ArrowUp", "ArrowDown", "Home", "End", "PageUp", "PageDown"].includes(e.key)) return;
+      if (e.key === "Tab") return;
       e.preventDefault();
       if (e.repeat) return;
       const f = faseActual.current;
@@ -269,7 +298,7 @@ function Cine({ quieto }: { quieto: boolean }) {
       } else if (adelante) acciones.current.terminar();
     };
     const clic = (e: Event) => {
-      if (enPanel(e)) return;
+      if (enPanel(e) || (e.target instanceof Element && e.target.closest(".cine-progreso"))) return;
       e.stopPropagation();
       if (faseActual.current === "viendo") acciones.current.alternar();
     };
@@ -286,10 +315,6 @@ function Cine({ quieto }: { quieto: boolean }) {
     };
   }, [quieto, fase]);
 
-  const apagada = APAGADA.includes(fase);
-  const grande = apagada && fase !== "cerrando";
-  const bandas = !fundido && ["abriendo", "cuenta", "fundiendo"].includes(fase);
-  const negro = fase === "fundiendo" || (fundido && fase === "abriendo");
   const botonPlay = (
     <>
       <span className="demo-play-boton" aria-hidden>
@@ -343,19 +368,9 @@ function Cine({ quieto }: { quieto: boolean }) {
         </ol>
       </div>
 
-      <motion.div ref={marco} className="demo-pantalla" data-activa={fase !== "reposo" ? "" : undefined}
-        initial={estatico ? false : { opacity: 0, y: 40, scale: 0.96 }}
-        animate={grande ? { opacity: 1, ...lleno, borderRadius: 0 } : { opacity: 1, x: 0, y: 0, scale: 1, borderRadius: 14 }}
-        transition={fase === "abriendo" ? { duration: fundido ? 0 : 0.9, delay: fundido ? 0.3 : 0.25, ease: VIAJE }
-          : fase === "cerrando" ? { duration: fundido ? 0 : 0.85, ease: VIAJE }
-          : { duration: 0.9, delay: 0.35, ease: SUAVE }}>
-        {/* La portada (primer fotograma) queda debajo del vídeo: se ve mientras carga, al imprimir
-            y en las miniaturas. Se usa en un solo sitio para que el HTML la lleve una sola vez. */}
-        <div ref={hueco} className="demo-hueco">
-          <img className="demo-video" src={portada} alt="" />
-        </div>
-        <motion.div className="demo-negro" aria-hidden initial={false} animate={{ opacity: negro ? 1 : 0 }}
-          transition={fase === "cerrando" ? { duration: fundido ? 0.3 : 0.7, delay: fundido ? 0.05 : 0.25 } : { duration: fundido ? 0.3 : 0.5 }} />
+      <motion.div ref={marco} className="demo-pantalla" initial={estatico ? false : { opacity: 0, y: 40 }}
+        animate={{ opacity: 1, y: 0 }} transition={{ duration: .7, ease: SUAVE }}>
+        <img className="demo-video" src={portada} alt="" />
         {quieto ? (
           // En las miniaturas la lámina ya está dentro de un botón: el de reproducir es solo dibujo.
           <div className="demo-play" aria-hidden>{botonPlay}</div>
@@ -374,12 +389,7 @@ function Cine({ quieto }: { quieto: boolean }) {
 
       {lamina && !quieto && createPortal(
         <>
-          <motion.div className="cine-velo" aria-hidden initial={false} animate={{ opacity: apagada && fase !== "cerrando" ? 0.94 : 0 }}
-            transition={fase === "cerrando" ? { duration: fundido ? 0.3 : 0.6, delay: fundido ? 0 : 0.6 } : { duration: fundido ? 0.3 : 0.6, ease: SUAVE }} />
-          <motion.div className="cine-banda arriba" aria-hidden initial={false} animate={{ y: bandas ? "0%" : "-101%" }}
-            transition={fase === "cerrando" ? { duration: 0.5, delay: 0.8, ease: SUAVE } : { duration: fase === "fundiendo" ? 0.45 : 0.6, ease: SUAVE }} />
-          <motion.div className="cine-banda abajo" aria-hidden initial={false} animate={{ y: bandas ? "0%" : "101%" }}
-            transition={fase === "cerrando" ? { duration: 0.5, delay: 0.8, ease: SUAVE } : { duration: fase === "fundiendo" ? 0.45 : 0.6, ease: SUAVE }} />
+          <Sala fase={fase} sencilla={fundido} hueco={hueco} portada={portada} />
           <AnimatePresence>{fase === "cuenta" && <CuentaAtras key="cuenta" />}</AnimatePresence>
           <AnimatePresence>{fase === "viendo" && <Mandos key="mandos" pausa={pausa} />}</AnimatePresence>
         </>,
@@ -419,25 +429,13 @@ function CuentaAtras() {
 // Sobre el vídeo: el capítulo que empieza, la barra de progreso con sus marcas y el aviso de pausa.
 function Mandos({ pausa }: { pausa: boolean }) {
   const t = useTiempoDemo();
-  const relleno = useRef<HTMLDivElement>(null);
+
   let actual = 0;
   TRAMOS.forEach((x, k) => void (t >= x.desde && (actual = k)));
   const rotulo = t >= 0 && t - TRAMOS[actual].desde < 3.2 ? actual : -1;
 
-  // La barra avanza con cada fotograma, no a saltos con los avisos del vídeo (unos cuatro por segundo).
-  useEffect(() => {
-    const v = elVideo();
-    let id = 0;
-    const pintar = () => {
-      if (relleno.current) relleno.current.style.transform = `scaleX(${v.currentTime / (v.duration || DURACION)})`;
-      id = requestAnimationFrame(pintar);
-    };
-    pintar();
-    return () => cancelAnimationFrame(id);
-  }, []);
-
   return (
-    <motion.div className="cine-mandos" aria-hidden initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}
+    <motion.div className="cine-mandos" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}
       transition={{ duration: 0.3 }}>
       <AnimatePresence>
         {rotulo >= 0 && (
@@ -458,10 +456,7 @@ function Mandos({ pausa }: { pausa: boolean }) {
           </motion.div>
         )}
       </AnimatePresence>
-      <div className="cine-progreso">
-        <div ref={relleno} className="cine-progreso-relleno" />
-        {TRAMOS.slice(1).map((x) => <span key={x.desde} style={{ left: `${(x.desde / DURACION) * 100}%` }} />)}
-      </div>
+      <Barra video={elVideo()} tramos={TRAMOS} segundos={DURACION} reloj={mmss} />
     </motion.div>
   );
 }

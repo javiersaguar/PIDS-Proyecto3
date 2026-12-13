@@ -256,12 +256,7 @@ button.demo-programa-ir:hover time, button.demo-programa-ir:focus-visible time {
 button.demo-programa-ir:hover time svg, button.demo-programa-ir:focus-visible time svg { opacity: 1; transform: none; }
 .demo-pantalla { position: relative; width: 1136px; aspect-ratio: 16 / 9; overflow: hidden; border-radius: 14px; background: #000; cursor: default;
   box-shadow: 0 30px 80px -30px rgba(0, 0, 0, .8), 0 0 0 1px var(--linea); }
-/* Mientras crece y se ve, por encima del velo que apaga la lámina y por debajo de las bandas. */
-.demo-pantalla[data-activa] { z-index: 3; }
-.demo-hueco, .demo-negro { position: absolute; inset: 0; }
 .demo-video { display: block; width: 100%; height: 100%; object-fit: cover; }
-.demo-hueco > video { position: absolute; inset: 0; }
-.demo-negro { background: #000; pointer-events: none; }
 .demo-play { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 18px;
   border: 0; background: linear-gradient(rgba(10, 7, 5, .05) 35%, rgba(10, 7, 5, .6)); color: #fff; cursor: pointer;
   font: 600 24px/1 var(--fuente); letter-spacing: .04em; text-shadow: 0 2px 12px rgba(0, 0, 0, .6); }
@@ -271,12 +266,6 @@ button.demo-programa-ir:hover time svg, button.demo-programa-ir:focus-visible ti
 .demo-play:hover .demo-play-boton { transform: scale(1.04); }
 .demo-play:active .demo-play-boton { transform: scale(.97); }
 
-/* Sala de cine: el velo apaga la lámina y las bandas negras dejan la pantalla en formato
-   panorámico (2,39:1) mientras el marco crece, la cuenta atrás y el fundido final. */
-.cine-velo { position: absolute; inset: 0; z-index: 2; background: #050403; opacity: 0; pointer-events: none; }
-.cine-banda { position: absolute; left: 0; right: 0; height: 139px; z-index: 5; background: #000; pointer-events: none; }
-.cine-banda.arriba { top: 0; transform: translateY(-101%); }
-.cine-banda.abajo { bottom: 0; transform: translateY(101%); }
 .cine-cuenta { position: absolute; inset: 0; z-index: 4; pointer-events: none;
   background: var(--grano), radial-gradient(circle at 50% 50%, #3b2f26, #120d0a 78%); }
 .cine-cuenta svg { display: block; width: 100%; height: 100%; animation: parpadeo .24s linear infinite; }
