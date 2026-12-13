@@ -213,6 +213,42 @@ function Cine({ quieto }: { quieto: boolean }) {
     };
   }, [fase]);
 
+  // Vigilante: en algunos equipos el navegador deja la imagen congelada aunque el vídeo siga «en
+  // marcha». Si en 1,5 s no se pinta ningún fotograma nuevo o el tiempo no avanza, se salta un
+  // instante adelante, lo que obliga a decodificar de nuevo, y se vuelve a pedir que se reproduzca.
+  useEffect(() => {
+    if (fase !== "viendo") return;
+    const v = elVideo();
+    const conFotogramas = "requestVideoFrameCallback" in v;
+    let ultimoFotograma = performance.now();
+    let ultimoAvance = performance.now();
+    let ultimoT = v.currentTime;
+    let aviso = 0;
+    const fotograma = () => {
+      ultimoFotograma = performance.now();
+      aviso = v.requestVideoFrameCallback(fotograma);
+    };
+    if (conFotogramas) aviso = v.requestVideoFrameCallback(fotograma);
+    const vigilar = window.setInterval(() => {
+      const ahora = performance.now();
+      if (v.paused || v.ended || v.seeking || v.currentTime !== ultimoT) {
+        ultimoT = v.currentTime;
+        ultimoAvance = ahora;
+        if (v.paused || v.seeking) ultimoFotograma = ahora;
+      }
+      const congelado = ahora - ultimoAvance > 1500 || (conFotogramas && ahora - ultimoFotograma > 1500);
+      if (!congelado || v.paused || v.ended) return;
+      console.warn(`El vídeo de la demo se había quedado parado en ${v.currentTime.toFixed(1)} s: se relanza.`);
+      ultimoFotograma = ultimoAvance = ahora;
+      v.currentTime = Math.min(v.currentTime + 0.05, (v.duration || DURACION) - 0.1);
+      v.play().catch(() => {});
+    }, 500);
+    return () => {
+      clearInterval(vigilar);
+      if (conFotogramas) v.cancelVideoFrameCallback(aviso);
+    };
+  }, [fase]);
+
   // Con las luces apagadas el teclado y los clics son del vídeo: no pasan de lámina. Siguen
   // funcionando las ayudas del presentador (guion, menú, reloj, pantalla completa y repetir).
   useEffect(() => {

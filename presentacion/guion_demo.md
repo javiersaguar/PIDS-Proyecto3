@@ -115,14 +115,15 @@ Cada plano se graba por separado y se monta en el orden del guion; la narración
 Antes de grabar: abrir con `?sin-ayuda&tema=claro`, borrar la selección (Esc) y esperar a que
 cargue cada capítulo.
 
-El vídeo que se usa se grabó a 1920 × 1080 y 60 fps y se recomprimió en H.264 para que pese unos
-40 MB. Se guarda una sola vez, en `diapositivas/public/demo.mp4`; la compilación lo copia junto a
+El vídeo que se usa se grabó a 1920 × 1080 y 60 fps y se recomprimió en H.264 a 30 fps, para que pese unos
+31 MB y el navegador tenga la mitad de fotogramas que decodificar (a 60 fps se congelaba en
+algunos equipos). Se guarda una sola vez, en `diapositivas/public/demo.mp4`; la compilación lo copia junto a
 la presentación publicada en la web y `presentacion.html` lo busca a su lado o en esa carpeta. Para
 llevarlo en una memoria USB, copiar `presentacion.html` y `demo.mp4` a la misma carpeta. Para
 recomprimir un vídeo nuevo:
 
 ```powershell
-ffmpeg -i grabacion.mp4 -an -c:v libx264 -preset slow -crf 23 -profile:v high -level:v 4.2 -pix_fmt yuv420p -g 120 -movflags +faststart presentacion/diapositivas/public/demo.mp4
+ffmpeg -i grabacion.mp4 -an -vf fps=30 -c:v libx264 -preset slow -crf 25 -profile:v high -level:v 4.1 -pix_fmt yuv420p -g 60 -movflags +faststart presentacion/diapositivas/public/demo.mp4
 ```
 
 ## Ensayos
