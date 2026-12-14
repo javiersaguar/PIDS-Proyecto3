@@ -36,7 +36,7 @@ Más preguntas en [preguntas_defensa.md](preguntas_defensa.md). La demo tiene su
    de celda) y la regla de separación de 375 m (1,25 × radio) pasamos de 179 estaciones con el
    21,3 % de área pisada dos veces a 128 con el 6,2 %.
 3. **Junto al transporte público.** Cada estación se movió hacia la parada de metro, tranvía o
-   bus más cercana sin perder viajes: 95 junto a una parada, a 61 m de mediana.
+   bus más cercana sin que bajen los viajes cubiertos: 95 junto a una parada, a 61 m de mediana.
 4. **Dos modelos de consumo.** El del enunciado y uno físico con el desnivel de cada viaje;
    ordenan las estaciones casi igual (Spearman 0,971) y diseñamos con el que más exige.
 5. **La estación solar, donde no hay sombra.** No en la de más energía, que pierde el 99 % del
@@ -116,7 +116,7 @@ número de estaciones que cubre el 84 % de los viajes sin que dos queden a menos
 programación lineal entera: con solo el centro de cada celda salían 179, unas encima de otras;
 con los sitios finos y esa regla, 128. Comparamos redes de 250, 300 y 350 m con varios criterios
 y la nuestra queda primera. Y al final acercamos cada estación, como mucho 150 m, a la parada de
-metro, tranvía o autobús más próxima sin perder viajes: 95 de las 128 quedan junto a una parada,
+metro, tranvía o autobús más próxima sin que bajen los viajes cubiertos: 95 de las 128 quedan junto a una parada,
 a unos 61 m en la estación típica. Resultado: el 84,4 % de los viajes tiene estación cerca al
 salir y al llegar.
 
@@ -213,7 +213,9 @@ andando, con 375 m de separación, no sale ninguna red. Si se quieren más viaje
 90 o al 95 % pide 155 o 194 estaciones. Y si el sistema tuviera que pagarse solo: 100 patinetes
 que duren tres años, corrales sin anclajes, una app de plataforma y la tarifa que ya cobra Lime
 en Roma ganan 85 000 € al año y devuelven la inversión en 2,9 años, pero sirven el 51 % de los
-viajes en vez del 81 %. Nuestro objetivo es el servicio.
+viajes en vez del 81 %, y deja los patinetes sin anclar, algo que el enunciado no permite. Con
+anclajes y lo demás igual también gana dinero, pero tardaría 52,7 años en devolver la
+inversión. Nuestro objetivo es el servicio.
 
 **Si preguntan:** a 300 m andando cada estación llega a unos 225 m en línea recta y entre
 vecinas quedan huecos (como mucho, el 75,1 %); sin la separación harían falta unas 255, una cota

@@ -313,7 +313,10 @@ simuladas cubre el coste anual. Se acerca con 100 patinetes que duren tres años
 plataforma, la tarifa que ya cobra Lime en Roma (1 € y 0,25 € por minuto) y corrales sin anclajes
 en los 128 sitios: 0,24 millones de inversión, 85 000 € al año de saldo y la inversión devuelta en
 2,9 años. A cambio sirve el 51 % de los viajes en vez del 81 %, y supone que subir la tarifa no
-reduce la demanda. Sin pérdidas, la flota puede llegar a 170 patinetes (66 %).
+reduce la demanda. Además incumple el enunciado, que pide que los patinetes queden anclados a una
+estación, así que solo valdría si cambiara esa condición. Con anclajes y los mismos supuestos
+también gana unos 94 000 € al año, pero tardaría 52,7 años en devolver la inversión. Sin
+pérdidas, la flota puede llegar a 170 patinetes (66 %).
 *Respaldo:* T127, `resultados/tablas/movilidad/T127_escenarios.csv`; anexo I de la memoria;
 diapositiva «Alternativas».
 

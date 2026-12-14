@@ -296,7 +296,7 @@ export const DIAPOSITIVAS: Diapositiva[] = [
               <li><b>Candidatos.</b> Sitios donde ya se dejaban patinetes.</li>
               <li><b>Optimización exacta.</b> El menor número de estaciones que cubre el {c(d, "objetivo_pct")}&nbsp;% de los viajes (MILP con HiGHS).</li>
               <li><b>Decisión.</b> TOPSIS entre redes de 250, 300 y 350&nbsp;m: la nuestra, primera con pesos iguales.</li>
-              <li><b>Junto al transporte.</b> Cada estación se acerca, como mucho 150&nbsp;m, a la parada de metro, tranvía o autobús más próxima, sin perder viajes.</li>
+              <li><b>Junto al transporte.</b> Cada estación se acerca, como mucho 150&nbsp;m, a la parada de metro, tranvía o autobús más próxima, sin que bajen los viajes cubiertos.</li>
             </ol>
           </Aparece>
           <Cifras retardo={1} items={[
@@ -544,7 +544,8 @@ export const DIAPOSITIVAS: Diapositiva[] = [
             {
               rotulo: "Que se pague sola", cifra: `${c(d, "rent_corrales_anios")} años`, unidad: "de retorno",
               texto: <>Con {c(d, "rent_corrales_flota")} patinetes que duren {c(d, "rent_vida_min")} años, corrales sin anclajes, app de plataforma y la tarifa de Lime
-                en Roma gana {num(v(d, "rent_corrales_saldo_k") * 1000)}&nbsp;€ al año, pero sirve el {c(d, "rent_corrales_pct")}&nbsp;% de los viajes en vez del {c(d, "rent_actual_pct")}&nbsp;%.</>,
+                en Roma gana {num(v(d, "rent_corrales_saldo_k") * 1000)}&nbsp;€ al año, pero sirve el {c(d, "rent_corrales_pct")}&nbsp;% de los viajes en vez del {c(d, "rent_actual_pct")}&nbsp;% y deja los
+                patinetes sin anclar, algo que el enunciado no permite.</>,
             },
           ]} />
           <Aparece retardo={1.3}>

@@ -60,6 +60,7 @@ El reparto y la revisión cruzada de cada bloque están en [PLAN.md, sección 10
 | Alternativa de 889 anclajes sin cambiar la red principal | T147 | Javier |
 | Anexo de la memoria con la alternativa de 889 anclajes | T148 | Javier |
 | Reparto mixto de paneles según la sombra en la venta del excedente | T149 | Javier |
+| Presentación alineada con las correcciones de la memoria | T150 | Javier |
 
 ## Fase 0. Datos: puesta en marcha, limpieza y exploración (hasta el 23/11)
 
@@ -289,3 +290,4 @@ estrategias de carga y flotas menores, y la interfaz del mapa se rehace. Detalle
 | T147 | Contrastar 889 y 978 anclajes con la misma red, flota y carga compartida | E | Javier | hecha | [Estudio](alternativa_anclajes.md) · [Simulación](../movilidad/alternativa_anclajes.py) |
 | T148 | Llevar a la memoria, como anexo, la alternativa de 889 anclajes de T147 con sus matices | E | Javier | hecha | [Memoria](../memoria/G05-P3.pdf), anexo «Alternativa con menos anclajes» · Con el cuantil 0,86 se cumple con 889 anclajes, pero solo por 28 viajes frente a 127 con 978 · Con un 1 % más de solicitudes, 978 anclajes llegan al 95 % en los 12 sorteos y 889 en ninguno; con un 5 % más no llega ninguno · En un año, 978 cumplen los 12 meses y 889 fallan enero y octubre · Solo compensaría si cada anclaje retirado ahorrara 30,85 € al año, sin precio publicado por anclaje · El apartado 4.4 remite al anexo y se quita el PDF suelto de docs |
 | T149 | Dejar claro en la memoria que la venta del excedente ya elige estación por estación y que el reparto de paneles queda mixto según la sombra | E | Javier | hecha | [Memoria](../memoria/G05-P3.pdf), anexo «Venta del excedente fotovoltaico» · Al precio de las horas de sol ponen paneles 26 de las 40 estaciones con sitio, con un 6,3 % de sombra de mediana; las 14 que no los ponen tienen un 42,4 % · Sus paneles se pagan de mediana a partir de 74 €/MWh frente a 118 · Esas 14 y las 88 sin sitio se quedan solo con el cargador a la red · No hace falta un estudio nuevo porque T129 ya era mixto |
+| T150 | Llevar a la presentación, el guion y las preguntas de la defensa las dos correcciones de la memoria que se repetían | E | Javier | hecha | [Presentación](../presentacion/presentacion.html) · Acercar las estaciones al transporte no hace bajar los viajes cubiertos, en vez de «sin perder viajes» · Los corrales sin anclajes incumplen el enunciado, que pide dejar los patinetes anclados; con anclajes la versión rentable tardaría 52,7 años en devolver la inversión |
