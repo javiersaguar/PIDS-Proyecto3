@@ -389,6 +389,8 @@ def cifras() -> dict[str, str]:
     elegida, anterior = decision.loc[red["network_id"]], decision.loc["lscp_r300_k159"]
     no_cub = leer("movilidad/T28_ubicacion_no_cubiertos_resumen.csv").set_index("tipo")
     poco = no_cub[no_cub["motivo"].str.startswith("la estación")]
+    nocub_viajes = leer("movilidad/T28_ubicacion_no_cubiertos.csv")
+    assert (~nocub_viajes["motivo"].str.startswith("necesita")).sum() == poco["viajes"].sum()
     final = leer("movilidad/T28_ubicacion_final.csv").set_index("network_id")
     objetivo = leer("movilidad/T28_ubicacion_objetivo.csv")
     coste = leer("movilidad/T28_ubicacion_coste_rechazos.csv").set_index("patinetes_extra")
@@ -424,6 +426,9 @@ def cifras() -> dict[str, str]:
         "ubic_nocub_dos": num(no_cub.loc[no_cub["motivo"].str.startswith("necesita"), "viajes"].sum()),
         "ubic_nocub_total": num(no_cub["viajes"].sum()),
         "ubic_nocub_una": num(poco["viajes"].sum()),
+        # Con la separación mínima, parte de esos viajes ya no tiene ningún sitio válido.
+        "ubic_nocub_una_sep": num(nocub_viajes["motivo"].str.startswith("necesita").eq(False)
+                                  .mul(nocub_viajes["ganancia_mejor_permitida"].gt(0)).sum()),
         "ubic_pie_r250": num(decision.loc[radio_menor["network_id"], "pct_a_pie_400"], 1),
         "ubic_pie_r350": num(decision.loc[alternativa["network_id"], "pct_a_pie_400"], 1),
         "ubic_topsis_r350_primera": num(decision.loc[alternativa["network_id"], "pct_veces_primera"], 1),
@@ -614,6 +619,9 @@ def cifras() -> dict[str, str]:
         "inv_pct_anterior": num(base.loc[i_q - 1, "pct_atendidos_cubiertos"], 1),
         "inv_q": num(q, 2 if round(100 * q) % 10 else 1),
         "inv_q_anterior": num(base.loc[i_q - 1, "cuantil"], 2),
+        # El barrido no prueba todos los cuantiles: la memoria dice cuántos y desde cuál.
+        "inv_niveles": num(base["cuantil"].nunique()),
+        "inv_q_primero": num(base["cuantil"].min(), 1),
         "inv_p100_anclajes": num(float(p100["anclajes"])),
         "inv_p100_flota": num(float(p100["flota"])),
         "inv_p100_pct": num(float(p100["pct_atendidos_cubiertos"]), 1),
@@ -665,12 +673,12 @@ def cifras() -> dict[str, str]:
         "asig_acceso_d": num(dst["media_m"]),
         "asig_acceso_p90": num(max(org["p90_m"], dst["p90_m"])),
         "asig_acceso_pie": num(org_pie["media_m"]),
-        "asig_pares": num(ind31.loc["pares_con_viajes", "asignables"]),
-        "asig_pares_pct": num(ind31.loc["pct_pares_posibles", "asignables"], 1),
-        "asig_circular_pct": num(ind31.loc["pct_mismo_origen_destino", "asignables"], 1),
-        "asig_top10_pct": num(ind31.loc["pct_top10_pares", "asignables"], 1),
-        "asig_asimetria": num(ind31.loc["asimetria_pct", "asignables"], 1),
-        "asig_asimetria_azar": num(ind31.loc["asimetria_aleatoria_pct", "asignables"], 1),
+        "asig_pares": num(ind31.loc["pares_con_viajes", "atendidos"]),
+        "asig_pares_pct": num(ind31.loc["pct_pares_posibles", "atendidos"], 1),
+        "asig_circular_pct": num(ind31.loc["pct_mismo_origen_destino", "atendidos"], 1),
+        "asig_top10_pct": num(ind31.loc["pct_top10_pares", "atendidos"], 1),
+        "asig_asimetria": num(ind31.loc["asimetria_pct", "atendidos"], 1),
+        "asig_asimetria_azar": num(ind31.loc["asimetria_aleatoria_pct", "atendidos"], 1),
         "asig_spearman": num(est31["saldo_punta_manana"].corr(est31["saldo_punta_tarde"], method="spearman"), 2),
         "asig_rechazos": num(rech.sum()),
         "asig_rechazos_top10": num(100 * rech.nlargest(10).sum() / rech.sum(), 1),
@@ -988,6 +996,8 @@ def cifras() -> dict[str, str]:
     inv59 = p59[p59["tipo"].eq("inversion")]
     c["rec_t59_bateria_pct"] = num(100 * inv59.loc[inv59["partida"].str.contains("atería"), "eur"].sum() / inv59["eur"].sum())
     c["rec_t58_meses_baja"] = num(r58.at[("plana", "baja", "diseno"), "meses_no_autonomos"])
+    c["rec_t58_objetivo"] = num(yaml.safe_load((RAIZ.parent / "estacion_recarga/config.yaml")
+                                               .read_text(encoding="utf-8"))["anual"]["objetivo_mes_pct"])
     c |= {
         "rec_t54_sinbat_aut": num(t54.at["solar_sin_bateria", "autonomia_horas_pct"]),
         "rec_t54_sinbat_red": num(t54.at["solar_sin_bateria", "red_kwh"], 2),
@@ -998,6 +1008,7 @@ def cifras() -> dict[str, str]:
         "rec_t54_saldo": num(t54.at["solar_b4", "saldo_final_kwh"], 2),
         "rec_t55_modulos_max": num(d55["modulos"].max()),
         "rec_t55_sinbat_max": num(sin_bat["autonomia_horas_pct"].max()),
+        "rec_t55_sinbat_modulos": num(sin_bat["modulos"].max()),
         "rec_t55_modulos": num(t55.modulos),
         "rec_t55_kwp": num(t55.kwp, 3),
         "rec_t55_m2": num(t55.m2_modulos, 1),
@@ -1017,6 +1028,9 @@ def cifras() -> dict[str, str]:
         "rec_t56_pico_inm": num(t56.at["inmediata", "red_pico_kw"], 2),
         "rec_t56_pico_res": num(t56.at["sol_reserva", "red_pico_kw"], 2),
         "rec_t58_dic": num(t58.max(axis=1).max(), 1),
+        # Menor capacidad útil probada con la que ningún escenario toma energía de la red en el año.
+        "rec_t58_total": num(r58.reset_index().query("red_kwh <= 1e-9")
+                             .groupby(["escenario", "produccion"]).bateria_util_kwh.min().max(), 1),
         "rec_t58_red": num(r58.at[("plana", "baja", "diseno"), "red_kwh"], 2),
         "rec_t59_inversion": num(t59.at["diseno", "inversion_eur"]),
         "rec_t59_anual": num(t59.at["diseno", "coste_total_eur_anio"]),
@@ -1184,6 +1198,7 @@ def cifras() -> dict[str, str]:
         "carga_ano_espera_p95": num(central.espera_p95_min, 1),
         "carga_estres_servicio": num(estres_carga.pct_atendidos_cubiertos, 2),
         "carga_verano_cargadores": num(verano.cargadores),
+        "carga_verano_extra": num(verano.cargadores - central.cargadores),
         "carga_verano_servicio": num(verano.pct_atendidos_cubiertos, 2),
         "carga_verano_sin_bateria": num(verano.n_sin_bateria),
         "carga_ahorro_componentes_bajo": num(ahorro_cargadores * rec["coste_cargador_sensibilidad_eur"][0]),
@@ -1334,6 +1349,7 @@ def cifras() -> dict[str, str]:
         "frec_dia_sin_anclaje": num(dia.n_sin_anclaje), "frec_sem_sin_anclaje": num(mejor.n_sin_anclaje),
         "frec_dia_peor_semana": num(dia.peor_semana_pct, 1), "frec_sem_peor_semana": num(mejor.peor_semana_pct, 1),
         "frec_dia_movidos": num(dia.patinetes_movidos), "frec_sem_movidos": num(mejor.patinetes_movidos),
+        "frec_dia_movidos_noche": num(dia.patinetes_movidos / len(leer("movilidad/T32_noches.csv"))),
         "frec_dia_km": num(dia.km_rebalanceo), "frec_sem_km": num(mejor.km_rebalanceo),
         "frec_red_anclajes": num(est_f.anclajes_semanal.sum()),
         "frec_red_anclajes_mas": num(est_f.anclajes_semanal.sum() - est_f.anclajes_diario.sum()),
@@ -1494,7 +1510,7 @@ def cifras() -> dict[str, str]:
         "dim_pv_feb": num(pv_feb, 1), "dim_pv_veces": num(pv_feb / val("carga_colosseo_kwh")),
         "dim_dia_kwh": num(dia_col, 2), "dim_eta_desc": num(eta_desc, 2),
         "dim_dias_bat": num(val("rec_t55_bat_util") * eta_desc / dia_col),
-        "dim_dias_dic": num(val("rec_t58_dic") * eta_desc / dia_col),
+        "dim_dias_total": num(val("rec_t58_total") * eta_desc / dia_col),
         "rec_pvgis_sd": num(contraste.feb_sd_entre_anos, 1),
         "rec_pvgis_sd_pct": num(sd_pct, 1),
         # El caso de poco sol quita un 40 % a la producción de PVWatts. Se compara con la variación
