@@ -481,3 +481,15 @@ button.demo-programa-ir:hover time svg, button.demo-programa-ir:focus-visible ti
 .cuenta-valor.resta { fill: var(--debe); }
 .cuenta-valor.total { fill: var(--tinta); font-weight: 600; }
 .cuenta-enlace { stroke: var(--guia); stroke-width: 2; stroke-dasharray: 6 6; }
+
+/* Estación solar con el precio de cada hora: texto, mapa del sol y, a la derecha, el día de la
+   autónoma sobre el precio de la luz. */
+.solar-tres { height: 100%; display: grid; grid-template-columns: 640px 330px minmax(0, 1fr); gap: 52px; align-items: center; }
+.solar-tres .texto { font-size: 27px; margin-top: 28px; }
+.solar-tres .cifras { gap: 14px; margin-top: 36px; }
+.solar-tres .cifras > * { flex: 1 1 0; min-width: 0; padding: 20px 16px 18px 18px; }
+.solar-tres .cifra { font-size: 52px; }
+.solar-tres .cifra-nombre { font-size: 18px; }
+.solar-tres .pila { gap: 18px; }
+.precio-compacto .rotulo { font-size: 26px; }
+.precio-compacto .rotulo-fuerte { font-size: 28px; }

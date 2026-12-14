@@ -598,32 +598,34 @@ export function PanelesRed({ estaciones, elegida, nombre }: { estaciones: Datos[
 // produce un panel: el sol cae en el valle del mediodía, así que el excedente se cobra por debajo de
 // la media del año. Abajo, la carga de toda la red baja de la tarde, cuando la luz es cara, a las
 // horas baratas; el contorno gris es la carga al llegar, la del diseño.
-export function PrecioHora({ p, media, captado }: { p: Datos["precioHora"]; media: number; captado: number }) {
+export function PrecioHora({ p, media, captado, compacta = false }: { p: Datos["precioHora"]; media: number; captado: number; compacta?: boolean }) {
   const estatico = useEstatico();
-  const W = 900, H = 660, izq = 40, der = 20;
+  // La compacta va en una columna estrecha junto a otras dos escenas: más baja y con letra mayor.
+  const W = 900, H = compacta ? 540 : 660, izq = 40, der = 20, segunda = compacta ? 470 : 420;
   const x = (h: number) => izq + ((h + 0.5) / 24) * (W - izq - der);
   // Panel de precios, de 80 a 155 €/MWh.
-  const pTop = 84, pAlto = 236, pBase = pTop + pAlto, pMin = 80, pMax = 155;
+  const pTop = compacta ? 70 : 84, pAlto = compacta ? 190 : 236, pBase = pTop + pAlto, pMin = 80, pMax = 155;
   const yP = (v: number) => pTop + ((pMax - v) / (pMax - pMin)) * pAlto;
   const precio = p.pun.map((v, h) => `${h ? "L" : "M"}${x(h).toFixed(1)},${yP(v).toFixed(1)}`).join("");
   const solMax = Math.max(...p.sol);
   const ySol = (v: number) => pBase - (v / solMax) * pAlto * 0.78;
   const sol = p.sol.map((v, h) => `${h ? "L" : "M"}${x(h).toFixed(1)},${ySol(v).toFixed(1)}`).join("");
   // Panel de carga, en kWh de red por hora para toda la red.
-  const cTop = 430, cAlto = 170, cBase = cTop + cAlto;
+  const cTop = compacta ? 360 : 430, cAlto = compacta ? 130 : 170, cBase = cTop + cAlto;
   const cMax = Math.max(...p.carga_llegar, ...p.carga_baratas);
   const alto = (v: number) => (v / cMax) * cAlto;
   // Cada rótulo va donde la curva no lo cruza: la media, sobre el valle del mediodía; lo que cobra
   // el sol, bajo su línea en la madrugada, cuando el precio está por encima.
   const refs = [
-    { v: media, texto: `media del año · ${num(media)}`, clase: "linea-media", x0: x(9.9), dy: -12, retardo: 2.2 },
-    { v: captado, texto: `lo que cobra el sol · ${num(captado, 2)}`, clase: "linea-captado", x0: izq + 6, dy: 30, retardo: 2.6 },
+    // En la compacta la letra es mayor y el rótulo largo pisaría la subida de la tarde.
+    { v: media, texto: `${compacta ? "media" : "media del año"} · ${num(media)}`, clase: "linea-media", x0: x(compacta ? 10.2 : 9.9), dy: -12, retardo: 2.2 },
+    { v: captado, texto: `lo que cobra el sol · ${num(captado, 2)}`, clase: "linea-captado", x0: izq + 6, dy: compacta ? 34 : 30, retardo: 2.6 },
   ];
   return (
-    <svg className="escena" viewBox={`0 0 ${W} ${H}`} role="img"
+    <svg className={`escena${compacta ? " precio-compacto" : ""}`} viewBox={`0 0 ${W} ${H}`} role="img"
       aria-label={`Precio medio de la luz por hora en 2025, producción de un panel y carga de la red al llegar y en las horas más baratas. El sol se cobra a ${num(captado, 2)} €/MWh frente a ${num(media)} de media.`}>
       <text x={izq} y={34} className="rotulo"><tspan className="marca-precio">●</tspan> Precio de la luz, 2025 (€/MWh)</text>
-      <text x={izq + 420} y={34} className="rotulo"><tspan className="marca-sol">●</tspan> Lo que produce un panel</text>
+      <text x={izq + segunda} y={34} className="rotulo"><tspan className="marca-sol">●</tspan> Lo que produce un panel</text>
       <motion.path d={`${sol}L${x(23)},${pBase}L${x(0)},${pBase}Z`} className="area-sol"
         style={{ originY: 1, transformBox: "fill-box" }}
         initial={estatico ? false : { scaleY: 0, opacity: 0 }} animate={{ scaleY: 1, opacity: 1 }}
@@ -640,7 +642,7 @@ export function PrecioHora({ p, media, captado }: { p: Datos["precioHora"]; medi
         transition={{ delay: 0.3, duration: 1.6, ease: "easeInOut" }} />
 
       <text x={izq} y={cTop - 40} className="rotulo"><tspan className="marca-llegar">●</tspan> Carga de la red al llegar</text>
-      <text x={izq + 420} y={cTop - 40} className="rotulo"><tspan className="marca-baratas">●</tspan> En las 8 horas más baratas</text>
+      <text x={izq + segunda} y={cTop - 40} className="rotulo"><tspan className="marca-baratas">●</tspan> En las 8 horas más baratas</text>
       {p.carga_llegar.map((v, h) => (
         <motion.rect key={`l${h}`} x={x(h) - 12} width={24} rx={4} y={cBase - alto(v)} height={Math.max(alto(v), 0.5)} className="barra-llegar"
           initial={estatico ? false : { opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay: 3 + h * 0.03, duration: 0.4 }} />

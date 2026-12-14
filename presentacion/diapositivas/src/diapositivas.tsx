@@ -432,54 +432,32 @@ export const DIAPOSITIVAS: Diapositiva[] = [
     capitulo: "Estaciones",
     precarga: prepararDemo,
     contenido: (d) => (
-      <div className="dos-columnas">
+      <div className="solar-tres">
         <div>
           <Titular texto="Paneles en una, *no en todas.*" />
           <Texto>
-            Con la sombra de los edificios de cada estación, ningún panel se paga con la luz que ahorra, así que van a la red.
-            La autónoma, en {d.emplazamiento.direccion}, es la candidata con menos sombra: con un panel y una batería no necesita la
-            red en todo el año, ni con un 40&nbsp;% menos de sol. Solo compensa donde llevar la red sea caro.
+            Con la sombra de los edificios ningún panel se paga con la luz que ahorra. Solo la autónoma, en{" "}
+            {d.emplazamiento.direccion}, no necesita la red en todo el año. A mediodía el sol se vende a{" "}
+            {c(d, "venta_cap")}&nbsp;€/MWh, por debajo de la media, y cargar en las horas baratas apenas ahorra.
           </Texto>
           <Cifras items={[
             [`${num(v(d, "rec_t55_kwp") * 1000)} W`, "un panel solar en la autónoma"],
             [`${c(d, "rec_t55_bat")} kWh`, "de batería"],
-            [`${c(d, "rec_t59_anual")} €`, `al año, frente a ${c(d, "rec_t59_red")} € de luz de la red`],
-          ]} />
-        </div>
-        <Escena>
-          <div className="pila">
-            <PanelesRed estaciones={d.estaciones} elegida={d.emplazamiento.id} nombre={d.emplazamiento.direccion} />
-            <DiaEstacion dia={d.dia} compacta />
-          </div>
-        </Escena>
-      </div>
-    ),
-  },
-
-  {
-    id: "precio-hora",
-    pregunta: "¿Y vender el sol o cargar cuando la luz es barata?",
-    titulo: "El precio de cada hora",
-    capitulo: "Estaciones",
-    contenido: (d) => (
-      <div className="dos-columnas">
-        <div>
-          <Titular texto="La hora cambia el precio, *no la decisión.*" />
-          <Texto>
-            A mediodía sobra sol y la luz se abarata. El excedente de los paneles se cobra a {c(d, "venta_cap")}&nbsp;€/MWh y no a
-            los {c(d, "venta_pun")} de media, y al mínimo que garantiza el GSE, {c(d, "venta_minimo")}&nbsp;€/MWh, no se paga ningún
-            panel. Cargar en las horas baratas apenas ahorra.
-          </Texto>
-          <Cifras items={[
-            [`${c(d, "venta_cap_saldo")} €`, `de beneficio al año vendiendo el sol, ya pagados los paneles`],
-            [`${c(d, "hb_ahorro_pct")} %`, `menos de luz cargando en las 8 horas más baratas; pedíamos un ${c(d, "hb_criterio")} %`],
-            [`${c(d, "coste_anual_m")} M€`, "al año cuesta el sistema"],
+            [`${c(d, "hb_ahorro_pct")} %`, `menos de luz en las horas baratas; pedíamos un ${c(d, "hb_criterio")} %`],
           ]} />
           <Aparece retardo={1.3}>
             <p className="referencias">Precios horarios de 2025 del GME. Fonte: Gestore dei Mercati Energetici S.p.A.</p>
           </Aparece>
         </div>
-        <Escena><PrecioHora p={d.precioHora} media={v(d, "venta_pun")} captado={v(d, "venta_cap")} /></Escena>
+        <Escena>
+          <PanelesRed estaciones={d.estaciones} elegida={d.emplazamiento.id} nombre={d.emplazamiento.direccion} />
+        </Escena>
+        <Escena retardo={0.35}>
+          <div className="pila">
+            <DiaEstacion dia={d.dia} compacta />
+            <PrecioHora p={d.precioHora} media={v(d, "venta_pun")} captado={v(d, "venta_cap")} compacta />
+          </div>
+        </Escena>
       </div>
     ),
   },
