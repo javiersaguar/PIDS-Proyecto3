@@ -1,0 +1,11 @@
+base,alternativa,viajes,ingresos_eur
+atendido,atendido,18589,49941.13250000
+atendido,sin_anclaje,161,431.35750000
+atendido,sin_patinete,111,312.07500000
+sin_anclaje,atendido,20,55.41000000
+sin_anclaje,sin_anclaje,147,434.27750000
+sin_anclaje,sin_patinete,3,7.75000000
+sin_cobertura,sin_cobertura,3651,9962.96750000
+sin_patinete,atendido,153,427.61500000
+sin_patinete,sin_anclaje,9,22.50000000
+sin_patinete,sin_patinete,526,1610.58000000
