@@ -9,6 +9,7 @@ Uso: python memoria/generar_cifras.py (lo llama memoria/compilar.py).
 
 from __future__ import annotations
 
+import ast
 import math
 import re
 from decimal import ROUND_HALF_UP, Decimal
@@ -43,6 +44,10 @@ def num(x: float, decimales: int = 0) -> str:
 
 def leer(nombre: str) -> pd.DataFrame:
     return pd.read_csv(TABLAS / nombre)
+
+
+NOMBRES_MES = ("enero febrero marzo abril mayo junio julio agosto septiembre octubre noviembre "
+               "diciembre").split()
 
 
 def indicadores(nombre: str) -> dict[str, float | str]:
@@ -1417,6 +1422,19 @@ def cifras() -> dict[str, str]:
         "venta_cap_mayo": num(ps.at[5, "zona_captado_eur_mwh"]),
         "venta_media_mayo": num(ps.at[5, "zona_media_eur_mwh"]),
     }
+    # Qué estaciones con sitio ponen paneles al precio de las horas de sol, según su sombra.
+    sitios = leer("estacion_recarga/T109_estaciones.csv")
+    sv = leer("estacion_recarga/T129_estaciones.csv").merge(sitios, on="station_id", validate="1:1")
+    pone = sv.modulos_captado_2025 > 0
+    assert pone.sum() == rv.at["captado_2025", "estaciones_con_paneles"]
+    c |= {
+        "venta_sin_paneles": num((~pone).sum()),
+        "venta_sin_sitio": num(len(sitios) - len(sv)),
+        "venta_sombra_con": num(sv.loc[pone, "sombra_candidata_pct"].median(), 1),
+        "venta_sombra_sin": num(sv.loc[~pone, "sombra_candidata_pct"].median(), 1),
+        "venta_eq_con": num(sv.loc[pone, "precio_equilibrio_eur_mwh"].median()),
+        "venta_eq_sin": num(sv.loc[~pone, "precio_equilibrio_eur_mwh"].median()),
+    }
 
     # Carga en las horas más baratas (T135–T137).
     hb = indicadores("estacion_recarga/T137_resumen.csv")
@@ -1524,6 +1542,41 @@ def cifras() -> dict[str, str]:
         c |= {f"mg1_{clave}_lambda": num(f.llegadas_por_hora, 2), f"mg1_{clave}_s": num(f.servicio_medio_min),
               f"mg1_{clave}_cv": num(f.servicio_cv, 2), f"mg1_{clave}_rho": num(f.ocupacion_rho, 2),
               f"mg1_{clave}_wq": num(f.espera_mg1_min, 1), f"mg1_{clave}_sim": num(f.espera_simulada_min, 1)}
+
+    # Alternativa con menos anclajes (T147): misma red, flota y carga, otro cuantil.
+    r147 = leer("movilidad/T147_resultados.csv").set_index(["escenario", "red"])
+    ctl147 = leer("movilidad/T147_control.csv")
+    dem147 = leer("movilidad/T147_demanda.csv")
+    per147 = leer("movilidad/T147_periodos.csv")
+    eco147 = leer("movilidad/T147_economia.csv").set_index("red")
+    # El cuantil de la alternativa solo está en el programa que la simula.
+    arbol = ast.parse((RAIZ.parent / "movilidad/alternativa_anclajes.py").read_text(encoding="utf-8"))
+    cuantiles = next(ast.literal_eval(n.value) for n in arbol.body if isinstance(n, ast.Assign)
+                     and getattr(n.targets[0], "id", "") == "CUANTILES")
+    fb, fa = r147.loc[("febrero", "base")], r147.loc[("febrero", "alternativa")]
+    assert num(fb.n_atendido) == c["asig_atendidos"] and num(fb.anclajes) == c["inv_anclajes"], \
+        "T147 no parte del diseño de la memoria"
+    assert num(cuantiles["base"], 1) == c["inv_q"]
+    sin_reparto = fila(ctl147, stock="base", plazas="alternativa", limite=int(cfg["movilidad"]["rebalanceo_base_patinetes_dia"]))
+    meses = per147[(per147.escenario == "plana") & (per147.periodo == "mes")].pivot(
+        index="numero", columns="red", values="servicio_pct")
+    fallan = [NOMBRES_MES[m - 1] for m in meses.index[meses["alternativa"] < 95]]
+    c |= {
+        "alt_q": num(cuantiles["alternativa"], 2),
+        "alt_anclajes": num(fa.anclajes),
+        "alt_menos": num(fb.anclajes - fa.anclajes),
+        "alt_menos_pct": num(100 * (1 - fa.anclajes / fb.anclajes), 1),
+        "alt_viajes_menos": num(fb.n_atendido - fa.n_atendido),
+        "alt_margen": num(fa.margen_viajes), "alt_margen_diseno": num(fb.margen_viajes),
+        "alt_sin_reparto": num(sin_reparto.n_atendido),
+        "alt_semillas": num(dem147.semilla.nunique()),
+        "alt_meses_cumple": num((meses["alternativa"] >= 95).sum()),
+        "alt_meses_cumple_diseno": num((meses["base"] >= 95).sum()),
+        "alt_meses_fallo": " y ".join(fallan) if len(fallan) < 3 else ", ".join(fallan[:-1]) + " y " + fallan[-1],
+        "alt_ingresos_menos": num(eco147.at["base", "ingresos_eur"] - eco147.at["alternativa", "ingresos_eur"]),
+        "alt_costes_menos": num(eco147.at["base", "costes_eur"] - eco147.at["alternativa", "costes_eur"]),
+        "alt_umbral": num(eco147.at["alternativa", "umbral_anual_por_plaza_eur"], 2),
+    }
     return c
 
 
@@ -1826,6 +1879,30 @@ def tabla_horas_baratas() -> dict[str, str]:
     return {"tabla_horas_baratas": "\n".join(filas) + FIN_TABLA}
 
 
+def tabla_anclajes() -> dict[str, str]:
+    """Diseño de 978 anclajes frente a la alternativa de T147, en febrero y con más demanda."""
+    r = leer("movilidad/T147_resultados.csv").query("escenario == 'febrero'").set_index("red")
+    d = leer("movilidad/T147_demanda.csv")
+    p = leer("movilidad/T147_periodos.csv").query("escenario == 'plana' and periodo == 'mes'")
+    filas = [("Anclajes", lambda k: num(r.at[k, "anclajes"])),
+             ("Viajes atendidos", lambda k: num(r.at[k, "n_atendido"])),
+             ("Servicio sobre cubiertos (\\%)", lambda k: num(r.at[k, "pct_atendidos_cubiertos"], 2)),
+             ("Margen sobre el objetivo (viajes)", lambda k: num(r.at[k, "margen_viajes"])),
+             ("Sin patinete", lambda k: num(r.at[k, "n_sin_patinete"])),
+             ("Sin plaza al llegar", lambda k: num(r.at[k, "n_sin_anclaje"])),
+             ("Sin batería", lambda k: num(r.at[k, "n_sin_bateria"]))]
+    for extra in sorted(d.extra_pct.unique())[:2]:
+        s = d[d.extra_pct.eq(extra)]
+        filas.append((f"Con un {extra}\\,\\% más de solicitudes (\\%)",
+                      lambda k, s=s: num(s.loc[s.red.eq(k), "pct_atendidos_cubiertos"].mean(), 2)))
+        filas.append((f"\\quad Sorteos que llegan al 95\\,\\%",
+                      lambda k, s=s: f"{num(s.loc[s.red.eq(k), 'pct_atendidos_cubiertos'].ge(95).sum())} de "
+                                     f"{num(s.semilla.nunique())}"))
+    filas.append(("Meses que llegan al 95\\,\\% en un año", lambda k: num(p.loc[p.red.eq(k), "servicio_pct"].ge(95).sum())))
+    lineas = [" & ".join([etiqueta, f("base"), f("alternativa")]) + r" \\" for etiqueta, f in filas]
+    return {"tabla_anclajes": "\n".join(lineas) + FIN_TABLA}
+
+
 POLITICAS_CARGA = {
     "compartidos": "Cola por orden de llegada", "prioridad": "Prioridad sin interrumpir",
     "prioridad_interrumpe": "Prioridad que interrumpe", "reparto_2": "Reparto entre 2",
@@ -1880,7 +1957,8 @@ def main() -> None:
     (SALIDA / "tabla_stock_dia.tex").write_text(cabecera + tabla_stock_dia(), encoding="utf-8", newline="\n")
     (SALIDA / "tabla_alternativas.tex").write_text(cabecera + tabla_alternativas(), encoding="utf-8", newline="\n")
     for nombre, contenido in (tablas_anexo_solar() | tablas_politicas_carga() | tablas_coste_sistema()
-                             | tablas_rentabilidad() | tablas_frecuencia() | tabla_venta() | tabla_horas_baratas()).items():
+                             | tablas_rentabilidad() | tablas_frecuencia() | tabla_venta() | tabla_horas_baratas()
+                             | tabla_anclajes()).items():
         (SALIDA / f"{nombre}.tex").write_text(cabecera + contenido, encoding="utf-8", newline="\n")
     print(f"Cifras y tablas escritas en {SALIDA}")
 

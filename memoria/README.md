@@ -60,6 +60,10 @@ Estructura, la de la plantilla de la asignatura con los apartados del cuerpo que
   C desarrolla la limpieza, la exploración y las comprobaciones de robustez.
   D documenta el estudio fotovoltaico de la red. E amplía los modelos, la validación y la
   operación de movilidad. F reúne los modelos de consumo y las sensibilidades de recarga.
+  G a M estudian alternativas al diseño. G compara las políticas de carga, H presupuesta el
+  sistema, I busca la versión cerca de la rentabilidad, J prueba otras frecuencias de
+  rebalanceo, K la venta del excedente, L la carga en las horas más baratas y M una red con
+  menos anclajes.
 
 El cuerpo conserva las cifras y figuras que justifican cada decisión. Los anexos enlazan
 las matrices, las trazas y los barridos completos para consultar los resultados por estación

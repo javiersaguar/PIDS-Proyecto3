@@ -678,9 +678,10 @@ simulan \cifra{inv_niveles} niveles, de \cifra{inv_q_primero} a 1 (figura~\ref{f
         del objetivo.
   \item Con $q=\mbox{\cifra{inv_q}}$ se atiende el \cifra{inv_pct_diseno}\pc{}, con
         \cifra{inv_anclajes} anclajes en total (de \cifra{inv_anclajes_min} a
-        \cifra{inv_anclajes_max} por estación). Es el primero de los simulados que cumple. Entre
-        \cifra{inv_q_anterior} y \cifra{inv_q} no se ha probado ningún nivel, así que alguno
-        intermedio podría cumplir con algo menos de anclajes.
+        \cifra{inv_anclajes_max} por estación). Es el primero de los simulados que cumple. Con \cifra{alt_q}, entre los
+        dos, también se cumple con \cifra{alt_anclajes} anclajes y la flota final de
+        \cifra{inv_flota} patinetes, pero solo por \cifra{alt_margen} viajes, frente a
+        \cifra{alt_margen_diseno} con \cifra{inv_q} (anexo~\ref{anx:anclajes}).
   \item Con $q=1$, preparando cada estación para su peor día, harían falta
         \cifra{inv_p100_anclajes} anclajes y \cifra{inv_p100_flota} patinetes. \textbf{Son un
         \cifra{inv_p100_anclajes_mas_pct}\pc{} más de anclajes para atender solo
@@ -1499,6 +1500,7 @@ para que el óptimo no quede en el borde.
     Venta del excedente fotovoltaico & \nb{estacion_recarga/venta_excedentes.py} \\
     Carga en las horas baratas & \nb{estacion_recarga/horas_baratas.py} y \nb{movilidad/bateria.py} \\
     Cómo funciona el cargador compartido & \nb{estacion_recarga/cargador_compartido.py} \\
+    Alternativa con menos anclajes & \nb{movilidad/alternativa_anclajes.py} \\
     \bottomrule
   \end{tabularx}
 \end{table}
@@ -2659,6 +2661,13 @@ sigue valiendo más que venderla. No se descuenta la tarifa de gestión del GSE.
         \cifra{venta_cap_estaciones} estaciones, todos sin batería. Venderían
         \cifra{venta_cap_mwh}~MWh al año por \cifra{venta_cap_ingreso}~€ y ganarían
         \cifra{venta_cap_saldo}~€ al año entre todas, muy poco frente al coste del sistema.
+  \item El reparto queda mixto y lo decide la sombra. Las estaciones que ponen paneles pierden
+        por la sombra, de mediana, el \cifra{venta_sombra_con}\pc{} de lo que daría un panel sin
+        sombra, y las \cifra{venta_sin_paneles} con sitio que no los ponen, el
+        \cifra{venta_sombra_sin}\pc{}. Por eso sus paneles se pagan, de mediana, a partir de
+        \cifra{venta_eq_con}~€/MWh y los de las otras a partir de \cifra{venta_eq_sin}. Estas y las
+        \cifra{venta_sin_sitio} estaciones donde no caben paneles se quedan solo con el cargador
+        conectado a la red.
   \item Al PUN medio de 2025, que es una cota alta, saldrían \cifra{venta_pun_modulos} módulos en
         \cifra{venta_pun_estaciones} estaciones, con \cifra{venta_pun_saldo}~€ al año. Usar la media
         del año en lugar del precio de las horas de sol más que duplica la ganancia.
@@ -2769,5 +2778,57 @@ carga al llegar. Cargar en las horas baratas es una
 mejora que no pide equipo nuevo, solo un programa horario en los cargadores, y podría aplicarse
 si el operador acepta un margen de batería menor. Los resultados completos están en la
 \href{https://github.com/javiersaguar/PIDS-Proyecto3/blob/main/resultados/tablas/estacion_recarga/T137_casos.csv}{tabla de casos}.
+
+\clearpage
+\section{Alternativa con menos anclajes}\label{anx:anclajes}
+El apartado~\ref{sec:inventario} se queda con el cuantil \cifra{inv_q}, el primero de los
+simulados que llega al objetivo. Para saber si bastan menos anclajes se repite febrero con
+\cifra{alt_q}, un nivel entre \cifra{inv_q_anterior} y \cifra{inv_q}. Se mantienen las
+\cifra{red_estaciones} estaciones, los \cifra{inv_flota} patinetes, un cargador compartido por
+estación y el rebalanceo de hasta \cifra{rebalanceo_base} patinetes por noche, y se calculan de
+nuevo los anclajes y el reparto de los patinetes. El nivel \cifra{alt_q} se eligió mirando el
+mismo mes, así que no está demostrado que \cifra{alt_anclajes} anclajes sean el mínimo.
+
+\begin{table}[!htb]
+  \centering\small
+  \caption[Diseño y alternativa con menos anclajes]{Diseño elegido y alternativa con menos
+  anclajes, con la misma red, la misma flota y los mismos cargadores. Febrero, salvo las filas
+  con más solicitudes, que son la media de los sorteos, y la del año, que repite los días de
+  febrero.}\label{tab:anclajes}
+  \begin{tabular}{@{}lrr@{}}
+    \toprule
+    & Diseño (\cifra{inv_q}) & Alternativa (\cifra{alt_q}) \\
+    \midrule
+    \input{generado/tabla_anclajes}
+  \end{tabular}
+\end{table}
+
+\textbf{Qué se gana y qué se pierde.} Con \cifra{alt_anclajes} anclajes también se cumple el
+objetivo, con \cifra{alt_menos} anclajes menos, un \cifra{alt_menos_pct}\pc{}, y \cifra{alt_viajes_menos}
+viajes atendidos menos en febrero (tabla~\ref{tab:anclajes}). Se quedan menos viajes sin patinete,
+pero las estaciones se llenan antes y casi se duplican los que no encuentran plaza. Además hay que
+repartir de nuevo los patinetes, porque quitando solo los anclajes se atenderían
+\cifra{alt_sin_reparto} viajes, por debajo de los \cifra{fina_objetivo_viajes} que pide el
+objetivo.
+
+\textbf{Margen si crece la demanda.} Se añaden solicitudes copiando viajes reales y moviendo su
+salida dentro de la misma hora, con \cifra{alt_semillas} sorteos por nivel. Es una prueba de
+sensibilidad, no una previsión. Con un 1\pc{} más, el diseño llega al 95\pc{} en todos los sorteos
+y la alternativa en ninguno. Con un 5\pc{} más no llega ninguno de los dos, así que los
+\cifra{inv_anclajes} anclajes dan un colchón pequeño, no una red preparada para crecer. Repitiendo
+los días de febrero durante un año, el diseño cumple los \cifra{alt_meses_cumple_diseno} meses y
+la alternativa \cifra{alt_meses_cumple}, porque falla en \cifra{alt_meses_fallo}. Las dos
+mantienen la autonomía de Via del Colosseo.
+
+\textbf{Dinero.} Con la tarifa del piloto, la alternativa ingresaría unos
+\cifra{alt_ingresos_menos}~€ menos al año y gastaría \cifra{alt_costes_menos}~€ menos en
+operación. Solo compensaría si cada anclaje retirado ahorrara al menos \cifra{alt_umbral}~€ al
+año entre inversión y mantenimiento. El presupuesto del anexo~\ref{anx:coste} da el precio de la
+estación completa, no el de cada anclaje, así que no se puede saber si se cumple.
+
+\textbf{Decisión.} Se mantienen los \cifra{inv_anclajes} anclajes. Los \cifra{alt_menos} de más
+atienden \cifra{alt_viajes_menos} viajes más en febrero y dejan un pequeño margen si la demanda
+crece algo. El detalle por estación está en la
+\href{https://github.com/javiersaguar/PIDS-Proyecto3/blob/main/resultados/tablas/movilidad/T147_estaciones.csv}{tabla de estaciones}.
 
 \end{document}

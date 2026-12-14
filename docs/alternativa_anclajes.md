@@ -1,6 +1,6 @@
 # T147 · ¿Se pueden retirar 89 anclajes?
 
-[Anexo de una página para la memoria](Anexo-889-anclajes.pdf)
+Resumido en el anexo «Alternativa con menos anclajes» de la [memoria](../memoria/G05-P3.pdf).
 
 **Sí, si se acepta un margen menor.** En febrero se mantiene el objetivo del 95 % con 889 plazas, siempre que se ajuste el reparto de los 400 patinetes. Se ahorra un 9,1 % de plazas a cambio de 99 viajes menos. Para la propuesta principal se mantienen 978.
 
