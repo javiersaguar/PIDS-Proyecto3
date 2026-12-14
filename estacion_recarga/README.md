@@ -376,6 +376,35 @@ la carga al llegar. Salidas: `T136_cota.csv`, `T137_casos.csv`, `T137_mensual.cs
 [pruebas](test_horas_baratas.py) comprueban las ventanas y el calendario, y las de
 [políticas de carga](test_politicas_carga.py), la nueva cola con ventanas y reserva.
 
+## T152 · Comunidad energética
+
+El [programa de la comunidad energética](venta_comunidad.py) parte del precio captado de T129
+(`venta_excedentes.py`) y le suma lo que cobra en Italia una comunidad de energía renovable por la
+energía que sus miembros producen y gastan en la misma hora dentro de la misma cabina primaria.
+Es la tarifa premio de las plantas de hasta 200 kW, 80 + max(0; 180 − Pz) €/MWh con un máximo de
+120, durante 20 años, ponderada con la producción de cada hora de 2025, y la valorización de ARERA
+de 2024 (10,57 + 0,65 €/MWh). Con ese precio repite la elección de T109 en las 40 estaciones con
+sitio para paneles.
+
+| Caso | €/MWh | Estaciones con paneles | Módulos | Saldo al año |
+|---|---:|---:|---:|---:|
+| Solo venta (T129) | 97,53 | 26 | 58 | 554 € |
+| Comunidad energética | 227,74 | 39 | 100 | 6 422 € |
+
+Es una cota alta. Supone que otros miembros gastan a la misma hora toda la energía vertida y que la
+comunidad se queda todo el premio, aunque la parte que pasa del 55 % debe ir a consumidores que no
+son empresas o a fines sociales. No cuenta el suplemento de las regiones del centro ni las pérdidas
+de red de la valorización. Fuentes: [GSE](https://www.gse.it/servizi-per-te/autoconsumo/gruppi-di-autoconsumatori-e-comunita-di-energia-rinnovabile/corrispettivi-e-tariffa),
+[Assolombarda](https://www.assolombarda.it/servizi/energia/informazioni/decreto-cer-pubblicati-i-criteri-di-incentivazione-per-lenergia-condivisa),
+[Regione Emilia-Romagna](https://energia.regione.emilia-romagna.it/comunita-energetiche/old/i-contributi-economici)
+y [MyGreenBuildings](https://www.mygreenbuildings.org/2025/07/18/nuove-regole-operative-gse-comunita-energetiche-rinnovabili.html).
+Salidas: `T152_comunidad.csv` y `T152_estaciones.csv`.
+
+```powershell
+$env:PYTHONPATH = ".;movilidad;estacion_recarga"
+python estacion_recarga/venta_comunidad.py
+```
+
 ## T139 · Cómo funciona el cargador compartido
 
 El [script](cargador_compartido.py) repite el febrero del diseño (un cargador de 91 W por

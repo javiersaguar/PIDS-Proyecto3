@@ -1388,7 +1388,7 @@ exigen 400~m andando, hacen falta \cifra{peatonal_400_k} estaciones.
 
 % ------------------------------------------------------------------------------------------
 
-\section{Limitaciones y trabajo futuro}
+\section{Limitaciones y trabajo futuro}\label{sec:limitaciones}
 \textbf{Datos y demanda.}
 \begin{itemize}
   \item Un solo mes de invierno, con crecimiento dentro del mes. Las dos últimas semanas,
@@ -1445,7 +1445,12 @@ exigen 400~m andando, hacen falta \cifra{peatonal_400_k} estaciones.
 los emplazamientos, con la autorización urbanística que pida el centro histórico; probar en un prototipo el equipo que conmuta el
 cargador entre anclajes y presupuestarlo; obtener la ficha de la batería y el coste de una
 acometida en Via del Colosseo; y repetir la validación con
-otros meses para separar la estacionalidad del crecimiento de febrero.
+otros meses para separar la estacionalidad del crecimiento de febrero. También queda estudiar las
+vías con las que se pagan otras redes y que este trabajo solo acota (anexo~\ref{anx:otras-redes}).
+Son el patrocinio y la publicidad en las marquesinas, como en París, Nueva York o Londres
+\cite{hure2019,meyer2023,tfl2015santander}, una comunidad energética con los vecinos de cada
+cabina primaria \cite{gsecer}, y las estaciones autónomas donde evitar la acometida compense,
+como hacen BeamBike y Swiftmile \cite{beambike,maxwell2020}.
 
 \clearpage
 \printbibliography[heading=bibintoc,title={Referencias}]
@@ -1501,6 +1506,7 @@ para que el óptimo no quede en el borde.
     Carga en las horas baratas & \nb{estacion_recarga/horas_baratas.py} y \nb{movilidad/bateria.py} \\
     Cómo funciona el cargador compartido & \nb{estacion_recarga/cargador_compartido.py} \\
     Alternativa con menos anclajes & \nb{movilidad/alternativa_anclajes.py} \\
+    Comunidad energética & \nb{estacion_recarga/venta_comunidad.py} \\
     \bottomrule
   \end{tabularx}
 \end{table}
@@ -2844,5 +2850,81 @@ estación completa, no el de cada anclaje, así que no se puede saber si se cump
 atienden \cifra{alt_viajes_menos} viajes más en febrero y dejan un pequeño margen si la demanda
 crece algo. El detalle por estación está en la
 \href{https://github.com/javiersaguar/PIDS-Proyecto3/blob/main/resultados/tablas/movilidad/T147_estaciones.csv}{tabla de estaciones}.
+
+\section{Cómo se pagan otras redes y posibles cambios}\label{anx:otras-redes}
+No se ha encontrado ninguna red de bicicletas o patinetes compartidos que gane dinero vendiendo la
+energía de sus paneles. Las que cubren sus costes lo hacen con los viajes, la publicidad o el
+patrocinio, y cuando ponen paneles es para cargar sin conectar la estación a la red
+(tabla~\ref{tab:otras-redes}). Un estudio con datos de un sistema de bicicletas eléctricas de
+Estados Unidos concluye que basta un panel conectado a la red en cada estación para cubrir la
+carga del año, y que una estación aislada necesita de media el doble de paneles y una batería
+\cite{wamburu2020}.
+
+\begin{table}[!htb]
+  \centering\small
+  \caption[Cómo se pagan otras redes]{Cómo se pagan otras redes de transporte con estaciones y qué
+  papel tiene en ellas el sol. Un guion indica que la fuente no lo dice.}\label{tab:otras-redes}
+  \begin{tabularx}{\textwidth}{@{}lYY@{}}
+    \toprule
+    Red & Cómo se paga & Papel del sol \\
+    \midrule
+    Lime \cite{lime2025} & Viajes. En 2024 ingresó 686 millones de dólares, con un margen de EBITDA
+    ajustado de más del 20\pc{} y más de 270\,000 vehículos sin anclajes, según cuentas sin auditar
+    & Ninguno \\
+    Vélib', París \cite{velib_wiki,hure2019} & Publicidad. JCDecaux la montó en 2007 a cambio de
+    explotar 1\,628 vallas de la ciudad, dentro de un único contrato de mobiliario urbano & Ninguno \\
+    Citi Bike, Nueva York \cite{fried2012,meyer2023} & Viajes y patrocinio. Citi pagó 41 millones de
+    dólares en cinco años, y el patrocinio, renovado hasta 2034, cubre un 10\pc{} de los ingresos
+    & -- \\
+    Santander Cycles, Londres \cite{tfl2015santander} & Patrocinio de siete años de Santander desde
+    2015 & -- \\
+    Swiftmile \cite{maxwell2020} & Pantallas de publicidad en cada estación, con la carga gratis &
+    Paneles en las estaciones de carga \\
+    BeamBike, de Beam Global \cite{beambike} & Venta de la estación & Carga hasta 12 bicicletas sin
+    conexión a la red ni zanjas \\
+    Capital Bikeshare, Washington \cite{ddot2024} & Piloto en cuatro estaciones desde 2024 & Paneles
+    que cargan las bicicletas en la propia estación, sin venta a la red \\
+    Wattway, Tourouvre \cite{mogg2019} & Venta a la red & Debía dar unos 150\,000~kWh al año y en
+    2018 dio menos de 80\,000, con los paneles en plano y tapados por hojas y coches \\
+    Riding Sunbeams, Aldershot \cite{nolden2019} & Demostración de 2019 & Paneles conectados
+    directamente a la tracción del tren \\
+    \bottomrule
+  \end{tabularx}
+\end{table}
+
+\textbf{Posibles cambios.} Ninguno cambia la red propuesta, pero podrían mejorar sus cuentas.
+\begin{itemize}
+  \item \textbf{Paneles para no conectar estaciones.} Es lo que hacen BeamBike y Swiftmile, y lo que
+        este trabajo propone en Via del Colosseo. La autonomía solar compensa donde evita una
+        acometida, pero falta saber cuánto cuesta una en Roma (apartado~\ref{sec:limitaciones}).
+        Con ese coste se podría decidir estación por estación cuáles conviene hacer autónomas.
+  \item \textbf{Comunidad energética.} En Italia, una comunidad de energía renovable cobra durante
+        20 años una tarifa premio por la energía que sus miembros producen y gastan en la misma
+        hora dentro de la misma cabina primaria, además de lo que vende \cite{gsecer}. En las
+        plantas de hasta 200~kW es de 80~€/MWh más lo que el precio zonal quede por debajo de 180,
+        y como mucho 120~€/MWh \cite{assolombarda2025,emiliaromagna2024}. Se suma una valorización
+        de ARERA de \cifra{cer_valorizacion}~€/MWh con las tarifas de red de 2024 \cite{gsecer}. A
+        mediodía el precio es bajo, así que con los precios de cada hora de 2025 la tarifa media de
+        la energía vertida sería de \cifra{cer_premio}~€/MWh, y esa energía valdría
+        \cifra{cer_precio}~€/MWh en lugar de \cifra{venta_cap}. Repitiendo la elección del
+        anexo~\ref{anx:venta}, pondrían paneles \cifra{cer_estaciones} de las \cifra{venta_sitio}
+        estaciones con sitio, con \cifra{cer_modulos} módulos, y ganarían unos \cifra{cer_saldo}~€
+        al año entre todas, el \cifra{cer_deficit_pct}\pc{} de lo que pierde el sistema. Es una cota
+        alta. Supone que otros miembros de la comunidad gastan a la misma hora toda la energía
+        vertida y que la comunidad se queda todo el premio, aunque la parte que pasa del 55\pc{}
+        debe ir a consumidores que no son empresas o a fines sociales \cite{mygreenbuildings2026}.
+        No cuenta el suplemento de 4~€/MWh de las regiones del centro \cite{emiliaromagna2024} ni
+        las pérdidas de red de la valorización. Cambia qué estaciones ponen paneles, pero no las
+        cuentas del sistema.
+  \item \textbf{Publicidad y patrocinio.} Es como se pagan Vélib', Citi Bike, Santander Cycles y
+        Swiftmile. Si un patrocinador cubriera el \cifra{patrocinio_pct}\pc{} de los ingresos, como
+        en Nueva York, serían unos \cifra{patrocinio_k}\,000~€ al año, mucho más que con la
+        comunidad energética. Es solo una comparación de escala. Falta saber qué publicidad permite
+        Roma en el centro histórico y cuánto pagaría un patrocinador.
+  \item \textbf{Número, tamaño y sitio de los paneles.} Al precio del mercado, cada panel de más
+        deja unos \cifra{sol_margen_extra}~€ al año, y mover las estaciones a sitios con más sol no
+        compensa (anexo~\ref{anx:venta}). El caso de Wattway muestra lo que se pierde al poner
+        paneles donde haya superficie en lugar de inclinados y sin sombra \cite{mogg2019}.
+\end{itemize}
 
 \end{document}

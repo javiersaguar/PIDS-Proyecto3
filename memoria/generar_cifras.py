@@ -46,6 +46,9 @@ def leer(nombre: str) -> pd.DataFrame:
     return pd.read_csv(TABLAS / nombre)
 
 
+# Parte de los ingresos de Citi Bike que cubre el patrocinio de Citi (Streetsblog NYC, 26/05/2023).
+PATROCINIO_CITI_PCT = 10
+
 NOMBRES_MES = ("enero febrero marzo abril mayo junio julio agosto septiembre octubre noviembre "
                "diciembre").split()
 
@@ -1593,7 +1596,8 @@ def cifras() -> dict[str, str]:
                   - (eco147.at["base", "costes_eur"] - eco147.at["alternativa", "costes_eur"])) \
         / ((fb.n_atendido - fa.n_atendido) * 365 / 28)
     viajes_sol = total_sol / neto_viaje
-    saldo_sistema = leer("movilidad/T118_resumen.csv").iloc[0].saldo_anio_eur
+    t118 = leer("movilidad/T118_resumen.csv").iloc[0]
+    saldo_sistema, sistema_ingresos = t118.saldo_anio_eur, t118.ingresos_anio_eur
     c |= {
         "sol_prod_min": num(cota_sol.produccion_kwh.min()), "sol_prod_max": num(cota_sol.produccion_kwh.max()),
         "sol_paneles_extra": num(extra),
@@ -1603,6 +1607,23 @@ def cifras() -> dict[str, str]:
         "sol_viajes": num(round(viajes_sol, -2)),
         "sol_viajes_pct": num(100 * viajes_sol / (fb.n_atendido * 365 / 28), 1),
         "sol_deficit_pct": num(100 * total_sol / -saldo_sistema, 1),
+    }
+
+    # Comunidad energética (T152) y patrocinio como el de Citi Bike, que cubre un 10 % de los
+    # ingresos según Streetsblog NYC (26/05/2023).
+    cer = leer("estacion_recarga/T152_comunidad.csv").set_index("caso")
+    assert cer.at["solo_venta", "modulos"] == rv.at["captado_2025", "modulos"]
+    c |= {
+        "cer_premio": num(cer.at["comunidad", "premio_eur_mwh"]),
+        "cer_valorizacion": num(cer.at["comunidad", "valorizacion_eur_mwh"], 2),
+        "cer_precio": num(cer.at["comunidad", "eur_mwh"]),
+        "cer_estaciones": num(cer.at["comunidad", "estaciones_con_paneles"]),
+        "cer_modulos": num(cer.at["comunidad", "modulos"]),
+        "cer_mwh": num(cer.at["comunidad", "vertido_kwh"] / 1e3, 1),
+        "cer_saldo": num(round(cer.at["comunidad", "saldo_eur"], -2)),
+        "cer_deficit_pct": num(100 * cer.at["comunidad", "saldo_eur"] / -saldo_sistema, 1),
+        "patrocinio_pct": num(PATROCINIO_CITI_PCT),
+        "patrocinio_k": num(PATROCINIO_CITI_PCT / 100 * sistema_ingresos / 1e3),
     }
     return c
 
