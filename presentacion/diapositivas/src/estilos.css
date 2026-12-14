@@ -453,3 +453,31 @@ button.demo-programa-ir:hover time svg, button.demo-programa-ir:focus-visible ti
 .marca-llegar { fill: var(--gris); }
 .barra-baratas { fill: var(--naranja); }
 .marca-baratas { fill: var(--naranja); }
+
+/* Cuenta de vender el sol: lo que entra en verde, lo que se paga en rojo y el balance en tinta. */
+.lamina { --haber: #2f7a45; --debe: #b13e28; }
+.cuenta { display: grid; grid-template-columns: 820px 1fr; gap: 70px; align-items: center; margin-top: 40px; }
+.cuenta-lista { display: flex; flex-direction: column; gap: 22px; }
+.cuenta-fila { display: grid; grid-template-columns: 1fr auto; align-items: center; gap: 32px; padding: 18px 26px; border-radius: 6px;
+  border-left: 6px solid var(--guia); background: var(--fantasma); }
+.cuenta-fila.suma { border-left-color: var(--haber); }
+.cuenta-fila.resta { border-left-color: var(--debe); }
+.cuenta-fila.total { border-left-color: var(--tinta); background: transparent; padding-top: 6px; }
+.cuenta-nombre { font-size: 30px; font-weight: 560; color: var(--tinta); }
+.cuenta-detalle { margin-top: 4px; font-size: 21px; color: var(--pizarra); }
+.cuenta-eur { font-family: var(--titulos); font-size: 64px; line-height: 1; letter-spacing: -.02em; white-space: nowrap;
+  font-variant-numeric: tabular-nums lining-nums; font-variation-settings: "opsz" 144; }
+.cuenta-fila.suma .cuenta-eur { color: var(--haber); }
+.cuenta-fila.resta .cuenta-eur { color: var(--debe); }
+.cuenta-fila.total .cuenta-eur { font-size: 92px; color: var(--tinta); }
+.cuenta-fila.total .cuenta-nombre { font-size: 34px; }
+.cuenta-raya { height: 3px; background: var(--tinta); border-radius: 2px; }
+.cuenta-cascada { width: 100%; height: auto; overflow: visible; }
+.barra-suma { fill: var(--haber); }
+.barra-resta { fill: var(--debe); }
+.barra-total { fill: var(--tinta); }
+.cuenta-valor { font-family: var(--titulos); font-size: 34px; }
+.cuenta-valor.suma { fill: var(--haber); }
+.cuenta-valor.resta { fill: var(--debe); }
+.cuenta-valor.total { fill: var(--tinta); font-weight: 600; }
+.cuenta-enlace { stroke: var(--guia); stroke-width: 2; stroke-dasharray: 6 6; }

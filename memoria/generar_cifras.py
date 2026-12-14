@@ -1393,6 +1393,20 @@ def cifras() -> dict[str, str]:
     cv = leer("estacion_recarga/T129_cota.csv").precio_equilibrio_eur_mwh
     colv = leer("estacion_recarga/T129_colosseo.csv").set_index("produccion")
     ps = leer("estacion_recarga/T140_precio_sol.csv").set_index("mes")
+    # Partidas del saldo con el precio captado: luz que se deja de comprar y coste de los paneles
+    # de la opción que elige cada estación (T109), más la venta.
+    elegidas = leer("estacion_recarga/T129_estaciones.csv").query("modulos_captado_2025 > 0")
+    cuenta_cap = elegidas.merge(leer("estacion_recarga/T109_opciones.csv"),
+                                left_on=["station_id", "modulos_captado_2025", "bateria_kwh_captado_2025"],
+                                right_on=["station_id", "modulos", "bateria_kwh"], validate="1:1")
+    assert len(cuenta_cap) == rv.at["captado_2025", "estaciones_con_paneles"]
+    # En T109 el saldo es el ahorro menos el coste anual de los paneles.
+    cuenta_cap["coste_eur"] = cuenta_cap.ahorro_eur - cuenta_cap.saldo_eur
+    assert (cuenta_cap.coste_eur - cuenta_cap.coste_fv_anual_eur).abs().max() < 0.01
+    assert abs((cuenta_cap.saldo_eur + cuenta_cap.venta_eur_captado_2025).sum() - rv.at["captado_2025", "saldo_eur"]) < 0.01
+    coste_cap = (round(rv.at["captado_2025", "venta_eur"]) + round(cuenta_cap.ahorro_eur.sum())
+                 - round(rv.at["captado_2025", "saldo_eur"]))
+    assert abs(coste_cap - cuenta_cap.coste_eur.sum()) < 1
     c |= {
         "venta_minimo": num(precios["minimo_gse"], 1), "venta_pun": num(precios["pun_2025"], 2),
         "venta_sitio": num(rv.at["minimo_gse", "estaciones_con_sitio"]),
@@ -1419,6 +1433,9 @@ def cifras() -> dict[str, str]:
         "venta_cap_mwh": num(rv.at["captado_2025", "vendido_kwh"] / 1e3, 1),
         "venta_cap_ingreso": num(rv.at["captado_2025", "venta_eur"]),
         "venta_cap_saldo": num(rv.at["captado_2025", "saldo_eur"]),
+        "venta_cap_ahorro": num(cuenta_cap.ahorro_eur.sum()),
+        # Redondeado para que la cuenta de la presentación cuadre con el saldo redondeado.
+        "venta_cap_coste": num(coste_cap),
         "venta_col_cap_eur": num(colv.at["referencia", "ingreso_captado_2025_eur"]),
         "venta_zona_media": num(ps.at[0, "zona_media_eur_mwh"], 2),
         "venta_cap_menos_zona_pct": num(100 * (1 - ps.at[0, "zona_captado_eur_mwh"] / ps.at[0, "zona_media_eur_mwh"])),

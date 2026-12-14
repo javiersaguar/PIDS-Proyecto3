@@ -1,9 +1,9 @@
 # Guion de la presentación
 
-Para [presentacion.html](presentacion.html) (15 láminas). Flechas o espacio para avanzar,
+Para [presentacion.html](presentacion.html) (16 láminas). Flechas o espacio para avanzar,
 «f» para pantalla completa, «g» para ver el guion de la lámina en pantalla y «d» para
 saltar a cualquier lámina desde sus miniaturas. Unos 8 minutos de láminas, 1 minuto y medio de demo y el cierre:
-9 minutos y 40 segundos, con 20 segundos de margen sobre los 10 del turno.
+9 minutos y 55 segundos, con 5 segundos de margen sobre los 10 del turno.
 
 Al empezar a hablar, pulsa **C** o haz clic en el reloj de la esquina inferior derecha.
 Muestra el tiempo total y se pone rojo al superar el tiempo previsto para acabar esa lámina.
@@ -11,9 +11,9 @@ Si terminas una lámina antes, ganas tiempo para las siguientes. **Mayús+C** lo
 
 | Quién | Láminas | Tiempo |
 |---|---|---|
-| Javier | I a V, XII y XIII | 4 min 50 s |
-| Alejandro | VI a XI y la demo (XIV) | 4 min 40 s |
-| Los dos | XV, cierre | 10 s |
+| Javier | I a V, XIII y XIV | 4 min 50 s |
+| Alejandro | VI a XII y la demo (XV) | 4 min 55 s |
+| Los dos | XVI, cierre | 10 s |
 
 Las láminas siguen los criterios de evaluación. Un telón abre cada capítulo
 (Introducción, Movilidad, Consumo, Estaciones, Conclusiones y Demo y cierre). En cada capítulo
@@ -189,9 +189,15 @@ evita 25,9 kg de CO₂ al año.
 **Decir:** Al mediodía sobra sol y se vende a un precio más bajo. Al mínimo garantizado, ningún
 panel se amortiza. Concentrar la carga en las horas baratas ahorra un 5,3 % de luz.
 
+#### XII. La cuenta del sol (Alejandro, 15 s) <!-- cuenta-sol -->
+
+**Decir:** Vendiendo lo que sobra se ingresan 3 133 € al año y se dejan de comprar 270 € de luz,
+pero los 58 paneles cuestan 2 849 € al año. Quedan 554 €: la energía se vende a 97,53 €/MWh y
+comprarla cuesta unas cuatro veces más.
+
 ### Conclusiones
 
-#### XII. Cifras finales (Javier, 50 s) <!-- cifras-finales -->
+#### XIII. Cifras finales (Javier, 50 s) <!-- cifras-finales -->
 
 **Decir:** Lo que proponemos. Movilidad: 128 estaciones, 400 patinetes y 978 anclajes que sirven
 el 95,6 % de los viajes con estación cerca. Consumo: 18,6 kWh al día. Estaciones: un cargador
@@ -205,7 +211,7 @@ Abt y Krauss (2025), precios de Alemania; las estaciones, de 40 000 a 50 000 dó
 según el ITDP. No incluye el mantenimiento de las estaciones ni el canon por ocupar la acera.
 Cada kg de CO₂ que evita la estación solar cuesta 16,5 €.
 
-#### XIII. Alternativas (Javier, 50 s) <!-- alternativas -->
+#### XIV. Alternativas (Javier, 50 s) <!-- alternativas -->
 
 **Decir:** Con otro criterio u otro objetivo sale otra red. Si la distancia se mide por las
 calles, el 84 % de los viajes pide 155 estaciones a 400 m andando o 102 a 500 m; a 300 m
@@ -225,22 +231,22 @@ que queda abierto está en «Limitaciones y trabajo futuro».
 
 ### Demo y cierre
 
-#### XIV. Demo (Alejandro, 90 s) <!-- demo -->
+#### XV. Demo (Alejandro, 90 s) <!-- demo -->
 
 El vídeo de la demo (1:18) arranca solo a pantalla completa y vuelve a la lámina al acabar. Se
 narra en directo con los tramos de abajo, de [guion_demo.md](guion_demo.md); el que está en pantalla
 sale resaltado. Si preguntan por otra estación o por otro radio, M abre el mapa 3D en vivo.
 
-#### XV. Cierre (los dos, 10 s) <!-- cierre -->
+#### XVI. Cierre (los dos, 10 s) <!-- cierre -->
 
 **Decir:** Grazie. Con los códigos QR se abren la web y el código. ¿Preguntas?
 
 ## Antes de la defensa
 
-- [ ] Abrir `presentacion.html` en el portátil que se va a usar y pasar las 15 láminas.
-- [ ] Ensayar con cronómetro (T66, 14–16/12); si se pasa de 10 minutos, acortar VII y XII, no
+- [ ] Abrir `presentacion.html` en el portátil que se va a usar y pasar las 16 láminas.
+- [ ] Ensayar con cronómetro (T66, 14–16/12); si se pasa de 10 minutos, acortar VII y XIII, no
       las de método.
-- [ ] Ensayar la narración del vídeo de la demo (lámina XIV) y, por si preguntan, el mapa en vivo
+- [ ] Ensayar la narración del vídeo de la demo (lámina XV) y, por si preguntan, el mapa en vivo
       con M.
 - [ ] Probar los dos QR del cierre con un móvil.
 - [ ] Confirmar con los profesores si la presentación vale en HTML o la quieren en PDF.
