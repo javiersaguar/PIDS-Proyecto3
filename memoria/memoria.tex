@@ -2676,6 +2676,20 @@ sigue valiendo más que venderla. No se descuenta la tarifa de gestión del GSE.
         no como diseño. No se cuenta la tarifa de gestión del GSE, que lo reduciría un poco más.
 \end{itemize}
 
+\textbf{Una red colocada para captar más sol.} En Roma la radiación apenas cambia de un sitio a
+otro. Un panel sin sombra da entre \cifra{sol_prod_min} y \cifra{sol_prod_max}~kWh al año en
+cualquiera de las \cifra{red_estaciones} estaciones, así que mover la red para captar más energía
+solo serviría para quitarle sombra. Como cota, si cada estación tuviera un panel sin sombra y los
+otros \cifra{sol_paneles_extra} que caben en la marquesina solo para vender, al precio de las horas
+de sol el sistema ganaría unos \cifra{sol_total}~€ al año, ya descontado el coste de los paneles.
+Cada panel de más solo deja unos \cifra{sol_margen_extra}~€ al año, y la cota supone que cada
+estación sigue gastando a mediodía lo mismo que ahora. Cada viaje que se deja de atender cuesta
+unos \cifra{sol_viaje_neto}~€, lo que se deja de ingresar menos lo que se ahorra en operación
+(anexo~\ref{anx:anclajes}). Bastaría con perder unos \cifra{sol_viajes} viajes al año, el
+\cifra{sol_viajes_pct}\pc{} de los atendidos, para perder toda esa ganancia, que además es solo el
+\cifra{sol_deficit_pct}\pc{} de lo que pierde el sistema cada año. Alejar las estaciones de la
+demanda o del transporte para buscar sol no compensa.
+
 \textbf{Via del Colosseo.} La estación solar vierte en un año unos \cifra{venta_col_kwh}~kWh, el
 \cifra{venta_col_pct}\pc{} de lo que produce. Venderlos daría \cifra{venta_col_min_eur}~€ al año al
 precio garantizado, \cifra{venta_col_cap_eur}~€ al precio real de las horas de sol y

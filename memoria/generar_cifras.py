@@ -1577,6 +1577,33 @@ def cifras() -> dict[str, str]:
         "alt_costes_menos": num(eco147.at["base", "costes_eur"] - eco147.at["alternativa", "costes_eur"]),
         "alt_umbral": num(eco147.at["alternativa", "umbral_anual_por_plaza_eur"], 2),
     }
+
+    # Cota de una red colocada para captar más sol, vendiendo el excedente (T129, T117 y T147).
+    # Cada estación tendría un panel sin sombra y los demás que caben en la marquesina; el primero
+    # ya cubre toda su demanda con sol, así que los otros solo venden.
+    cota_sol = leer("estacion_recarga/T129_cota.csv")
+    precio_sol = leer("estacion_recarga/T129_precios.csv").set_index("precio").eur_mwh["captado_2025"]
+    coste_panel = leer("estacion_recarga/T117_resumen.csv").iloc[0].coste_anual_panel_eur
+    assert (cota_sol.demanda_con_sol_kwh < cota_sol.produccion_kwh).all()
+    extra = int(t52.modulos_marquesina_minima) - 1
+    margen_extra = cota_sol.produccion_kwh * precio_sol / 1000 - coste_panel
+    total_sol = (cota_sol.beneficio_max_captado_2025_eur - coste_panel).sum() + extra * margen_extra.sum()
+    # Lo que pierde el sistema por cada viaje que deja de atender, con los costes de T118.
+    neto_viaje = ((eco147.at["base", "ingresos_eur"] - eco147.at["alternativa", "ingresos_eur"])
+                  - (eco147.at["base", "costes_eur"] - eco147.at["alternativa", "costes_eur"])) \
+        / ((fb.n_atendido - fa.n_atendido) * 365 / 28)
+    viajes_sol = total_sol / neto_viaje
+    saldo_sistema = leer("movilidad/T118_resumen.csv").iloc[0].saldo_anio_eur
+    c |= {
+        "sol_prod_min": num(cota_sol.produccion_kwh.min()), "sol_prod_max": num(cota_sol.produccion_kwh.max()),
+        "sol_paneles_extra": num(extra),
+        "sol_margen_extra": num(margen_extra.mean()),
+        "sol_total": num(round(total_sol, -2)),
+        "sol_viaje_neto": num(neto_viaje, 2),
+        "sol_viajes": num(round(viajes_sol, -2)),
+        "sol_viajes_pct": num(100 * viajes_sol / (fb.n_atendido * 365 / 28), 1),
+        "sol_deficit_pct": num(100 * total_sol / -saldo_sistema, 1),
+    }
     return c
 
 
