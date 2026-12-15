@@ -1598,6 +1598,49 @@ def cifras() -> dict[str, str]:
         "alt_umbral": num(eco147.at["alternativa", "umbral_anual_por_plaza_eur"], 2),
     }
 
+    # T155. La partida de las estaciones ya contiene los anclajes.
+    partidas = leer("movilidad/T118_coste_sistema.csv")
+    patinetes = partidas.loc[partidas.partida.eq("Patinetes"), "eur"].item()
+    reposicion = partidas.loc[partidas.partida.eq("Reposición de patinetes"), "eur"].item()
+    equipo = sistema.estaciones_eur + patinetes
+    disponible = sistema.ingresos_anio_eur - reposicion
+    metas = leer("movilidad/T155_umbrales.csv").set_index("plazo")
+    pruebas = leer("movilidad/T155_demanda.csv")
+    medias = pruebas.groupby("escenario").mean(numeric_only=True)
+    piloto = medias.loc["piloto"]
+    operacion = medias.loc["meta_0"]
+    c |= {
+        "eq_equipo": num(equipo), "eq_ingreso": num(sistema.ingresos_anio_eur),
+        "eq_bruto": num(equipo / sistema.ingresos_anio_eur, 2),
+        "eq_disponible": num(disponible), "eq_renovacion": num(equipo / disponible, 2),
+        "eq_margen": num(metas.at[0, "margen_eur"], 2),
+        "eq_replicas": num(pruebas.escenario.eq("meta_0").sum()),
+        "eq_servicio_inicial": num(piloto.pct_atendidos_total, 2),
+        "eq_meta": num(metas.at[0, "atendidos"]), "eq_solicitudes": num(metas.at[0, "solicitudes"]),
+        "eq_deficit": num(-operacion.saldo_eur),
+        "eq_sin_pat": num(operacion.n_sin_patinete), "eq_sin_plaza": num(operacion.n_sin_anclaje),
+        "eq_sin_bateria": num(operacion.n_sin_bateria, 1),
+        "eq_cobertura": num(100 * operacion.cubiertas / operacion.solicitudes, 2),
+        "eq_servicio": num(operacion.pct_atendidos_cubiertos, 2),
+        "eq_adicional": num(100 * (metas.at[0, "factor"] - 1), 1),
+        "eq_anualidad_20": num(sistema.inversion_eur / 20),
+        "eq_anualidad_10": num(sistema.inversion_eur / 10),
+        "eq_presupuesto_20": num(disponible - equipo / 20),
+    }
+
+    for plazo in (0, 20, 10):
+        limite = sistema.inversion_eur / plazo if plazo else 0
+        superan = medias[medias.saldo_eur.ge(limite)].sort_values("factor")
+        if superan.empty:
+            raise ValueError(f"T155: ningún nivel cubre el objetivo a {plazo} años. Revisar el anexo.")
+        caso = superan.iloc[0]
+        c[f"eq_factor_{plazo}"] = num(caso.factor, 1)
+        c[f"eq_pct_{plazo}"] = num(caso.pct_atendidos_cubiertos, 1)
+        if plazo == 0:
+            saldos = pruebas.loc[pruebas.escenario == caso.name, "saldo_eur"]
+            c["eq_veces_0"] = num(saldos.ge(limite).sum())
+            c["eq_tarifa_cruce"] = num(caso.ingresos_eur / caso.atendidos_anio, 2)
+
     # Cota de una red colocada para captar más sol, vendiendo el excedente (T129, T117 y T147).
     # Cada estación tendría un panel sin sombra y los demás que caben en la marquesina; el primero
     # ya cubre toda su demanda con sol, así que los otros solo venden.
@@ -2007,6 +2050,28 @@ def tablas_politicas_carga() -> dict[str, str]:
             "tabla_politicas_casos": "\n".join(filas) + FIN_TABLA}
 
 
+def tablas_equilibrio() -> dict[str, str]:
+    metas = leer("movilidad/T155_umbrales.csv")
+    datos = leer("movilidad/T155_demanda.csv")
+    grupos = datos.groupby("escenario", sort=False)
+    medias = grupos.mean(numeric_only=True)
+    objetivos, escenarios = [], []
+    for m in metas.itertuples():
+        nombre = "Operación" if not m.plazo else f"Recuperar en {m.plazo} años"
+        sim = medias.loc[f"meta_{m.plazo}"]
+        objetivos.append(" & ".join([nombre, num(m.atendidos), num(m.solicitudes),
+                                    num(sim.atendidos_anio), num(sim.atendidos_anio / m.atendidos * 100, 1)]))
+    for caso, f in medias.sort_values("factor").iterrows():
+        saldo = grupos.get_group(caso).saldo_eur / 1000
+        escenarios.append(" & ".join([num(f.factor, 2), num(f.solicitudes_anio / 1000),
+                                     num(f.atendidos_anio / 1000), num(f.pct_atendidos_cubiertos, 2),
+                                     num(f.ingresos_eur / 1000), num(f.gastos_eur / 1000),
+                                     num(saldo.mean()), f"{num(saldo.min())} a {num(saldo.max())}"
+                                     if len(saldo) > 1 else "---"]))
+    return {nombre: "\n".join(fila + r" \\" for fila in filas) + FIN_TABLA for nombre, filas in
+            (("tabla_umbrales", objetivos), ("tabla_demanda_equilibrio", escenarios))}
+
+
 def main() -> None:
     SALIDA.mkdir(exist_ok=True)
     lineas = ["% Generado por memoria/generar_cifras.py a partir de resultados/tablas. No editar a mano."]
@@ -2023,7 +2088,7 @@ def main() -> None:
     (SALIDA / "tabla_alternativas.tex").write_text(cabecera + tabla_alternativas(), encoding="utf-8", newline="\n")
     for nombre, contenido in (tablas_anexo_solar() | tablas_politicas_carga() | tablas_coste_sistema()
                              | tablas_rentabilidad() | tablas_frecuencia() | tabla_venta() | tabla_horas_baratas()
-                             | tabla_anclajes()).items():
+                             | tabla_anclajes() | tablas_equilibrio()).items():
         (SALIDA / f"{nombre}.tex").write_text(cabecera + contenido, encoding="utf-8", newline="\n")
     print(f"Cifras y tablas escritas en {SALIDA}")
 

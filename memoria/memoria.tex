@@ -2301,12 +2301,9 @@ en la \href{https://github.com/javiersaguar/PIDS-Proyecto3/blob/main/resultados/
 
 \clearpage
 \section{Inversión y coste anual del sistema}\label{anx:coste}
-El presupuesto suma, para la red propuesta (\cifra{red_estaciones} estaciones y
-\cifra{flota_min} patinetes), todas las partidas que tienen una cifra publicada. Las de
-operación de una empresa de patinetes compartidos (compra y reposición, piezas, seguro,
-vandalismo y robo, telemática, personal de campo y mecánicos, furgonetas, atención al cliente,
-gestión, local, desarrollo y funcionamiento de la app y la web, marketing y pasarela de pago)
-salen del modelo de costes de Abt y Krauss \cite{abt2025}, tabla~4 y ecuaciones~1 a 13, con
+Para presupuestar la red de \cifra{red_estaciones} estaciones y \cifra{flota_min} patinetes
+se usan los costes de flota, personal, gestión y tecnología de Abt y Krauss
+\cite{abt2025}, tabla~4 y ecuaciones~1 a 13, con
 precios brutos de Alemania. Las estaciones con anclajes se valoran con la horquilla de 40\,000 a
 50\,000 dólares por estación del ITDP \cite{itdp2018}, pasada a euros con el cambio medio de
 2021 del BCE (\cifra{coste_usd_eur} dólares por euro) \cite{bce_cambio}. Los cargadores, la
@@ -2318,6 +2315,7 @@ Roma \cite{roma2026}.
   \caption[Inversión y coste anual del sistema]{Inversión inicial y coste anual del sistema
   completo, en euros. Entre paréntesis, el rango cuando la fuente da una horquilla o la vida
   del patinete varía entre uno y dos años.}\label{tab:coste-sistema}
+  \renewcommand{\arraystretch}{0.84}
   \begin{tabular}{@{}lrl@{}}
     \toprule
     Partida & Euros & Fuente \\
@@ -2343,6 +2341,16 @@ Unidos, no de Roma, así que el resultado da el orden de magnitud y el peso de c
 presupuesto de licitación. El
 \href{https://github.com/javiersaguar/PIDS-Proyecto3/blob/main/resultados/tablas/movilidad/T118_coste_sistema.csv}{desglose
 completo} recoge cada partida con su fuente.
+
+\textbf{¿Se paga el equipo con los alquileres?} Si solo se compran la flota y las estaciones
+con sus anclajes, la inversión es de \cifra{eq_equipo}~€. Los alquileres de febrero, extrapolados
+a un año, suman \cifra{eq_ingreso}~€. Dedicando toda la recaudación a la compra se recuperaría
+en \cifra{eq_bruto} años. Si además se reserva cada año el coste de renovar los
+\cifra{inv_flota} patinetes, quedan \cifra{eq_disponible}~€ anuales y el plazo sube a
+\cifra{eq_renovacion} años. Son plazos simples, sin intereses y suponiendo que las estaciones
+duran todo ese tiempo. Este cálculo parcial deja fuera los demás gastos de la tabla.
+Para recuperar la compra en veinte años, quedarían \cifra{eq_presupuesto_20}~€ al año
+para todos los demás gastos. El anexo~\ref{anx:demanda-equilibrio} incluye la operación completa.
 
 \section{Versión del sistema cerca de la rentabilidad}\label{anx:rentabilidad}
 El diseño elegido se dimensionó para dar servicio, y con las partidas publicadas del
@@ -2926,5 +2934,71 @@ carga del año, y que una estación aislada necesita de media el doble de panele
         compensa (anexo~\ref{anx:venta}). El caso de Wattway muestra lo que se pierde al poner
         paneles donde haya superficie en lugar de inclinados y sin sombra \cite{mogg2019}.
 \end{itemize}
+
+\clearpage
+\section[Demanda y equilibrio económico]{¿Puede la red atender los viajes que necesita para cubrir costes?}\label{anx:demanda-equilibrio}
+
+\setlength{\intextsep}{6pt}
+\textbf{El umbral económico.} De los \cifra{coste_ingreso_viaje}~€ por viaje quedan
+\cifra{eq_margen}~€ tras descontar lo que crecen los gastos de personal de campo,
+electricidad, marketing y cobro (anexo~\ref{anx:coste}). A ese margen, cubrir el déficit
+exige llegar a \cifra{eq_meta} viajes al año. Si se atendiera el \cifra{eq_servicio_inicial}\pc{}
+de las solicitudes como en el piloto, bastarían \cifra{eq_solicitudes} al año
+(un \cifra{eq_adicional}\pc{} más).
+
+\begin{table}[H]
+  \centering\small\renewcommand{\arraystretch}{0.9}
+  \caption[Demanda necesaria y viajes atendidos]{Demanda teórica y resultado simulado. El porcentaje
+  indica qué parte de los viajes necesarios se atiende. Los plazos incluyen la operación y la
+  recuperación de la inversión sin intereses.}
+  \label{tab:umbrales}
+  \begin{tabular}{@{}lrrrr@{}}
+    \toprule
+    Objetivo & \makecell[r]{Viajes necesarios\\al año} & \makecell[r]{Solicitudes\\al año}
+      & \makecell[r]{Viajes atendidos\\al año} & \makecell[r]{Objetivo\\alcanzado (\%)}\\
+    \midrule
+    \input{generado/tabla_umbrales}
+  \end{tabular}
+\end{table}
+
+\textbf{Simulación.} Se mantienen \cifra{red_estaciones} estaciones, \cifra{inv_anclajes} anclajes,
+\cifra{inv_flota} patinetes, un cargador por estación y hasta \cifra{rebalanceo_base} traslados por noche.
+Se añaden viajes de febrero elegidos al azar con reemplazo. Se conservan día, origen, destino y duración
+y se sortea el segundo de salida dentro de su hora. En cada uno de los \cifra{eq_replicas}
+ensayos por nivel se simulan existencias, desvíos y baterías durante 28 días. Se extrapolan a
+365 días los ingresos por desbloqueo y minutos de uso, los viajes atendidos y su consumo.
+
+\begin{table}[H]
+  \centering\small\renewcommand{\arraystretch}{0.9}
+  \caption[Servicio y saldo al aumentar la demanda]{Medias anuales en miles de viajes y miles de euros
+  al multiplicar la demanda. Servicio sobre viajes cubiertos. El intervalo recoge los saldos extremos
+  tras pagar la operación.}
+  \label{tab:demanda-equilibrio}
+  \begin{tabular}{@{}rrrrrrrr@{}}
+    \toprule
+    Factor & Solicitudes & Atendidos & Servicio (\%) & Ingresos & Gastos & Saldo & Intervalo\\
+    \midrule
+    \input{generado/tabla_demanda_equilibrio}
+  \end{tabular}
+\end{table}
+
+\textbf{Dónde se pierden los viajes.} Con \cifra{eq_solicitudes} solicitudes al año se cubre
+el \cifra{eq_cobertura}\pc{} y se atiende el \cifra{eq_servicio}\pc{} de las cubiertas.
+En 28 días se rechazan de media \cifra{eq_sin_pat} por falta de patinete, \cifra{eq_sin_plaza}
+por falta de anclaje y \cifra{eq_sin_bateria} por falta de batería. El déficit anual sigue
+en \cifra{eq_deficit}~€.
+
+\textbf{¿Cuándo se cubren los costes?} Al aumentar la demanda se atienden viajes más cortos.
+Con \cifra{eq_factor_0} veces la demanda, el ingreso medio baja a \cifra{eq_tarifa_cruce}~€.
+Es el primer nivel probado con saldo medio positivo y cubre gastos en los \cifra{eq_veces_0}
+ensayos. Solo se atiende el \cifra{eq_pct_0}\pc{} de los viajes cubiertos. Recuperar la inversión
+en veinte o diez años exige \cifra{eq_anualidad_20} o \cifra{eq_anualidad_10}~€ de saldo anual.
+Los primeros factores que lo consiguen de media son \cifra{eq_factor_20} y \cifra{eq_factor_10},
+con un servicio del \cifra{eq_pct_20}\pc{} y del \cifra{eq_pct_10}\pc{}.
+
+\textbf{Ningún nivel probado cubre gastos y mantiene el \cifra{inv_objetivo}\pc{} de servicio.}
+El \href{https://github.com/javiersaguar/PIDS-Proyecto3/blob/main/movilidad/demanda_equilibrio.py}{simulador}
+y los \href{https://github.com/javiersaguar/PIDS-Proyecto3/blob/main/resultados/tablas/movilidad/T155_demanda.csv}{resultados}
+reflejan un mes de invierno. Un uso más intenso podría acelerar el desgaste.
 
 \end{document}
