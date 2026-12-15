@@ -1,6 +1,6 @@
 % Documento de entrega: reúne los enlaces al repositorio, la memoria, la presentación y la web.
 % Se compila desde entrega/ con  latexmk -pdf -auxdir=build enlaces.tex  y deja enlaces.pdf,
-% que empaquetar.py copia como G05-P3.pdf en la raíz del ZIP.
+% que empaquetar.py copia como G05-P3-LEEME_CÓDIGO.pdf en la raíz del ZIP.
 \documentclass[11pt,a4paper]{article}
 \usepackage[T1]{fontenc}
 \usepackage[sfdefault,lining]{carlito}
@@ -34,37 +34,23 @@
   \vspace{14pt}
   {\LARGE\bfseries Red de estaciones de recarga para patinetes\\[2pt] eléctricos compartidos en Roma\par}
   \vspace{6pt}
-  {\large Entrega del proyecto · enlaces\par}
+  {\large Léeme · el código y los enlaces del proyecto\par}
   \vspace{6pt}
   {Grupo G05 · Alejandro Cuevas y Javier Saguar\par}
 \end{center}
 
 \vspace{6pt}
-\textbf{La entrega es el repositorio de GitHub.} Contiene todo el trabajo con su historial completo, las ramas de cada
-miembro, las pull requests con las que se integró en \texttt{main} y la lista de tareas con su responsable y su commit. Este
-documento reúne los enlaces. El ZIP añade la memoria, la presentación y el código, por si no se pudiera acceder a GitHub. Los
-datos y los resultados que generan los notebooks están en el repositorio.
+\textbf{El código está en el repositorio de GitHub}, con todo el trabajo y su historial completo, junto con los resultados que
+generan los notebooks. Este documento reúne los enlaces. El ZIP añade la memoria y la presentación, por si no se pudiera
+acceder a GitHub.
 
-\bloque{Repositorio}
+\bloque{Repositorio, memoria y presentación}
 \begin{tabularx}{\textwidth}{@{}>{\raggedright\arraybackslash}p{3.3cm}Y>{\raggedright\arraybackslash}p{8.6cm}@{}}
 \toprule
 \fila{Repositorio}{Código, notebooks, resultados y documentos}{github.com/javiersaguar/PIDS-Proyecto3}
-\fila{Historial de commits}{Todo el trabajo, commit a commit}{github.com/javiersaguar/PIDS-Proyecto3/commits/main}
-\fila{Ramas}{\texttt{main} y una por miembro}{github.com/javiersaguar/PIDS-Proyecto3/branches}
-\fila{Pull requests}{Integración en \texttt{main} revisada}{github.com/javiersaguar/PIDS-Proyecto3/pulls?q=is\%3Apr}
-\fila{Lista de tareas}{Cada tarea con su responsable, estado y commit}{github.com/javiersaguar/PIDS-Proyecto3/blob/main/docs/TAREAS.md}
-\fila{Instrucciones}{Instalación y reproducción de los resultados}{github.com/javiersaguar/PIDS-Proyecto3\#readme}
-\bottomrule
-\end{tabularx}
-
-\bloque{Memoria y presentación}
-\begin{tabularx}{\textwidth}{@{}>{\raggedright\arraybackslash}p{3.3cm}Y>{\raggedright\arraybackslash}p{8.6cm}@{}}
-\toprule
 \fila{Memoria (PDF)}{También en el ZIP}{github.com/javiersaguar/PIDS-Proyecto3/blob/main/memoria/G05-P3.pdf}
-\fila{Fuente de la memoria}{LaTeX, con las cifras sacadas de las tablas}{github.com/javiersaguar/PIDS-Proyecto3/tree/main/memoria}
 \fila{Presentación}{También en el ZIP, que se abre sin conexión. Se avanza con las flechas}{javiersaguar.github.io/PIDS-Proyecto3/presentacion/}
 \fila{Vídeo de la demo}{Recorrido por el mapa 3D (1:18). Solo en la presentación publicada}{javiersaguar.github.io/PIDS-Proyecto3/presentacion/demo.mp4}
-\fila{Guion de la exposición}{Reparto, tiempos y respuestas preparadas}{github.com/javiersaguar/PIDS-Proyecto3/blob/main/presentacion/guion.md}
 \bottomrule
 \end{tabularx}
 
@@ -99,12 +85,10 @@ datos y los resultados que generan los notebooks están en el repositorio.
 
 \bloque{Contenido del ZIP}
 \begin{tabularx}{\textwidth}{@{}p{5.2cm}Y@{}}
-\texttt{G05-P3.pdf} & Este documento \\
-\texttt{G05-P3\_memoria.pdf} & Memoria del proyecto \\
+\texttt{G05-P3-LEEME\_CÓDIGO.pdf} & Este documento \\
+\texttt{G05-P3.pdf} & Memoria del proyecto \\
 \texttt{G05-P3\_presentacion.html} & Presentación en un único fichero. Sin el vídeo de la demo, que pasa de los 20 MB de Moodle,
 la lámina de la demo enseña el mapa en vivo o, sin conexión, el plano de la red \\
-\texttt{G05-P3\_code/} & Código, notebooks y documentación del repositorio, sin los datos ni las tablas, figuras y datos de la web
-que generan los notebooks \\
 \end{tabularx}
 
 \end{document}

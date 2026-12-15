@@ -4,7 +4,7 @@
 
 - La memoria en LaTeX y el PDF final `G05-P3.pdf` (somos el grupo 5; el enunciado lo llama `GZZ-P3.pdf`). Trata los datos, los métodos, los resultados de movilidad, consumo y recarga y las conclusiones (10 %).
 - Las decisiones de diseño justificadas con cifras, y los supuestos y limitaciones, como la ausencia de trayectorias y el alcance de un solo mes de observación.
-- Las referencias a los datos, los métodos y los programas utilizados. Las tablas y las [figuras](../resultados/figuras/README.md) salen de una ejecución en limpio del código. El comprimido de entrega reúne el documento de enlaces, la memoria, la presentación y la carpeta `G05-P3_code/` con los programas reproducibles.
+- Las referencias a los datos, los métodos y los programas utilizados. Las tablas y las [figuras](../resultados/figuras/README.md) salen de una ejecución en limpio del código. El comprimido de entrega reúne la memoria, la presentación y el documento `G05-P3-LEEME_CÓDIGO.pdf`, que enlaza el repositorio con los programas reproducibles.
 
 ## Cómo se compila
 

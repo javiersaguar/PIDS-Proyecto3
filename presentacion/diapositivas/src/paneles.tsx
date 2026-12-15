@@ -39,7 +39,7 @@ export function PanelGuion({ abierto, id, numero, titulo, cerrar }: {
               {id === "demo" && <TramosDemo />}
             </>
           ) : (
-            <p>Esta lámina no tiene guion en guion.md.</p>
+            <p>Esta lámina no tiene guion en src/guion.json.</p>
           )}
           <footer>G cierra · las flechas siguen pasando láminas</footer>
         </motion.aside>

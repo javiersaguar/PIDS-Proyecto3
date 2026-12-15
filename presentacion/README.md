@@ -4,11 +4,10 @@
 
 - La presentación en HTML ([presentacion.html](presentacion.html), se abre con doble clic) y sus archivos fuente en [diapositivas/](diapositivas/). No se entrega en PDF.
 - Las diapositivas explican el problema, los datos y cómo se diseñaron la red de estaciones, la flota y la recarga. Muestran la red propuesta, los anclajes y la flota, el consumo estimado y el diseño fotovoltaico y de batería de la estación elegida, con las [figuras generadas](../resultados/figuras/README.md) y los resultados de la [memoria](../memoria/README.md).
-- El [guion](guion.md) de cada lámina, con su tiempo y quién la expone, y la demo 3D de un día de operación con su vídeo de respaldo, con el mismo escenario y los mismos resultados que las diapositivas.
+- El guion de cada lámina, con su tiempo y quién la expone ([diapositivas/src/guion.json](diapositivas/src/guion.json), se ve con la tecla G), y la demo 3D de un día de operación con su vídeo de respaldo, con el mismo escenario y los mismos resultados que las diapositivas.
 
 ## Defensa
 
-- [guion.md](guion.md): lo que se dice en cada lámina y las respuestas cortas a las preguntas más probables.
 - [guion_demo.md](guion_demo.md): el vídeo de la demo y lo que se dice en cada tramo, el mapa 3D en vivo para las preguntas, cómo abrirlo sin conexión, qué hacer si falla y cómo se grabó el vídeo (T75, T144).
 
 ## Diapositivas
@@ -20,7 +19,8 @@ Estilo: la identidad sale de Roma. Papel de travertino con grano, rojo pompeyano
 [presentacion.html](presentacion.html) es la presentación completa en un solo fichero (código, estilos, fuentes y cifras dentro): se abre con doble clic en cualquier navegador, sin servidor ni conexión. Flechas, espacio o clic para avanzar; «f», pantalla completa.
 
 Pulsa **C** o haz clic en el reloj de la esquina inferior derecha para empezar a contar. Se pone
-rojo al superar el tiempo acumulado previsto para la lámina según el [guion](guion.md).
+rojo al superar el tiempo acumulado previsto para la lámina según su duración en
+[src/guion.json](diapositivas/src/guion.json).
 **Mayús+C** lo deja a cero.
 
 ```
@@ -36,7 +36,7 @@ npm run html    # compila y guarda presentacion/presentacion.html
 2. Todo el contenido está en [src/diapositivas.tsx](diapositivas/src/diapositivas.tsx), en la lista `DIAPOSITIVAS`, una entrada `{ id, titulo, capitulo, contenido }` por diapositiva y en el orden en que se proyectan:
    - **Quitar:** borrar su bloque `{ … },`.
    - **Mover:** cortar el bloque y pegarlo en otra posición.
-   - **Añadir:** copiar el bloque de una lámina parecida y cambiar su `id`, `titulo`, `capitulo` y `contenido`. Añadir la duración al guion con el mismo identificador en el comentario HTML del encabezado.
+   - **Añadir:** copiar el bloque de una lámina parecida y cambiar su `id`, `titulo`, `capitulo` y `contenido`. Añadir en [src/guion.json](diapositivas/src/guion.json), con el mismo identificador, quién la expone, su duración en segundos y lo que se dice.
    - **Destacar:** en el `texto` de `Titular`, lo que va entre asteriscos (`"*128* estaciones."`) sale en cursiva y en rojo. `oscura: true` pone la lámina en el tema de noche.
    - **Cambiar textos:** editar las frases directamente. Las cifras se escriben como `{c(d, "red_estaciones")}`, que toma la misma cifra que `\cifra{red_estaciones}` en la memoria ([memoria/generado/cifras.tex](../memoria/generado/cifras.tex)), o como `{num(d.red.k)}` y `{pc(d.inventario.pct)}`, para que salgan de los resultados y no queden desfasadas; [src/tipos.ts](diapositivas/src/tipos.ts) dice qué cifras hay. Si falta una clave, la compilación se detiene.
 3. Piezas disponibles: `Titular` (título con barrido), `Texto`, `Cifras` (números que cuentan), `Escena` (bloque con entrada animada), las escenas de [src/escenas.tsx](diapositivas/src/escenas.tsx) (`Anclarse`, `Radio`, `Sombra`, `DiaEstacion`, `Balanza`, `RectaPie`, `Cargadores`, `Transporte`, `Criterio84`, `Optimizacion`, `ModelosConsumo`, `PanelesRed`), `EstacionColiseo` de [src/coliseo.tsx](diapositivas/src/coliseo.tsx), `Limpieza` de [src/limpieza.tsx](diapositivas/src/limpieza.tsx) y los gráficos de [src/graficos.tsx](diapositivas/src/graficos.tsx) (`MapaRed`, `CurvaFlota`, `Conciliacion`, `DemandaRecarga`). Los capítulos del telón están en `CAPITULOS`. Colores y tamaños, en [src/estilos.css](diapositivas/src/estilos.css).

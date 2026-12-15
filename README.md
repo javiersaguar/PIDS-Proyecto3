@@ -83,7 +83,7 @@ con un 40 % menos de sol; diciembre fija la batería (2 kWh útiles de los 3,6 d
 | [docs/estudio_ubicacion.md](docs/estudio_ubicacion.md) | Elección de la red de estaciones |
 | [docs/comparacion_acogida.md](docs/comparacion_acogida.md) | Redes alternativas, dimensionado y cargadores |
 | [memoria/](memoria/README.md) | Memoria y cómo compilarla |
-| [presentacion/](presentacion/README.md) | Diapositivas, guion y demo |
+| [presentacion/](presentacion/README.md) | Diapositivas y demo |
 
 ## Cómo ejecutar
 
@@ -167,10 +167,10 @@ y `?sin-ayuda` en la URL. Guion: [presentacion/guion_demo.md](presentacion/guion
 
 ## Paquete de entrega
 
-La entrega es este repositorio, con todo su historial. El documento
-[entrega/enlaces.pdf](entrega/enlaces.pdf) reúne los enlaces al repositorio, la memoria, la
-presentación y la web, y va como `G05-P3.pdf` en el ZIP que se sube a Moodle. Se compila desde `entrega/` con
-`latexmk -pdf -auxdir=build enlaces.tex`.
+El código se entrega en este repositorio, con todo su historial. El documento
+[entrega/enlaces.pdf](entrega/enlaces.pdf) lo explica y reúne los enlaces al repositorio, la
+memoria, la presentación y la web. Va como `G05-P3-LEEME_CÓDIGO.pdf` en el ZIP que se sube a
+Moodle. Se compila desde `entrega/` con `latexmk -pdf -auxdir=build enlaces.tex`.
 
 Con la memoria, la presentación y el documento de enlaces compilados y guardados en la misma
 revisión, ejecutar desde una copia Git del proyecto:
@@ -184,17 +184,14 @@ El script lee una instantánea de `HEAD` y genera
 
 | Fichero | Contenido |
 |---|---|
-| `G05-P3.pdf` | Documento de enlaces |
-| `G05-P3_memoria.pdf` | Memoria |
+| `G05-P3-LEEME_CÓDIGO.pdf` | Documento que explica dónde está el código y enlaza todo |
+| `G05-P3.pdf` | Memoria |
 | `G05-P3_presentacion.html` | Presentación, que se abre con doble clic y sin conexión |
-| `G05-P3_code/` | Código, notebooks, documentación y fuentes de la memoria, la web y la presentación |
 
-La carpeta de código no lleva las entradas locales, las tablas, las figuras ni los datos de la
-web que generan los notebooks (`resultados/tablas/`, `resultados/figuras/` y `frontend/public/`),
-ni el vídeo de la demo. Todo ello se consulta en el repositorio. Con ello el ZIP pasaría de los
-20 MB por fichero que admite Moodle, y el script avisa si se supera ese límite. La copia de la presentación no lleva el vídeo de la demo
-(31 MB): la lámina de la demo enseña entonces el mapa en vivo o, sin conexión, el plano de la
-red. La presentación publicada sí lo lleva.
+El código, los datos y los resultados se consultan en el repositorio. Moodle admite 20 MB por
+fichero y el script avisa si el ZIP supera ese límite. La copia de la presentación no lleva el
+vídeo de la demo (31 MB): la lámina de la demo enseña entonces el mapa en vivo o, sin conexión,
+el plano de la red. La presentación publicada sí lo lleva.
 
 El número de grupo se lee de la configuración archivada.
 `--destino <directorio>` permite guardar el ZIP en otra carpeta.
@@ -224,4 +221,4 @@ revisión que produjo la memoria.
 | `memoria/` | Memoria y conclusiones (10 %) |
 | `presentacion/` | Presentación final |
 | `docs/` | Documentación de trabajo |
-| `entrega/` | Documento de enlaces de la entrega (`G05-P3.pdf` del ZIP) |
+| `entrega/` | Documento de enlaces de la entrega (`G05-P3-LEEME_CÓDIGO.pdf` del ZIP) |

@@ -440,33 +440,15 @@ function fondoRoma() {
 }
 datos.fondo = fondoRoma();
 
-// El reloj toma la duración de cada lámina del guion, enlazada por su identificador.
-const guion = readFileSync(join(RAIZ, "presentacion", "guion.md"), "utf8");
-const encabezados = [...guion.matchAll(/^#### [IVX]+\. .+$/gm)].map(([linea]) => linea);
-const duraciones = encabezados.map((linea) => {
-  const entrada = linea.match(/, ([1-9]\d*) s\) <!-- ([a-z0-9-]+) -->$/);
-  if (!entrada) throw new Error(`Falta la duración o el identificador de lámina en el guion: ${linea}`);
-  return [entrada[2], Number(entrada[1])];
-});
-if (!duraciones.length || new Set(duraciones.map(([id]) => id)).size !== duraciones.length) {
-  throw new Error("El guion necesita un identificador distinto por cada lámina");
+// Guion de cada lámina, enlazado por su identificador: el reloj toma su duración y la tecla G
+// enseña quién la expone y lo que se dice. Está en src/guion.json.
+const guion = JSON.parse(readFileSync(join(dirname(fileURLToPath(import.meta.url)), "..", "src", "guion.json"), "utf8"));
+const laminasGuion = Object.entries(guion);
+if (!laminasGuion.length || laminasGuion.some(([, l]) => !(l.segundos > 0) || !l.quien || !Array.isArray(l.parrafos))) {
+  throw new Error("Cada lámina de src/guion.json necesita quien, segundos y parrafos");
 }
-datos.segundosPorLamina = Object.fromEntries(duraciones);
-
-// Lo que hay que decir en cada lámina (tecla G): el texto de su apartado del guion, hasta el
-// siguiente encabezado. Así el guion se escribe una sola vez, en guion.md.
-const lineas = guion.replace(/\r\n/g, "\n").split("\n");
-datos.guion = {};
-lineas.forEach((linea, n) => {
-  const cabecera = linea.match(/^#### [IVX]+\. (.+) \((.+), [1-9]\d* s\) <!-- ([a-z0-9-]+) -->$/);
-  if (!cabecera) return;
-  let fin = n + 1;
-  while (fin < lineas.length && !/^#{1,4} /.test(lineas[fin])) fin++;
-  // Párrafos separados por líneas en blanco; los enlaces quedan como texto.
-  const parrafos = lineas.slice(n + 1, fin).join("\n").split(/\n\s*\n/)
-    .map((p) => p.replace(/\s*\n\s*/g, " ").replace(/\[([^\]]+)\]\([^)]*\)/g, "$1").trim()).filter(Boolean);
-  datos.guion[cabecera[3]] = { quien: cabecera[2], parrafos };
-});
+datos.segundosPorLamina = Object.fromEntries(laminasGuion.map(([id, l]) => [id, l.segundos]));
+datos.guion = Object.fromEntries(laminasGuion.map(([id, l]) => [id, { quien: l.quien, parrafos: l.parrafos }]));
 
 // Vídeo de la lámina XIII: los capítulos y lo que se dice en cada uno salen de la tabla de
 // guion_demo.md, y la duración, de la cabecera del propio vídeo (caja «mvhd» del MP4).
