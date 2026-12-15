@@ -1,9 +1,9 @@
 # Guion de la presentación
 
-Para [presentacion.html](presentacion.html) (15 láminas). Flechas o espacio para avanzar,
+Para [presentacion.html](presentacion.html) (14 láminas). Flechas o espacio para avanzar,
 «f» para pantalla completa, «g» para ver el guion de la lámina en pantalla y «d» para
 saltar a cualquier lámina desde sus miniaturas. Unos 8 minutos de láminas, 1 minuto y medio de demo y el cierre:
-9 minutos y 50 segundos, con 10 segundos de margen sobre los 10 del turno.
+9 minutos y 35 segundos, con 25 segundos de margen sobre los 10 del turno.
 
 Al empezar a hablar, pulsa **C** o haz clic en el reloj de la esquina inferior derecha.
 Muestra el tiempo total y se pone rojo al superar el tiempo previsto para acabar esa lámina.
@@ -11,9 +11,9 @@ Si terminas una lámina antes, ganas tiempo para las siguientes. **Mayús+C** lo
 
 | Quién | Láminas | Tiempo |
 |---|---|---|
-| Javier | I a V, XII y XIII | 4 min 50 s |
-| Alejandro | VI a XI y la demo (XIV) | 4 min 50 s |
-| Los dos | XV, cierre | 10 s |
+| Javier | I a V, XI y XII | 4 min 50 s |
+| Alejandro | VI a X y la demo (XIII) | 4 min 35 s |
+| Los dos | XIV, cierre | 10 s |
 
 Las láminas siguen los criterios de evaluación. Un telón abre cada capítulo
 (Introducción, Movilidad, Consumo, Estaciones, Conclusiones y Demo y cierre). En cada capítulo
@@ -178,19 +178,16 @@ abarata, así que lo que sobra se vende a 97,53 €/MWh, por debajo de la media.
 
 **Si preguntan:** para que los paneles compensaran, la luz tendría que costar 1,06 €/kWh en vez
 de 0,39. Ni vendiendo lo que sobra: al precio mínimo que garantiza el GSE (47,5 €/MWh) no se
-paga ninguno. La autónoma cuesta 466 € al año,
-frente a 39 € de luz si fuera a la red. De los 4 kWh de batería se usan 3,6; diciembre es el mes
-que más pide. La estación tiene 13 anclajes, 5 649 € de inversión y evita 25,9 kg de CO₂ al año.
-
-#### XI. La cuenta del sol (Alejandro, 15 s) <!-- cuenta-sol -->
-
-**Decir:** Vendiendo lo que sobra se ingresan 3 133 € al año y se dejan de comprar 270 € de luz,
-pero los 58 paneles cuestan 2 849 € al año. Quedan 554 €: la energía se vende a 97,53 €/MWh y
-comprarla cuesta unas cuatro veces más.
+paga ninguno. Vendiéndolo al precio del mercado a mediodía, las 26 estaciones que ponen paneles
+ingresan 3 133 € al año y dejan de comprar 270 € de luz, pero los 58 paneles cuestan 2 849 €.
+Quedan 554 €, porque la energía se vende a 97,53 €/MWh y comprarla cuesta unas cuatro veces más.
+La autónoma cuesta 466 € al año, frente a 39 € de luz si fuera a la red. De los 4 kWh de batería
+se usan 3,6; diciembre es el mes que más pide. La estación tiene 13 anclajes, 5 649 € de
+inversión y evita 25,9 kg de CO₂ al año.
 
 ### Conclusiones
 
-#### XII. Cifras finales (Javier, 50 s) <!-- cifras-finales -->
+#### XI. Cifras finales (Javier, 50 s) <!-- cifras-finales -->
 
 **Decir:** Lo que proponemos. Movilidad: 128 estaciones, 400 patinetes y 978 anclajes que sirven
 el 95,6 % de los viajes con estación cerca. Consumo: 18,6 kWh al día. Estaciones: un cargador
@@ -204,7 +201,7 @@ Abt y Krauss (2025), precios de Alemania; las estaciones, de 40 000 a 50 000 dó
 según el ITDP. No incluye el mantenimiento de las estaciones ni el canon por ocupar la acera.
 Cada kg de CO₂ que evita la estación solar cuesta 16,5 €.
 
-#### XIII. Alternativas (Javier, 50 s) <!-- alternativas -->
+#### XII. Alternativas (Javier, 50 s) <!-- alternativas -->
 
 **Decir:** Con otro criterio u otro objetivo sale otra red. Si la distancia se mide por las
 calles, el 84 % de los viajes pide 155 estaciones a 400 m andando o 102 a 500 m; a 300 m
@@ -224,22 +221,22 @@ que queda abierto está en «Limitaciones y trabajo futuro».
 
 ### Demo y cierre
 
-#### XIV. Demo (Alejandro, 90 s) <!-- demo -->
+#### XIII. Demo (Alejandro, 90 s) <!-- demo -->
 
 El vídeo de la demo (1:18) arranca solo a pantalla completa y vuelve a la lámina al acabar. Se
 narra en directo con los tramos de abajo, de [guion_demo.md](guion_demo.md); el que está en pantalla
 sale resaltado. Si preguntan por otra estación o por otro radio, M abre el mapa 3D en vivo.
 
-#### XV. Cierre (los dos, 10 s) <!-- cierre -->
+#### XIV. Cierre (los dos, 10 s) <!-- cierre -->
 
 **Decir:** Grazie. Con los códigos QR se abren la web y el código. ¿Preguntas?
 
 ## Antes de la defensa
 
 - [ ] Abrir `presentacion.html` en el portátil que se va a usar y pasar las 15 láminas.
-- [ ] Ensayar con cronómetro (T66, 14–16/12); si se pasa de 10 minutos, acortar VII y XII, no
+- [ ] Ensayar con cronómetro (T66, 14–16/12); si se pasa de 10 minutos, acortar VII y XI, no
       las de método.
-- [ ] Ensayar la narración del vídeo de la demo (lámina XIV) y, por si preguntan, el mapa en vivo
+- [ ] Ensayar la narración del vídeo de la demo (lámina XIII) y, por si preguntan, el mapa en vivo
       con M.
 - [ ] Probar los dos QR del cierre con un móvil.
 - [ ] Confirmar con los profesores si la presentación vale en HTML o la quieren en PDF.

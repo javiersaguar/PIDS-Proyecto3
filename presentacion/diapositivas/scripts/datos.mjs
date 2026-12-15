@@ -468,11 +468,11 @@ lineas.forEach((linea, n) => {
   datos.guion[cabecera[3]] = { quien: cabecera[2], parrafos };
 });
 
-// Vídeo de la lámina XIV: los capítulos y lo que se dice en cada uno salen de la tabla de
+// Vídeo de la lámina XIII: los capítulos y lo que se dice en cada uno salen de la tabla de
 // guion_demo.md, y la duración, de la cabecera del propio vídeo (caja «mvhd» del MP4).
 const guionDemo = readFileSync(join(RAIZ, "presentacion", "guion_demo.md"), "utf8").replace(/\r\n/g, "\n");
-const seccionVideo = guionDemo.split(/^## /m).find((s) => s.startsWith("Vídeo en la lámina XIV"));
-if (!seccionVideo) throw new Error("Falta el apartado «Vídeo en la lámina XIV» en guion_demo.md");
+const seccionVideo = guionDemo.split(/^## /m).find((s) => s.startsWith("Vídeo en la lámina XIII"));
+if (!seccionVideo) throw new Error("Falta el apartado «Vídeo en la lámina XIII» en guion_demo.md");
 const tramos = [...seccionVideo.matchAll(/^\| (\d+):(\d\d) \| (.+?) \| (.+?) \|$/gm)].map(
   ([, min, seg, capitulo, dice]) => ({ desde: Number(min) * 60 + Number(seg), capitulo, dice }));
 if (!tramos.length || tramos.some((t, k) => k && t.desde <= tramos[k - 1].desde)) {

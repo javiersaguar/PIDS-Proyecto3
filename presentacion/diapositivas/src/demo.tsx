@@ -1,4 +1,4 @@
-// La proyección de la XIV usa un único vídeo a tamaño de lienzo. La cuenta
+// La proyección de la XIII usa un único vídeo a tamaño de lienzo. La cuenta
 // precede a la apertura del telón y la retirada deja el último fotograma a la vista.
 import { Sala } from "./teatro";
 import { Barra } from "./barra";

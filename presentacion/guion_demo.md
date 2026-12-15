@@ -1,14 +1,14 @@
 # Guion de la demo del mapa 3D (T75)
 
-Noventa segundos sobre `#/mapa`, en la lámina XIV de la presentación. La demo enseña lo que una tabla no
+Noventa segundos sobre `#/mapa`, en la lámina XIII de la presentación. La demo enseña lo que una tabla no
 enseña: dónde está la demanda, cómo trabaja la red con los viajes reales de un día, qué energía
 pide cada estación y cómo queda una en la calle. Las cifras son las de la red de referencia
 (128 estaciones, radio de 300 m en línea recta, 400 patinetes y 978 anclajes), con la demanda real
 de Helbiz en febrero de 2021.
 
-## Vídeo en la lámina XIV
+## Vídeo en la lámina XIII
 
-La lámina XIV pone el vídeo grabado de la demo ([diapositivas/public/demo.mp4](diapositivas/public/demo.mp4),
+La lámina XIII pone el vídeo grabado de la demo ([diapositivas/public/demo.mp4](diapositivas/public/demo.mp4),
 1:18, sin sonido). Al entrar se apagan las luces, el marco crece hasta llenar la pantalla, hay una
 cuenta atrás de película y el vídeo se reproduce solo; al terminar, la animación inversa devuelve
 la lámina. La narración va en directo con los tramos de abajo: cada capítulo se rotula sobre el
@@ -43,7 +43,7 @@ presentación lee esta tabla al compilar.
    npm --prefix frontend run preview -- --host 127.0.0.1
    ```
 
-2. Abrir `presentacion.html`, avanzar hasta la lámina XIV y pulsar M: el mapa aparece dentro, cargado
+2. Abrir `presentacion.html`, avanzar hasta la lámina XIII y pulsar M: el mapa aparece dentro, cargado
    desde ese servidor («Mapa local · sin conexión» debajo). Pulsar en el mapa para manejarlo
    (← → capítulos, espacio reloj), «Ampliar» para llevarlo a toda la lámina y «Volver a las
    láminas» (o Esc) para seguir con las flechas. Si el servidor no está arrancado, la lámina

@@ -7,7 +7,6 @@ import type DATOS from "./datos.json";
 import { motion } from "motion/react";
 import { Aparece, Contador, useDireccion, useEstatico } from "./animacion";
 import { EstacionColiseo } from "./coliseo";
-import { CuentaSol } from "./cuenta";
 import { Cargadores, Criterio84, DiaEstacion, ModelosConsumo, Optimizacion, PanelesRed, PrecioHora, Transporte } from "./escenas";
 import { VinetaAcceso, VinetaCarga, VinetaResumen } from "./vinetas";
 import { CurvaFlota, Embudo, MapaRed } from "./graficos";
@@ -457,30 +456,6 @@ export const DIAPOSITIVAS: Diapositiva[] = [
             <PrecioHora p={d.precioHora} media={v(d, "venta_pun")} captado={v(d, "venta_cap")} compacta />
           </div>
         </Escena>
-      </div>
-    ),
-  },
-
-  {
-    id: "cuenta-sol",
-    pregunta: "¿Cuánto deja vender lo que sobra?",
-    titulo: "La cuenta del sol",
-    capitulo: "Estaciones",
-    contenido: (d) => (
-      <div className="una-columna">
-        <Titular texto={`Vender el sol deja *${c(d, "venta_cap_saldo")} € al año.*`} />
-        <Texto>
-          Se ingresan {c(d, "venta_cap_ingreso")}&nbsp;€, pero casi todo se va en pagar los paneles: la energía se vende a{" "}
-          {c(d, "venta_cap")}&nbsp;€/MWh y comprarla cuesta unas cuatro veces más.
-        </Texto>
-        <CuentaSol
-          partidas={[
-            { nombre: "Venta de lo que sobra", detalle: `${c(d, "venta_cap_mwh")} MWh a ${c(d, "venta_cap")} €/MWh`, eur: v(d, "venta_cap_ingreso") },
-            { nombre: "Luz que no se compra a la red", detalle: "lo que se gasta en la propia estación", eur: v(d, "venta_cap_ahorro") },
-            { nombre: "Coste anual de los paneles", detalle: `${c(d, "venta_cap_modulos")} paneles en ${c(d, "venta_cap_estaciones")} estaciones`, eur: -v(d, "venta_cap_coste") },
-          ]}
-          balance={v(d, "venta_cap_saldo")}
-          detalleBalance={`en las ${c(d, "venta_cap_estaciones")} estaciones que ponen paneles`} />
       </div>
     ),
   },

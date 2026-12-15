@@ -65,6 +65,7 @@ las tablas de cada fase para enseñar el avance en la [página de inicio](https:
 | Capacidad de la red y recuperación de la inversión | T155 | Javier |
 | Demanda con la red redimensionada para no perder servicio | T156 | Javier |
 | Estacionalidad de los alquileres de micromovilidad | T157 | Javier |
+| Presentación sin la lámina de la cuenta del sol | T158 | Javier |
 
 ## Fase 0. Datos: puesta en marcha, limpieza y exploración (hasta el 23/11)
 
@@ -154,7 +155,7 @@ Cada tarea de exploración responde a una pregunta y deja una tabla o figura que
 | T63 | Presentación en HTML | R | Alejandro | hecha | [Presentación en HTML](../presentacion/presentacion.html) (15 láminas, con la demo en la XIV. Javier reorganizó la versión anterior en 21 láminas en T115 y la simplificó a 19 en T119) · [Versión en GitHub Pages](https://javiersaguar.github.io/PIDS-Proyecto3/presentacion/) · [Guion](../presentacion/guion.md) |
 | T64 | Reproducción en limpio | R | Javier | hecha | [Commit](https://github.com/javiersaguar/PIDS-Proyecto3/commit/01e28fd3a20d38fa3ee1221336b7b4d8e7c7df50) · [Instrucciones](../README.md#cómo-ejecutar) |
 | T65 | Script de empaquetado `G05-P3.zip` | R | Javier | hecha | [Script](../empaquetar.py) · [Instrucciones](../README.md#paquete-de-entrega) · [Commit](https://github.com/javiersaguar/PIDS-Proyecto3/commit/418f97dc7dfeef60c8ef78787c158519985592ae) |
-| T66 | Ensayo de la defensa | R | Javier | en curso | El [guion de 15 láminas](../presentacion/guion.md) lleva respuestas cortas a las preguntas probables, y el cronómetro de la presentación avisa en rojo según sus tiempos. Faltan los ensayos con tiempo (14–16/12) |
+| T66 | Ensayo de la defensa | R | Javier | en curso | El [guion de 14 láminas](../presentacion/guion.md) lleva respuestas cortas a las preguntas probables, y el cronómetro de la presentación avisa en rojo según sus tiempos. Faltan los ensayos con tiempo (14–16/12) |
 
 ## Demo 3D para la defensa
 
@@ -298,3 +299,4 @@ estrategias de carga y flotas menores, y la interfaz del mapa se rehace.
 | T155 | Simular la demanda necesaria para cubrir los costes y medir la recuperación del equipo básico | E | Javier | hecha | [Estudio](../movilidad/demanda_equilibrio.py) · [Simulaciones](../resultados/tablas/movilidad/T155_demanda.csv) · [Memoria](../memoria/G05-P3.pdf) |
 | T156 | Redimensionar a la vez anclajes, rebalanceo y flota para cada nivel de demanda, sin bajar del 95 % de servicio, y ver si la red cubre gastos y recupera la inversión | E | Javier | hecha | [Estudio](../movilidad/demanda_redimensionada.py) · [Simulaciones](../resultados/tablas/movilidad/T156_ensayos.csv) · [Memoria](../memoria/G05-P3.pdf) · Anexo O, sin tocar el diseño. De ×1 a ×10 la demanda, con las 128 estaciones, la regla de anclajes del diseño, tres capacidades de rebalanceo y la menor flota de 10 en 10 que llega al 95 %, medida en cuatro sorteos de prueba. La flota crece al ritmo de la demanda (1,4–1,7 viajes por patinete y día). Con la tarifa del piloto el déficit crece; con el patinete de tres años, la app de plataforma y la tarifa de Roma cubre gastos desde unas 4 veces la demanda y recupera la inversión en 20 años desde unas 5,8, salvo si cada estación costara en proporción a sus anclajes |
 | T157 | Contrastar la extrapolación de febrero con alquileres mensuales de Roma y perfiles diarios de servicios comparables | E | Javier | hecha | [Recuentos](../resultados/tablas/movilidad/T157_roma_alquileres.csv) · [Memoria](../memoria/G05-P3.pdf) · Los perfiles de 2024 y 2025 elevan el escenario a 395 000–412 000 solicitudes al año |
+| T158 | Quitar la lámina de la cuenta del sol y llevar su cuenta a las respuestas de la estación solar | E | Javier | hecha | [Presentación](../presentacion/presentacion.html) · [Guion](../presentacion/guion.md) · Quedan 14 láminas en 9 min 35 s, con 25 s de margen. Las cifras finales pasan a la XI y la demo a la XIII. Los 554 € al año de vender el sol en las 26 estaciones con paneles se dicen si preguntan en la X |
