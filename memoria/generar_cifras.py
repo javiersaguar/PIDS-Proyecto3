@@ -1642,6 +1642,69 @@ def cifras() -> dict[str, str]:
             c["eq_veces_0"] = num(saldos.ge(limite).sum())
             c["eq_tarifa_cruce"] = num(caso.ingresos_eur / caso.atendidos_anio, 2)
 
+    # T156. La red crece con la demanda para no bajar del objetivo de servicio. El anexo dice que
+    # el mejor rebalanceo es el del diseño y que la mitad no llega; que con la tarifa del piloto
+    # ningún nivel cubre gastos y que con los recortes y la tarifa de Roma sí, y recupera la
+    # inversión en veinte años salvo si cada estación costara en proporción a sus anclajes.
+    rd_ens = leer("movilidad/T156_ensayos.csv")
+    rd = leer("movilidad/T156_mejor.csv")
+    rd_pub, rd_rec, rd_roma = (rd[rd.costes.eq(k)].set_index("factor").sort_index()
+                               for k in ("publicado", "recortes", "roma"))
+    viables = rd_ens.groupby(["factor", "rebalanceo"]).viable.first().unstack()
+    if not (rd.rebalanceo.eq("diseno").all() and not viables["mitad"].any()
+            and viables[["diseno", "doble"]].all().all()):
+        raise ValueError("T156: cambia qué rebalanceo conviene o cuál llega al objetivo. Revisar el anexo.")
+    rd_lim = leer("movilidad/T156_umbrales.csv").set_index(["costes", "meta"]).factor
+    alcanzados = [("roma", "equilibrio"), ("roma", "veinte_anios")]
+    if rd_lim.drop(alcanzados).notna().any() or rd_lim[alcanzados].isna().any():
+        raise ValueError("T156: cambia qué caso cubre gastos o recupera la inversión. Revisar el anexo.")
+    meseta_desde = 3.5
+    meseta = -rd_rec.saldo_recortes_eur[rd_rec.index >= meseta_desde]
+    if not (rd_pub.saldo_publicado_eur.is_monotonic_decreasing and meseta.max() / meseta.min() < 1.15
+            and -rd_rec.saldo_recortes_eur.iloc[0] < meseta.min()):
+        raise ValueError("T156: cambia cómo crece el déficit con la demanda. Revisar el anexo.")
+    flotas = rd_ens[rd_ens.viable].groupby(["factor", "rebalanceo"]).flota_diseno.first().unstack()
+    ahorro_doble = flotas.diseno - flotas.doble
+    rd_min, rd_max = rd_pub.iloc[0], rd_pub.iloc[-1]
+    assert rd_min.name == 1
+    # Patinetes por cada 100 viajes atendidos al día: dice si la flota crece menos que la demanda.
+    por_viaje = 100 * rd_pub.flota_diseno / (rd_pub.n_atendido / 28)
+    base_anio = rd_min.solicitudes * 365 / 28
+    eq_roma = rd_lim[("roma", "equilibrio")]
+    nivel = rd_roma.loc[(rd_roma.index.to_series() - eq_roma).abs().idxmin()]
+    roma_max = rd_roma.iloc[-1]
+    anios_prop = roma_max.inversion_prop_roma_eur / roma_max.saldo_roma_eur
+    assert anios_prop > 20
+    c |= {
+        "rd_factor_max": num(rd_max.name), "rd_niveles": num(len(rd_pub)),
+        "rd_pruebas": num(rd_ens.query("factor > 1").semilla.nunique()),
+        "rd_flota_1": num(rd_min.flota_diseno), "rd_flota_max": num(rd_max.flota_diseno),
+        "rd_anclajes_max": num(rd_max.anclajes_diseno),
+        "rd_anclajes_est_max": num(rd_max.anclajes_diseno / 128),
+        "rd_solicitudes_max": num(round(rd_max.solicitudes * 365 / 28, -4)),
+        "rd_por_viaje_min": num(por_viaje.min()), "rd_por_viaje_max": num(por_viaje.max()),
+        "rd_vpd_min": num(rd_pub.viajes_patinete_dia.min(), 2), "rd_vpd_max": num(rd_pub.viajes_patinete_dia.max(), 2),
+        "rd_doble_min": num(ahorro_doble.min()), "rd_doble_max": num(ahorro_doble.max()),
+        "rd_deficit_pub_1": num(-rd_min.saldo_publicado_eur / 1e3), "rd_deficit_pub_max": num(-rd_max.saldo_publicado_eur / 1e3),
+        "rd_deficit_rec_1": num(-rd_min.saldo_recortes_eur / 1e3),
+        "rd_meseta_min": num(meseta.min() / 1e3), "rd_meseta_max": num(meseta.max() / 1e3),
+        "rd_meseta_desde": num(meseta_desde, 1),
+        "rd_tarifa_pub_min": num(rd_pub.tarifa_equilibrio_publicado.min(), 2),
+        "rd_tarifa_pub_max": num(rd_pub.tarifa_equilibrio_publicado.max(), 2),
+        "rd_tarifa_rec_min": num(rd_pub.tarifa_equilibrio_recortes.min(), 2),
+        "rd_tarifa_rec_max": num(rd_pub.tarifa_equilibrio_recortes.max(), 2),
+        "rd_roma_veces": num((rd_roma.ingresos_roma_eur / rd_roma.ingresos_eur).mean(), 2),
+        "rd_roma_eq": num(eq_roma, 1), "rd_roma_eq_solicitudes": num(round(eq_roma * base_anio, -4)),
+        "rd_roma_nivel": num(nivel.name), "rd_roma_nivel_flota": num(nivel.flota_diseno),
+        "rd_roma_nivel_anclajes": num(nivel.anclajes_diseno),
+        "rd_roma_nivel_est": num(nivel.anclajes_diseno / 128),
+        "rd_roma_nivel_veces": num(nivel.anclajes_diseno / rd_min.anclajes_diseno, 1),
+        "rd_roma_20": num(rd_lim[("roma", "veinte_anios")], 1),
+        "rd_roma_saldo_max": num(roma_max.saldo_roma_eur / 1e3),
+        "rd_roma_anios_max": num(roma_max.inversion_roma_eur / roma_max.saldo_roma_eur, 1),
+        "rd_roma_prop_max": num(anios_prop),
+    }
+
     # Cota de una red colocada para captar más sol, vendiendo el excedente (T129, T117 y T147).
     # Cada estación tendría un panel sin sombra y los demás que caben en la marquesina; el primero
     # ya cubre toda su demanda con sol, así que los otros solo venden.
@@ -2069,8 +2132,17 @@ def tablas_equilibrio() -> dict[str, str]:
                                      num(f.ingresos_eur / 1000), num(f.gastos_eur / 1000),
                                      num(saldo.mean()), f"{num(saldo.min())} a {num(saldo.max())}"
                                      if len(saldo) > 1 else "---"]))
+    # T156, la misma demanda con la red redimensionada para el objetivo de servicio.
+    rd = leer("movilidad/T156_mejor.csv").query("costes == 'publicado'").sort_values("factor")
+    redimensionada = [" & ".join([num(f.factor, 1), num(f.solicitudes * 365 / 28 / 1000), num(f.flota_diseno),
+                                  num(f.anclajes_diseno),
+                                  num(f.viajes_patinete_dia, 2), num(f.saldo_publicado_eur / 1000),
+                                  num(f.saldo_recortes_eur / 1000), num(f.saldo_roma_eur / 1000),
+                                  num(f.tarifa_equilibrio_publicado, 2), num(f.tarifa_equilibrio_recortes, 2)])
+                      for f in rd.itertuples()]
     return {nombre: "\n".join(fila + r" \\" for fila in filas) + FIN_TABLA for nombre, filas in
-            (("tabla_umbrales", objetivos), ("tabla_demanda_equilibrio", escenarios))}
+            (("tabla_umbrales", objetivos), ("tabla_demanda_equilibrio", escenarios),
+             ("tabla_demanda_redimensionada", redimensionada))}
 
 
 def tablas_estacionalidad() -> dict[str, str]:

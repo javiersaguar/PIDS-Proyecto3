@@ -1507,6 +1507,7 @@ para que el óptimo no quede en el borde.
     Cómo funciona el cargador compartido & \nb{estacion_recarga/cargador_compartido.py} \\
     Alternativa con menos anclajes & \nb{movilidad/alternativa_anclajes.py} \\
     Comunidad energética & \nb{estacion_recarga/venta_comunidad.py} \\
+    Demanda y red redimensionada & \nb{movilidad/demanda_equilibrio.py} y \nb{movilidad/demanda_redimensionada.py} \\
     \bottomrule
   \end{tabularx}
 \end{table}
@@ -2997,6 +2998,7 @@ Los primeros factores que lo consiguen de media son \cifra{eq_factor_20} y \cifr
 con un servicio del \cifra{eq_pct_20}\pc{} y del \cifra{eq_pct_10}\pc{}.
 
 \textbf{Ningún nivel probado cubre gastos y mantiene el \cifra{inv_objetivo}\pc{} de servicio.}
+El anexo~\ref{anx:demanda-redimensionada} redimensiona la red para cada nivel de demanda.
 El \href{https://github.com/javiersaguar/PIDS-Proyecto3/blob/main/movilidad/demanda_equilibrio.py}{simulador}
 y los \href{https://github.com/javiersaguar/PIDS-Proyecto3/blob/main/resultados/tablas/movilidad/T155_demanda.csv}{resultados}
 reflejan un mes de invierno. Un uso más intenso podría acelerar el desgaste.
@@ -3058,5 +3060,114 @@ diarias. Incluso el escenario alto queda por debajo de las
 \cifra{eq_solicitudes} solicitudes anuales que exigiría el equilibrio si se conservara
 la tasa de atención inicial. Para valorar los ingresos y el servicio al incorporar esta
 estacionalidad habría que simular el inventario mes a mes, especialmente en los meses de mayor uso.
+
+\clearpage
+\section[Demanda con la red redimensionada]{¿Se paga la red si crece con la demanda?}\label{anx:demanda-redimensionada}
+
+\setlength{\intextsep}{6pt}
+El anexo~\ref{anx:demanda-equilibrio} multiplica la demanda con la red adoptada tal cual y el
+servicio cae. Aquí la red crece con la demanda para no bajar del \cifra{inv_objetivo}\pc{}. Es un
+escenario, no un cambio del diseño, que sigue siendo el del apartado~\ref{sec:inventario}.
+
+\textbf{Qué se ajusta.} Se conservan las \cifra{red_estaciones} estaciones, sus sitios y un
+cargador en cada una. Para cada nivel de demanda se ajustan a la vez tres cosas.
+\begin{itemize}[nosep]
+  \item Los anclajes y el reparto inicial, con la misma regla del diseño
+        (\cifra{inv_cuantil}) aplicada a la demanda aumentada.
+  \item El rebalanceo nocturno, con la capacidad del diseño (\cifra{rebalanceo_base} patinetes
+        por noche por cada \cifra{inv_flota}), la mitad o el doble, siempre en proporción a la flota.
+        Las furgonetas y sus operarios crecen o bajan con esa capacidad, como en el
+        anexo~\ref{anx:frecuencia}.
+  \item La flota, la menor de 10 en 10 que atiende el \cifra{inv_objetivo}\pc{} de los viajes
+        cubiertos. Se busca subiendo desde abajo, porque con los anclajes casi llenos no queda sitio
+        para devolver patinetes y el servicio vuelve a bajar. No se pasa del 85\pc{} de los anclajes.
+\end{itemize}
+La demanda aumentada se genera como en el anexo~\ref{anx:demanda-equilibrio}. Se dimensiona con un
+sorteo de viajes y el servicio y las cuentas se miden en otros \cifra{rd_pruebas}, para no ajustar
+la red a los mismos viajes con los que se evalúa. Con la demanda de febrero, la regla da los
+\cifra{inv_anclajes} anclajes del diseño y, con sus \cifra{inv_flota} patinetes, el mismo saldo del
+anexo~\ref{anx:coste}. Las cuentas se hacen de tres maneras, todas con las estaciones con anclajes.
+\begin{itemize}[nosep]
+  \item \textbf{Publicado.} Las partidas del anexo~\ref{anx:coste} y la tarifa del piloto.
+  \item \textbf{Recortes.} El patinete de tres años y la app de plataforma del
+        anexo~\ref{anx:rentabilidad}, con la tarifa del piloto.
+  \item \textbf{Recortes y tarifa de Roma.} Lo mismo, cobrando lo que cobra Lime en Roma
+        (anexo~\ref{anx:rentabilidad}), \cifra{rd_roma_veces} veces lo que ingresa cada viaje con
+        la tarifa del piloto. Como en ese anexo, se supone que la tarifa no cambia la demanda.
+\end{itemize}
+
+\begin{table}[H]
+  \centering\small\renewcommand{\arraystretch}{0.9}\setlength{\tabcolsep}{4pt}
+  \caption[Red redimensionada para cada nivel de demanda]{Red redimensionada con el rebalanceo
+  del diseño, el que mejor saldo da en todos los niveles. Todas atienden de media el
+  \cifra{inv_objetivo}\pc{} de los viajes cubiertos. Solicitudes en miles al año y saldos en miles
+  de euros al año. La tarifa para cubrir gastos dice por cuánto habría que multiplicar lo que ingresa
+  cada viaje con la tarifa del piloto. Medias de los sorteos de prueba.}
+  \label{tab:demanda-redimensionada}
+  \begin{tabular}{@{}rrrrrrrrrr@{}}
+    \toprule
+    & & & & & \multicolumn{3}{c}{Saldo} & \multicolumn{2}{c}{Tarifa para cubrir} \\
+    \cmidrule(lr){6-8}\cmidrule(l){9-10}
+    Factor & Solicitudes & Patinetes & Anclajes & \makecell[r]{Viajes por\\patinete y día} &
+      Publicado & Recortes & \makecell[r]{Recortes y\\tarifa de Roma} & Publicado & Recortes \\
+    \midrule
+    \input{generado/tabla_demanda_redimensionada}
+  \end{tabular}
+\end{table}
+
+\begin{figure}[!htb]
+  \centering
+  \graficaajustada{1}{5.4cm}{T156_demanda_redimensionada}
+  \caption[Saldo y uso de la red redimensionada]{A la izquierda, saldo anual de la red adoptada sin
+  cambios (anexo~\ref{anx:demanda-equilibrio}) y de la red redimensionada para el
+  \cifra{inv_objetivo}\pc{} en los tres casos. A la derecha, viajes al día de cada patinete.}
+  \label{fig:demanda-redimensionada}
+\end{figure}
+
+\textbf{La flota crece al mismo ritmo que la demanda.} Pasa de \cifra{rd_flota_1} patinetes
+con la demanda de febrero a \cifra{rd_flota_max} con \cifra{rd_factor_max} veces más, unas
+\cifra{rd_solicitudes_max} solicitudes al año. Por cada 100 viajes atendidos al día hacen falta
+entre \cifra{rd_por_viaje_min} y \cifra{rd_por_viaje_max} patinetes en todos los niveles. Los viajes
+copiados repiten las mismas horas punta y los mismos desequilibrios entre estaciones, así que el
+stock que necesita cada estación crece con ellos. Compartir la flota solo absorbe la parte
+aleatoria. Cada patinete hace entre \cifra{rd_vpd_min} y \cifra{rd_vpd_max} viajes al día, lejos de
+los 3,7 con los que Abt y Krauss encuentran un negocio viable \cite{abt2025}. Los anclajes crecen
+igual y con \cifra{rd_factor_max} veces la demanda llegan a \cifra{rd_anclajes_max}, unos
+\cifra{rd_anclajes_est_max} por estación.
+
+\textbf{El rebalanceo del diseño es el que conviene.} Con la mitad no se llega al
+\cifra{inv_objetivo}\pc{} con ninguna de las flotas probadas, porque los anclajes de la regla suponen
+que cada noche se recoloca lo necesario. Con el doble se ahorran entre \cifra{rd_doble_min} y
+\cifra{rd_doble_max} patinetes, menos de lo que cuestan las furgonetas y los operarios de más.
+
+\textbf{Con la tarifa del piloto, el déficit crece con la demanda.} Con las partidas publicadas
+pasa de \cifra{rd_deficit_pub_1}\,000 a \cifra{rd_deficit_pub_max}\,000~€ al año. Con los recortes
+pasa de \cifra{rd_deficit_rec_1}\,000~€ a entre \cifra{rd_meseta_min}\,000 y
+\cifra{rd_meseta_max}\,000~€ a partir de \cifra{rd_meseta_desde} veces la demanda. Cada viaje pierde menos al crecer
+la red, pero hay muchos más viajes. Para cubrir gastos, cada viaje tendría que ingresar entre
+\cifra{rd_tarifa_pub_min} y \cifra{rd_tarifa_pub_max} veces lo que ingresa con las partidas
+publicadas, y entre \cifra{rd_tarifa_rec_min} y \cifra{rd_tarifa_rec_max} veces con los recortes.
+
+\textbf{Con los recortes y la tarifa de Roma, cubre gastos a partir de unas \cifra{rd_roma_eq} veces
+la demanda de febrero}, unas \cifra{rd_roma_eq_solicitudes} solicitudes al año, sin bajar del
+\cifra{inv_objetivo}\pc{} de servicio. Con \cifra{rd_roma_nivel} veces la demanda la red tiene
+\cifra{rd_roma_nivel_flota} patinetes y \cifra{rd_roma_nivel_anclajes} anclajes, unos
+\cifra{rd_roma_nivel_est} por estación. Recupera la inversión en veinte años a partir de unas
+\cifra{rd_roma_20} veces la demanda. Con \cifra{rd_factor_max} veces gana
+\cifra{rd_roma_saldo_max}\,000~€ al año y la recupera en \cifra{rd_roma_anios_max} años. Las partidas
+publicadas dan un precio por estación y no por anclaje. Si cada estación costara en proporción a
+sus anclajes, ni con \cifra{rd_factor_max} veces la demanda se recuperaría en veinte años, porque
+tardaría \cifra{rd_roma_prop_max} años.
+
+\textbf{Qué quiere decir.} Mantener el \cifra{inv_objetivo}\pc{} y cubrir gastos es compatible,
+pero solo si se juntan tres cosas. Hacen falta los recortes, la tarifa de Roma y unas
+\cifra{rd_roma_eq} veces más solicitudes que en febrero de 2021, muy por encima de lo que añade la
+estacionalidad de Roma (apartado~\ref{anx:estacionalidad}). Las estaciones tendrían además unas
+\cifra{rd_roma_nivel_veces} veces los anclajes del diseño. Sin esa demanda, lo que acerca al equilibrio es que cada
+patinete haga más viajes con una flota menor que deje viajes sin atender
+(anexo~\ref{anx:rentabilidad}). El
+\href{https://github.com/javiersaguar/PIDS-Proyecto3/blob/main/movilidad/demanda_redimensionada.py}{estudio}
+y sus \href{https://github.com/javiersaguar/PIDS-Proyecto3/blob/main/resultados/tablas/movilidad/T156_ensayos.csv}{simulaciones}
+reflejan, como el anexo anterior, un mes de invierno.
 
 \end{document}
