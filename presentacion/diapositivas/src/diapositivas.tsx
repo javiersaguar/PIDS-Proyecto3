@@ -9,7 +9,8 @@ import { Aparece, Contador, useDireccion, useEstatico } from "./animacion";
 import { EstacionColiseo } from "./coliseo";
 import { Cargadores, Criterio84, DiaEstacion, ModelosConsumo, Optimizacion, PanelesRed, PrecioHora, Transporte } from "./escenas";
 import { VinetaAcceso, VinetaCarga, VinetaResumen } from "./vinetas";
-import { CurvaFlota, Embudo, MapaRed } from "./graficos";
+import { CurvaFlota, MapaRed } from "./graficos";
+import { Limpieza } from "./limpieza";
 import { DemoCine, precargarDemo, prepararDemo } from "./demo";
 import type { Datos } from "./tipos";
 import { cifra as c, num, pc, valor as v } from "./tipos";
@@ -242,7 +243,7 @@ export const DIAPOSITIVAS: Diapositiva[] = [
           </Texto>
           <Cifras items={[[num(d.embudo.elegibles), "viajes con los que diseñamos"], [num(d.embudo.brutos), "registros en los datos"]]} />
         </div>
-        <Escena><Embudo e={d.embudo} /></Escena>
+        <Escena><Limpieza e={d.embudo} /></Escena>
       </div>
     ),
   },

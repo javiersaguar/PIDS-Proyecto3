@@ -306,6 +306,12 @@ button.demo-programa-ir:hover time svg, button.demo-programa-ir:focus-visible ti
 .con-halo { paint-order: stroke; stroke: var(--papel); stroke-width: 10px; stroke-linejoin: round; }
 .valor-escena { font-size: 38px; fill: var(--tinta); font-weight: 400; font-family: var(--titulos); font-variant-numeric: tabular-nums lining-nums; }
 .valor-escena.acento { fill: var(--azul); font-weight: 500; }
+/* Limpieza de los datos: cifras tabulares para que la cifra no baile mientras baja. */
+.limpieza-cifra { font-family: var(--titulos); font-size: 184px; font-weight: 400; letter-spacing: -.02em; font-variant-numeric: tabular-nums lining-nums; font-variation-settings: "opsz" 144; }
+.limpieza-rotulo { font-family: var(--fuente); font-size: 22px; font-weight: 600; letter-spacing: .14em; text-transform: uppercase; fill: var(--tenue); }
+.limpieza-rotulo.limpio { fill: var(--azul); }
+.limpieza-regla { font-family: var(--fuente); font-size: 24px; fill: var(--tinta); }
+.limpieza-menos { font-family: var(--titulos); font-size: 32px; fill: var(--azul); font-variant-numeric: tabular-nums lining-nums; }
 .leyenda { display: flex; gap: 28px; font-size: 20px; color: var(--tenue); margin-top: 12px; flex-wrap: wrap; }
 .leyenda.grande { font-size: 24px; margin-top: 24px; }
 .leyenda strong { color: var(--tinta); font-weight: 600; }

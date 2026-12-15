@@ -134,64 +134,6 @@ export function DemandaRecarga({ r }: { r: Datos["recarga"] }) {
   );
 }
 
-// Embudo de la limpieza: barras horizontales con lo que queda tras cada regla.
-export function Embudo({ e }: { e: Datos["embudo"] }) {
-  const estatico = useEstatico();
-  // Cada regla, dicha como se entiende al oírla.
-  const claro: Record<string, string> = {
-    "Duración > 7200 s": "Más de 2 horas",
-    "Velocidad > 25 km/h": "Más de 25 km/h",
-    "Duración < 60 s": "Menos de 1 minuto",
-    "Distancia < 100 m": "Menos de 100 m",
-    "Velocidad < 2 km/h": "Menos de 2 km/h",
-  };
-  const filas = [{ texto: "Registros", quedan: e.brutos, excluidos: 0 }, ...e.pasos.map((p) => {
-    const regla = p.descripcion.split(" (")[0];
-    return { texto: claro[regla] ?? regla, quedan: p.quedan, excluidos: p.excluidos };
-  })];
-  const W = 900, fila = 64, izq = 330;
-  const x = escala(0, e.brutos, 0, W - izq - 170);
-  return (
-    <div className="figura">
-      <svg viewBox={`0 0 ${W} ${filas.length * fila}`}>
-        {filas.map((f, i) => {
-          const ultima = i === filas.length - 1;
-          const retardo = 0.3 + 0.12 * i;
-          return (
-            <g key={f.texto} transform={`translate(0 ${i * fila})`}>
-              <motion.text className="rotulo" x={izq - 16} y={34} textAnchor="end" initial={estatico ? false : { opacity: 0, x: -24 }} animate={{ opacity: 1, x: 0 }} transition={{ delay: retardo, duration: 0.6, ease: SUAVE }}>
-                {f.texto}
-              </motion.text>
-              <motion.rect
-                x={izq}
-                y={10}
-                height={40}
-                rx={8}
-                fill={ultima ? "url(#embudo-final)" : "var(--azul)"}
-                fillOpacity={ultima ? 1 : 0.55 + 0.45 * (i / filas.length)}
-                initial={estatico ? false : { width: 0 }}
-                animate={{ width: x(f.quedan) }}
-                transition={{ delay: retardo, type: "spring", stiffness: 60, damping: 16 }}
-                style={ultima ? { filter: "drop-shadow(0 0 14px var(--cian))" } : undefined}
-              />
-              <motion.text className="rotulo-fuerte" x={izq + x(f.quedan) + 14} y={37} initial={estatico ? false : { opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay: retardo + 0.3 }}>
-                <Contador texto={num(f.quedan)} retardo={retardo} duracion={1.2} svg />
-                {f.excluidos > 0 && <tspan className="rotulo"> (−{num(f.excluidos)})</tspan>}
-              </motion.text>
-            </g>
-          );
-        })}
-        <defs>
-          <linearGradient id="embudo-final" x1="0" x2="1">
-            <stop offset="0" stopColor="var(--azul)" />
-            <stop offset="1" stopColor="var(--cian)" />
-          </linearGradient>
-        </defs>
-      </svg>
-    </div>
-  );
-}
-
 const COLOR_RADIO: Record<number, string> = { 200: "var(--gris)", 250: "var(--naranja)", 300: "var(--azul)" };
 
 // Frente de Pareto: estaciones frente a viajes cubiertos, una línea por radio.
