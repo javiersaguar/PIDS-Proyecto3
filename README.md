@@ -187,10 +187,12 @@ El script lee una instantánea de `HEAD` y genera
 | `G05-P3.pdf` | Documento de enlaces |
 | `G05-P3_memoria.pdf` | Memoria |
 | `G05-P3_presentacion.html` | Presentación, que se abre con doble clic y sin conexión |
+| `G05-P3_code/` | Código, notebooks, documentación y fuentes de la memoria, la web y la presentación |
 
-El código, los resultados y las instrucciones se consultan en el repositorio. Con ellos y con
-las entradas locales el ZIP pasaría de los 20 MB por fichero que admite Moodle, y el script
-avisa si se supera ese límite. La copia de la presentación no lleva el vídeo de la demo
+La carpeta de código no lleva las entradas locales, las tablas, las figuras ni los datos de la
+web que generan los notebooks (`resultados/tablas/`, `resultados/figuras/` y `frontend/public/`),
+ni el vídeo de la demo. Todo ello se consulta en el repositorio. Con ello el ZIP pasaría de los
+20 MB por fichero que admite Moodle, y el script avisa si se supera ese límite. La copia de la presentación no lleva el vídeo de la demo
 (31 MB): la lámina de la demo enseña entonces el mapa en vivo o, sin conexión, el plano de la
 red. La presentación publicada sí lo lleva.
 
