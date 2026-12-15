@@ -3001,4 +3001,62 @@ El \href{https://github.com/javiersaguar/PIDS-Proyecto3/blob/main/movilidad/dema
 y los \href{https://github.com/javiersaguar/PIDS-Proyecto3/blob/main/resultados/tablas/movilidad/T155_demanda.csv}{resultados}
 reflejan un mes de invierno. Un uso más intenso podría acelerar el desgaste.
 
+\clearpage
+\subsection{Estacionalidad de los alquileres en Roma}\label{anx:estacionalidad}
+
+La extrapolación del piloto repite la media diaria de febrero de 2021 durante todo el año.
+Para medir cuánto puede cambiar esa estimación, se usan los alquileres mensuales de patinetes
+y bicicletas de Roma Mobilità para los tres años completos de su serie \cite{rsm_noleggi}.
+Cada índice mensual divide los alquileres diarios del mes por los diarios de febrero del mismo año.
+Se usan los días naturales, incluido el 29 de febrero de 2024.
+
+\begin{table}[H]
+  \centering\small\renewcommand{\arraystretch}{0.91}
+  \caption[Estacionalidad de los alquileres en Roma]{Alquileres al día respecto al febrero
+  de cada año. El índice 1,00 corresponde a febrero.}
+  \label{tab:estacionalidad-mes}
+  \begin{tabular}{@{}lrrrr@{}}
+    \toprule
+    & \multicolumn{3}{c}{Patinetes} & Bicicletas \\
+    \cmidrule(lr){2-4}
+    Mes & 2023 & 2024 & 2025 & 2025 \\
+    \midrule
+    \input{generado/tabla_estacionalidad_mensual}
+  \end{tabular}
+\end{table}
+
+\begin{table}[H]
+  \centering\small\renewcommand{\arraystretch}{0.91}
+  \caption[Solicitudes anuales con estacionalidad]{Escenarios para el piloto. Se multiplica la
+  extrapolación de febrero a 365 días por el cociente entre las medias diarias anual y de febrero
+  de los patinetes de Roma.}
+  \label{tab:estacionalidad-anio}
+  \begin{tabular}{@{}lrrrr@{}}
+    \toprule
+    Año de referencia & \makecell[r]{Alquileres/día\\en febrero} &
+    \makecell[r]{Alquileres/día\\en el año} & Factor & \makecell[r]{Solicitudes/año\\en el piloto} \\
+    \midrule
+    \input{generado/tabla_estacionalidad_anual}
+  \end{tabular}
+\end{table}
+
+\textbf{Qué cambia según el día.} En 2025, Bicimad registró más viajes de media los viernes que
+los domingos. En septiembre hubo un 67\pc{} más viajes al día que en febrero \cite{bicimad_diario}.
+Entre semana, las bicicletas de Florencia y Bolonia presentan picos de mañana y tarde. En
+Florencia, el pico matinal de los patinetes es menos acusado y el fin de semana las salidas
+se reparten más a lo largo del día \cite{bernieri2025}. En Washington D.\,C., los festivos
+favorecieron el uso de patinetes y de bicicletas por usuarios ocasionales, mientras que los
+abonados usaron menos la bicicleta \cite{younes2020calendario}.
+
+\textbf{Aplicación al piloto.} Se toman 2024 y 2025 como escenarios principales. El escenario
+alto de 2023 coincide con cambios en operadores, flota y área de servicio en otoño
+\cite{rsm_reordenacion}. Un estudio independiente de Roma también encuentra que el uso de
+patinetes aumenta en los meses cálidos \cite{tuveri2026}. Los recuentos miden alquileres con la oferta de
+cada mes. Sirven para repartir una demanda hipotética, con el perfil horario y semanal del
+piloto como punto de partida. Con el perfil de 2025, en junio se rozarían las 1\,480 solicitudes
+diarias. Incluso el escenario alto queda por debajo de las
+\cifra{eq_solicitudes} solicitudes anuales que exigiría el equilibrio si se conservara
+la tasa de atención inicial. Para valorar los ingresos y el servicio al incorporar esta
+estacionalidad habría que simular el inventario mes a mes, especialmente en los meses de mayor uso.
+
 \end{document}

@@ -12,6 +12,7 @@ from __future__ import annotations
 import ast
 import math
 import re
+from calendar import monthrange
 from decimal import ROUND_HALF_UP, Decimal
 from pathlib import Path
 
@@ -2072,6 +2073,30 @@ def tablas_equilibrio() -> dict[str, str]:
             (("tabla_umbrales", objetivos), ("tabla_demanda_equilibrio", escenarios))}
 
 
+def tablas_estacionalidad() -> dict[str, str]:
+    roma = leer("movilidad/T157_roma_alquileres.csv").set_index("mes")
+    piloto = leer("movilidad/T155_demanda.csv").query("escenario == 'piloto'").iloc[0]
+    medias = pd.DataFrame(index=roma.index)
+    anuales = []
+    for anio in (2023, 2024, 2025):
+        dias = pd.Series({mes: monthrange(anio, mes)[1] for mes in roma.index})
+        for modo in ("patinete", "bicicleta"):
+            clave = f"{modo}_{anio}"
+            medias[clave] = roma[clave] / dias
+        diaria = roma[f"patinete_{anio}"].sum() / dias.sum()
+        febrero = medias.at[2, f"patinete_{anio}"]
+        factor = diaria / febrero
+        anuales.append(" & ".join([str(anio), num(febrero), num(diaria), num(factor, 3),
+                                   num(piloto.solicitudes_anio * factor)]))
+
+    columnas = ["patinete_2023", "patinete_2024", "patinete_2025", "bicicleta_2025"]
+    indices = medias[columnas] / medias.loc[2, columnas]
+    mensuales = [" & ".join([NOMBRES_MES[mes - 1].capitalize(), *(num(v, 2) for v in fila)])
+                 for mes, fila in indices.iterrows()]
+    return {nombre: "\n".join(fila + r" \\" for fila in filas) + FIN_TABLA for nombre, filas in
+            (("tabla_estacionalidad_anual", anuales), ("tabla_estacionalidad_mensual", mensuales))}
+
+
 def main() -> None:
     SALIDA.mkdir(exist_ok=True)
     lineas = ["% Generado por memoria/generar_cifras.py a partir de resultados/tablas. No editar a mano."]
@@ -2088,7 +2113,7 @@ def main() -> None:
     (SALIDA / "tabla_alternativas.tex").write_text(cabecera + tabla_alternativas(), encoding="utf-8", newline="\n")
     for nombre, contenido in (tablas_anexo_solar() | tablas_politicas_carga() | tablas_coste_sistema()
                              | tablas_rentabilidad() | tablas_frecuencia() | tabla_venta() | tabla_horas_baratas()
-                             | tabla_anclajes() | tablas_equilibrio()).items():
+                             | tabla_anclajes() | tablas_equilibrio() | tablas_estacionalidad()).items():
         (SALIDA / f"{nombre}.tex").write_text(cabecera + contenido, encoding="utf-8", newline="\n")
     print(f"Cifras y tablas escritas en {SALIDA}")
 
