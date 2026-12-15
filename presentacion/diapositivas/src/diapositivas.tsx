@@ -443,7 +443,6 @@ export const DIAPOSITIVAS: Diapositiva[] = [
           <Cifras items={[
             [`${num(v(d, "rec_t55_kwp") * 1000)} W`, "un panel solar en la autónoma"],
             [`${c(d, "rec_t55_bat")} kWh`, "de batería"],
-            [`${c(d, "hb_ahorro_pct")} %`, `menos de luz en las horas baratas; pedíamos un ${c(d, "hb_criterio")} %`],
           ]} />
           <Aparece retardo={1.3}>
             <p className="referencias">Precios horarios de 2025 del GME. Fonte: Gestore dei Mercati Energetici S.p.A.</p>
