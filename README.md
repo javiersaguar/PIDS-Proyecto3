@@ -167,22 +167,35 @@ y `?sin-ayuda` en la URL. Guion: [presentacion/guion_demo.md](presentacion/guion
 
 ## Paquete de entrega
 
-Con la memoria compilada y guardada en la misma revisión que el código, ejecutar
-desde una copia Git del proyecto:
+La entrega es este repositorio, con todo su historial. El documento
+[entrega/enlaces.pdf](entrega/enlaces.pdf) reúne los enlaces al repositorio, la memoria, la
+presentación y la web, y va como `G05-P3.pdf` en el ZIP. Se compila desde `entrega/` con
+`latexmk -pdf -auxdir=build enlaces.tex`.
+
+Con la memoria, la presentación y el documento de enlaces compilados y guardados en la misma
+revisión que el código, ejecutar desde una copia Git del proyecto:
 
 ```powershell
 .venv\Scripts\python empaquetar.py
 ```
 
 El script lee una instantánea de `HEAD` y genera
-`build/entrega/G05-P3.zip` con `G05-P3.pdf` y `G05-P3_code/` en la raíz.
-El número de grupo se lee de la configuración archivada. El ZIP incluye el código,
+`build/entrega/G05-P3.zip`. En la raíz lleva
+
+| Fichero | Contenido |
+|---|---|
+| `G05-P3.pdf` | Documento de enlaces |
+| `G05-P3_memoria.pdf` | Memoria |
+| `G05-P3_presentacion.html` | Presentación, que se abre con doble clic y sin conexión |
+| `G05-P3_code/` | Copia completa de la revisión |
+
+El número de grupo se lee de la configuración archivada. La carpeta `G05-P3_code/` incluye el código,
 las instrucciones y los resultados de esa revisión. Añade las entradas locales
 tras validar sus huellas contra el manifiesto de esa revisión.
 `--destino <directorio>` permite guardar el ZIP en otra carpeta.
 
 Ejecutar el comando sobre la revisión final cuando estén incorporados la memoria
-y los resultados de recarga. El PDF de la revisión se copia tal como está.
+y los resultados de recarga. Los PDF y la presentación de la revisión se copian tal como están.
 
 Al repetir T26–T27, los límites de tiempo del optimizador pueden cambiar las
 cotas y algunos emplazamientos de las redes alternativas. Para cotejar las
@@ -206,3 +219,4 @@ revisión que produjo la memoria.
 | `memoria/` | Memoria y conclusiones (10 %) |
 | `presentacion/` | Presentación final |
 | `docs/` | Documentación de trabajo |
+| `entrega/` | Documento de enlaces de la entrega (`G05-P3.pdf` del ZIP) |

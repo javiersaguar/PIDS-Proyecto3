@@ -67,6 +67,7 @@ las tablas de cada fase para enseñar el avance en la [página de inicio](https:
 | Estacionalidad de los alquileres de micromovilidad | T157 | Javier |
 | Presentación sin la lámina de la cuenta del sol | T158 | Javier |
 | Limpieza de los datos animada en la lámina II | T159 | Javier |
+| Entrega con el repositorio y documento de enlaces | T160 | Javier |
 
 ## Fase 0. Datos: puesta en marcha, limpieza y exploración (hasta el 23/11)
 
@@ -302,3 +303,4 @@ estrategias de carga y flotas menores, y la interfaz del mapa se rehace.
 | T157 | Contrastar la extrapolación de febrero con alquileres mensuales de Roma y perfiles diarios de servicios comparables | E | Javier | hecha | [Recuentos](../resultados/tablas/movilidad/T157_roma_alquileres.csv) · [Memoria](../memoria/G05-P3.pdf) · Los perfiles de 2024 y 2025 elevan el escenario a 395 000–412 000 solicitudes al año |
 | T158 | Quitar la lámina de la cuenta del sol y llevar su cuenta a las respuestas de la estación solar | E | Javier | hecha | [Presentación](../presentacion/presentacion.html) · [Guion](../presentacion/guion.md) · Quedan 14 láminas en 9 min 35 s, con 25 s de margen. Las cifras finales pasan a la XI y la demo a la XIII. Los 554 € al año de vender el sol en las 26 estaciones con paneles se dicen si preguntan en la X |
 | T159 | Cambiar el gráfico de barras de la limpieza por una escena en bucle: la cifra de registros sale sucia, cinco útiles (plumero, pulverizador, escoba, cepillo y rasqueta) quitan cada uno lo que excluye su regla y queda la cifra de viajes limpios | E | Javier | hecha | [Presentación](../presentacion/presentacion.html) · [Escena](../presentacion/diapositivas/src/limpieza.tsx) · De 25 186 registros a 23 370 viajes. Cada vuelta dura unos 15 s y se repite mientras la lámina está en pantalla. Sin desglose por regla: en impresión se ve la cifra limpia con sus destellos |
+| T160 | Entregar el repositorio con su historial: un documento de enlaces como `G05-P3.pdf` y, en la raíz del ZIP, también la memoria y la presentación | E | Javier | hecha | [Enlaces](../entrega/enlaces.pdf) · [Script](../empaquetar.py) · [Instrucciones](../README.md#paquete-de-entrega) · El documento enlaza el repositorio, los commits, las ramas, las PR, las tareas, la memoria, la presentación, la web de cada fase y el mapa 3D. El ZIP lleva además `G05-P3_memoria.pdf`, `G05-P3_presentacion.html` y la copia completa del código |

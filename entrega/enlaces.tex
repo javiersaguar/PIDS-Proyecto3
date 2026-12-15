@@ -1,0 +1,107 @@
+% Documento de entrega: reúne los enlaces al repositorio, la memoria, la presentación y la web.
+% Se compila desde entrega/ con  latexmk -pdf -auxdir=build enlaces.tex  y deja enlaces.pdf,
+% que empaquetar.py copia como G05-P3.pdf en la raíz del ZIP.
+\documentclass[11pt,a4paper]{article}
+\usepackage[T1]{fontenc}
+\usepackage[sfdefault,lining]{carlito}
+\usepackage[spanish,es-noshorthands,es-nodecimaldot]{babel}
+\usepackage[a4paper,margin=18mm]{geometry}
+\usepackage{booktabs,tabularx,array,enumitem}
+\AtBeginEnvironment{tabularx}{\small}
+\usepackage[table]{xcolor}
+\usepackage[hidelinks]{hyperref}
+% Las direcciones largas solo se parten tras una barra
+\def\UrlBreaks{\do\/}
+
+\definecolor{acento}{HTML}{B13E28}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{3pt}
+\renewcommand{\arraystretch}{1.15}
+\pagestyle{empty}
+\newcolumntype{Y}{>{\raggedright\arraybackslash}X}
+\newcommand{\bloque}[1]{\par\vspace{6pt}{\large\bfseries\color{acento}#1}\par\vspace{2pt}}
+\urlstyle{same}
+% Una fila de enlace: nombre en negrita, qué contiene y la dirección sin «https://»
+\newcommand{\fila}[3]{\textbf{#1} & #2 & {\footnotesize\href{https://#3}{\nolinkurl{#3}}} \\}
+
+\begin{document}
+
+\begin{center}
+  {\large UNIVERSIDAD POLITÉCNICA DE MADRID\par}
+  {Escuela Técnica Superior de Ingenieros de Telecomunicación\par}
+  \vspace{4pt}
+  {Proyectos en Ingeniería de Datos y Sistemas (PIDS) · Proyecto 3 · Curso 2026/2027\par}
+  \vspace{14pt}
+  {\LARGE\bfseries Red de estaciones de recarga para patinetes\\[2pt] eléctricos compartidos en Roma\par}
+  \vspace{6pt}
+  {\large Entrega del proyecto · enlaces\par}
+  \vspace{6pt}
+  {Grupo G05 · Alejandro Cuevas y Javier Saguar\par}
+\end{center}
+
+\vspace{6pt}
+\textbf{La entrega es el repositorio de GitHub.} Contiene todo el trabajo con su historial completo, las ramas de cada
+miembro, las pull requests con las que se integró en \texttt{main} y la lista de tareas con su responsable y su commit. Este
+documento reúne los enlaces. El ZIP añade la memoria, la presentación y una copia del código de la revisión entregada, por si
+no se pudiera acceder a GitHub.
+
+\bloque{Repositorio}
+\begin{tabularx}{\textwidth}{@{}>{\raggedright\arraybackslash}p{3.3cm}Y>{\raggedright\arraybackslash}p{8.6cm}@{}}
+\toprule
+\fila{Repositorio}{Código, notebooks, resultados y documentos}{github.com/javiersaguar/PIDS-Proyecto3}
+\fila{Historial de commits}{Todo el trabajo, commit a commit}{github.com/javiersaguar/PIDS-Proyecto3/commits/main}
+\fila{Ramas}{\texttt{main} y una por miembro}{github.com/javiersaguar/PIDS-Proyecto3/branches}
+\fila{Pull requests}{Integración en \texttt{main} revisada}{github.com/javiersaguar/PIDS-Proyecto3/pulls?q=is\%3Apr}
+\fila{Lista de tareas}{Cada tarea con su responsable, estado y commit}{github.com/javiersaguar/PIDS-Proyecto3/blob/main/docs/TAREAS.md}
+\fila{Instrucciones}{Instalación y reproducción de los resultados}{github.com/javiersaguar/PIDS-Proyecto3\#readme}
+\bottomrule
+\end{tabularx}
+
+\bloque{Memoria y presentación}
+\begin{tabularx}{\textwidth}{@{}>{\raggedright\arraybackslash}p{3.3cm}Y>{\raggedright\arraybackslash}p{8.6cm}@{}}
+\toprule
+\fila{Memoria (PDF)}{También en el ZIP}{github.com/javiersaguar/PIDS-Proyecto3/blob/main/memoria/G05-P3.pdf}
+\fila{Fuente de la memoria}{LaTeX, con las cifras sacadas de las tablas}{github.com/javiersaguar/PIDS-Proyecto3/tree/main/memoria}
+\fila{Presentación}{También en el ZIP. Se abre sin conexión y se avanza con las flechas}{javiersaguar.github.io/PIDS-Proyecto3/presentacion/}
+\fila{Guion de la exposición}{Reparto, tiempos y respuestas preparadas}{github.com/javiersaguar/PIDS-Proyecto3/blob/main/presentacion/guion.md}
+\bottomrule
+\end{tabularx}
+
+\bloque{Web interactiva}
+\begin{tabularx}{\textwidth}{@{}>{\raggedright\arraybackslash}p{3.3cm}Y>{\raggedright\arraybackslash}p{8.6cm}@{}}
+\toprule
+\fila{Web de resultados}{Gráficas interactivas de cada fase con sus conclusiones}{javiersaguar.github.io/PIDS-Proyecto3/}
+\fila{Mapa 3D}{El sistema contado en seis capítulos. Necesita WebGL}{javiersaguar.github.io/PIDS-Proyecto3/\#/mapa}
+\fila{Estaciones de la red}{Un día de febrero en 2D, con la ficha de cada estación y viaje}{javiersaguar.github.io/PIDS-Proyecto3/\#/estaciones}
+\fila{Comparación}{Redes con distintos criterios de acceso}{javiersaguar.github.io/PIDS-Proyecto3/\#/comparacion}
+\fila{Fase 0}{Datos, limpieza y exploración}{javiersaguar.github.io/PIDS-Proyecto3/\#/fase0}
+\fila{Fase 1}{Movilidad y flota (60\%)}{javiersaguar.github.io/PIDS-Proyecto3/\#/fase1}
+\fila{Fase 2}{Consumo de la flota (10\%)}{javiersaguar.github.io/PIDS-Proyecto3/\#/fase2}
+\fila{Fase 3}{Estación de recarga (20\%)}{javiersaguar.github.io/PIDS-Proyecto3/\#/fase3}
+\fila{Fase 4}{Conclusiones (10\%)}{javiersaguar.github.io/PIDS-Proyecto3/\#/fase4}
+\bottomrule
+\end{tabularx}
+
+\bloque{Código de cada fase}
+\begin{tabularx}{\textwidth}{@{}>{\raggedright\arraybackslash}p{3.3cm}Y>{\raggedright\arraybackslash}p{8.6cm}@{}}
+\toprule
+\fila{\texttt{exploracion/}}{Fase 0. Limpieza y exploración}{github.com/javiersaguar/PIDS-Proyecto3/tree/main/exploracion}
+\fila{\texttt{movilidad/}}{Fase 1. Matrices, estaciones y flota}{github.com/javiersaguar/PIDS-Proyecto3/tree/main/movilidad}
+\fila{\texttt{consumo/}}{Fase 2. Consumo de la flota}{github.com/javiersaguar/PIDS-Proyecto3/tree/main/consumo}
+\fila{\texttt{estacion\_recarga/}}{Fase 3. Paneles y baterías}{github.com/javiersaguar/PIDS-Proyecto3/tree/main/estacion_recarga}
+\fila{\texttt{comun/}}{Código compartido}{github.com/javiersaguar/PIDS-Proyecto3/tree/main/comun}
+\fila{\texttt{resultados/}}{Tablas y figuras generadas}{github.com/javiersaguar/PIDS-Proyecto3/tree/main/resultados}
+\fila{\texttt{frontend/}}{Código de la web y del mapa 3D}{github.com/javiersaguar/PIDS-Proyecto3/tree/main/frontend}
+\fila{\texttt{presentacion/}}{Presentación y su código fuente}{github.com/javiersaguar/PIDS-Proyecto3/tree/main/presentacion}
+\bottomrule
+\end{tabularx}
+
+\bloque{Contenido del ZIP}
+\begin{tabularx}{\textwidth}{@{}p{5.2cm}Y@{}}
+\texttt{G05-P3.pdf} & Este documento \\
+\texttt{G05-P3\_memoria.pdf} & Memoria del proyecto \\
+\texttt{G05-P3\_presentacion.html} & Presentación en un único fichero, sin conexión \\
+\texttt{G05-P3\_code/} & Copia del repositorio en la revisión entregada, con las entradas locales que validan sus huellas \\
+\end{tabularx}
+
+\end{document}

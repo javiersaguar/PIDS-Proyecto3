@@ -1,4 +1,9 @@
-"""Prepara el ZIP de entrega a partir de una revisión confirmada del repositorio."""
+"""Prepara el ZIP de entrega a partir de una revisión confirmada del repositorio.
+
+En la raíz del ZIP van el documento de enlaces (la entrega es el repositorio de GitHub), la
+memoria y la presentación, para que se puedan abrir sin conexión. Debajo, una copia completa de
+la revisión con las entradas locales.
+"""
 
 import argparse
 import re
@@ -15,6 +20,12 @@ import yaml
 RAIZ = Path(__file__).resolve().parent
 EXCLUIDOS = {".github", ".gitignore", ".gitattributes"}
 MANIFIESTO = "datos/entradas.sha256"
+# Ficheros de la revisión que se copian también en la raíz: (origen, sufijo tras G<grupo>-P3)
+RAIZ_ZIP = (
+    ("entrega/enlaces.pdf", ".pdf"),
+    ("memoria/{base}.pdf", "_memoria.pdf"),
+    ("presentacion/presentacion.html", "_presentacion.html"),
+)
 
 
 def copiar(origen, destino, miembro, nombre):
@@ -53,7 +64,8 @@ def empaquetar(destino):
             if not re.fullmatch(r"[0-9]{2}", grupo):
                 raise ValueError("El número de grupo debe tener dos dígitos.")
             base = f"G{grupo}-P3"
-            pdf = fuente.getinfo(f"memoria/{base}.pdf")
+            sueltos = [(fuente.getinfo(origen.format(base=base)), base + sufijo) for origen, sufijo in RAIZ_ZIP]
+            fecha = sueltos[0][0].date_time
             prefijo = f"{base}_code/"
             destino.mkdir(parents=True, exist_ok=True)
             salida = destino / f"{base}.zip"
@@ -61,13 +73,14 @@ def empaquetar(destino):
                 temporal = Path(f.name)
             try:
                 with ZipFile(temporal, "w") as archivo:
-                    copiar(fuente, archivo, pdf, f"{base}.pdf")
+                    for miembro, nombre in sueltos:
+                        copiar(fuente, archivo, miembro, nombre)
                     for miembro in fuente.infolist():
                         nombre = miembro.filename
-                        if miembro.is_dir() or nombre == pdf.filename or nombre.split("/")[0] in EXCLUIDOS:
+                        if miembro.is_dir() or nombre.split("/")[0] in EXCLUIDOS:
                             continue
                         copiar(fuente, archivo, miembro, prefijo + nombre)
-                    incluir_entradas(fuente, archivo, prefijo, pdf.date_time)
+                    incluir_entradas(fuente, archivo, prefijo, fecha)
                 with ZipFile(temporal) as archivo:
                     defectuoso = archivo.testzip()
                     if defectuoso:
