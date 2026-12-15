@@ -6,7 +6,7 @@
 \usepackage[sfdefault,lining]{carlito}
 \usepackage[spanish,es-noshorthands,es-nodecimaldot]{babel}
 \usepackage[a4paper,margin=18mm]{geometry}
-\usepackage{booktabs,tabularx,array,enumitem}
+\usepackage{booktabs,tabularx,array,enumitem,needspace}
 \AtBeginEnvironment{tabularx}{\small}
 \usepackage[table]{xcolor}
 \usepackage[hidelinks]{hyperref}
@@ -19,7 +19,7 @@
 \renewcommand{\arraystretch}{1.15}
 \pagestyle{empty}
 \newcolumntype{Y}{>{\raggedright\arraybackslash}X}
-\newcommand{\bloque}[1]{\par\vspace{6pt}{\large\bfseries\color{acento}#1}\par\vspace{2pt}}
+\newcommand{\bloque}[1]{\par\needspace{8\baselineskip}\vspace{6pt}{\large\bfseries\color{acento}#1}\par\vspace{2pt}}
 \urlstyle{same}
 % Una fila de enlace: nombre en negrita, qué contiene y la dirección sin «https://»
 \newcommand{\fila}[3]{\textbf{#1} & #2 & {\footnotesize\href{https://#3}{\nolinkurl{#3}}} \\}
@@ -42,8 +42,8 @@
 \vspace{6pt}
 \textbf{La entrega es el repositorio de GitHub.} Contiene todo el trabajo con su historial completo, las ramas de cada
 miembro, las pull requests con las que se integró en \texttt{main} y la lista de tareas con su responsable y su commit. Este
-documento reúne los enlaces. El ZIP añade la memoria, la presentación y una copia del código de la revisión entregada, por si
-no se pudiera acceder a GitHub.
+documento reúne los enlaces. El ZIP añade la memoria y la presentación, por si no se pudiera acceder a GitHub. El código, los
+resultados y las instrucciones para reproducirlos están en el repositorio.
 
 \bloque{Repositorio}
 \begin{tabularx}{\textwidth}{@{}>{\raggedright\arraybackslash}p{3.3cm}Y>{\raggedright\arraybackslash}p{8.6cm}@{}}
@@ -62,7 +62,8 @@ no se pudiera acceder a GitHub.
 \toprule
 \fila{Memoria (PDF)}{También en el ZIP}{github.com/javiersaguar/PIDS-Proyecto3/blob/main/memoria/G05-P3.pdf}
 \fila{Fuente de la memoria}{LaTeX, con las cifras sacadas de las tablas}{github.com/javiersaguar/PIDS-Proyecto3/tree/main/memoria}
-\fila{Presentación}{También en el ZIP. Se abre sin conexión y se avanza con las flechas}{javiersaguar.github.io/PIDS-Proyecto3/presentacion/}
+\fila{Presentación}{También en el ZIP, que se abre sin conexión. Se avanza con las flechas}{javiersaguar.github.io/PIDS-Proyecto3/presentacion/}
+\fila{Vídeo de la demo}{Recorrido por el mapa 3D (1:18). Solo en la presentación publicada}{javiersaguar.github.io/PIDS-Proyecto3/presentacion/demo.mp4}
 \fila{Guion de la exposición}{Reparto, tiempos y respuestas preparadas}{github.com/javiersaguar/PIDS-Proyecto3/blob/main/presentacion/guion.md}
 \bottomrule
 \end{tabularx}
@@ -100,8 +101,8 @@ no se pudiera acceder a GitHub.
 \begin{tabularx}{\textwidth}{@{}p{5.2cm}Y@{}}
 \texttt{G05-P3.pdf} & Este documento \\
 \texttt{G05-P3\_memoria.pdf} & Memoria del proyecto \\
-\texttt{G05-P3\_presentacion.html} & Presentación en un único fichero, sin conexión \\
-\texttt{G05-P3\_code/} & Copia del repositorio en la revisión entregada, con las entradas locales que validan sus huellas \\
+\texttt{G05-P3\_presentacion.html} & Presentación en un único fichero. Sin el vídeo de la demo, que pasa de los 20 MB de Moodle,
+la lámina de la demo enseña el mapa en vivo o, sin conexión, el plano de la red \\
 \end{tabularx}
 
 \end{document}

@@ -16,10 +16,10 @@ de abajo.
 
 1. Copia el CSV original de la asignatura a `datos/brutos/rome_u_journeys.csv`.
 2. Recupera los ficheros de `datos/externos/` que enumera
-   [entradas.sha256](entradas.sha256) desde una copia de trabajo del equipo o
-   desde la carpeta de código de un ZIP de entrega. Conserva sus rutas.
-3. Al generar el ZIP, el script comprueba esas huellas e indica si falta algún
-   fichero.
+   [entradas.sha256](entradas.sha256) desde una copia de trabajo del equipo.
+   Conserva sus rutas.
+3. Comprueba que cada fichero coincide con su huella SHA-256 del manifiesto (en
+   Linux, `sha256sum -c datos/entradas.sha256`).
 
 Git conserva las guías, los metadatos de las fuentes y el manifiesto de huellas.
 Las entradas y los derivados se guardan en local. Cuando se incorpore una nueva

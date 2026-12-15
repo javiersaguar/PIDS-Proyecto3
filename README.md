@@ -169,29 +169,32 @@ y `?sin-ayuda` en la URL. Guion: [presentacion/guion_demo.md](presentacion/guion
 
 La entrega es este repositorio, con todo su historial. El documento
 [entrega/enlaces.pdf](entrega/enlaces.pdf) reúne los enlaces al repositorio, la memoria, la
-presentación y la web, y va como `G05-P3.pdf` en el ZIP. Se compila desde `entrega/` con
+presentación y la web, y va como `G05-P3.pdf` en el ZIP que se sube a Moodle. Se compila desde `entrega/` con
 `latexmk -pdf -auxdir=build enlaces.tex`.
 
 Con la memoria, la presentación y el documento de enlaces compilados y guardados en la misma
-revisión que el código, ejecutar desde una copia Git del proyecto:
+revisión, ejecutar desde una copia Git del proyecto:
 
 ```powershell
 .venv\Scripts\python empaquetar.py
 ```
 
 El script lee una instantánea de `HEAD` y genera
-`build/entrega/G05-P3.zip`. En la raíz lleva
+`build/entrega/G05-P3.zip` con
 
 | Fichero | Contenido |
 |---|---|
 | `G05-P3.pdf` | Documento de enlaces |
 | `G05-P3_memoria.pdf` | Memoria |
 | `G05-P3_presentacion.html` | Presentación, que se abre con doble clic y sin conexión |
-| `G05-P3_code/` | Copia completa de la revisión |
 
-El número de grupo se lee de la configuración archivada. La carpeta `G05-P3_code/` incluye el código,
-las instrucciones y los resultados de esa revisión. Añade las entradas locales
-tras validar sus huellas contra el manifiesto de esa revisión.
+El código, los resultados y las instrucciones se consultan en el repositorio. Con ellos y con
+las entradas locales el ZIP pasaría de los 20 MB por fichero que admite Moodle, y el script
+avisa si se supera ese límite. La copia de la presentación no lleva el vídeo de la demo
+(31 MB): la lámina de la demo enseña entonces el mapa en vivo o, sin conexión, el plano de la
+red. La presentación publicada sí lo lleva.
+
+El número de grupo se lee de la configuración archivada.
 `--destino <directorio>` permite guardar el ZIP en otra carpeta.
 
 Ejecutar el comando sobre la revisión final cuando estén incorporados la memoria
@@ -199,7 +202,7 @@ y los resultados de recarga. Los PDF y la presentación de la revisión se copia
 
 Al repetir T26–T27, los límites de tiempo del optimizador pueden cambiar las
 cotas y algunos emplazamientos de las redes alternativas. Para cotejar las
-cifras publicadas, el ZIP conserva las tablas y las ubicaciones de la
+cifras publicadas, el repositorio conserva las tablas y las ubicaciones de la
 revisión que produjo la memoria.
 
 ## Estructura
