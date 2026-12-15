@@ -176,8 +176,7 @@ recuperarse y dura 30. Así que todas van a la red eléctrica, salvo la autónom
 Colosseo, 10, que es la candidata con menos sombra. Con un panel de 445 W y una batería de
 4 kWh no necesita la red en todo el año, ni con un 40 % menos de sol: el panel produce a
 mediodía y la batería guarda la energía hasta la tarde. A mediodía sobra sol y la luz se
-abarata, así que lo que sobra se vende a 97,53 €/MWh, por debajo de la media. Y cargar en las
-horas baratas solo ahorra un 5,3 % de luz; pedíamos un 10 %.
+abarata, así que lo que sobra se vende a 97,53 €/MWh, por debajo de la media.
 
 **Si preguntan:** para que los paneles compensaran, la luz tendría que costar 1,06 €/kWh en vez
 de 0,39. Ni vendiendo lo que sobra: al precio mínimo que garantiza el GSE (47,5 €/MWh) no se
