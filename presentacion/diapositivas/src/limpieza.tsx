@@ -1,17 +1,16 @@
 // Limpieza de los datos, en bucle mientras la lámina está en pantalla. Los registros en bruto
 // salen sucios y pasan cinco útiles, uno por regla y en el orden en que se aplican: el plumero,
-// el pulverizador, la escoba, el cepillo y la rasqueta. Cada uno quita su suciedad, la cifra baja
-// lo que excluye su regla y la regla se enciende debajo, hasta quedar los viajes con los que se
-// diseña. Todo sale de un único reloj, así que cada vuelta es idéntica. Sin animación (impresión,
-// miniaturas o «reducir movimiento») se pinta el fotograma del final: la cifra limpia y las cinco
-// reglas con lo que quita cada una.
+// el pulverizador, la escoba, el cepillo y la rasqueta. Cada uno quita su suciedad y la cifra baja
+// lo que excluye su regla, hasta quedar los viajes con los que se diseña. Todo sale de un único
+// reloj, así que cada vuelta es idéntica. Sin animación (impresión, miniaturas o «reducir
+// movimiento») se pinta el fotograma del final: la cifra limpia, con sus destellos.
 import { useState } from "react";
 import { useAnimationFrame } from "motion/react";
 import { azar, useEstatico } from "./animacion";
 import type { Datos } from "./tipos";
 import { num } from "./tipos";
 
-const W = 860, H = 700;
+const W = 860, H = 330;
 const CX = 430, BASE = 250, SUELO = 306;
 
 // Reloj de una vuelta, en segundos.
@@ -58,17 +57,8 @@ const BORRONES = Array.from({ length: 9 }, (_, i) => ({
 const BURBUJAS = [[-14, -10, 7], [10, -18, 5], [16, 6, 8]];
 const GOTAS = Array.from({ length: 7 }, (_, i) => ({ x: 196 + i * 78 + 20 * (azar(i + 139) - 0.5), y: 130 + 44 * azar(i + 151), largo: 24 + 30 * azar(i + 163) }));
 const GOTITAS = Array.from({ length: 12 }, (_, j) => ({ a: (j / 11 - 0.5) * 0.8, d: 6 + 18 * azar(j + 200) }));
-const DESTELLOS = [[150, 108, 18], [716, 98, 22], [772, 222, 14], [108, 236, 13], [440, 72, 15], [618, 292, 12]];
+const DESTELLOS = [[150, 108, 18], [716, 98, 22], [772, 222, 14], [108, 236, 13], [528, 94, 13], [618, 292, 12]];
 const ESTRELLA = "M0 -1 Q.12 -.12 1 0 Q.12 .12 0 1 Q-.12 .12 -1 0 Q-.12 -.12 0 -1 Z";
-
-// Cada regla, dicha como se entiende al oírla.
-const CLARO: Record<string, string> = {
-  "Duración > 7200 s": "Más de 2 horas",
-  "Velocidad > 25 km/h": "Más de 25 km/h",
-  "Duración < 60 s": "Menos de 1 minuto",
-  "Distancia < 100 m": "Menos de 100 m",
-  "Velocidad < 2 km/h": "Menos de 2 km/h",
-};
 
 // La cifra pasa del gris de lo sucio al rojo a medida que se limpia.
 const GRIS = "#8c7d70", ROJO = "#b13e28";
@@ -162,15 +152,6 @@ function Miles({ texto }: { texto: string }) {
   return resto === undefined ? <>{texto}</> : <>{miles}<tspan dx={20}>{"\u202f" + resto}</tspan></>;
 }
 
-// Los mismos útiles en pequeño, centrados, para la lista de reglas.
-const ICONOS = [
-  { dibujo: <Plumero />, ajuste: "scale(.19) translate(3 -31)" },
-  { dibujo: <Pulverizador aprieta={0} />, ajuste: "scale(.23) translate(47 -64)" },
-  { dibujo: <Escoba />, ajuste: "scale(.17) translate(3 120) rotate(25)" },
-  { dibujo: <Cepillo />, ajuste: "scale(.3) translate(0 45)" },
-  { dibujo: <Rasqueta />, ajuste: "scale(.19) translate(0 72) rotate(71)" },
-];
-
 export function Limpieza({ e }: { e: Datos["embudo"] }) {
   const estatico = useEstatico();
   const [t, setT] = useState(estatico ? T_FINAL : 0);
@@ -178,11 +159,6 @@ export function Limpieza({ e }: { e: Datos["embudo"] }) {
     if (estatico) return;
     const s = ms / 1000 - ARRANQUE;
     setT(s <= 0 ? 0 : s % CICLO);
-  });
-
-  const reglas = e.pasos.map((p) => {
-    const regla = p.descripcion.split(" (")[0];
-    return { texto: CLARO[regla] ?? regla, menos: p.excluidos };
   });
 
   // La cifra baja con cada pasada y, en el reinicio, se funde y vuelve a salir en bruto.
@@ -346,26 +322,6 @@ export function Limpieza({ e }: { e: Datos["embudo"] }) {
         const op = t < RESET ? (u > 0 ? 1 : 0) : 1 - tramo(t, RESET, 0.4);
         const s = r * salida(u) * (1 + 0.3 * Math.sin(Math.PI * u)) * (1 + 0.12 * Math.sin(t * 5 + k));
         return <path key={`d${k}`} d={ESTRELLA} fill="var(--sol)" opacity={op} transform={`translate(${x} ${y}) rotate(${45 * salida(u)}) scale(${Math.max(s, 0.01)})`} />;
-      })}
-
-      {/* Las cinco reglas: se encienden con su útil y dicen cuántos registros quitan. */}
-      {reglas.map((r, k) => {
-        const enciende = t < RESET ? tramo(t, INICIO[k] - 0.15, 0.3) : 1 - tramo(t, RESET, VUELTA / 2);
-        const activa = t < RESET ? presente(tramo(t, INICIO[k] - 0.15, DURA[k] + 0.3), 0.15) : 0;
-        const cuenta = t < RESET ? tramo(t, INICIO[k] + 0.45 * DURA[k], 0.3) : enciende;
-        return (
-          <g key={r.texto} transform={`translate(0 ${384 + k * 62})`}>
-            <rect x={0} y={0} width={W} height={52} rx={12} fill="var(--azul)" opacity={0.1 * activa} />
-            <g opacity={0.3 + 0.7 * enciende}>
-              <circle cx={36} cy={26} r={23} fill="var(--niebla)" />
-              <g transform={`translate(36 26) ${ICONOS[k].ajuste}`}>{ICONOS[k].dibujo}</g>
-              <text x={78} y={35} className="limpieza-regla">{r.texto}</text>
-            </g>
-            <text x={W - 10} y={37} textAnchor="end" className="limpieza-menos" opacity={cuenta} transform={`translate(${12 * (1 - cuenta)} 0)`}>
-              −{num(r.menos)}
-            </text>
-          </g>
-        );
       })}
     </svg>
   );
