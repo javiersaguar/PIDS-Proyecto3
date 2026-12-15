@@ -1,15 +1,10 @@
 # Memoria y conclusiones
 
-## Qué hay que hacer
+## Qué contiene
 
-- Redactar una memoria breve sobre los datos, los métodos, los resultados de movilidad, consumo y recarga, y las conclusiones (10 %).
-- Justificar las decisiones de diseño con cifras y explicar los supuestos y limitaciones, como la ausencia de trayectorias y el alcance de un solo mes de observación.
-- Citar el código en el texto y en la bibliografía. Verificar que las tablas y las [figuras](../resultados/figuras/README.md) coinciden con una ejecución en limpio.
-
-## Qué debe incluir
-
-- Los archivos fuente de la memoria, según el plan en LaTeX, y el PDF final `G05-P3.pdf` (somos el grupo 5; el enunciado lo llama `GZZ-P3.pdf`).
-- Las referencias a los datos, los métodos y los programas utilizados. El comprimido de entrega reúne la memoria y la carpeta `G05-P3_code/` con los programas reproducibles, según el [enunciado](../docs/enunciado.md#entregable).
+- La memoria en LaTeX y el PDF final `G05-P3.pdf` (somos el grupo 5; el enunciado lo llama `GZZ-P3.pdf`). Trata los datos, los métodos, los resultados de movilidad, consumo y recarga y las conclusiones (10 %).
+- Las decisiones de diseño justificadas con cifras, y los supuestos y limitaciones, como la ausencia de trayectorias y el alcance de un solo mes de observación.
+- Las referencias a los datos, los métodos y los programas utilizados. Las tablas y las [figuras](../resultados/figuras/README.md) salen de una ejecución en limpio del código. El comprimido de entrega reúne la memoria y la carpeta `G05-P3_code/` con los programas reproducibles.
 
 ## Cómo se compila
 
@@ -49,8 +44,7 @@ El PDF usa papel A4, Carlito 11, interlineado 1,15 y márgenes de 15 mm. La altu
 de las figuras grandes se limita conservando su proporción. En el anexo, las
 gráficas de salidas por hora y pausas entre viajes comparten una fila.
 
-Estructura, la de la plantilla de la asignatura con los apartados del cuerpo que pide el
-[plan](../docs/PLAN.md#9-memoria-y-entrega):
+Estructura, la de la plantilla de la asignatura:
 
 - Portada, índice general, índice de figuras e índice de tablas en páginas
   independientes.
@@ -73,8 +67,7 @@ o por escenario.
 
 ## Material de la fase 0 para la memoria
 
-Propuesta de figuras y tablas de la exploración que entran en la memoria. Como dice el
-[plan](../docs/PLAN.md#exploración-orientada-a-decisiones), solo entran las que justifican
+Figuras y tablas de la exploración que entran en la memoria. Solo entran las que justifican
 una decisión; el resto se queda en los notebooks y en la
 [web de resultados](https://javiersaguar.github.io/PIDS-Proyecto3/). Las rutas son relativas
 a `resultados/` y las cifras están en [conclusiones_eda.md](../docs/conclusiones_eda.md).

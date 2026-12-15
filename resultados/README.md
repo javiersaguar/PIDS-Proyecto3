@@ -1,13 +1,9 @@
 # Resultados
 
-## Qué hay que hacer
+Tablas y figuras generadas por el código de análisis, con las cifras que cita la memoria. Cada salida indica el periodo, las unidades y el escenario calculado, y su nombre permite localizar el resultado citado. Los datos intermedios reutilizables están en [datos/procesados/](../datos/procesados/README.md) y el código, en el módulo de cada fase.
 
-- Generar las tablas y figuras desde el código de análisis y comprobar que coinciden con las cifras de la memoria.
-- Identificar en cada salida el periodo, las unidades y el escenario que se ha calculado. Mantener nombres que permitan localizar el resultado citado en la memoria.
-- Mantener los datos intermedios reutilizables en [datos/procesados/](../datos/procesados/README.md) y el código en su módulo correspondiente.
+## Qué contiene
 
-## Qué debe incluir
-
-- Tablas finales de limpieza, matrices origen–destino, comparación de redes, dimensionado de flota e indicadores de uso.
+- Tablas de limpieza, matrices origen–destino, comparación de redes, dimensionado de flota e indicadores de uso.
 - Resúmenes de consumo por patinete, estación y flota, perfiles de demanda y comparación de los diseños fotovoltaicos y de almacenamiento.
 - [figuras/](figuras/README.md), con los mapas y gráficas generados para la memoria y la presentación.

@@ -23,8 +23,7 @@ que falta se dice de palabra. Lo que se ha quitado para llegar a 10 minutos (el 
 transporte público, los resultados de consumo, la fotovoltaica de toda la red y las cifras de
 las estaciones) sigue en las láminas que lo absorben y en las respuestas preparadas.
 
-Más preguntas en [preguntas_defensa.md](preguntas_defensa.md). La demo tiene su
-[propio guion](guion_demo.md).
+La demo tiene su [propio guion](guion_demo.md).
 
 ## Lo que nos diferencia (decirlo aunque no pregunten)
 
@@ -133,8 +132,7 @@ llevan hasta 100 patinetes de las estaciones llenas a las vacías, el 95,6 % de 
 estación cerca encuentra patinete y hueco. Sin moverlos, el 83,2 %.
 
 **Si preguntan:** del total de viajes, contando los que no tienen estación cerca, se sirve el
-80,7 %. ¿Hace falta mover patinetes cada noche? Sí: una vez por semana se baja al 86,8 % (ver
-preguntas_defensa.md, «Flota y operación»).
+80,7 %. ¿Hace falta mover patinetes cada noche? Sí: una vez por semana se baja al 86,8 %.
 
 #### VII. Movilidad en cifras (Alejandro, 10 s) <!-- movilidad-cifras -->
 
@@ -180,7 +178,7 @@ abarata, así que lo que sobra se vende a 97,53 €/MWh, por debajo de la media.
 
 **Si preguntan:** para que los paneles compensaran, la luz tendría que costar 1,06 €/kWh en vez
 de 0,39. Ni vendiendo lo que sobra: al precio mínimo que garantiza el GSE (47,5 €/MWh) no se
-paga ninguno (ver preguntas_defensa.md, «Estación de recarga»). La autónoma cuesta 466 € al año,
+paga ninguno. La autónoma cuesta 466 € al año,
 frente a 39 € de luz si fuera a la red. De los 4 kWh de batería se usan 3,6; diciembre es el mes
 que más pide. La estación tiene 13 anclajes, 5 649 € de inversión y evita 25,9 kg de CO₂ al año.
 

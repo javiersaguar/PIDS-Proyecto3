@@ -13,7 +13,7 @@ import yaml
 
 
 RAIZ = Path(__file__).resolve().parent
-EXCLUIDOS = {".github", ".gitignore", ".gitattributes", "AGENTS.md", "CLAUDE.md"}
+EXCLUIDOS = {".github", ".gitignore", ".gitattributes"}
 MANIFIESTO = "datos/entradas.sha256"
 
 

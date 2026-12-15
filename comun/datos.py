@@ -30,7 +30,7 @@ def _parquet_al_dia() -> bool:
 
 
 def cargar_viajes(solo_elegibles: bool = True, periodo: str | None = None) -> pd.DataFrame:
-    """Viajes con el esquema de viajes_limpios.parquet (ver docs/PLAN.md).
+    """Viajes con el esquema de viajes_limpios.parquet (ver datos/procesados/README.md).
 
     Si el parquet no existe o se generó con otros parámetros de config.yaml, se
     regenera antes de leerlo.

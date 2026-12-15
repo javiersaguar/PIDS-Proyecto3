@@ -76,17 +76,14 @@ con un 40 % menos de sol; diciembre fija la batería (2 kWh útiles de los 3,6 d
 
 | Documento | Contenido |
 |---|---|
-| [docs/enunciado.md](docs/enunciado.md) | Resumen del enunciado, requisitos, especificaciones y entrega |
 | [docs/datos.md](docs/datos.md) | Diccionario de datos y primer análisis de calidad |
-| [docs/PLAN.md](docs/PLAN.md) | Plan del proyecto por fases, extras y calendario |
 | [docs/TAREAS.md](docs/TAREAS.md) | Lista de tareas con responsable y estado |
 | [docs/conclusiones_eda.md](docs/conclusiones_eda.md) | Conclusiones de la exploración |
 | [docs/auditoria_limpieza.md](docs/auditoria_limpieza.md) | Revisión de los viajes excluidos en la limpieza |
 | [docs/estudio_ubicacion.md](docs/estudio_ubicacion.md) | Elección de la red de estaciones |
 | [docs/comparacion_acogida.md](docs/comparacion_acogida.md) | Redes alternativas, dimensionado y cargadores |
 | [memoria/](memoria/README.md) | Memoria y cómo compilarla |
-| [presentacion/](presentacion/README.md) | Diapositivas, guion de la demo y preguntas de la defensa |
-| [AGENTS.md](AGENTS.md) | Normas del repositorio |
+| [presentacion/](presentacion/README.md) | Diapositivas, guion y demo |
 
 ## Cómo ejecutar
 
@@ -186,7 +183,6 @@ tras validar sus huellas contra el manifiesto de esa revisión.
 
 Ejecutar el comando sobre la revisión final cuando estén incorporados la memoria
 y los resultados de recarga. El PDF de la revisión se copia tal como está.
-[Formato de entrega](docs/enunciado.md#entregable)
 
 Al repetir T26–T27, los límites de tiempo del optimizador pueden cambiar las
 cotas y algunos emplazamientos de las redes alternativas. Para cotejar las

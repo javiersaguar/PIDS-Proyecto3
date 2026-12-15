@@ -1,16 +1,11 @@
 # Consumo de los patinetes (10 %)
 
-## Qué hay que hacer
+## Qué contiene
 
-- Estimar la energía de cada viaje con el modelo base del enunciado. Multiplicar la distancia recorrida en kilómetros por 13,5 Wh/km.
-- Implementar y contrastar el modelo físico previsto en el plan. Documentar los parámetros y los supuestos sobre velocidad, aceleración y pendiente que requiere un CSV con datos de origen y destino.
-- Agregar la energía por patinete, día, flota y estación. Usar la estación de destino asignada por [movilidad/](../movilidad/README.md) para imputar la energía que se debe reponer y dejar constancia de ese supuesto.
-
-## Qué debe incluir
-
-- Código de los modelos, la calibración y la agregación del consumo, con los parámetros y las unidades documentados.
-- Una tabla derivada con el identificador del viaje, el patinete, la hora de llegada, la estación de destino y la energía estimada en Wh. Es la entrada de [estacion_recarga/](../estacion_recarga/README.md) y se genera en [datos/procesados/](../datos/procesados/README.md).
-- Tablas de consumo agregado y una comparación entre los modelos en [resultados/](../resultados/README.md).
+- La energía de cada viaje con el modelo base del enunciado (Modelo A), que multiplica la distancia recorrida en kilómetros por 13,5 Wh/km.
+- Un modelo físico (Modelo B) contrastado con el anterior, con sus parámetros y los supuestos de velocidad, aceleración y pendiente que exige un CSV con solo el origen y el destino de cada viaje.
+- La energía agregada por patinete, día, flota y estación. La de cada viaje se imputa a la estación de destino que asigna [movilidad/](../movilidad/README.md).
+- Una tabla por viaje con el patinete, la hora de llegada, la estación de destino y la energía en Wh. Se genera en [datos/procesados/](../datos/procesados/README.md) y es la entrada de [estacion_recarga/](../estacion_recarga/README.md). Las tablas de consumo agregado y la comparación de los modelos están en [resultados/](../resultados/README.md).
 
 El [Modelo A (T40)](modelo_a.py) genera [energía por viaje](../resultados/tablas/consumo/T40_energia_viaje.csv)
 con 13,5 Wh por kilómetro de distancia registrada. Desde la raíz, ejecutar

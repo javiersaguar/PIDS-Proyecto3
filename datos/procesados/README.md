@@ -1,16 +1,28 @@
 # Datos procesados
 
-## Qué hay que hacer
+## Qué contiene
 
-- Interpretar las fechas en la zona horaria de Roma (`Europe/Rome`) y comprobar la coherencia de duraciones, distancias, velocidades y coordenadas.
-- Marcar los registros sospechosos con la columna `motivo`, documentar los umbrales aplicados y generar una tabla con los recuentos antes y después de cada filtro.
-- Generar las tablas derivadas desde el código para que movilidad, consumo y recarga trabajen con los mismos viajes y puedan enlazar sus resultados.
+- `viajes_limpios.parquet`, con los viajes normalizados y sus marcas de calidad. Las fechas están en la zona horaria de Roma (`Europe/Rome`) y se comprueba la coherencia de duraciones, distancias, velocidades y coordenadas. Los registros sospechosos llevan sus marcas en la columna `motivo`.
+- La tabla de recuentos antes y después de cada filtro de la limpieza.
+- Las tablas derivadas que comparten movilidad, consumo y recarga para trabajar con los mismos viajes y enlazar sus resultados, como la asignación de viajes a estaciones o la energía de cada viaje.
 
-## Qué debe incluir
+Los criterios de calidad y las unidades están en [docs/datos.md](../../docs/datos.md). Las figuras y tablas finales se publican en [resultados/](../../resultados/README.md).
 
-- `viajes_limpios.parquet`, previsto en el plan, con los datos normalizados y las marcas de calidad.
-- La tabla de recuentos de la limpieza y, conforme se generen, los datos intermedios reutilizables, como la asignación de viajes a estaciones o la energía calculada por viaje.
-- Los criterios de calidad y las unidades se documentan en [docs/datos.md](../../docs/datos.md). Las figuras y tablas finales se publican en [resultados/](../../resultados/README.md).
+## Viajes limpios
+
+| Campo | Significado |
+|---|---|
+| `trip_id` | Identificador estable del viaje, derivado del CSV |
+| `idS` | Patinete observado |
+| `tsO`, `tsD` | Salida y llegada en `Europe/Rome` |
+| `lonO`, `latO`, `lonD`, `latD` | Coordenadas de origen y destino (WGS84) |
+| `dis_m`, `tt_s`, `vel_kmh` | Distancia recorrida, tiempo de recorrido y velocidad media |
+| `price_eur` | Precio del viaje |
+| `periodo` | `ajuste` o `reservada`, de la primera versión del análisis. El diseño usa febrero completo y no lo lee |
+| `motivo` | Todas las marcas de calidad, separadas por `;` |
+| `elegible` | Si el viaje entra en el análisis |
+
+Un viaje conserva el mismo `trip_id` desde la limpieza hasta su llegada y su recarga.
 
 ## Entrega de consumo a recarga
 

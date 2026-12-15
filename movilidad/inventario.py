@@ -1,6 +1,6 @@
 """Asignación de viajes a estaciones e inventario de patinetes y anclajes (T32).
 
-El simulador sigue las reglas de PLAN.md (apartado 4, «Capacidad e inventario»):
+El simulador sigue estas reglas:
 
 - Los eventos se procesan en orden temporal. Si una llegada y una salida coinciden en el
   mismo segundo, primero va la llegada.

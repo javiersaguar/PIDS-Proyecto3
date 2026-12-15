@@ -1,22 +1,15 @@
 # Presentación y defensa
 
-## Qué hay que hacer
-
-- Preparar la defensa desde los resultados verificados de la [memoria](../memoria/README.md). Explicar el problema, qué datos hay y cómo se diseñaron la red de estaciones, la flota y la recarga.
-- Seleccionar los mapas, gráficas y cifras que ayuden a justificar las decisiones y a explicar las principales limitaciones.
-- Ensayar la [demo 3D](../docs/PLAN.md#8-demo-3d-para-la-defensa) con un día de operación. Comparar las redes, mostrar qué ocurre cuando una estación queda indisponible y abrir la maqueta para explicar el balance de recarga.
-- Ensayar la defensa en equipo para que ambos miembros puedan explicar el proyecto completo y responder preguntas.
-
-## Qué debe incluir
+## Qué contiene
 
 - La presentación en HTML ([presentacion.html](presentacion.html), se abre con doble clic) y sus archivos fuente en [diapositivas/](diapositivas/). No se entrega en PDF.
-- Las diapositivas deben mostrar la red propuesta, los anclajes y la flota, el consumo estimado y el diseño fotovoltaico y de batería de la estación elegida. Usar las [figuras generadas](../resultados/figuras/README.md).
-- El guion, las instrucciones para abrir la compilación local de la demo y un vídeo breve de respaldo. Usar el mismo escenario y los mismos resultados en las diapositivas y en la demo.
+- Las diapositivas explican el problema, los datos y cómo se diseñaron la red de estaciones, la flota y la recarga. Muestran la red propuesta, los anclajes y la flota, el consumo estimado y el diseño fotovoltaico y de batería de la estación elegida, con las [figuras generadas](../resultados/figuras/README.md) y los resultados de la [memoria](../memoria/README.md).
+- El [guion](guion.md) de cada lámina, con su tiempo y quién la expone, y la demo 3D de un día de operación con su vídeo de respaldo, con el mismo escenario y los mismos resultados que las diapositivas.
 
 ## Defensa
 
+- [guion.md](guion.md): lo que se dice en cada lámina y las respuestas cortas a las preguntas más probables.
 - [guion_demo.md](guion_demo.md): el vídeo de la demo y lo que se dice en cada tramo, el mapa 3D en vivo para las preguntas, cómo abrirlo sin conexión, qué hacer si falla y cómo se grabó el vídeo (T75, T144).
-- [preguntas_defensa.md](preguntas_defensa.md): preguntas probables con respuesta corta y la tabla que la respalda (T66).
 
 ## Diapositivas
 

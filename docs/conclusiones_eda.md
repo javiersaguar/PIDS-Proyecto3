@@ -10,7 +10,7 @@ validar dejaría el diseño por debajo de lo que pide el final del mes. Los par�
 acordados están en `config.yaml`.
 
 Columnas de las tablas de decisiones: qué decide, valor propuesto, evidencia, periodo,
-limitaciones y qué cambia en el [plan](PLAN.md).
+limitaciones y qué cambia en las fases siguientes.
 
 ## T10. Limpieza (Javier)
 
@@ -350,7 +350,7 @@ redes ya elegidas (T30, T32 y T34).
 
 Los radios describen acceso geométrico. La elección de red exige comprobar rutas
 a pie donde haya barreras, además de simular inventario.
-[Parámetros](../config.yaml) · [Plan de movilidad](PLAN.md#4-movilidad-y-flota)
+[Parámetros](../config.yaml)
 
 ### Contraste de Javier sobre T13–T17
 

@@ -1,17 +1,12 @@
 # Estaciones de recarga (20 %)
 
-## Qué hay que hacer
+## Qué contiene
 
-- Convertir la energía estimada por viaje y su hora de llegada en perfiles de potencia y energía para todas las estaciones. Documentar la política de carga y el rendimiento del cargador.
-- Elegir una estación concreta y justificar la elección. Estimar su perfil de generación fotovoltaica con PVWatts a partir de su ubicación y los parámetros de la instalación.
-- Simular el balance horario entre demanda, generación solar, batería de apoyo y red. Comparar números de paneles y capacidades de batería, incluidas las opciones de 4, 8 y 12 kWh del enunciado y sus límites de potencia.
-- Justificar el diseño propuesto con el porcentaje de horas en autonomía, la energía de recarga cubierta y la energía tomada de la red.
-
-## Qué debe incluir
-
-- Código para obtener los perfiles de carga, procesar la salida de PVWatts, simular la batería y comparar los diseños. Usar los datos de llegada y energía de [consumo/](../consumo/README.md).
-- Parámetros de la estación y del dimensionado, referenciados desde la configuración del proyecto. Conservar la respuesta solar empleada en la carpeta prevista para datos externos.
-- Series de demanda y generación, curvas de batería y tabla comparativa de diseños en [resultados/](../resultados/README.md).
+- Los perfiles de potencia y energía de todas las estaciones, a partir de la energía de cada viaje y su hora de llegada, que vienen de [consumo/](../consumo/README.md). Se documentan la política de carga y el rendimiento del cargador.
+- La elección de una estación concreta y su perfil de generación fotovoltaica con PVWatts, según su ubicación y los parámetros de la instalación. La respuesta solar empleada se conserva en `datos/externos/`.
+- El balance horario entre demanda, generación solar, batería de apoyo y red, con distintos números de paneles y capacidades de batería, incluidas las opciones de 4, 8 y 12 kWh del enunciado y sus límites de potencia.
+- La justificación del diseño con el porcentaje de horas en autonomía, la energía de recarga cubierta y la energía tomada de la red. Los parámetros salen de la configuración del proyecto.
+- Las series de demanda y generación, las curvas de batería y la tabla comparativa de diseños, publicadas en [resultados/](../resultados/README.md).
 
 ## T50 · Demanda por estación
 

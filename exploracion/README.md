@@ -1,10 +1,10 @@
 # Exploración de los datos (fase 0)
 
-## Qué hay que hacer
+## Qué contiene
 
-- Generar `datos/procesados/viajes_limpios.parquet` desde el CSV original, con las marcas de calidad en `motivo`, la columna `elegible` y la tabla de embudo. El esquema está en los [contratos entre fases](../docs/PLAN.md#contratos-entre-fases).
-- Responder con tablas y figuras a las preguntas de la [exploración orientada a decisiones](../docs/PLAN.md#exploración-orientada-a-decisiones). Cada pregunta alimenta una decisión de las fases siguientes.
-- Calcular las cifras que fijan parámetros con los viajes elegibles de todo febrero (1–28).
+- La limpieza, que genera `datos/procesados/viajes_limpios.parquet` desde el CSV original, con las marcas de calidad en `motivo`, la columna `elegible` y la tabla de embudo. El esquema está en [datos/procesados/](../datos/procesados/README.md#viajes-limpios).
+- Tablas y figuras que responden a las preguntas de las que dependen las decisiones de las fases siguientes. Sus conclusiones están en [docs/conclusiones_eda.md](../docs/conclusiones_eda.md).
+- Las cifras que fijan parámetros, calculadas con los viajes elegibles de todo febrero (1–28).
 
 ## Notebooks
 
