@@ -25,6 +25,17 @@ function escucharMovimiento(actualizar: () => void) {
   return () => movimiento.removeEventListener("change", actualizar);
 }
 // Número de lámina en romanos: la presentación va de Roma.
+// Pantalla completa con F, en los dos sentidos. Safari antiguo solo tiene la versión webkit.
+function pantallaCompleta() {
+  const doc = document as Document & { webkitFullscreenElement?: Element; webkitExitFullscreen?: () => void };
+  const raiz = document.documentElement as HTMLElement & { webkitRequestFullscreen?: () => void };
+  if (doc.fullscreenElement || doc.webkitFullscreenElement) {
+    if (doc.exitFullscreen) doc.exitFullscreen().catch(() => {});
+    else doc.webkitExitFullscreen?.();
+  } else if (raiz.requestFullscreen) raiz.requestFullscreen().catch(() => {});
+  else raiz.webkitRequestFullscreen?.();
+}
+
 const ROMANOS: [number, string][] = [[10, "X"], [9, "IX"], [5, "V"], [4, "IV"], [1, "I"]];
 function romano(n: number): string {
   let r = "";
@@ -184,7 +195,7 @@ export function App() {
       else if (["ArrowLeft", "ArrowUp", "PageUp", "Backspace"].includes(e.key)) ir(i - 1);
       else if (e.key === "Home") ir(0);
       else if (e.key === "End") ir(N - 1);
-      else if (e.key === "f") document.documentElement.requestFullscreen?.();
+      else if (letra === "f") { if (!e.repeat) pantallaCompleta(); }
       else if (e.key.toLowerCase() === "c") {
         if (e.repeat) return;
         if (e.shiftKey) setInicio(undefined);
